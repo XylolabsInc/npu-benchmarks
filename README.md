@@ -17,7 +17,7 @@ All LLM headlines use batch size 1 and plain autoregressive decode with multi-to
 | Platform | Accelerator | Dataset summary | Documentation | Data |
 | --- | --- | --- | --- | --- |
 | Tenstorrent TT-QuietBox 2 | 4 x Blackhole p300c (128 GB GDDR6) | 152 LLM/VLM rows (14 four-chip TP4: 12 `--kernels` + 2 stock; 21 single-chip `--kernels`; 114 exact 1c/2c catalog; 3 experimental 100B-320B MoE) plus 41 task rows (8 ASR, 14 TTS, 10 forecasting, 9 LIBERO simulation) | [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md) | [tenstorrent-blackhole-llm.csv](data/tenstorrent-blackhole-llm.csv), [tenstorrent-blackhole-tasks.csv](data/tenstorrent-blackhole-tasks.csv) |
-| DEEPX DX-M1 | M.2 2280 NPU (25 TOPS INT8, 3 cores, 3.92 GiB LPDDR5, PCIe Gen3 x4) | 5 rows (`commaai/openpilot v0.11.2` `driving_supercombo` 34.30M + `dmonitoring_model` 3.62M compiled 100% NPU / 0 CPU groups, 200-frame closed-loop C++, dual-model budget) | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [deepx-dx-m1.csv](data/deepx-dx-m1.csv) |
+| DEEPX DX-M1 | M.2 2280 NPU (25 TOPS INT8, 3 cores, 3.92 GiB LPDDR5, PCIe Gen3 x4) | 6 rows (`commaai/openpilot v0.11.2` `driving_supercombo` 34.30M + `dmonitoring_model` 3.62M compiled 100% NPU / 0 CPU groups, 200-frame closed-loop C++ + accuracy, dual-model budget) | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [deepx-dx-m1.csv](data/deepx-dx-m1.csv) |
 | Qualcomm QCS6490 (Radxa Dragon Q6A) | Hexagon HTP v68 NPU + 8-core Kryo CPU | 32 rows (2 custom NPU towers, 3 AI Hub NPU speech references, 13 CPU ASR, 3 CPU TTS, 6 CPU LLM, 5 Raspberry Pi 5 speech comparisons) | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490.csv](data/qualcomm-qcs6490.csv) |
 | Cross-hardware baselines | NVIDIA H200, DGX Spark GB10, Apple M5 Max/M4, iPad M5/M4, Intel Arc B390, Snapdragon 8 Elite Gen 5, QCS6490, Pi 5 | 169 in-house LLM rows plus cross-platform speech tables | [cross-hardware.md](docs/cross-hardware.md) | [cross-hardware-llm.csv](data/cross-hardware-llm.csv) |
 
@@ -60,6 +60,7 @@ Closed-loop robotics policy evaluations using exact TT-NN `bfloat4_b` and `bfloa
 
 - Measurement rules, power telemetry scopes, accuracy protocols, glossary, and hardware specs: [docs/methodology.md](docs/methodology.md).
 - Tenstorrent open-source runtime, kernels, and quantizer: [tensix-runner](https://github.com/XylolabsInc/tensix-runner), [tensix-kernels](https://github.com/XylolabsInc/tensix-kernels), [tensix-bfp-gptq](https://github.com/XylolabsInc/tensix-bfp-gptq), and [oTensix](https://github.com/XylolabsInc/oTensix).
+- DEEPX DX-M1 open-source compiler pipeline and `.dxnn` weights: [dxm1-openpilot](https://github.com/XylolabsInc/dxm1-openpilot), [openpilot-v0.11.2-DX-M1](https://huggingface.co/Xylolabs/openpilot-v0.11.2-DX-M1), and [DEEPX DX-M1 collection](https://huggingface.co/collections/Xylolabs/deepx-dx-m1-6b1e5fb272765c22db796cf5).
 - Quantized model weights and per-model accuracy evaluations: [huggingface.co/Xylolabs](https://huggingface.co/Xylolabs).
 
 ## License
