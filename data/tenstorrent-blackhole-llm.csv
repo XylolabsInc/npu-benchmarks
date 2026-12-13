@@ -1,0 +1,153 @@
+suite,family,model,variant,chips,tdp_limit_w,mode,runner_commit,pp512_tok_s,tg128_d0_tok_s,tg128_d4096_tok_s,sustained_tg_tok_s,decode_power_w,energy_j_per_tok,parity,kl_vs_q4_k_m,date
+tp4-kernels,Other LLMs and VLMs,gpt-oss-20b,bfp8-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",c8ea506,1114.24,173.04,158.13,165.16,195.67,1.185,eager==traced 32/32,see model card,2026-12-13
+tp4-kernels,Other LLMs and VLMs,gpt-oss-20b,bfp4-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",c8ea506,670.45,171.65,162.62,176.43,187.89,1.065,eager==traced 32/32,see model card,2026-12-13
+tp4-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-9B,bfp4-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",c8ea506,5667.33,124.11,120.57,118.53,202.27,1.707,eager==traced 32/32,see model card,2026-12-13
+tp4-kernels,Mistral and Ministral,Mistral-7B-Instruct-v0.3,bfp4-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",c8ea506,8029.99,124.11,119.51,126.84,207.96,1.640,eager==traced 32/32,see model card,2026-12-13
+tp4-kernels,Llama 3.1 and Llama 3.2,Llama-3.1-8B,bfp8-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",c8ea506,7014.75,105.97,91.01,104.39,224.14,2.147,eager==traced 32/32,see model card,2026-12-13
+tp4-kernels,Qwen3,Qwen3-8B,bfp4-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",c8ea506,7859.32,86.46,93.51,98.67,207.81,2.106,eager==traced 32/32,see model card,2026-12-13
+tp4-kernels,Qwen3,Qwen3-14B,bfp4-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",c8ea506,4923.47,74.51,70.45,63.82,212.56,3.331,eager==traced 32/32,see model card,2026-12-13
+tp4-kernels,Other LLMs and VLMs,phi-4,bfp4-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",c8ea506,4381.77,65.25,54.18,64.36,234.22,3.639,eager==traced 32/32,see model card,2026-12-13
+tp4-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.8-27B,bfp4-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",c8ea506,2231.02,51.56,48.89,48.45,231.62,4.781,eager==traced 32/32,see model card,2026-12-13
+tp4-kernels,Qwen3,Qwen3-32B,bfp4,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",c8ea506,2462.22,45.27,43.62,45.30,244.72,5.402,eager==traced 32/32,see model card,2026-12-13
+tp4-kernels,Gemma 4 and MedGemma 2,gemma-4-31B,bfp4,4,125,"traced, TP4, --kernels, FABRIC_1D_RING",c8ea506,1517.89,35.65,32.02,35.37,247.98,7.010,eager==traced 32/32,see model card,2026-12-13
+tp4-kernels,Gemma 4 and MedGemma 2,gemma-4-31B,bfp8,4,125,"traced, TP4, --kernels, FABRIC_1D_RING",c8ea506,1537.38,29.99,27.39,29.71,249.00,8.380,eager==traced 32/32,see model card,2026-12-13
+tp4-stock,Gemma 4 and MedGemma 2,gemma-4-31B,bfp4,4,125,"traced, TP4",b14ffb5,1398.69,15.86,14.80,15.77,220.2,13.963,32/32 (min layer PCC 0.999990),at least as good (KL),2026-12-13
+tp4-stock,Gemma 4 and MedGemma 2,gemma-4-31B,bfp8,4,125,"traced, TP4",b14ffb5,1391.05,15.58,14.57,15.53,226.1,14.558,31+1/32 (min layer PCC 0.999991),at least as good (KL),2026-12-13
+1c-kernels-wave3,Qwen3,Qwen3-0.6B,bfp4-packed,1,125,"traced, --kernels",wave3,11703.9,248.14,186.82,261.33,41.80,0.160,eager==traced 32/32,see model card,2026-12-13
+1c-kernels-wave3,Gemma 4 and MedGemma 2,gemma-4-E2B,bfp4-packed,1,125,"traced, --kernels",wave3,3679.8,80.28,80.42,81.65,46.33,0.567,greedy-32 32/32,see model card,2026-12-13
+1c-kernels-wave3,Gemma 4 and MedGemma 2,gemma-4-E2B,bfp8-packed,1,125,"traced, --kernels",wave3,4289.1,71.71,70.10,71.52,55.10,0.770,eager==traced 32/32,see model card,2026-12-13
+1c-kernels-wave3,Other LLMs and VLMs,Nemotron-3-Nano-30B-A3B,bfp4,1,125,"traced, --kernels",wave3,287.6,76.46,74.93,76.29,49.90,0.669,eager==traced 32/32,see model card,2026-12-13
+1c-kernels-wave3,Other LLMs and VLMs,gpt-oss-20b,bfp4-packed,1,125,"traced, --kernels",wave3,683.6,65.89,59.83,67.81,48.00,0.708,eager==traced 32/32,see model card,2026-12-13
+1c-kernels-wave3,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen4-35B-A3B,bfp4,1,125,"traced, --kernels",wave3,1087.3,57.40,,58.41,55.51,0.966,eager==traced 32/32 (d1536: 56.78),see model card,2026-12-13
+1c-kernels-wave3,Llama 3.1 and Llama 3.2,Llama-3.1-8B,bfp4-packed,1,125,"traced, --kernels",wave3,1545.5,56.96,52.74,58.02,74.22,1.279,eager==traced 32/32,see model card,2026-12-13
+1c-kernels-wave3,Gemma 4 and MedGemma 2,medgemma-2-26B-A4B-it,bfp4,1,125,"traced, --kernels",wave3,2454.2,55.50,53.30,56.59,48.35,0.854,eager==traced 32/32,see model card,2026-12-13
+1c-kernels-wave3,Gemma 4 and MedGemma 2,gemma-4-E4B-it,bfp4-packed,1,125,"traced, --kernels",wave3,2891.5,52.87,51.73,53.04,56.39,1.071,eager==traced 32/32,see model card,2026-12-13
+1c-kernels-wave3,Gemma 4 and MedGemma 2,medgemma-2-E4B-it,bfp4,1,125,"traced, --kernels",wave3,2233.7,52.28,51.45,52.98,57.50,1.085,eager==traced 32/32,see model card,2026-12-13
+1c-kernels-wave3,Gemma 4 and MedGemma 2,gemma-4-26B-A4B-it-qat,bfp4-mlp-packed,1,125,"traced, --kernels",wave3,2274.5,51.85,50.15,53.24,48.00,0.902,eager==traced 32/32,see model card,2026-12-13
+1c-kernels-wave3,Other LLMs and VLMs,Sico-GUI-9B,bfp4_obs_v2,1,125,"traced, --kernels",wave3,2403.5,51.79,50.58,51.98,68.24,1.313,eager==traced 32/32,see model card,2026-12-13
+1c-kernels-wave3,Gemma 4 and MedGemma 2,medgemma-2-E4B-it,bfp8,1,125,"traced, --kernels",wave3,2944.5,42.39,42.04,42.91,60.83,1.418,eager==traced 32/32,see model card,2026-12-13
+1c-kernels-wave3,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-9B,bfp4-packed,1,125,"traced, --kernels",wave3,,37.48,37.24,37.66,62.01,1.646,eager==traced 32/32,see model card,2026-12-13
+1c-kernels-wave3,Gemma 4 and MedGemma 2,gemma-4-12B-it,bfp4-packed,1,125,"traced, --kernels",wave3,2301.3,33.44,32.51,33.98,63.38,1.865,eager==traced 32/32,see model card,2026-12-13
+1c-kernels-wave3,Other LLMs and VLMs,phi-4,bfp4-packed,1,125,"traced, --kernels",wave3,2503.1,30.55,28.61,31.27,67.40,2.155,eager==traced 32/32,see model card,2026-12-13
+1c-kernels-wave3,Gemma 4 and MedGemma 2,gemma-4-12B-it-qat,bfp4-gateup-packed,1,125,"traced, --kernels",wave3,2154.0,27.63,27.08,28.10,65.47,2.346,eager==traced 32/32,see model card,2026-12-13
+1c-kernels-wave3,Other LLMs and VLMs,Sico-GUI-9B,bfp4,1,125,"traced, --kernels",wave3,2251.8,26.72,26.49,26.95,60.25,2.236,eager==traced 32/32,see model card,2026-12-13
+1c-kernels-wave3,Other LLMs and VLMs,Sico-GUI-9B,bfp8,1,125,"traced, --kernels",wave3,1376.9,23.67,23.45,23.59,61.05,2.588,eager==traced 32/32,see model card,2026-12-13
+1c-kernels-wave3,Gemma 4 and MedGemma 2,gemma-4-12B-it,bfp8-packed,1,125,"traced, --kernels",wave3,841.7,23.40,22.98,23.92,61.86,2.586,eager==traced 32/32,see model card,2026-12-13
+1c-kernels-wave3,Gemma 4 and MedGemma 2,gemma-4-31B,bfp4,1,125,"traced, --kernels",wave3,882.7,14.26,13.83,14.55,75.64,5.199,greedy-32 32/32,see model card,2026-12-13
+exact-baseline,Qwen3,Qwen3-0.6B,bfp4,1,125,traced,70287df,24109,113.9,96.2,,45.1,0.42,31/32,not measured,2026-12-11
+exact-baseline,Qwen3,Qwen3-0.6B,bfp4-packed,1,125,traced,9f98058,23761,115.6,99.8,,47.2,0.40,31/32,not measured,2026-12-12
+exact-baseline,Qwen3,Qwen3-1.7B,bfp4,1,125,traced,580d273,14501,71.1,65.1,,55.4,0.77,30+2/32,not measured,2026-12-12
+exact-baseline,Qwen3,Qwen3-1.7B,bfp8,1,125,traced,580d273,14936,71.5,65.5,,55.8,0.77,32/32,not measured,2026-12-12
+exact-baseline,Qwen3,Qwen3-14B,bfp4,1,125,traced,70287df,2835,19.5,18.2,,54.2,2.83,30+2/32,not measured,2026-12-12
+exact-baseline,Qwen3,Qwen3-32B,bfp4,1,125,traced,70287df,1219,9.2,8.7,,55.2,6.05,31+1/32,not measured,2026-12-12
+exact-baseline,Qwen3,Qwen3-4B,bfp4,1,125,traced,70287df,7206,39.8,36.8,,58.5,1.49,32/32,"trails (0.0711 vs 0.06581, 89.30 vs 89.61%)",2026-12-11
+exact-baseline,Qwen3,Qwen3-4B,bfp4-mlp,1,125,traced,70287df,7263,40.4,37.2,,58.6,1.49,32/32,at least as good,2026-12-11
+exact-baseline,Qwen3,Qwen3-4B,bfp4-mlp-packed,1,125,traced,f46e7e1,7197,44.9,40.9,,64.3,1.47,32/32,at least as good,2026-12-12
+exact-baseline,Qwen3,Qwen3-4B,bfp4-packed,1,125,traced,9f98058,7202,39.6,36.3,,58.4,1.48,32/32,"trails (0.0711 vs 0.06581, 89.30 vs 89.61%)",2026-12-12
+exact-baseline,Qwen3,Qwen3-4B,bfp8,1,125,traced,70287df,7195,39.0,35.9,,62.3,1.63,32/32,at least as good,2026-12-11
+exact-baseline,Qwen3,Qwen3-4B,bfp8-packed,1,125,traced,580d273,7216,39.2,36.1,,61.7,1.59,32/32,at least as good,2026-12-12
+exact-baseline,Qwen3,Qwen3-4B-Base,bfp4,1,125,traced,580d273,7299,40.2,37.0,,58.1,1.46,31+1/32,not measured,2026-12-12
+exact-baseline,Qwen3,Qwen3-4B-Base,bfp8,1,125,traced,580d273,7197,39.1,36.1,,60.1,1.55,32/32,not measured,2026-12-12
+exact-baseline,Qwen3,Qwen3-4B-Instruct-2507,bfp4,1,125,traced,580d273,7330,40.1,36.9,,56.7,1.43,31+1/32,not measured,2026-12-12
+exact-baseline,Qwen3,Qwen3-4B-Instruct-2507,bfp8,1,125,traced,580d273,7209,39.2,35.3,,60.6,1.57,32/32,not measured,2026-12-12
+exact-baseline,Qwen3,Qwen3-4B-SafeRL,bfp4,1,125,traced,580d273,7285,40.1,37.0,,54.3,1.37,31+1/32,not measured,2026-12-12
+exact-baseline,Qwen3,Qwen3-4B-SafeRL,bfp8,1,125,traced,580d273,7201,39.1,36.1,,61.9,1.60,32/32,not measured,2026-12-12
+exact-baseline,Qwen3,Qwen3-4B-Thinking-2507,bfp4,1,125,traced,580d273,7288,40.2,37.1,,54.2,1.36,32/32,not measured,2026-12-12
+exact-baseline,Qwen3,Qwen3-4B-Thinking-2507,bfp8,1,125,traced,580d273,7190,38.3,35.6,,56.9,1.53,32/32,not measured,2026-12-12
+exact-baseline,Qwen3,Qwen3-8B,bfp4,1,125,traced,580d273,4727,30.9,28.7,,59.5,1.96,32/32,not measured,2026-12-12
+exact-baseline,Qwen3,Qwen3-8B,bfp8,1,125,traced,580d273,4559,27.5,26.0,,63.4,2.29,31/32,not measured,2026-12-12
+exact-baseline,Qwen3,Qwen3-8B-Base,bfp4,1,125,traced,580d273,4724,30.3,28.3,,61.1,2.00,29+2/32,not measured,2026-12-12
+exact-baseline,Qwen3,Qwen3-8B-Base,bfp8,1,125,traced,580d273,4553,27.6,26.5,,67.3,2.41,31+1/32,not measured,2026-12-12
+exact-baseline,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Arete-27B,bfp4,1,125,eager,70287df,1175,9.6,9.6,,62.5,6.46,31/32,trails (KL 0.02909 vs 0.02036),2026-12-12
+exact-baseline,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Arete-27B,bfp8,1,125,eager,70287df,1162,8.6,8.6,,65.0,7.68,30+2/32,at least as good (KL),2026-12-12
+exact-baseline,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",AREX-2,bfp4,1,125,eager,70287df,1172,9.7,9.6,,66.6,7.16,32/32,trails (KL 0.0364 vs 0.0248),2026-12-12
+exact-baseline,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",AREX-2,bfp8,1,125,eager,70287df,1165,8.7,8.6,,67.0,7.74,32/32,at least as good (KL),2026-12-12
+exact-baseline,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",clairic,bfp4,2,125,eager,f46e7e1,1308,11.1,11.0,,105.6,9.49,32/32,not measured,2026-12-12
+exact-baseline,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",clairic-flash,bfp4,1,125,eager,580d273,3272,23.5,24.5,,63.7,2.59,31+1/32,not measured,2026-12-12
+exact-baseline,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",clairic-flash,bfp8,1,125,eager,580d273,3277,23.1,22.1,,58.1,2.64,32/32,not measured,2026-12-12
+exact-baseline,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",DaisyRose-27B,bfp4,2,125,eager,f46e7e1,1304,9.5,9.3,,101.4,11.98,32/32,not measured,2026-12-12
+exact-baseline,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Ornith-1.5-35B-A3B,text-bfp4,1,125,"eager, --kernels",70287df,1519,13.3,12.8,,37.0,3.70,28+1/32,not measured,2026-12-12
+exact-baseline,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Ornith-1.5-9B,bfp4,1,125,eager,70287df,3287,21.1,22.0,,57.6,2.64,28+4/32,trails (KL 0.0545 vs 0.0375),2026-12-11
+exact-baseline,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-0.8B,bfp4,1,125,eager,70287df,10822,46.0,46.2,,39.5,0.84,32/32,not measured,2026-12-12
+exact-baseline,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-27B,bfp4,1,125,eager,70287df,1168,9.4,9.3,,61.7,6.59,32/32,not measured,2026-12-12
+exact-baseline,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-2B,bfp4,1,125,eager,70287df,8628,41.3,41.9,,45.0,1.05,32/32,not measured,2026-12-12
+exact-baseline,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-4B,bfp4,1,125,eager,70287df,4417,31.7,31.4,,51.1,1.75,31+1/32,trails (KL 0.04447 vs 0.03981),2026-12-12
+exact-baseline,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-4B,bfp8,1,125,eager,70287df,4393,30.6,29.0,,51.6,1.74,32/32,at least as good (KL),2026-12-12
+exact-baseline,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-4B-Base,bfp4,1,125,eager,580d273,4392,29.5,32.0,,55.2,1.71,30+2/32,not measured,2026-12-12
+exact-baseline,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-4B-Base,bfp8,1,125,eager,580d273,4388,22.1,27.3,,56.9,2.00,31+1/32,not measured,2026-12-12
+exact-baseline,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-9B,bfp4,1,125,eager,70287df,3291,24.8,24.7,,55.7,2.34,32/32,at least as good (KL),2026-12-12
+exact-baseline,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-9B,bfp4-packed,1,125,eager,5fd3503,3267,20.3,18.8,,52.0,2.68,32/32,at least as good (KL),2026-12-12
+exact-baseline,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-9B,bfp8,1,125,eager,70287df,3282,22.7,22.6,,60.9,2.63,32/32,at least as good (KL),2026-12-12
+exact-baseline,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-9B-Base,bfp4,1,125,eager,580d273,3265,19.1,19.0,,56.0,2.81,32/32,not measured,2026-12-12
+exact-baseline,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-9B-Base,bfp8,1,125,eager,580d273,3253,20.7,20.5,,62.1,3.02,30+2/32,not measured,2026-12-12
+exact-baseline,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.6-35B-A3B,bfp4,1,125,"eager, --kernels",70287df,1534,12.3,13.2,,38.0,2.37,31/32,not measured,2026-12-12
+exact-baseline,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.8-27B,bfp4-packed,1,125,eager,580d273,1174,9.7,9.6,,61.8,6.36,not measured,not measured,2026-12-12
+exact-baseline,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.8-27B,bfp8-packed,2,125,eager,580d273,1304,9.8,9.7,,109.5,11.19,not measured,not measured,2026-12-12
+exact-baseline,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen4-35B-A3B,bfp4,1,125,"eager, --kernels",f46e7e1,1074,7.6,,,35.1,5.46,27+1/32,not measured,2026-12-12
+exact-baseline,Gemma 4 and MedGemma 2,gemma-4-12B,bfp4,1,125,traced,70287df,2780,18.1,17.6,,58.8,3.28,32/32,at least as good (KL),2026-12-11
+exact-baseline,Gemma 4 and MedGemma 2,gemma-4-12B,bfp4-packed,1,125,traced,f46e7e1,2675,18.5,17.9,,61.3,3.29,32/32,at least as good (KL),2026-12-12
+exact-baseline,Gemma 4 and MedGemma 2,gemma-4-12B,bfp8,1,125,traced,70287df,2765,16.5,16.0,,65.7,4.02,32/32,at least as good (KL),2026-12-11
+exact-baseline,Gemma 4 and MedGemma 2,gemma-4-12B-it,bfp4,1,125,traced,70287df,2768,18.1,17.5,,60.3,3.36,30+1/32,not measured,2026-12-11
+exact-baseline,Gemma 4 and MedGemma 2,gemma-4-12B-it,bfp4-packed,1,125,traced,9f98058,2780,17.9,17.4,,58.2,3.25,30+1/32,not measured,2026-12-12
+exact-baseline,Gemma 4 and MedGemma 2,gemma-4-12B-it,bfp8,1,125,traced,70287df,2722,16.5,16.0,,66.7,4.07,31/32,not measured,2026-12-11
+exact-baseline,Gemma 4 and MedGemma 2,gemma-4-12B-it-qat-q4_0-unquantized,bfp4-gateup,1,125,traced,70287df,2765,18.0,17.4,,54.0,3.02,31+1/32,"KL 0.0335, top-1 92.88%",2026-12-11
+exact-baseline,Gemma 4 and MedGemma 2,gemma-4-12B-it-qat-q4_0-unquantized,bfp8,1,125,traced,70287df,2767,16.6,16.2,,62.0,3.75,32/32,not measured,2026-12-11
+exact-baseline,Gemma 4 and MedGemma 2,gemma-4-26B-A4B,bfp4,1,125,"eager, --kernels",580d273,1727,16.6,11.2,,42.8,2.19,32/32,at least as good (KL),2026-12-12
+exact-baseline,Gemma 4 and MedGemma 2,gemma-4-26B-A4B,bfp4-packed,1,125,"eager, --kernels",f46e7e1,1719,19.0,17.7,,45.6,3.65,32/32,at least as good (KL),2026-12-12
+exact-baseline,Gemma 4 and MedGemma 2,gemma-4-26B-A4B-it,bfp4,1,125,traced,70287df,33,16.9,16.6,,44.2,2.62,31/32,not measured,2026-12-11
+exact-baseline,Gemma 4 and MedGemma 2,gemma-4-26B-A4B-it-qat-q4_0-unquantized,bfp4-mlp-packed,1,125,traced,5a1b523,33,16.8,16.4,,40.9,2.44,32/32,not measured,2026-12-12
+exact-baseline,Gemma 4 and MedGemma 2,gemma-4-31B,bfp4,1,125,traced,70287df,1079,9.8,9.4,,71.7,7.34,32/32,at least as good (KL),2026-12-11
+exact-baseline,Gemma 4 and MedGemma 2,gemma-4-31B,bfp8,2,125,traced,5fd3503,1232,12.2,11.6,,128.7,10.61,31+1/32,at least as good (KL),2026-12-12
+exact-baseline,Gemma 4 and MedGemma 2,gemma-4-31B-it,bfp4-mlp,1,125,traced,70287df,1078,9.9,9.4,,70.8,7.22,32/32,"trails (0.05998 vs 0.0517, 92.25 vs 92.69%)",2026-12-11
+exact-baseline,Gemma 4 and MedGemma 2,gemma-4-31B-it-qat-q4_0-unquantized,bfp4-gateup,2,125,traced,a266e31,1272,11.6,11.0,,124.2,10.74,31/32,not measured,2026-12-12
+exact-baseline,Gemma 4 and MedGemma 2,gemma-4-31B-it-qat-q4_0-unquantized,bfp8,2,125,traced,a266e31,1260,10.8,10.3,,124.6,11.53,32/32,not measured,2026-12-12
+exact-baseline,Gemma 4 and MedGemma 2,gemma-4-E2B,bfp4,1,125,traced,e436125,7856,41.2,40.7,,46.6,1.10,32/32,at least as good (KL),2026-12-12
+exact-baseline,Gemma 4 and MedGemma 2,medgemma-2-26B-A4B-it,bfp4,1,125,"eager, --kernels",f46e7e1,1788,19.5,18.1,,42.1,2.13,28+1/32,not measured,2026-12-12
+exact-baseline,Gemma 4 and MedGemma 2,medgemma-2-26B-A4B-it,bfp8,1,125,"eager, --kernels",f46e7e1,33,16.1,15.3,,47.4,2.82,31/32,not measured,2026-12-12
+exact-baseline,Llama 3.1 and Llama 3.2,Llama-3.1-8B,bfp4,1,125,traced,70287df,4793,32.6,31.0,,60.2,1.85,32/32,trails (KL 0.0386 vs 0.03478),2026-12-11
+exact-baseline,Llama 3.1 and Llama 3.2,Llama-3.1-8B,bfp4-packed,1,125,traced,9f98058,4778,32.6,30.9,,62.1,1.92,32/32,trails (KL 0.0386 vs 0.03478),2026-12-12
+exact-baseline,Llama 3.1 and Llama 3.2,Llama-3.1-8B,bfp8,1,125,traced,70287df,4647,29.8,28.1,,69.6,2.36,31+1/32,at least as good (KL),2026-12-11
+exact-baseline,Llama 3.1 and Llama 3.2,Llama-3.1-8B,bfp8-packed,1,125,traced,f46e7e1,4662,32.0,30.2,,71.9,2.27,31+1/32,at least as good (KL),2026-12-12
+exact-baseline,Llama 3.1 and Llama 3.2,Llama-3.1-8B-Instruct,bfp4,1,125,traced,70287df,4710,33.7,31.6,,70.1,2.11,30+2/32,at least as good (KL),2026-12-11
+exact-baseline,Llama 3.1 and Llama 3.2,Llama-3.1-8B-Instruct,bfp8,1,125,traced,70287df,4615,29.3,27.9,,63.8,2.19,31+1/32,at least as good (KL),2026-12-12
+exact-baseline,Llama 3.1 and Llama 3.2,Llama-3.2-3B,bfp4-packed,1,125,traced,f46e7e1,9566,58.4,53.9,,56.5,0.97,30+2/32,not measured,2026-12-12
+exact-baseline,Llama 3.1 and Llama 3.2,Llama-3.2-3B,bfp8-packed,1,125,traced,f46e7e1,9499,57.7,52.8,,65.1,1.16,30+2/32,not measured,2026-12-12
+exact-baseline,Llama 3.1 and Llama 3.2,Llama-3.2-3B-Instruct,bfp4-packed,1,125,traced,f46e7e1,9617,59.5,54.2,,56.0,0.95,31+1/32,not measured,2026-12-12
+exact-baseline,Llama 3.1 and Llama 3.2,Llama-3.2-3B-Instruct,bfp8-packed,1,125,traced,f46e7e1,9472,58.2,52.1,,65.2,1.16,31+1/32,not measured,2026-12-12
+exact-baseline,Mistral and Ministral,Ministral-3-14B-Instruct-2512,text-bfp4,1,125,traced,5fd3503,3112,23.5,22.3,,70.5,3.01,32/32,not measured,2026-12-12
+exact-baseline,Mistral and Ministral,Ministral-3-14B-Instruct-2512,text-bfp8,1,125,traced,5fd3503,2937,20.4,19.6,,76.1,3.71,32/32,not measured,2026-12-12
+exact-baseline,Mistral and Ministral,Mistral-7B-Instruct-v0.3,bfp4-packed,1,125,traced,580d273,4819,35.1,32.9,,64.3,1.85,31+1/32,not measured,2026-12-12
+exact-baseline,Mistral and Ministral,Mistral-7B-Instruct-v0.3,bfp8-packed,1,125,traced,580d273,4714,30.9,29.7,,63.2,2.04,32/32,not measured,2026-12-12
+exact-baseline,Mistral and Ministral,Mistral-7B-v0.3,bfp4-packed,1,125,traced,580d273,4777,35.0,32.4,,68.9,2.00,32/32,not measured,2026-12-12
+exact-baseline,Mistral and Ministral,Mistral-7B-v0.3,bfp8-packed,1,125,traced,580d273,4698,30.8,29.2,,65.6,2.13,32/32,not measured,2026-12-12
+exact-baseline,"Granite 3.0, 3.3, and 4.2",granite-3.0-8b-base,bfp4-packed,1,125,traced,580d273,4158,29.2,27.2,,67.3,2.32,32/32,not measured,2026-12-12
+exact-baseline,"Granite 3.0, 3.3, and 4.2",granite-3.0-8b-base,bfp8-packed,1,125,traced,f46e7e1,4163,28.4,26.9,,71.4,2.52,32/32,not measured,2026-12-12
+exact-baseline,"Granite 3.0, 3.3, and 4.2",granite-3.0-8b-instruct,bf16,1,125,traced,f46e7e1,4092,20.0,19.1,,65.4,3.28,32/32,not measured,2026-12-12
+exact-baseline,"Granite 3.0, 3.3, and 4.2",granite-3.0-8b-instruct,bfp4-packed,1,125,traced,f46e7e1,4137,32.1,29.9,,66.4,2.11,32/32,not measured,2026-12-12
+exact-baseline,"Granite 3.0, 3.3, and 4.2",granite-3.0-8b-instruct,bfp8-packed,1,125,traced,f46e7e1,4181,28.8,26.9,,67.0,2.35,32/32,not measured,2026-12-12
+exact-baseline,"Granite 3.0, 3.3, and 4.2",granite-3.3-8b-base,bfp4-packed,1,125,traced,f46e7e1,4162,32.1,30.2,,67.4,2.09,32/32,not measured,2026-12-12
+exact-baseline,"Granite 3.0, 3.3, and 4.2",granite-3.3-8b-base,bfp8-packed,1,125,traced,f46e7e1,4163,28.7,26.5,,71.1,2.51,31+1/32,not measured,2026-12-12
+exact-baseline,"Granite 3.0, 3.3, and 4.2",granite-3.3-8b-instruct,bfp8-packed,1,125,traced,f46e7e1,4133,26.6,26.3,,65.2,2.35,31+1/32,not measured,2026-12-12
+exact-baseline,"Granite 3.0, 3.3, and 4.2",granite-4.2-30b,bfp4,1,125,traced,9f98058,1338,10.2,9.8,,65.2,6.41,31+1/32,not measured,2026-12-12
+exact-baseline,"Granite 3.0, 3.3, and 4.2",granite-4.2-8b,bfp4-packed,1,125,traced,f46e7e1,4176,31.8,29.2,,67.1,2.22,32/32,not measured,2026-12-12
+exact-baseline,"Granite 3.0, 3.3, and 4.2",granite-4.2-8b,bfp8-packed,1,125,traced,f46e7e1,4080,25.8,26.1,,70.1,2.52,31+1/32,not measured,2026-12-12
+exact-baseline,Other LLMs and VLMs,Cosmos3-Nano,text-bfp4-packed,1,125,traced,580d273,4734,30.9,29.0,,61.7,2.01,31+1/32,not measured,2026-12-12
+exact-baseline,Other LLMs and VLMs,Cosmos3-Nano,text-bfp8-packed,1,125,traced,580d273,4542,28.0,26.4,,68.2,2.45,31+1/32,not measured,2026-12-12
+exact-baseline,Other LLMs and VLMs,flung-8b,bfp4,1,125,eager,e436125,100,187.8,15.5,,57.3,0.35,block 128/128 pass,not measured,2026-12-12
+exact-baseline,Other LLMs and VLMs,flung-8b,bfp8,1,125,eager,9f98058,75,230.4,165.8,,61.5,0.34,block 128/128 pass,not measured,2026-12-12
+exact-baseline,Other LLMs and VLMs,GigaChat4-37B-A4B,bfp4-experts-gptq,1,125,"eager, --kernels",f46e7e1,102,5.7,,,,,30/32,not measured,2026-12-12
+exact-baseline,Other LLMs and VLMs,GLM-4.7-Flash,bfp4,1,125,"eager, --kernels",580d273,336,9.6,2.6,,39.0,4.19,31+1/32,trails (KL 0.093059 vs 0.075853),2026-12-12
+exact-baseline,Other LLMs and VLMs,gpt-oss-20b,bfp4,1,125,eager,9f98058,148,3.5,3.0,,46.4,12.73,30+2/32,KL 0.0636,2026-12-12
+exact-baseline,Other LLMs and VLMs,gpt-oss-20b,bfp8,1,125,eager,5a1b523,141,3.8,3.8,,42.7,11.09,31+1/32,KL 0.0488,2026-12-12
+exact-baseline,Other LLMs and VLMs,Hy-MT3-1.8B,bfp4,1,125,traced,f46e7e1,13572,75.6,69.6,,51.6,0.68,31+1/32,not measured,2026-12-12
+exact-baseline,Other LLMs and VLMs,Hy-MT3-1.8B,bfp8,1,125,traced,f46e7e1,13375,73.5,69.5,,50.9,0.68,32/32,not measured,2026-12-12
+exact-baseline,Other LLMs and VLMs,Hy-MT3-7B,bfp4,1,125,traced,f46e7e1,4650,34.7,32.5,,70.9,2.06,32/32,not measured,2026-12-12
+exact-baseline,Other LLMs and VLMs,Hy-MT3-7B,bfp8,1,125,traced,f46e7e1,4656,31.3,29.4,,68.9,2.23,30/32,not measured,2026-12-12
+exact-baseline,Other LLMs and VLMs,InternVL3.5-8B,text-bfp4-packed,1,125,traced,f46e7e1,4692,33.3,31.2,,63.8,1.92,31+1/32,not measured,2026-12-12
+exact-baseline,Other LLMs and VLMs,Nanbeige4.3-33B,bfp4,1,125,traced,5fd3503,672,10.1,9.7,,62.9,6.24,30+2/32,not measured,2026-12-12
+exact-baseline,Other LLMs and VLMs,phi-4,bfp4,1,125,traced,5fd3503,2609,21.6,19.9,,63.2,2.96,31+1/32,not measured,2026-12-12
+exact-baseline,Other LLMs and VLMs,Phi-4-mini-instruct,bfp4-packed,1,125,traced,5fd3503,8389,50.2,45.8,,59.6,1.20,31+1/32,not measured,2026-12-12
+exact-baseline,Other LLMs and VLMs,Phi-4-mini-reasoning,bfp4-packed,1,125,traced,5fd3503,8295,49.2,,,62.2,1.27,29+1/32,not measured,2026-12-12
+tp4ep4-experimental,Experimental 4-chip MoE (100B-320B),"Ling-3.2-air (100B+, 42L)",EP4 BFP4_R + BFP8 KDA/FlashMLA,4,125,"traced, TP4+EP4, FABRIC_1D_RING (experimental)",4774844,578.46,86.45,84.52,,189.6,2.19,"L41 PCC 0.990802; logits PCC 0.979565 (top-1 match, 5/5 overlap)",not measured (experimental),2026-12-13
+tp4ep4-experimental,Experimental 4-chip MoE (100B-320B),"Qwen3.8-Flash-Next (185B, 48L)",EP4 BFP4_R + INT4-b32 PLE + BFP8 GDN/Attn,4,125,"traced, TP4+EP4, FABRIC_1D_RING (experimental)",4774844,444.76,61.34,60.07,,196.4,3.20,"L47 PCC 0.999005; logits PCC 0.993489 (top-1 match, 5/5 exact)",not measured (experimental),2026-12-13
+tp4ep4-experimental,Experimental 4-chip MoE (100B-320B),"GLM-5.3-Flash (320B, 45L)",EP4 MCKP_2.60 + BFP8 KDA/FlashMLA,4,125,"traced, TP4+EP4, FABRIC_1D_RING (experimental)",4774844,220.23,27.18,26.64,,196.4,7.22,"L44 PCC 0.992492; logits PCC 0.994958 (top-1 match, 5/5 overlap)",not measured (experimental),2026-12-13

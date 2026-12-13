@@ -1,0 +1,29 @@
+category,hardware,target,model,precision,runtime,latency_ms,rtf,cer_pct,decode_tok_s,prefill_tok_s,rss_gb,peak_temp_c,date,conditions
+stt-offline,Qualcomm QCS6490 (Radxa Dragon Q6A),Hexagon HTP v68 NPU,Whisper-small,AI Hub w8a16,onnxruntime-qnn 2.6.0 (burst),584,0.34,12.6,,,0.36,63,2026-10-04,40 Korean utterances; decoder ~23 ms per token
+stt-offline,Qualcomm QCS6490 (Radxa Dragon Q6A),Hexagon HTP v68 NPU,Whisper-large-v3-turbo,AI Hub w8a16,onnxruntime-qnn 2.6.0 (burst),1546,0.90,3.1,,,0.84,63,2026-10-04,40 Korean utterances; dominated by fixed 30 s encoder window
+stt-offline,Qualcomm QCS6490 (Radxa Dragon Q6A),Hexagon HTP v68 NPU,Whisper-large-v3-turbo (encoder 30 s),AI Hub w8a16,onnxruntime-qnn 2.6.0 (burst),1341-1366,,,,,,,2026-10-07,Steady-state over 4 minutes alongside 8-core CPU load with fan
+stt-offline,Qualcomm QCS6490 (Radxa Dragon Q6A),Kryo CPU (4 big cores),SenseVoice-Small (2024-07-17),int8,sherpa-onnx 1.13.8,79,0.046,8.9,,,0.40,69,2026-10-04,40 Korean utterances; cores 4-7
+stt-offline,Qualcomm QCS6490 (Radxa Dragon Q6A),Kryo CPU (2 big cores),Moonshine-tiny-ko,quantized,sherpa-onnx 1.13.8,92,0.053,13.1,,,0.25,61,2026-10-04,40 Korean utterances
+stt-offline,Qualcomm QCS6490 (Radxa Dragon Q6A),Kryo CPU (4 big cores),Dolphin-base-CTC,int8,sherpa-onnx 1.13.8,64,0.037,18.3,,,0.24,76,2026-10-04,40 Korean utterances
+stt-offline,Qualcomm QCS6490 (Radxa Dragon Q6A),Kryo CPU (2 big cores),Zipformer-Korean-offline,int8,sherpa-onnx 1.13.8,72,0.042,30.7,,,0.22,66,2026-10-04,40 Korean utterances
+stt-offline,Qualcomm QCS6490 (Radxa Dragon Q6A),Kryo CPU (4 big cores),Qwen3-ASR-0.6B,int8,sherpa-onnx 1.13.8,996,0.58,5.1,,,1.60,83,2026-10-04,40 Korean utterances
+stt-offline,Qualcomm QCS6490 (Radxa Dragon Q6A),Kryo CPU (4 big cores),Qwen3-ASR-0.6B,GGUF Q4_K_M,llama.cpp llama-server,786,0.46,4.2,,,1.60,87,2026-10-04,40 Korean utterances; Q8_0 audio mmproj
+stt-offline,Qualcomm QCS6490 (Radxa Dragon Q6A),Kryo CPU (4 big cores),Qwen3-ASR-0.6B,GGUF Q8_0,llama.cpp llama-server,860,0.50,3.1,,,2.10,85,2026-10-04,40 Korean utterances; Q8_0 audio mmproj
+stt-offline,Qualcomm QCS6490 (Radxa Dragon Q6A),Kryo CPU (4 big cores),Whisper-base,GGUF q8_0,whisper.cpp,943,0.55,8.4,,,0.18,84,2026-10-04,40 Korean utterances
+stt-offline,Qualcomm QCS6490 (Radxa Dragon Q6A),Kryo CPU (4 big cores),Whisper-small,GGUF q8_0,whisper.cpp,3038,1.76,5.6,,,0.43,88,2026-10-04,40 Korean utterances
+stt-realtime,Qualcomm QCS6490 (Radxa Dragon Q6A),Kryo CPU (4 big cores),SenseVoice-Small,int8,sherpa-onnx 1.13.8,274,,7.0,,,,,2026-10-04,"Speaking pace, end of speech to final text incl. ~275 ms VAD wait; p95 379 ms"
+stt-realtime,Qualcomm QCS6490 (Radxa Dragon Q6A),Kryo CPU (2 little cores),SenseVoice-Small,int8,sherpa-onnx 1.13.8,641,,7.0,,,,,2026-10-04,Speaking pace; p95 890 ms
+stt-realtime,Qualcomm QCS6490 (Radxa Dragon Q6A),Kryo CPU (4 big cores),Qwen3-ASR-0.6B,GGUF Q4_K_M,llama.cpp llama-server,978,,3.3,,,,,2026-10-04,Speaking pace; p95 1464 ms
+stt-realtime,Qualcomm QCS6490 (Radxa Dragon Q6A),Kryo CPU (4 big cores),SenseVoice + Qwen3-ASR refine,int8 + Q4_K_M,sherpa-onnx + llama-server,286,,3.1,,,,,2026-10-04,"Fast draft 286 ms (CER 7.0%), refined 1153 ms (p95 1684 ms, CER 3.1%)"
+tts,Qualcomm QCS6490 (Radxa Dragon Q6A),Kryo CPU (4 big cores),Piper KSS (ko_KR-kss-medium),fp32,onnxruntime / piper-tts,274,0.082,13-15,,,,,2026-10-04,First sentence 274 ms; short command 86 ms; 1.0 s for 12.4 s paragraph
+tts,Qualcomm QCS6490 (Radxa Dragon Q6A),Kryo CPU (4 big cores),Supertonic 3,int8,sherpa-onnx,1400,0.42,4.5-8.6,,,,91-97,2026-10-04,First sentence 1.4 s; short command 705 ms; 4.5 s for 13.3 s paragraph
+tts,Qualcomm QCS6490 (Radxa Dragon Q6A),Kryo CPU (4 big cores),Supertonic 3,fp32,onnxruntime (official),1400,0.41,5.5-7.2,,,,91-97,2026-10-04,First sentence 1.4 s; short command 661 ms; 4.6 s for 13.3 s paragraph
+llm,Qualcomm QCS6490 (Radxa Dragon Q6A),Kryo CPU (3 big cores),Qwen3.5-0.8B,GGUF Q4_0,llama.cpp b9acf13,270,,,18.9,124-154,,,2026-10-08,4 threads: 18.7; first spoken chunk 0.82 s
+llm,Qualcomm QCS6490 (Radxa Dragon Q6A),Kryo CPU (3 big cores),Qwen3.5-2B,GGUF Q4_0,llama.cpp b9acf13,500,,,8.8,61-78,,,2026-10-08,4 threads: 9.0; first spoken chunk 1.59 s
+llm,Qualcomm QCS6490 (Radxa Dragon Q6A),Kryo CPU (3 big cores),Qwen3-1.7B,GGUF Q4_0,llama.cpp b9acf13,440,,,9.0,,,,2026-10-08,Requantized from Q8_0; first spoken chunk 1.47 s
+llm,Qualcomm QCS6490 (Radxa Dragon Q6A),Kryo CPU (3 big cores),Qwen3-1.7B,GGUF Q8_0,llama.cpp b9acf13,550,,,5.0,,,,2026-10-08,First spoken chunk 2.64 s
+pi5-comparison,"Raspberry Pi 5 (Cortex-A76 x4, 2.8 GHz)",Cortex-A76 CPU (4 threads),SenseVoice-Small,int8,sherpa-onnx,119,0.069,,,,,,2026-10-04,Same 40 Korean utterances as QCS6490
+pi5-comparison,"Raspberry Pi 5 (Cortex-A76 x4, 2.8 GHz)",Cortex-A76 CPU (4 threads),Whisper-base,GGUF q8_0,whisper.cpp,,0.88,,,,,,2026-10-04,Same 40 Korean utterances as QCS6490
+pi5-comparison,"Raspberry Pi 5 (Cortex-A76 x4, 2.8 GHz)",Cortex-A76 CPU (2 threads),Qwen3-ASR-0.6B,int8,sherpa-onnx,,1.00,,,,,,2026-10-04,Same 40 Korean utterances as QCS6490 (Q6A 2 threads: 0.68)
+pi5-comparison,"Raspberry Pi 5 (Cortex-A76 x4, 2.8 GHz)",Cortex-A76 CPU (best),Piper KSS (ko_KR-kss-medium),fp32,onnxruntime / piper-tts,,0.159,,,,,,2026-10-04,Same Korean paragraph as QCS6490
+pi5-comparison,"Raspberry Pi 5 (Cortex-A76 x4, 2.8 GHz)",Cortex-A76 CPU (best),Supertonic 3,int8,sherpa-onnx,,0.61,,,,,,2026-10-04,Same Korean paragraph as QCS6490
