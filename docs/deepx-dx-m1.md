@@ -37,5 +37,6 @@ Data: [deepx-dx-m1.csv](../data/deepx-dx-m1.csv).
 ## Artifacts
 
 - Compiler & C++ runner: [XylolabsInc/dxm1-openpilot](https://github.com/XylolabsInc/dxm1-openpilot) (`8bf2e848`)
+- DXNN v9 runtime and Thunderbolt driver patch in [dxm1-open-runtime](https://github.com/XylolabsInc/dxm1-open-runtime)
 - Pre-compiled `.dxnn` weights: [Xylolabs/openpilot-v0.11.2-DX-M1](https://huggingface.co/Xylolabs/openpilot-v0.11.2-DX-M1) (`55f1a14d`)
 - Collection: [DEEPX DX-M1](https://huggingface.co/collections/Xylolabs/deepx-dx-m1-6b1e5fb272765c22db796cf5)

@@ -60,6 +60,6 @@ Closed-loop MuJoCo 3.3.1 EGL simulation using TT-NN `bfloat4_b` / `bfloat8_b` we
 
 - Methodology, power scopes, glossary, hardware specs: [docs/methodology.md](docs/methodology.md)
 - Tenstorrent stack: [tensix-runner](https://github.com/XylolabsInc/tensix-runner), [tensix-kernels](https://github.com/XylolabsInc/tensix-kernels), [tensix-bfp-gptq](https://github.com/XylolabsInc/tensix-bfp-gptq), [oTensix](https://github.com/XylolabsInc/oTensix)
-- DEEPX DX-M1 openpilot: [dxm1-openpilot](https://github.com/XylolabsInc/dxm1-openpilot), [openpilot-v0.11.2-DX-M1](https://huggingface.co/Xylolabs/openpilot-v0.11.2-DX-M1), [DEEPX DX-M1 collection](https://huggingface.co/collections/Xylolabs/deepx-dx-m1-6b1e5fb272765c22db796cf5)
+- DEEPX DX-M1 openpilot: [dxm1-openpilot](https://github.com/XylolabsInc/dxm1-openpilot), [openpilot-v0.11.2-DX-M1](https://huggingface.co/Xylolabs/openpilot-v0.11.2-DX-M1), [dxm1-open-runtime](https://github.com/XylolabsInc/dxm1-open-runtime), [DEEPX DX-M1 collection](https://huggingface.co/collections/Xylolabs/deepx-dx-m1-6b1e5fb272765c22db796cf5)
 - Models: [huggingface.co/Xylolabs](https://huggingface.co/Xylolabs)
 - License: MIT ([LICENSE](LICENSE))
