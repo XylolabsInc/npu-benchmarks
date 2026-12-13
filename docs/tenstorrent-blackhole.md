@@ -1,6 +1,6 @@
-# Tenstorrent Blackhole (TT-QuietBox 2)
+# Tenstorrent Blackhole
 
-Measured on a Tenstorrent TT-QuietBox 2 equipped with four Blackhole p300c chips across two dual-chip boards (32 GB GDDR6 per chip, 128 GB total, 11 x 10 Tensix core grid per chip) on Ubuntu 24.04.5 LTS with TT-NN 0.83.0, TT-KMD 2.12.0, and firmware 19.15.0.
+Measured on a Tenstorrent system with four Blackhole p300c chips across two dual-chip boards (32 GB GDDR6 per chip, 128 GB total, 11 x 10 Tensix core grid per chip) on Ubuntu 24.04.5 LTS with TT-NN 0.83.0, TT-KMD 2.12.0, and firmware 19.15.0.
 All LLM rows use batch size 1 and plain autoregressive decode with multi-token prediction off (except `flung-8b`, a block-diffusion decoder flagged in its table). Fast-mode runs (`TENSIX_DECODE_PROGRAM=fast`) are excluded.
 
 Machine-readable data: [tenstorrent-blackhole-llm.csv](../data/tenstorrent-blackhole-llm.csv) and [tenstorrent-blackhole-tasks.csv](../data/tenstorrent-blackhole-tasks.csv).
@@ -207,7 +207,7 @@ Single Blackhole p300c chip on AirPassengers (months 1 to 120 predicting months 
 
 ## Concurrent multi-chip isolation check
 
-Single-chip `Qwen3-4B` (`bfp4-mlp`) measured isolated versus running concurrently with three active neighbor chips on the same TT-QuietBox 2 chassis (2026-12-12). Throughput shifted by +0.20% (`pp512`) and +1.02% (`tg128`) while chip decode power rose by +2.15% to +4.69%.
+Single-chip `Qwen3-4B` (`bfp4-mlp`) measured isolated versus running concurrently with three active neighbor chips on the same chassis (2026-12-12). Throughput shifted by +0.20% (`pp512`) and +1.02% (`tg128`) while chip decode power rose by +2.15% to +4.69%.
 
 | Case | Active neighbors | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Chip power (W) | Chip energy (J/token) | Greedy-32 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |

@@ -1,56 +1,56 @@
 model,platform,accelerator,engine,precision,runtime,test_coord,prefill_tok_s,decode_tok_s,power_run_tg_tok_s,power_w,energy_j_per_tok,power_scope,date
-FLUNG-8B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp8,"tensix-runner (9f98058, eager)",pp512 / tg128 d0 (block-diffusion),75,230.4,187.31,61.5,0.34,chip_vcore_hwmon_4hz,2026-12-12
-Gemma-4-12B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (f46e7e1, traced)",pp512 / tg128 d0,2675,18.5,18.62,61.3,3.29,chip_vcore_hwmon_4hz,2026-12-12
-Gemma-4-26B-A4B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (f46e7e1, eager, --kernels)",pp512 / tg128 d0,1719,19.0,12.53,45.6,3.65,chip_vcore_hwmon_4hz,2026-12-12
-Gemma-4-31B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, traced)",pp512 / tg128 d0,1079,9.8,9.77,71.7,7.34,chip_vcore_hwmon_4hz,2026-12-11
-Gemma-4-31B,Tenstorrent QuietBox 2,Blackhole p300c (2 chips TP2),NPU,bfp8,"tensix-runner (5fd3503, traced)",pp512 / tg128 d0,1232,12.2,12.13,128.7,10.61,chip_vcore_hwmon_4hz,2026-12-12
-Gemma-4-E2B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (e436125, traced)",pp512 / tg128 d0,7856,41.2,42.45,46.6,1.10,chip_vcore_hwmon_4hz,2026-12-12
-Granite-4.2-30B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (9f98058, traced)",pp512 / tg128 d0,1338,10.2,10.17,65.2,6.41,chip_vcore_hwmon_4hz,2026-12-12
-Granite-4.2-8B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (f46e7e1, traced)",pp512 / tg128 d0,4176,31.8,30.27,67.1,2.22,chip_vcore_hwmon_4hz,2026-12-12
-Llama-3.1-8B-Instruct,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, traced)",pp512 / tg128 d0,4710,33.7,33.30,70.1,2.11,chip_vcore_hwmon_4hz,2026-12-11
-Llama-3.2-3B-Instruct,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (f46e7e1, traced)",pp512 / tg128 d0,9617,59.5,58.65,56.0,0.95,chip_vcore_hwmon_4hz,2026-12-12
-Ministral-3-14B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,text-bfp4,"tensix-runner (5fd3503, traced)",pp512 / tg128 d0,3112,23.5,23.38,70.5,3.01,chip_vcore_hwmon_4hz,2026-12-12
-Mistral-7B-Instruct-v0.3,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (580d273, traced)",pp512 / tg128 d0,4819,35.1,34.72,64.3,1.85,chip_vcore_hwmon_4hz,2026-12-12
-Nanbeige4.3-33B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (5fd3503, traced)",pp512 / tg128 d0,672,10.1,10.08,62.9,6.24,chip_vcore_hwmon_4hz,2026-12-12
-Ornith-1.5-35B-A3B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,text-bfp4,"tensix-runner (70287df, eager, --kernels)",pp512 / tg128 d0,1519,13.3,10.22,37.0,3.70,chip_vcore_hwmon_4hz,2026-12-12
-Phi-4,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (5fd3503, traced)",pp512 / tg128 d0,2609,21.6,21.33,63.2,2.96,chip_vcore_hwmon_4hz,2026-12-12
-Phi-4-mini-instruct,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (5fd3503, traced)",pp512 / tg128 d0,8389,50.2,49.59,59.6,1.20,chip_vcore_hwmon_4hz,2026-12-12
-Qwen3-14B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, traced)",pp512 / tg128 d0,2835,19.5,19.18,54.2,2.83,chip_vcore_hwmon_4hz,2026-12-12
-Qwen3-32B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, traced)",pp512 / tg128 d0,1219,9.2,9.12,55.2,6.05,chip_vcore_hwmon_4hz,2026-12-12
-Qwen3-4B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4-mlp-packed,"tensix-runner (f46e7e1, traced)",pp512 / tg128 d0,7197,44.9,43.72,64.3,1.47,chip_vcore_hwmon_4hz,2026-12-12
-Qwen3-8B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (580d273, traced)",pp512 / tg128 d0,4727,30.9,30.30,59.5,1.96,chip_vcore_hwmon_4hz,2026-12-12
-Qwen3.5-0.8B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, eager)",pp512 / tg128 d0,10822,46.0,46.77,39.5,0.84,chip_vcore_hwmon_4hz,2026-12-12
-Qwen3.5-27B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, eager)",pp512 / tg128 d0,1168,9.4,9.37,61.7,6.59,chip_vcore_hwmon_4hz,2026-12-12
-Qwen3.5-2B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, eager)",pp512 / tg128 d0,8628,41.3,42.81,45.0,1.05,chip_vcore_hwmon_4hz,2026-12-12
-Qwen3.5-4B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp8,"tensix-runner (70287df, eager)",pp512 / tg128 d0,4393,30.6,29.80,51.6,1.74,chip_vcore_hwmon_4hz,2026-12-12
-Qwen3.5-9B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, eager)",pp512 / tg128 d0,3291,24.8,23.83,55.7,2.34,chip_vcore_hwmon_4hz,2026-12-12
-Qwen3.6-35B-A3B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, eager, --kernels)",pp512 / tg128 d0,1534,12.3,16.03,38.0,2.37,chip_vcore_hwmon_4hz,2026-12-12
-Qwen3.8-27B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (580d273, eager)",pp512 / tg128 d0,1174,9.7,9.71,61.8,6.36,chip_vcore_hwmon_4hz,2026-12-12
-Qwen3.8-27B,Tenstorrent QuietBox 2,Blackhole p300c (2 chips TP2),NPU,bfp8-packed,"tensix-runner (580d273, eager)",pp512 / tg128 d0,1304,9.8,9.79,109.5,11.19,chip_vcore_hwmon_4hz,2026-12-12
-Qwen4-35B-A3B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (f46e7e1, eager, --kernels)",pp512 / tg128 d0,1074,7.6,6.49,35.1,5.46,chip_vcore_hwmon_4hz,2026-12-12
-gpt-oss-20b,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp8,"tensix-runner (5a1b523, eager)",pp512 / tg128 d0,141,3.8,3.89,42.7,11.09,chip_vcore_hwmon_4hz,2026-12-12
-Gemma-4-12B,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,2301.3,33.44,33.98,63.38,1.865,chip_vcore_hwmon_4hz,2026-12-13
-Gemma-4-26B-A4B,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-mlp-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,2274.5,51.85,53.24,48.00,0.902,chip_vcore_hwmon_4hz,2026-12-13
-Gemma-4-31B,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,882.7,14.26,14.55,75.64,5.199,chip_vcore_hwmon_4hz,2026-12-13
-Gemma-4-E2B,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,3679.8,80.28,81.65,46.33,0.567,chip_vcore_hwmon_4hz,2026-12-13
-Gemma-4-E4B,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,2891.5,52.87,53.04,56.39,1.071,chip_vcore_hwmon_4hz,2026-12-13
-Llama-3.1-8B-Instruct,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,1545.5,56.96,58.02,74.22,1.279,chip_vcore_hwmon_4hz,2026-12-13
-Phi-4,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,2503.1,30.55,31.27,67.40,2.155,chip_vcore_hwmon_4hz,2026-12-13
-Qwen3.5-9B,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,,37.48,37.66,62.01,1.646,chip_vcore_hwmon_4hz,2026-12-13
-Qwen4-35B-A3B,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,1087.3,57.40,58.41,55.51,0.966,chip_vcore_hwmon_4hz,2026-12-13
-Sico-GUI-9B,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4_obs_v2,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,2403.5,51.79,51.98,68.24,1.313,chip_vcore_hwmon_4hz,2026-12-13
-gpt-oss-20b,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,683.6,65.89,67.81,48.00,0.708,chip_vcore_hwmon_4hz,2026-12-13
-Gemma-4-31B,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,1517.89,35.65,35.37,247.98,7.010,chip_vcore_hwmon_4hz,2026-12-13
-Llama-3.1-8B-Instruct,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp8-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,7014.75,105.97,104.39,224.14,2.147,chip_vcore_hwmon_4hz,2026-12-13
-Mistral-7B-Instruct-v0.3,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,8029.99,124.11,126.84,207.96,1.640,chip_vcore_hwmon_4hz,2026-12-13
-Phi-4,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,4381.77,65.25,64.36,234.22,3.639,chip_vcore_hwmon_4hz,2026-12-13
-Qwen3-14B,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,4923.47,74.51,63.82,212.56,3.331,chip_vcore_hwmon_4hz,2026-12-13
-Qwen3-32B,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,2462.22,45.27,45.30,244.72,5.402,chip_vcore_hwmon_4hz,2026-12-13
-Qwen3-8B,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,7859.32,86.46,98.67,207.81,2.106,chip_vcore_hwmon_4hz,2026-12-13
-Qwen3.5-9B,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,5667.33,124.11,118.53,202.27,1.707,chip_vcore_hwmon_4hz,2026-12-13
-Qwen3.8-27B,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,2231.02,51.56,48.45,231.62,4.781,chip_vcore_hwmon_4hz,2026-12-13
-gpt-oss-20b,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp8-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,1114.24,173.04,165.16,195.71,1.185,chip_vcore_hwmon_4hz,2026-12-13
-gpt-oss-20b,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,670.45,171.65,176.43,187.89,1.065,chip_vcore_hwmon_4hz,2026-12-13
+FLUNG-8B,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,bfp8,"tensix-runner (9f98058, eager)",pp512 / tg128 d0 (block-diffusion),75,230.4,187.31,61.5,0.34,chip_vcore_hwmon_4hz,2026-12-12
+Gemma-4-12B,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (f46e7e1, traced)",pp512 / tg128 d0,2675,18.5,18.62,61.3,3.29,chip_vcore_hwmon_4hz,2026-12-12
+Gemma-4-26B-A4B,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (f46e7e1, eager, --kernels)",pp512 / tg128 d0,1719,19.0,12.53,45.6,3.65,chip_vcore_hwmon_4hz,2026-12-12
+Gemma-4-31B,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, traced)",pp512 / tg128 d0,1079,9.8,9.77,71.7,7.34,chip_vcore_hwmon_4hz,2026-12-11
+Gemma-4-31B,Tenstorrent Blackhole,Blackhole p300c (2 chips TP2),NPU,bfp8,"tensix-runner (5fd3503, traced)",pp512 / tg128 d0,1232,12.2,12.13,128.7,10.61,chip_vcore_hwmon_4hz,2026-12-12
+Gemma-4-E2B,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (e436125, traced)",pp512 / tg128 d0,7856,41.2,42.45,46.6,1.10,chip_vcore_hwmon_4hz,2026-12-12
+Granite-4.2-30B,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (9f98058, traced)",pp512 / tg128 d0,1338,10.2,10.17,65.2,6.41,chip_vcore_hwmon_4hz,2026-12-12
+Granite-4.2-8B,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (f46e7e1, traced)",pp512 / tg128 d0,4176,31.8,30.27,67.1,2.22,chip_vcore_hwmon_4hz,2026-12-12
+Llama-3.1-8B-Instruct,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, traced)",pp512 / tg128 d0,4710,33.7,33.30,70.1,2.11,chip_vcore_hwmon_4hz,2026-12-11
+Llama-3.2-3B-Instruct,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (f46e7e1, traced)",pp512 / tg128 d0,9617,59.5,58.65,56.0,0.95,chip_vcore_hwmon_4hz,2026-12-12
+Ministral-3-14B,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,text-bfp4,"tensix-runner (5fd3503, traced)",pp512 / tg128 d0,3112,23.5,23.38,70.5,3.01,chip_vcore_hwmon_4hz,2026-12-12
+Mistral-7B-Instruct-v0.3,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (580d273, traced)",pp512 / tg128 d0,4819,35.1,34.72,64.3,1.85,chip_vcore_hwmon_4hz,2026-12-12
+Nanbeige4.3-33B,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (5fd3503, traced)",pp512 / tg128 d0,672,10.1,10.08,62.9,6.24,chip_vcore_hwmon_4hz,2026-12-12
+Ornith-1.5-35B-A3B,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,text-bfp4,"tensix-runner (70287df, eager, --kernels)",pp512 / tg128 d0,1519,13.3,10.22,37.0,3.70,chip_vcore_hwmon_4hz,2026-12-12
+Phi-4,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (5fd3503, traced)",pp512 / tg128 d0,2609,21.6,21.33,63.2,2.96,chip_vcore_hwmon_4hz,2026-12-12
+Phi-4-mini-instruct,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (5fd3503, traced)",pp512 / tg128 d0,8389,50.2,49.59,59.6,1.20,chip_vcore_hwmon_4hz,2026-12-12
+Qwen3-14B,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, traced)",pp512 / tg128 d0,2835,19.5,19.18,54.2,2.83,chip_vcore_hwmon_4hz,2026-12-12
+Qwen3-32B,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, traced)",pp512 / tg128 d0,1219,9.2,9.12,55.2,6.05,chip_vcore_hwmon_4hz,2026-12-12
+Qwen3-4B,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,bfp4-mlp-packed,"tensix-runner (f46e7e1, traced)",pp512 / tg128 d0,7197,44.9,43.72,64.3,1.47,chip_vcore_hwmon_4hz,2026-12-12
+Qwen3-8B,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (580d273, traced)",pp512 / tg128 d0,4727,30.9,30.30,59.5,1.96,chip_vcore_hwmon_4hz,2026-12-12
+Qwen3.5-0.8B,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, eager)",pp512 / tg128 d0,10822,46.0,46.77,39.5,0.84,chip_vcore_hwmon_4hz,2026-12-12
+Qwen3.5-27B,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, eager)",pp512 / tg128 d0,1168,9.4,9.37,61.7,6.59,chip_vcore_hwmon_4hz,2026-12-12
+Qwen3.5-2B,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, eager)",pp512 / tg128 d0,8628,41.3,42.81,45.0,1.05,chip_vcore_hwmon_4hz,2026-12-12
+Qwen3.5-4B,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,bfp8,"tensix-runner (70287df, eager)",pp512 / tg128 d0,4393,30.6,29.80,51.6,1.74,chip_vcore_hwmon_4hz,2026-12-12
+Qwen3.5-9B,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, eager)",pp512 / tg128 d0,3291,24.8,23.83,55.7,2.34,chip_vcore_hwmon_4hz,2026-12-12
+Qwen3.6-35B-A3B,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, eager, --kernels)",pp512 / tg128 d0,1534,12.3,16.03,38.0,2.37,chip_vcore_hwmon_4hz,2026-12-12
+Qwen3.8-27B,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (580d273, eager)",pp512 / tg128 d0,1174,9.7,9.71,61.8,6.36,chip_vcore_hwmon_4hz,2026-12-12
+Qwen3.8-27B,Tenstorrent Blackhole,Blackhole p300c (2 chips TP2),NPU,bfp8-packed,"tensix-runner (580d273, eager)",pp512 / tg128 d0,1304,9.8,9.79,109.5,11.19,chip_vcore_hwmon_4hz,2026-12-12
+Qwen4-35B-A3B,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (f46e7e1, eager, --kernels)",pp512 / tg128 d0,1074,7.6,6.49,35.1,5.46,chip_vcore_hwmon_4hz,2026-12-12
+gpt-oss-20b,Tenstorrent Blackhole,Blackhole p300c (1 chip),NPU,bfp8,"tensix-runner (5a1b523, eager)",pp512 / tg128 d0,141,3.8,3.89,42.7,11.09,chip_vcore_hwmon_4hz,2026-12-12
+Gemma-4-12B,Tenstorrent Blackhole,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,2301.3,33.44,33.98,63.38,1.865,chip_vcore_hwmon_4hz,2026-12-13
+Gemma-4-26B-A4B,Tenstorrent Blackhole,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-mlp-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,2274.5,51.85,53.24,48.00,0.902,chip_vcore_hwmon_4hz,2026-12-13
+Gemma-4-31B,Tenstorrent Blackhole,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,882.7,14.26,14.55,75.64,5.199,chip_vcore_hwmon_4hz,2026-12-13
+Gemma-4-E2B,Tenstorrent Blackhole,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,3679.8,80.28,81.65,46.33,0.567,chip_vcore_hwmon_4hz,2026-12-13
+Gemma-4-E4B,Tenstorrent Blackhole,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,2891.5,52.87,53.04,56.39,1.071,chip_vcore_hwmon_4hz,2026-12-13
+Llama-3.1-8B-Instruct,Tenstorrent Blackhole,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,1545.5,56.96,58.02,74.22,1.279,chip_vcore_hwmon_4hz,2026-12-13
+Phi-4,Tenstorrent Blackhole,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,2503.1,30.55,31.27,67.40,2.155,chip_vcore_hwmon_4hz,2026-12-13
+Qwen3.5-9B,Tenstorrent Blackhole,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,,37.48,37.66,62.01,1.646,chip_vcore_hwmon_4hz,2026-12-13
+Qwen4-35B-A3B,Tenstorrent Blackhole,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,1087.3,57.40,58.41,55.51,0.966,chip_vcore_hwmon_4hz,2026-12-13
+Sico-GUI-9B,Tenstorrent Blackhole,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4_obs_v2,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,2403.5,51.79,51.98,68.24,1.313,chip_vcore_hwmon_4hz,2026-12-13
+gpt-oss-20b,Tenstorrent Blackhole,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,683.6,65.89,67.81,48.00,0.708,chip_vcore_hwmon_4hz,2026-12-13
+Gemma-4-31B,Tenstorrent Blackhole,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,1517.89,35.65,35.37,247.98,7.010,chip_vcore_hwmon_4hz,2026-12-13
+Llama-3.1-8B-Instruct,Tenstorrent Blackhole,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp8-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,7014.75,105.97,104.39,224.14,2.147,chip_vcore_hwmon_4hz,2026-12-13
+Mistral-7B-Instruct-v0.3,Tenstorrent Blackhole,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,8029.99,124.11,126.84,207.96,1.640,chip_vcore_hwmon_4hz,2026-12-13
+Phi-4,Tenstorrent Blackhole,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,4381.77,65.25,64.36,234.22,3.639,chip_vcore_hwmon_4hz,2026-12-13
+Qwen3-14B,Tenstorrent Blackhole,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,4923.47,74.51,63.82,212.56,3.331,chip_vcore_hwmon_4hz,2026-12-13
+Qwen3-32B,Tenstorrent Blackhole,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,2462.22,45.27,45.30,244.72,5.402,chip_vcore_hwmon_4hz,2026-12-13
+Qwen3-8B,Tenstorrent Blackhole,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,7859.32,86.46,98.67,207.81,2.106,chip_vcore_hwmon_4hz,2026-12-13
+Qwen3.5-9B,Tenstorrent Blackhole,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,5667.33,124.11,118.53,202.27,1.707,chip_vcore_hwmon_4hz,2026-12-13
+Qwen3.8-27B,Tenstorrent Blackhole,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,2231.02,51.56,48.45,231.62,4.781,chip_vcore_hwmon_4hz,2026-12-13
+gpt-oss-20b,Tenstorrent Blackhole,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp8-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,1114.24,173.04,165.16,195.71,1.185,chip_vcore_hwmon_4hz,2026-12-13
+gpt-oss-20b,Tenstorrent Blackhole,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,670.45,171.65,176.43,187.89,1.065,chip_vcore_hwmon_4hz,2026-12-13
 Gemma-4-12B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,,156.80,156.80,462.8,2.9517,gpu_board_nvml_10hz,2026-11-20
 Gemma-4-26B-A4B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,9723.88,242.02,242.02,324.8,1.3420,gpu_board_nvml_10hz,2026-11-19
 Gemma-4-31B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,,80.53,80.53,557.6,6.9248,gpu_board_nvml_10hz,2026-11-20

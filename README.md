@@ -16,8 +16,8 @@ On-device AI benchmarks collected by Xylolabs on Tenstorrent Blackhole, DEEPX DX
 
 | Platform | Accelerator | Dataset | Docs | Data |
 | --- | --- | --- | --- | --- |
-| Tenstorrent TT-QuietBox 2 | 4 x Blackhole p300c (128 GB GDDR6) | 152 LLM/VLM rows (14 TP4, 21 1c `--kernels`, 114 1c/2c, 3 MoE) + 41 task rows | [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md) | [llm.csv](data/tenstorrent-blackhole-llm.csv), [tasks.csv](data/tenstorrent-blackhole-tasks.csv) |
-| DEEPX DX-M1 | M.2 2280 NPU (25 TOPS INT8, 3.92 GiB LPDDR5) | 6 rows (`openpilot v0.11.2`, 100% NPU / 0 CPU) | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [deepx-dx-m1.csv](data/deepx-dx-m1.csv) |
+| Tenstorrent Blackhole | 4 x Blackhole p300c (128 GB GDDR6) | 152 LLM/VLM rows (14 TP4, 21 1c `--kernels`, 114 1c/2c, 3 MoE) + 41 task rows | [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md) | [llm.csv](data/tenstorrent-blackhole-llm.csv), [tasks.csv](data/tenstorrent-blackhole-tasks.csv) |
+| DEEPX DX-M1 | M.2 2280 NPU (25 TOPS INT8, 3.92 GiB LPDDR5) | 16 rows covering 12 openpilot codenames | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [deepx-dx-m1.csv](data/deepx-dx-m1.csv) |
 | Qualcomm QCS6490 (Dragon Q6A) | Hexagon HTP v68 NPU + Kryo CPU | 32 rows (custom NPU towers, ASR, TTS, LLM, Pi 5) | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490.csv](data/qualcomm-qcs6490.csv) |
 | Cross-hardware baselines | NVIDIA H200, GB10, Apple Silicon, Arc B390, Snapdragon, Pi 5 | 169 LLM rows + speech tables | [cross-hardware.md](docs/cross-hardware.md) | [cross-hardware-llm.csv](data/cross-hardware-llm.csv) |
 
@@ -39,12 +39,21 @@ Physical hardware results (batch 1, MTP off). Blackhole chip power (`hwmon`) and
 | Blackhole p300c (1c `--kernels`) | Nemotron-3-Nano-30B-A3B | `bfp4` | 125 | tg128 d0 (tok/s) | 76.46 | 49.9 W (0.669 J/token) | tg512 (76.29) | 2026-12-13 |
 | Blackhole p300c (1c `--kernels`) | Whisper-large-v3-turbo | `bfp4-packed` | 125 | ASR RTF (2-window) | 0.0200 | 41.7 W | warm traced | 2026-12-13 |
 | Blackhole p300c (1c `--kernels`) | Qwen3-TTS-12Hz-0.6B-CustomVoice | `bfp4` | 125 | Warm TTS RTF | 0.312 | 47.2 W | warm traced | 2026-12-13 |
-| DEEPX DX-M1 (PCIe Gen3 x4) | openpilot v0.11.2 `driving_supercombo` | INT8 (`dx-com` 2.5.1, 100% NPU) | - | Single / 3-core async (FPS) | 85.46 / 240.61 | 6.993 ms NPU (cos 0.99711, 50 C) | - | 2026-12-13 |
-| DEEPX DX-M1 (PCIe Gen3 x4) | openpilot v0.11.2 `dmonitoring_model` | INT8 (`dx-com` 2.5.1, 100% NPU) | - | Single / 3-core async (FPS) | 83.17 / 134.05 | 1.312 ms NPU (cos 0.99142, 50 C) | - | 2026-12-13 |
+| DEEPX DX-M1 (PCIe Gen3 x4) | openpilot Springbock | INT8 (IQR-300, 100% NPU) | - | Single / 3-core async (FPS) | 77.01 / 240.51 | 6.990 ms NPU (cos 0.997109) | - | 2026-12-13 |
+| DEEPX DX-M1 (PCIe Gen3 x4) | openpilot Super Leicht 2 | INT8 (EMA-300, 100% NPU) | - | Single / 3-core async (FPS) | 76.76 / 130.20 | 1.314 ms NPU (cos 0.991424) | - | 2026-12-13 |
 | Qualcomm QCS6490 (HTP v68) | Kanana-2-o-1.3b Audio Tower | Custom QNN `W8A16` | - | Audio RTF (5.12 s) | 0.0124 | 63.6 ms (cos 0.9899 vs FP32) | - | 2026-12-13 |
 | Qualcomm QCS6490 (HTP v68) | Kanana-2-o-1.3b Vision Tower | Custom QNN `W8A16` | - | Latency (ms, 384x384) | 797.7 | cos 0.9881 vs FP32 | - | 2026-12-13 |
 | Qualcomm QCS6490 (Kryo 4 big) | SenseVoice-Small | INT8 (`sherpa-onnx`) | - | ASR RTF (Korean) | 0.046 | 69 C (CER 8.9%, 79 ms) | - | 2026-10-04 |
 | Qualcomm QCS6490 (Kryo 4 big) | Kanana-2-o-1.3b | GGUF `Q4_K_M` (`b13171`) | - | tg32 d0 (tok/s) | 19.71 | pp128 at 86.38 | - | 2026-12-13 |
+
+## openpilot on DEEPX DX-M1
+
+| Task | Model Codename |
+|---|---|
+| Driving | Springbock, Crumbly Cheddar, Smoked Cheddar, Fairy Tale, Light-speed 2, Flip Flop, MD v3, Mountain Dew, Cinque v3 |
+| Driver monitoring | Super Leicht 2, Super Leicht, Le Mans GT3 |
+
+[DX-M1 measurements](docs/deepx-dx-m1.md) include latency, throughput, memory and held-out Kia EV6 accuracy for each distinct binary.
 
 ## Quantization-grid simulation (MuJoCo EGL)
 
@@ -60,6 +69,6 @@ Closed-loop MuJoCo 3.3.1 EGL simulation using TT-NN `bfloat4_b` / `bfloat8_b` we
 
 - Methodology, power scopes, glossary, hardware specs: [docs/methodology.md](docs/methodology.md)
 - Tenstorrent stack: [tensix-runner](https://github.com/XylolabsInc/tensix-runner), [tensix-kernels](https://github.com/XylolabsInc/tensix-kernels), [tensix-bfp-gptq](https://github.com/XylolabsInc/tensix-bfp-gptq), [oTensix](https://github.com/XylolabsInc/oTensix)
-- DEEPX DX-M1 openpilot: [dxm1-openpilot](https://github.com/XylolabsInc/dxm1-openpilot), [openpilot-v0.11.2-DX-M1](https://huggingface.co/Xylolabs/openpilot-v0.11.2-DX-M1), [dxm1-open-runtime](https://github.com/XylolabsInc/dxm1-open-runtime), [DEEPX DX-M1 collection](https://huggingface.co/collections/Xylolabs/deepx-dx-m1-6b1e5fb272765c22db796cf5)
+- DEEPX DX-M1 openpilot: [dxm1-openpilot](https://github.com/XylolabsInc/dxm1-openpilot), [openpilot-DX-M1](https://huggingface.co/Xylolabs/openpilot-DX-M1), [dxm1-open-runtime](https://github.com/XylolabsInc/dxm1-open-runtime), [DEEPX DX-M1 collection](https://huggingface.co/collections/Xylolabs/deepx-dx-m1-6b1e5fb272765c22db796cf5)
 - Models: [huggingface.co/Xylolabs](https://huggingface.co/Xylolabs)
 - License: MIT ([LICENSE](LICENSE))

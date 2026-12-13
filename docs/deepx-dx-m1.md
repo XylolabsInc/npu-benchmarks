@@ -1,42 +1,46 @@
 # DEEPX DX-M1
 
-x86-64 Linux host with PCIe Gen3 x4 DEEPX DX-M1 M.2 2280 (25 TOPS INT8, 3 cores at 1,000 MHz, 3.92 GiB LPDDR5), DX-RT `v3.5.0`, firmware `v2.7.6`, driver `v2.7.0`, `dx-com` `2.5.1` (`opt_level=1`), 2026-12-13.
-Reproduced across two DX-M1 cards (primary card: 100 single / 200 async / 10 warmup; board power not measured; precompiled third-party SDK binaries excluded).
+The DEEPX DX-M1 used PCIe Gen3 ×4, DX-RT 3.5.0, driver 2.7.0 and firmware 2.7.6. DX-COM 2.5.1 compiled each INT8 graph at `opt_level=1` with one NPU group and zero CPU groups.
 
-Data: [deepx-dx-m1.csv](../data/deepx-dx-m1.csv).
+[Weights](https://huggingface.co/Xylolabs/openpilot-DX-M1) · [Compiler and runners](https://github.com/XylolabsInc/dxm1-openpilot) · [Open runtime](https://github.com/XylolabsInc/dxm1-open-runtime) · [Measurements](../data/deepx-dx-m1.csv)
 
-## Openpilot v0.11.2 latency, throughput, and memory (100% NPU)
+**For offline evaluation only.** Light-speed 2, Flip Flop, MD v3, Mountain Dew and Cinque v3 produced the same low agreement with FP16 on the EV6 route. Their shared binary scored 0.807546 cosine, with 9.49 m longitudinal and 0.211 m lateral MAE over 0-3 s. Do not use these builds to control a vehicle.
 
-| Model | Variant | Params (M) | `.dxnn` (MiB) | NPU nodes (CPU) | NPU DRAM (MB) | NPU (ms) | E2E single (ms) | Single FPS | Async 3-core FPS | Temp (C) | Date |
-| --- | --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| `driving_supercombo` | `3-route Tight-Mask NormIn IQR-300` | 34.30 | 93.0 | 420/420 (0 CPU) | 200.9 | 6.993 | 11.674 | 85.46 | 240.61 | 46 to 50 | 2026-12-13 |
-| `driving_supercombo` | `3-route Tight-Mask MinMax-300` | 34.30 | 93.0 | 420/420 (0 CPU) | 200.9 | 7.39 | - | - | - | - | 2026-12-13 |
-| `driving_supercombo` (closed-loop C++) | `3-route Tight-Mask NormIn IQR-300` | 34.30 | 93.0 | 420/420 (0 CPU) | 200.9 | - | 11.79 (med) | 83.17 (Hz) | - | 50 | 2026-12-13 |
-| `driving_supercombo` (published) | `driving_supercombo_minmax300.dxnn` | 34.30 | 93.0 | 420/420 (0 CPU) | 200.9 | 7.00 | 11.97 (med) | 82.15 (Hz) | 239.04 | 50 | 2026-12-13 |
-| `dmonitoring_model` | `3-route EMA-300` | 3.62 | 4.0 | 248/248 (0 CPU) | 162.1 | 1.312 | 12.013 | 83.17 | 134.05 | 46 to 50 | 2026-12-13 |
-| Combined dual-model | `NormIn IQR-300` + `EMA-300` | 37.92 | 97.0 | 668/668 (0 CPU) | 363.0 | 8.305 | 23.69 | - | - | 50 | 2026-12-13 |
+| Model Codename | Build | NPU nodes | DRAM (MiB) | NPU (ms) | E2E (ms) | Single FPS | Async FPS | EV6 cosine | Lateral MAE (m) | Head MAE (°) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Springbock | IQR-300 | 420 | 152.90 | 6.990 | 12.939 | 77.01 | 240.51 | 0.997109 | 0.0697 | - |
+| Springbock | MinMax-300 | 420 | 152.90 | 6.995 | 11.952 | 83.46 | 240.55 | 0.997062 | 0.0714 | - |
+| Crumbly Cheddar | IQR-300 | 420 | 152.90 | 6.990 | 12.939 | 77.01 | 240.51 | 0.997109 | 0.0697 | - |
+| Smoked Cheddar | IQR-300 | 420 | 152.90 | 6.994 | 11.933 | 83.59 | 240.44 | 0.997175 | 0.0682 | - |
+| Fairy Tale | IQR-300 | 420 | 152.90 | 6.994 | 11.990 | 83.19 | 240.86 | 0.991358 | 0.1181 | - |
+| Light-speed 2 | IQR-300 | 409 | 148.19 | 5.062 | 9.731 | 102.55 | 329.00 | 0.807546 | 0.2112 | - |
+| Flip Flop | IQR-300 | 409 | 148.19 | 5.062 | 9.731 | 102.55 | 329.00 | 0.807546 | 0.2112 | - |
+| MD v3 | IQR-300 | 409 | 148.19 | 5.062 | 9.731 | 102.55 | 329.00 | 0.807546 | 0.2112 | - |
+| Mountain Dew | IQR-300 | 409 | 148.19 | 5.062 | 9.731 | 102.55 | 329.00 | 0.807546 | 0.2112 | - |
+| Cinque v3 | IQR-300 | 409 | 148.19 | 5.062 | 9.731 | 102.55 | 329.00 | 0.807546 | 0.2112 | - |
+| Super Leicht 2 | EMA-300 | 248 | 162.14 | 1.314 | 12.983 | 76.76 | 130.20 | 0.991424 | - | 1.28 |
+| Super Leicht | EMA-300 | 248 | 162.14 | 1.314 | 13.155 | 75.82 | 133.09 | 0.991083 | - | 2.33 |
+| Le Mans GT3 | EMA-300 | 222 | 161.88 | 1.283 | 12.700 | 78.57 | 124.62 | 0.988466 | - | 1.30 |
 
-- 200-frame C++ closed-loop `IQR-300` (10 s at 20 Hz, self-fed recurrent state): `11.79 ms` median, `12.02 ms` mean, `13.75 ms` p95 (`83.17 Hz`, 50 C).
-- Combined sequential dual-model: `23.69 ms` (`>2.1x` inside the 50 ms / 20 Hz budget), `363.0 MB` NPU DRAM (`9.0%` of 3.92 GiB).
+Springbock and Crumbly Cheddar share one ONNX file. Light-speed 2, Flip Flop, MD v3, Mountain Dew and Cinque v3 share another. Each group uses one IQR binary and one set of measurements across its download paths.
 
-## Held-out accuracy on 30 unseen Kia EV6 frames (vs FP16 ORT)
+The DX-M1 ran 100 sequential requests and 200 asynchronous requests after 10 warmups per mode. NPU and end-to-end times are arithmetic means for sequential requests. Single FPS is the harmonic mean of the 100 per-request rates. Async FPS is the measured throughput across three cores. DRAM comes from the DX-RT task field `NPU memory usage`, converted from bytes to MiB.
 
-| Model | Variant | Overall cos | Per-head metrics vs FP16 ORT | Date |
-| --- | --- | ---: | --- | --- |
-| `driving_supercombo` | `3-route Tight-Mask NormIn IQR-300` | 0.99711 | `plan` cos 0.99837; 0-3 s MAE 0.322 m (x) / 0.060 m (y); `lead` cos 0.99922; `lane_lines` y MAE 0.599 m | 2026-12-13 |
-| `driving_supercombo` | `3-route Tight-Mask MinMax-300` | 0.99718 | `plan` cos 0.99853; 0-3 s MAE 0.318 m (x) / 0.065 m (y); ego vel MAE 0.393 m/s; `lead` cos 0.99931; `action` cos 0.8689 | 2026-12-13 |
-| `driving_supercombo` (published) | `driving_supercombo_minmax300.dxnn` | 0.99706 (30f) / 0.99401 (200f) | 200-frame self-fed closed-loop EV6 cos 0.99401 (200/200 finite); 30-frame open-loop EV6 cos 0.99706 | 2026-12-13 |
-| `dmonitoring_model` | `3-route EMA-300` | 0.99142 | `face_descs` cos 0.99987; head orientation MAE 1.28 deg; `face_prob` MAE 0.0033; `sleep_prob` MAE 0.0003 | 2026-12-13 |
+Each score compares 30 held-out Kia EV6 frames against the corresponding original FP16 graph in ONNX Runtime. Cosine uses the flattened outputs. Lateral MAE averages absolute plan y differences over the 18 trajectory samples at or before 3 s. Head MAE averages the absolute differences in the three left-hand-drive head angles. These metrics measure agreement with the source graph.
 
-## Graph transforms for 100% NPU lowering
+## Earlier Springbock closed-loop replay (`springbock_minmax300.dxnn`)
 
-1. FP16-to-FP32 conversion before INT8 calibration and `dx-com` compilation.
-2. Finite per-layer causal attention masks in `driving_supercombo`, rescuing 177 Transformer nodes from `-inf` taint.
-3. Luma 4x4 space-to-depth lift and single-output tail `Gemm` padding in `dmonitoring_model`, cutting NPU compute `30x` (`39.35 ms` to `1.312 ms`).
+Kia EV6 frames 0-199 (10.0 s @ 20 Hz), self-fed INT8 `hidden_state` and `action` without FP32 resets:
 
-## Artifacts
+| Metric (Frames 140-199) | Value |
+|---|---|
+| E2E latency (`dx_closed_loop`, 200 frames) | min 11.31 ms, med 11.97 ms, mean 12.17 ms, p95 13.78 ms (82.15 Hz) |
+| Finite outputs | 200 / 200 |
+| Raw `[60, 2580]` cosine vs closed-loop FP32 | 0.99401 |
+| Frame 199 raw cosine | 0.99406 |
+| `plan` / `lead` / `lane_lines` cosine | 0.99711 / 0.99806 / 0.97257 |
+| 0-3s plan MAE | 0.673 m x / 0.065 m y |
+| Ego velocity (`t = 0`) | 12.71 vs 12.75 m/s FP32 (0.736 m/s MAE) |
+| `lane_lines` / `road_edges` y MAE | 0.569 m / 0.720 m |
 
-- Compiler & C++ runner: [XylolabsInc/dxm1-openpilot](https://github.com/XylolabsInc/dxm1-openpilot) (`8bf2e848`)
-- DXNN v9 runtime and Thunderbolt driver patch in [dxm1-open-runtime](https://github.com/XylolabsInc/dxm1-open-runtime)
-- Pre-compiled `.dxnn` weights: [Xylolabs/openpilot-v0.11.2-DX-M1](https://huggingface.co/Xylolabs/openpilot-v0.11.2-DX-M1) (`55f1a14d`)
-- Collection: [DEEPX DX-M1](https://huggingface.co/collections/Xylolabs/deepx-dx-m1-6b1e5fb272765c22db796cf5)
+`driving_springbock_iqr300.dxnn` 200-frame closed-loop timing: min 11.35 ms, med 11.79 ms, mean 12.02 ms, p95 13.75 ms (83.17 Hz).
