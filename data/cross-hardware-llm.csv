@@ -1,167 +1,170 @@
-model,platform,accelerator,engine,precision,runtime,test_coord,prefill_tok_s,decode_tok_s,power_w,energy_j_per_tok,date
-FLUNG-8B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp8,"tensix-runner (9f98058, eager)",pp512 / tg128 d0,75,230.4,61.5,0.34,2026-12-12
-Gemma-4-12B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (f46e7e1, traced)",pp512 / tg128 d0,2675,18.5,61.3,3.29,2026-12-12
-Gemma-4-26B-A4B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (f46e7e1, eager, --kernels)",pp512 / tg128 d0,1719,19.0,45.6,3.65,2026-12-12
-Gemma-4-31B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, traced)",pp512 / tg128 d0,1079,9.8,71.7,7.34,2026-12-11
-Gemma-4-31B,Tenstorrent QuietBox 2,Blackhole p300c (2 chips TP2),NPU,bfp8,"tensix-runner (5fd3503, traced)",pp512 / tg128 d0,1232,12.2,128.7,10.61,2026-12-12
-Gemma-4-E2B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (e436125, traced)",pp512 / tg128 d0,7856,41.2,46.6,1.10,2026-12-12
-Granite-4.2-30B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (9f98058, traced)",pp512 / tg128 d0,1338,10.2,65.2,6.41,2026-12-12
-Granite-4.2-8B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (f46e7e1, traced)",pp512 / tg128 d0,4176,31.8,67.1,2.22,2026-12-12
-Llama-3.1-8B-Instruct,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, traced)",pp512 / tg128 d0,4710,33.7,70.1,2.11,2026-12-11
-Llama-3.2-3B-Instruct,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (f46e7e1, traced)",pp512 / tg128 d0,9617,59.5,56.0,0.95,2026-12-12
-Ministral-3-14B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,text-bfp4,"tensix-runner (5fd3503, traced)",pp512 / tg128 d0,3112,23.5,70.5,3.01,2026-12-12
-Mistral-7B-Instruct-v0.3,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (580d273, traced)",pp512 / tg128 d0,4819,35.1,64.3,1.85,2026-12-12
-Nanbeige4.3-33B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (5fd3503, traced)",pp512 / tg128 d0,672,10.1,62.9,6.24,2026-12-12
-Ornith-1.5-35B-A3B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,text-bfp4,"tensix-runner (70287df, eager, --kernels)",pp512 / tg128 d0,1519,13.3,37.0,3.70,2026-12-12
-Phi-4,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (5fd3503, traced)",pp512 / tg128 d0,2609,21.6,63.2,2.96,2026-12-12
-Phi-4-mini-instruct,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (5fd3503, traced)",pp512 / tg128 d0,8389,50.2,59.6,1.20,2026-12-12
-Qwen3-14B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, traced)",pp512 / tg128 d0,2835,19.5,54.2,2.83,2026-12-12
-Qwen3-32B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, traced)",pp512 / tg128 d0,1219,9.2,55.2,6.05,2026-12-12
-Qwen3-4B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4-mlp-packed,"tensix-runner (f46e7e1, traced)",pp512 / tg128 d0,7197,44.9,64.3,1.47,2026-12-12
-Qwen3-8B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (580d273, traced)",pp512 / tg128 d0,4727,30.9,59.5,1.96,2026-12-12
-Qwen3.5-0.8B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, eager)",pp512 / tg128 d0,10822,46.0,39.5,0.84,2026-12-12
-Qwen3.5-27B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, eager)",pp512 / tg128 d0,1168,9.4,61.7,6.59,2026-12-12
-Qwen3.5-2B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, eager)",pp512 / tg128 d0,8628,41.3,45.0,1.05,2026-12-12
-Qwen3.5-4B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp8,"tensix-runner (70287df, eager)",pp512 / tg128 d0,4393,30.6,51.6,1.74,2026-12-12
-Qwen3.5-9B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, eager)",pp512 / tg128 d0,3291,24.8,55.7,2.34,2026-12-12
-Qwen3.6-35B-A3B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, eager, --kernels)",pp512 / tg128 d0,1534,12.3,38.0,2.37,2026-12-12
-Qwen3.8-27B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (580d273, eager)",pp512 / tg128 d0,1174,9.7,61.8,6.36,2026-12-12
-Qwen3.8-27B,Tenstorrent QuietBox 2,Blackhole p300c (2 chips TP2),NPU,bfp8-packed,"tensix-runner (580d273, eager)",pp512 / tg128 d0,1304,9.8,109.5,11.19,2026-12-12
-Qwen4-35B-A3B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (f46e7e1, eager, --kernels)",pp512 / tg128 d0,1074,7.6,35.1,5.46,2026-12-12
-gpt-oss-20b,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp8,"tensix-runner (5a1b523, eager)",pp512 / tg128 d0,141,3.8,42.7,11.09,2026-12-12
-Gemma-4-12B,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,2301.3,33.44,63.38,1.865,2026-12-13
-Gemma-4-26B-A4B,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-mlp-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,2274.5,51.85,48.00,0.902,2026-12-13
-Gemma-4-31B,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,882.7,14.26,75.64,5.199,2026-12-13
-Gemma-4-E2B,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,3679.8,80.28,46.33,0.567,2026-12-13
-Gemma-4-E4B,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,2891.5,52.87,56.39,1.071,2026-12-13
-Llama-3.1-8B-Instruct,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,1545.5,56.96,74.22,1.279,2026-12-13
-Phi-4,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,2503.1,30.55,67.40,2.155,2026-12-13
-Qwen3.5-9B,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,,37.48,62.01,1.646,2026-12-13
-Qwen4-35B-A3B,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,1087.3,57.40,55.51,0.966,2026-12-13
-Sico-GUI-9B,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4_obs_v2,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,2403.5,51.79,68.24,1.313,2026-12-13
-gpt-oss-20b,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,683.6,65.89,48.00,0.708,2026-12-13
-Gemma-4-31B,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,1517.89,35.65,247.98,7.010,2026-12-13
-Llama-3.1-8B-Instruct,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp8-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,7014.75,105.97,224.14,2.147,2026-12-13
-Mistral-7B-Instruct-v0.3,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,8029.99,124.11,207.96,1.640,2026-12-13
-Phi-4,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,4381.77,65.25,234.22,3.639,2026-12-13
-Qwen3-14B,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,4923.47,74.51,212.56,3.331,2026-12-13
-Qwen3-32B,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,2462.22,45.27,244.72,5.402,2026-12-13
-Qwen3-8B,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,7859.32,86.46,207.81,2.106,2026-12-13
-Qwen3.5-9B,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,5667.33,124.11,202.27,1.707,2026-12-13
-Qwen3.8-27B,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,2231.02,51.56,231.62,4.781,2026-12-13
-gpt-oss-20b,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,670.45,171.65,187.89,1.065,2026-12-13
-Gemma-4-12B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,,156.80,462.8,2.9517,2026-11-20
-Gemma-4-26B-A4B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,9723.88,242.02,324.8,1.3420,2026-11-19
-Gemma-4-31B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,,80.53,557.6,6.9248,2026-11-20
-Gemma-4-E2B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,,344.45,258.6,0.7507,2026-11-20
-Gemma-4-E4B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,,232.97,334.2,1.4344,2026-11-20
-Granite-4.2-30B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,2697.31,87.50,562.9,6.4324,2026-11-19
-Granite-4.2-8B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp cd959ba (CUDA),pp512 / tg128 d0,8648.73,237.21,,,2026-11-10
-Llama-3.1-8B-Instruct,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp cd959ba (CUDA),pp512 / tg128 d0,10095.88,270.96,,,2026-11-10
-Mistral-7B-Instruct-v0.3,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,,283.48,479.2,1.6905,2026-11-20
-Nanbeige4.3-33B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,2449.05,83.52,581.7,6.9642,2026-11-19
-Phi-4,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,,174.38,581.8,3.3364,2026-11-20
-Qwen3-4B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,,329.63,380.1,1.1532,2026-11-20
-Qwen3-8B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,,258.10,469.5,1.8191,2026-11-20
-Qwen3.5-27B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,2642.30,84.00,524.0,6.2386,2026-11-19
-Qwen3.5-2B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,,493.03,326.6,0.6623,2026-11-20
-Qwen3.5-4B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,,293.55,371.2,1.2643,2026-11-20
-Qwen3.5-9B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp cd959ba (CUDA),pp512 / tg128 d0,8401.33,234.75,,,2026-11-10
-Qwen3.6-35B-A3B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,,256.68,283.3,1.1039,2026-11-20
-gpt-oss-20b,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp cd959ba (CUDA),pp512 / tg128 d0,10620.15,321.97,,,2026-11-10
-FLUNG-8B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,"flung_mlx.py, MLX 0.32.5, Metal",pp512 / tg128 d0,3399.79,57.35,,,2026-12-06
-GLM-4.7-Flash,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,343.40,32.25,,,2026-11-19
-GLM-4.7-Flash,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,2903.94,104.01,,,2026-11-24
-GLM-4.7-Flash,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,3500.18,98.72,,,2026-12-06
-Gemma-4-12B,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,143.34,13.15,,,2026-11-19
-Gemma-4-12B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (cd959bae9), Metal",pp512 / tg128 d0,1719.14,54.01,,,2026-11-28
-Gemma-4-12B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,1966.07,63.16,,,2026-12-06
-Gemma-4-26B-A4B,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,402.44,31.02,,,2026-11-19
-Gemma-4-26B-A4B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (cd959bae9), Metal",pp512 / tg128 d0,3707.56,119.07,,,2026-11-29
-Gemma-4-26B-A4B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,4316.47,130.04,,,2026-12-06
-Gemma-4-31B,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,52.40,4.94,,,2026-11-22
-Gemma-4-31B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (cd959bae9), Metal",pp512 / tg128 d0,644.81,22.68,,,2026-11-29
-Gemma-4-31B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,565.64,25.30,,,2026-12-06
-Gemma-4-E2B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (commit a105b1924), Metal",pp512 / tg128 d0,18931.90,162.79,,,2026-12-06
-Gemma-4-E2B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,19237.21,174.05,,,2026-12-06
-Gemma-4-E4B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (commit a105b1924), Metal",pp512 / tg128 d0,6998.85,89.36,,,2026-12-06
-Gemma-4-E4B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,7643.15,106.49,,,2026-12-06
-Granite-4.2-30B,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,55.07,5.60,,,2026-11-19
-Granite-4.2-30B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,725.52,27.18,,,2026-11-24
-Granite-4.2-8B,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,198.66,18.69,,,2026-11-19
-Granite-4.2-8B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (cd959bae9), Metal",pp512 / tg128 d0,2424.95,77.90,,,2026-11-28
-Granite-4.2-8B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,2962.67,77.38,,,2026-12-07
-Llama-3.1-8B-Instruct,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,229.17,20.64,,,2026-11-19
-Llama-3.1-8B-Instruct,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (cd959bae9), Metal",pp512 / tg128 d0,2802.01,88.69,,,2026-11-28
-Llama-3.1-8B-Instruct,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,3560.95,111.76,,,2026-12-06
-Llama-3.2-3B-Instruct,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,548.86,45.14,,,2026-11-22
-Llama-3.2-3B-Instruct,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,6379.01,203.88,,,2026-11-24
-Llama-3.2-3B-Instruct,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,8075.76,230.65,,,2026-12-07
-Ministral-3-14B,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,131.57,12.32,,,2026-11-19
-Ministral-3-14B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,2113.42,66.79,,,2026-12-07
-Mistral-7B-Instruct-v0.3,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,229.15,22.04,,,2026-11-19
-Mistral-7B-Instruct-v0.3,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (cd959bae9), Metal",pp512 / tg128 d0,2808.84,94.33,,,2026-11-28
-Mistral-7B-Instruct-v0.3,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,3538.61,116.04,,,2026-12-06
-Nanbeige4.3-33B,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,51.72,4.89,,,2026-11-22
-Nanbeige4.3-33B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,768.37,28.57,,,2026-12-13
-Ornith-1.5-35B-A3B,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,432.14,33.73,,,2026-11-22
-Ornith-1.5-35B-A3B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (commit a105b1924), Metal",pp512 / tg128 d0,3211.09,143.19,,,2026-12-06
-Ornith-1.5-35B-A3B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,4167.01,125.50,,,2026-12-06
-Phi-4,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,110.06,11.15,,,2026-11-19
-Phi-4,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (cd959bae9), Metal",pp512 / tg128 d0,1489.72,49.80,,,2026-11-28
-Phi-4-mini-instruct,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,444.07,37.09,,,2026-11-19
-Phi-4-mini-instruct,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (commit a105b1924), Metal",pp512 / tg128 d0,5606.35,143.16,,,2026-12-06
-Phi-4-mini-instruct,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,7060.30,165.88,,,2026-12-07
-Qwen3-4B,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,400.37,36.39,,,2026-11-19
-Qwen3-4B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,5085.88,161.25,,,2026-11-23
-Qwen3-4B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,6163.60,182.42,,,2026-12-07
-Qwen3-8B,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,227.51,20.39,,,2026-11-19
-Qwen3-8B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (cd959bae9), Metal",pp512 / tg128 d0,2789.66,85.96,,,2026-11-29
-Qwen3-8B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,3469.59,108.31,,,2026-12-06
-Qwen3.5-0.8B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,21899.76,556.78,,,2026-12-13
-Qwen3.5-27B,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,61.44,5.78,,,2026-11-19
-Qwen3.5-27B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (cd959bae9), Metal",pp512 / tg128 d0,758.05,25.97,,,2026-11-29
-Qwen3.5-27B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,1009.84,33.08,,,2026-12-07
-Qwen3.5-2B,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,996.43,64.95,,,2026-11-19
-Qwen3.5-2B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (commit a105b1924), Metal",pp512 / tg128 d0,9841.94,247.50,,,2026-12-06
-Qwen3.5-2B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,12943.63,337.14,,,2026-12-06
-Qwen3.5-4B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,6087.98,168.31,,,2026-12-06
-Qwen3.5-9B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (commit a105b1924), Metal",pp512 / tg128 d0,2515.68,76.75,,,2026-12-06
-Qwen3.5-9B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,3413.97,91.93,,,2026-12-06
-Qwen3.6-35B-A3B,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,444.97,29.28,,,2026-11-19
-Qwen3.6-35B-A3B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (commit a105b1924), Metal",pp512 / tg128 d0,3258.45,118.46,,,2026-12-06
-Qwen3.6-35B-A3B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,4264.72,127.90,,,2026-12-06
-Qwen3.8-27B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (commit a105b1924), Metal",pp512 / tg128 d0,711.51,26.65,,,2026-12-06
-Qwen3.8-27B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,1034.91,33.78,,,2026-12-06
-Qwen4-35B-A3B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (commit a105b1924), Metal",pp512 / tg128 d0,2466.97,89.57,,,2026-12-05
-Qwen4-35B-A3B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,2824.89,75.90,,,2026-12-06
-Sico-GUI-9B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (commit a105b1924), Metal",pp512 / tg128 d0,2533.42,75.73,,,2026-12-06
-Sico-GUI-9B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,3449.61,96.72,,,2026-12-07
-gpt-oss-20b,Apple Silicon,Apple M4,GPU,GGUF MXFP4,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,462.24,36.08,,,2026-11-19
-gpt-oss-20b,Apple Silicon,Apple M5 Max,GPU,GGUF MXFP4,"llama.cpp llama-bench (cd959bae9), Metal",pp512 / tg128 d0,3938.73,156.66,,,2026-11-29
-gpt-oss-20b,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,4772.66,165.03,,,2026-12-06
-Gemma-4-31B,Intel,Arc B390,GPU,Q4_K_M,llama.cpp b12503 Vulkan,pp512 / tg128 d0,160.80,5.67,,,2026-11-19
-Gemma-4-E2B,Apple iPad,Apple iPad M4,GPU,GGUF Q4_K_M,PocketPal 1.24.0 (llama.rn),pp512 / tg128 d0,1851.90,40.59,,,2026-11-28
-Gemma-4-E2B,Apple iPad,Apple iPad M5,GPU,GGUF Q4_K_M,PocketPal 1.24.0 (llama.rn),pp512 / tg128 d0,5308.29,58.84,,,2026-11-28
-Gemma-4-E4B,Apple iPad,Apple iPad M4,GPU,GGUF Q4_K_M,PocketPal 1.24.0 (llama.rn),pp512 / tg128 d0,516.85,24.48,,,2026-11-28
-Gemma-4-E4B,Apple iPad,Apple iPad M5,GPU,GGUF Q4_K_M,PocketPal 1.24.0 (llama.rn),pp512 / tg128 d0,1586.79,33.48,,,2026-11-28
-Llama-3.1-8B-Instruct,Apple iPad,Apple iPad M4,GPU,GGUF Q4_K_M,PocketPal 1.24.0 (llama.rn),pp512 / tg128 d0,171.35,19.56,,,2026-11-28
-Llama-3.1-8B-Instruct,Apple iPad,Apple iPad M5,GPU,GGUF Q4_K_M,PocketPal 1.24.0 (llama.rn),pp512 / tg128 d0,576.59,26.10,,,2026-11-28
-Qwen3-4B,Qualcomm Snapdragon,Snapdragon 8 Elite Gen 5 (SM8850),GPU,GGUF Q4_0 / Q4_1 / Q6_K,GenieX 0.10.0 llama_cpp 19cce69 GPUOpenCL Adreno840v2,pp512 d0 / tg128 d512,289.23,22.41,,,2026-11-12
-Qwen3-4B,Qualcomm Snapdragon,Snapdragon 8 Elite Gen 5 (SM8850),NPU,GGUF Q4_0 / Q4_1 / Q6_K,GenieX 0.10.0 llama_cpp 19cce69 HTP0 Hexagonv81 sustained_high_performance,pp512 d0 / tg128 d512,1330.11,18.64,,,2026-11-12
-Qwen3.5-4B,Apple iPad,Apple iPad M4,GPU,GGUF Q4_K_M,PocketPal 1.24.0 (llama.rn),pp512 / tg128 d0,325.32,30.80,,,2026-11-28
-Qwen3.5-4B,Apple iPad,Apple iPad M5,GPU,GGUF Q4_K_M,PocketPal 1.24.0 (llama.rn),pp512 / tg128 d0,1006.96,40.76,,,2026-11-28
-Qwen3.8-27B,Intel,Arc B390,GPU,Q4_K_M,llama.cpp b13070 Vulkan,pp512 / tg128 d0,175.21,5.78,,,2026-12-08
-Qwen4-35B-A3B,Intel,Arc B390,GPU,Q4_K_M,llama.cpp b13070 Vulkan,pp512 / tg128 d0,413.39,23.39,,,2026-12-08
-Sico-GUI-9B,Intel,Arc B390,GPU,Q4_K_M,llama.cpp b13070 Vulkan,pp512 / tg128 d0,670.62,20.22,,,2026-12-08
-Qwen3.8-27B,NVIDIA DGX Spark,NVIDIA GB10,GPU,GGUF UD-Q4_K_M,llama.cpp b11960,pp4395 / tg512,868,13.8,,,2026-10-30
-Qwen3.8-27B,NVIDIA DGX Spark,NVIDIA GB10,GPU,NVFP4,vLLM 0.32.0,pp4374 / tg512,3127,12.4,,,2026-10-30
-Qwen3.8-27B,NVIDIA DGX Spark,NVIDIA GB10,GPU,NVFP4,SGLang 0.5.22,pp4388 / tg512,2236,12.7,,,2026-10-30
-Qwen3.8-27B,NVIDIA DGX Spark,NVIDIA GB10,GPU,FP8,vLLM 0.32.0,pp4387 / tg512,2112,8.5,,,2026-10-29
-Qwen3.8-27B,NVIDIA DGX Spark,NVIDIA GB10 x2 (TP2),GPU,FP8,vLLM 0.32.0,pp4384 / tg512,2909,14.4,,,2026-10-29
-Ornith-1.5-35B-A3B,NVIDIA DGX Spark,NVIDIA GB10,GPU,NVFP4,SGLang 0.5.22,pp4328 / tg512,5625,88.2,,,2026-10-30
-Ornith-1.5-35B-A3B,NVIDIA DGX Spark,NVIDIA GB10,GPU,NVFP4,vLLM 0.32.0,pp4336 / tg512,7481,78.6,,,2026-10-29
-Ornith-1.5-35B-A3B,NVIDIA DGX Spark,NVIDIA GB10,GPU,GGUF UD-IQ4_XS,llama.cpp b11960,pp4340 / tg512,2690,66.5,,,2026-10-30
-Nanbeige4.3-33B,NVIDIA DGX Spark,NVIDIA GB10,GPU,NVFP4,vLLM 0.32.0,pp3952 / tg512,3018,11.3,,,2026-10-30
-Qwen3.5-0.8B,Qualcomm QCS6490,"Qualcomm QCS6490 (Kryo CPU, 3 big cores)",CPU,GGUF Q4_0,llama.cpp b9acf13 (dotprod + KleidiAI),llama-bench,124-154,18.9,,,2026-10-08
-Qwen3.5-2B,Qualcomm QCS6490,"Qualcomm QCS6490 (Kryo CPU, 3 big cores)",CPU,GGUF Q4_0,llama.cpp b9acf13 (dotprod + KleidiAI),llama-bench,61-78,8.8,,,2026-10-08
+model,platform,accelerator,engine,precision,runtime,test_coord,prefill_tok_s,decode_tok_s,power_run_tg_tok_s,power_w,energy_j_per_tok,power_scope,date
+FLUNG-8B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp8,"tensix-runner (9f98058, eager)",pp512 / tg128 d0 (block-diffusion),75,230.4,187.31,61.5,0.34,chip_vcore_hwmon_4hz,2026-12-12
+Gemma-4-12B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (f46e7e1, traced)",pp512 / tg128 d0,2675,18.5,18.62,61.3,3.29,chip_vcore_hwmon_4hz,2026-12-12
+Gemma-4-26B-A4B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (f46e7e1, eager, --kernels)",pp512 / tg128 d0,1719,19.0,12.53,45.6,3.65,chip_vcore_hwmon_4hz,2026-12-12
+Gemma-4-31B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, traced)",pp512 / tg128 d0,1079,9.8,9.77,71.7,7.34,chip_vcore_hwmon_4hz,2026-12-11
+Gemma-4-31B,Tenstorrent QuietBox 2,Blackhole p300c (2 chips TP2),NPU,bfp8,"tensix-runner (5fd3503, traced)",pp512 / tg128 d0,1232,12.2,12.13,128.7,10.61,chip_vcore_hwmon_4hz,2026-12-12
+Gemma-4-E2B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (e436125, traced)",pp512 / tg128 d0,7856,41.2,42.45,46.6,1.10,chip_vcore_hwmon_4hz,2026-12-12
+Granite-4.2-30B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (9f98058, traced)",pp512 / tg128 d0,1338,10.2,10.17,65.2,6.41,chip_vcore_hwmon_4hz,2026-12-12
+Granite-4.2-8B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (f46e7e1, traced)",pp512 / tg128 d0,4176,31.8,30.27,67.1,2.22,chip_vcore_hwmon_4hz,2026-12-12
+Llama-3.1-8B-Instruct,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, traced)",pp512 / tg128 d0,4710,33.7,33.30,70.1,2.11,chip_vcore_hwmon_4hz,2026-12-11
+Llama-3.2-3B-Instruct,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (f46e7e1, traced)",pp512 / tg128 d0,9617,59.5,58.65,56.0,0.95,chip_vcore_hwmon_4hz,2026-12-12
+Ministral-3-14B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,text-bfp4,"tensix-runner (5fd3503, traced)",pp512 / tg128 d0,3112,23.5,23.38,70.5,3.01,chip_vcore_hwmon_4hz,2026-12-12
+Mistral-7B-Instruct-v0.3,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (580d273, traced)",pp512 / tg128 d0,4819,35.1,34.72,64.3,1.85,chip_vcore_hwmon_4hz,2026-12-12
+Nanbeige4.3-33B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (5fd3503, traced)",pp512 / tg128 d0,672,10.1,10.08,62.9,6.24,chip_vcore_hwmon_4hz,2026-12-12
+Ornith-1.5-35B-A3B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,text-bfp4,"tensix-runner (70287df, eager, --kernels)",pp512 / tg128 d0,1519,13.3,10.22,37.0,3.70,chip_vcore_hwmon_4hz,2026-12-12
+Phi-4,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (5fd3503, traced)",pp512 / tg128 d0,2609,21.6,21.33,63.2,2.96,chip_vcore_hwmon_4hz,2026-12-12
+Phi-4-mini-instruct,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (5fd3503, traced)",pp512 / tg128 d0,8389,50.2,49.59,59.6,1.20,chip_vcore_hwmon_4hz,2026-12-12
+Qwen3-14B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, traced)",pp512 / tg128 d0,2835,19.5,19.18,54.2,2.83,chip_vcore_hwmon_4hz,2026-12-12
+Qwen3-32B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, traced)",pp512 / tg128 d0,1219,9.2,9.12,55.2,6.05,chip_vcore_hwmon_4hz,2026-12-12
+Qwen3-4B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4-mlp-packed,"tensix-runner (f46e7e1, traced)",pp512 / tg128 d0,7197,44.9,43.72,64.3,1.47,chip_vcore_hwmon_4hz,2026-12-12
+Qwen3-8B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (580d273, traced)",pp512 / tg128 d0,4727,30.9,30.30,59.5,1.96,chip_vcore_hwmon_4hz,2026-12-12
+Qwen3.5-0.8B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, eager)",pp512 / tg128 d0,10822,46.0,46.77,39.5,0.84,chip_vcore_hwmon_4hz,2026-12-12
+Qwen3.5-27B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, eager)",pp512 / tg128 d0,1168,9.4,9.37,61.7,6.59,chip_vcore_hwmon_4hz,2026-12-12
+Qwen3.5-2B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, eager)",pp512 / tg128 d0,8628,41.3,42.81,45.0,1.05,chip_vcore_hwmon_4hz,2026-12-12
+Qwen3.5-4B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp8,"tensix-runner (70287df, eager)",pp512 / tg128 d0,4393,30.6,29.80,51.6,1.74,chip_vcore_hwmon_4hz,2026-12-12
+Qwen3.5-9B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, eager)",pp512 / tg128 d0,3291,24.8,23.83,55.7,2.34,chip_vcore_hwmon_4hz,2026-12-12
+Qwen3.6-35B-A3B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (70287df, eager, --kernels)",pp512 / tg128 d0,1534,12.3,16.03,38.0,2.37,chip_vcore_hwmon_4hz,2026-12-12
+Qwen3.8-27B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4-packed,"tensix-runner (580d273, eager)",pp512 / tg128 d0,1174,9.7,9.71,61.8,6.36,chip_vcore_hwmon_4hz,2026-12-12
+Qwen3.8-27B,Tenstorrent QuietBox 2,Blackhole p300c (2 chips TP2),NPU,bfp8-packed,"tensix-runner (580d273, eager)",pp512 / tg128 d0,1304,9.8,9.79,109.5,11.19,chip_vcore_hwmon_4hz,2026-12-12
+Qwen4-35B-A3B,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp4,"tensix-runner (f46e7e1, eager, --kernels)",pp512 / tg128 d0,1074,7.6,6.49,35.1,5.46,chip_vcore_hwmon_4hz,2026-12-12
+gpt-oss-20b,Tenstorrent QuietBox 2,Blackhole p300c (1 chip),NPU,bfp8,"tensix-runner (5a1b523, eager)",pp512 / tg128 d0,141,3.8,3.89,42.7,11.09,chip_vcore_hwmon_4hz,2026-12-12
+Gemma-4-12B,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,2301.3,33.44,33.98,63.38,1.865,chip_vcore_hwmon_4hz,2026-12-13
+Gemma-4-26B-A4B,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-mlp-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,2274.5,51.85,53.24,48.00,0.902,chip_vcore_hwmon_4hz,2026-12-13
+Gemma-4-31B,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,882.7,14.26,14.55,75.64,5.199,chip_vcore_hwmon_4hz,2026-12-13
+Gemma-4-E2B,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,3679.8,80.28,81.65,46.33,0.567,chip_vcore_hwmon_4hz,2026-12-13
+Gemma-4-E4B,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,2891.5,52.87,53.04,56.39,1.071,chip_vcore_hwmon_4hz,2026-12-13
+Llama-3.1-8B-Instruct,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,1545.5,56.96,58.02,74.22,1.279,chip_vcore_hwmon_4hz,2026-12-13
+Phi-4,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,2503.1,30.55,31.27,67.40,2.155,chip_vcore_hwmon_4hz,2026-12-13
+Qwen3.5-9B,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,,37.48,37.66,62.01,1.646,chip_vcore_hwmon_4hz,2026-12-13
+Qwen4-35B-A3B,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,1087.3,57.40,58.41,55.51,0.966,chip_vcore_hwmon_4hz,2026-12-13
+Sico-GUI-9B,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4_obs_v2,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,2403.5,51.79,51.98,68.24,1.313,chip_vcore_hwmon_4hz,2026-12-13
+gpt-oss-20b,Tenstorrent QuietBox 2,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,tensix-runner + tensix-kernels (traced),pp512 / tg128 d0,683.6,65.89,67.81,48.00,0.708,chip_vcore_hwmon_4hz,2026-12-13
+Gemma-4-31B,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,1517.89,35.65,35.37,247.98,7.010,chip_vcore_hwmon_4hz,2026-12-13
+Llama-3.1-8B-Instruct,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp8-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,7014.75,105.97,104.39,224.14,2.147,chip_vcore_hwmon_4hz,2026-12-13
+Mistral-7B-Instruct-v0.3,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,8029.99,124.11,126.84,207.96,1.640,chip_vcore_hwmon_4hz,2026-12-13
+Phi-4,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,4381.77,65.25,64.36,234.22,3.639,chip_vcore_hwmon_4hz,2026-12-13
+Qwen3-14B,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,4923.47,74.51,63.82,212.56,3.331,chip_vcore_hwmon_4hz,2026-12-13
+Qwen3-32B,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,2462.22,45.27,45.30,244.72,5.402,chip_vcore_hwmon_4hz,2026-12-13
+Qwen3-8B,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,7859.32,86.46,98.67,207.81,2.106,chip_vcore_hwmon_4hz,2026-12-13
+Qwen3.5-9B,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,5667.33,124.11,118.53,202.27,1.707,chip_vcore_hwmon_4hz,2026-12-13
+Qwen3.8-27B,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,2231.02,51.56,48.45,231.62,4.781,chip_vcore_hwmon_4hz,2026-12-13
+gpt-oss-20b,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp8-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,1114.24,173.04,165.16,195.71,1.185,chip_vcore_hwmon_4hz,2026-12-13
+gpt-oss-20b,Tenstorrent QuietBox 2,"Blackhole p300c (4 chips TP4, --kernels)",NPU,bfp4-packed,"tensix-runner + tensix-kernels (c8ea506, traced)",pp512 / tg128 d0,670.45,171.65,176.43,187.89,1.065,chip_vcore_hwmon_4hz,2026-12-13
+Gemma-4-12B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,,156.80,156.80,462.8,2.9517,gpu_board_nvml_10hz,2026-11-20
+Gemma-4-26B-A4B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,9723.88,242.02,242.02,324.8,1.3420,gpu_board_nvml_10hz,2026-11-19
+Gemma-4-31B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,,80.53,80.53,557.6,6.9248,gpu_board_nvml_10hz,2026-11-20
+Gemma-4-E2B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,,344.45,344.45,258.6,0.7507,gpu_board_nvml_10hz,2026-11-20
+Gemma-4-E4B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,,232.97,232.97,334.2,1.4344,gpu_board_nvml_10hz,2026-11-20
+Granite-4.2-30B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,2697.31,87.50,87.50,562.9,6.4324,gpu_board_nvml_10hz,2026-11-19
+Granite-4.2-8B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp cd959ba (CUDA),pp512 / tg128 d0,8648.73,237.21,,,,not_measured,2026-11-10
+Llama-3.1-8B-Instruct,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp cd959ba (CUDA),pp512 / tg128 d0,10095.88,270.96,,,,not_measured,2026-11-10
+Mistral-7B-Instruct-v0.3,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,,283.48,283.48,479.2,1.6905,gpu_board_nvml_10hz,2026-11-20
+Nanbeige4.3-33B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,2449.05,83.52,83.52,581.7,6.9642,gpu_board_nvml_10hz,2026-11-19
+Phi-4,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,,174.38,174.38,581.8,3.3364,gpu_board_nvml_10hz,2026-11-20
+Qwen3-4B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,,329.63,329.63,380.1,1.1532,gpu_board_nvml_10hz,2026-11-20
+Qwen3-8B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,,258.10,258.10,469.5,1.8191,gpu_board_nvml_10hz,2026-11-20
+Qwen3.5-27B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,2642.30,84.00,84.00,524.0,6.2386,gpu_board_nvml_10hz,2026-11-19
+Qwen3.5-2B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,,493.03,493.03,326.6,0.6623,gpu_board_nvml_10hz,2026-11-20
+Qwen3.5-4B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,,293.55,293.55,371.2,1.2643,gpu_board_nvml_10hz,2026-11-20
+Qwen3.5-9B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp cd959ba (CUDA),pp512 / tg128 d0,8401.33,234.75,,,,not_measured,2026-11-10
+Qwen3.6-35B-A3B,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp b12360 (commit 2d8a325),pp512 / tg128 d0,,256.68,256.68,283.3,1.1039,gpu_board_nvml_10hz,2026-11-20
+gpt-oss-20b,NVIDIA H200,NVIDIA H200 (1 GPU),GPU,GGUF Q4_K_M,llama.cpp cd959ba (CUDA),pp512 / tg128 d0,10620.15,321.97,,,,not_measured,2026-11-10
+FLUNG-8B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,"flung_mlx.py, MLX 0.32.5, Metal",pp512 / tg128 d0 (block-diffusion),3399.79,57.35,,,,not_measured,2026-12-06
+GLM-4.7-Flash,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,343.40,32.25,,,,not_measured,2026-11-19
+GLM-4.7-Flash,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,2903.94,104.01,,,,not_measured,2026-11-24
+GLM-4.7-Flash,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,3500.18,98.72,,,,not_measured,2026-12-06
+Gemma-4-12B,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,143.34,13.15,,,,not_measured,2026-11-19
+Gemma-4-12B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (cd959bae9), Metal",pp512 / tg128 d0,1719.14,54.01,,,,not_measured,2026-11-28
+Gemma-4-12B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,1966.07,63.16,,,,not_measured,2026-12-06
+Gemma-4-26B-A4B,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,402.44,31.02,,,,not_measured,2026-11-19
+Gemma-4-26B-A4B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (cd959bae9), Metal",pp512 / tg128 d0,3707.56,119.07,,,,not_measured,2026-11-29
+Gemma-4-26B-A4B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,4316.47,130.04,,,,not_measured,2026-12-06
+Gemma-4-31B,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,52.40,4.94,,,,not_measured,2026-11-22
+Gemma-4-31B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (cd959bae9), Metal",pp512 / tg128 d0,644.81,22.68,,,,not_measured,2026-11-29
+Gemma-4-31B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,565.64,25.30,,,,not_measured,2026-12-06
+Gemma-4-E2B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (commit a105b1924), Metal",pp512 / tg128 d0,18931.90,162.79,,,,not_measured,2026-12-06
+Gemma-4-E2B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,19237.21,174.05,,,,not_measured,2026-12-06
+Gemma-4-E4B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (commit a105b1924), Metal",pp512 / tg128 d0,6998.85,89.36,,,,not_measured,2026-12-06
+Gemma-4-E4B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,7643.15,106.49,,,,not_measured,2026-12-06
+Granite-4.2-30B,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,55.07,5.60,,,,not_measured,2026-11-19
+Granite-4.2-30B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,725.52,27.18,,,,not_measured,2026-11-24
+Granite-4.2-8B,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,198.66,18.69,,,,not_measured,2026-11-19
+Granite-4.2-8B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (cd959bae9), Metal",pp512 / tg128 d0,2424.95,77.90,,,,not_measured,2026-11-28
+Granite-4.2-8B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,2962.67,77.38,,,,not_measured,2026-12-07
+Llama-3.1-8B-Instruct,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,229.17,20.64,,,,not_measured,2026-11-19
+Llama-3.1-8B-Instruct,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (cd959bae9), Metal",pp512 / tg128 d0,2802.01,88.69,,,,not_measured,2026-11-28
+Llama-3.1-8B-Instruct,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,3560.95,111.76,,,,not_measured,2026-12-06
+Llama-3.2-3B-Instruct,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,548.86,45.14,,,,not_measured,2026-11-22
+Llama-3.2-3B-Instruct,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,6379.01,203.88,,,,not_measured,2026-11-24
+Llama-3.2-3B-Instruct,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,8075.76,230.65,,,,not_measured,2026-12-07
+Ministral-3-14B,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,131.57,12.32,,,,not_measured,2026-11-19
+Ministral-3-14B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,2113.42,66.79,,,,not_measured,2026-12-07
+Mistral-7B-Instruct-v0.3,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,229.15,22.04,,,,not_measured,2026-11-19
+Mistral-7B-Instruct-v0.3,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (cd959bae9), Metal",pp512 / tg128 d0,2808.84,94.33,,,,not_measured,2026-11-28
+Mistral-7B-Instruct-v0.3,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,3538.61,116.04,,,,not_measured,2026-12-06
+Nanbeige4.3-33B,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,51.72,4.89,,,,not_measured,2026-11-22
+Nanbeige4.3-33B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,768.37,28.57,,,,not_measured,2026-12-13
+Ornith-1.5-35B-A3B,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,432.14,33.73,,,,not_measured,2026-11-22
+Ornith-1.5-35B-A3B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (commit a105b1924), Metal",pp512 / tg128 d0,3211.09,143.19,,,,not_measured,2026-12-06
+Ornith-1.5-35B-A3B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,4167.01,125.50,,,,not_measured,2026-12-06
+Phi-4,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,110.06,11.15,,,,not_measured,2026-11-19
+Phi-4,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (cd959bae9), Metal",pp512 / tg128 d0,1489.72,49.80,,,,not_measured,2026-11-28
+Phi-4-mini-instruct,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,444.07,37.09,,,,not_measured,2026-11-19
+Phi-4-mini-instruct,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (commit a105b1924), Metal",pp512 / tg128 d0,5606.35,143.16,,,,not_measured,2026-12-06
+Phi-4-mini-instruct,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,7060.30,165.88,,,,not_measured,2026-12-07
+Qwen3-4B,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,400.37,36.39,,,,not_measured,2026-11-19
+Qwen3-4B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,5085.88,161.25,,,,not_measured,2026-11-23
+Qwen3-4B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,6163.60,182.42,,,,not_measured,2026-12-07
+Qwen3-8B,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,227.51,20.39,,,,not_measured,2026-11-19
+Qwen3-8B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (cd959bae9), Metal",pp512 / tg128 d0,2789.66,85.96,,,,not_measured,2026-11-29
+Qwen3-8B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,3469.59,108.31,,,,not_measured,2026-12-06
+Qwen3.5-0.8B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,21899.76,556.78,,,,not_measured,2026-12-13
+Qwen3.5-27B,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,61.44,5.78,,,,not_measured,2026-11-19
+Qwen3.5-27B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (cd959bae9), Metal",pp512 / tg128 d0,758.05,25.97,,,,not_measured,2026-11-29
+Qwen3.5-27B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,1009.84,33.08,,,,not_measured,2026-12-07
+Qwen3.5-2B,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,996.43,64.95,,,,not_measured,2026-11-19
+Qwen3.5-2B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (commit a105b1924), Metal",pp512 / tg128 d0,9841.94,247.50,,,,not_measured,2026-12-06
+Qwen3.5-2B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,12943.63,337.14,,,,not_measured,2026-12-06
+Qwen3.5-4B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,6087.98,168.31,,,,not_measured,2026-12-06
+Qwen3.5-9B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (commit a105b1924), Metal",pp512 / tg128 d0,2515.68,76.75,,,,not_measured,2026-12-06
+Qwen3.5-9B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,3413.97,91.93,,,,not_measured,2026-12-06
+Qwen3.6-35B-A3B,Apple Silicon,Apple M4,GPU,GGUF Q4_K_M,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,444.97,29.28,,,,not_measured,2026-11-19
+Qwen3.6-35B-A3B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (commit a105b1924), Metal",pp512 / tg128 d0,3258.45,118.46,,,,not_measured,2026-12-06
+Qwen3.6-35B-A3B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,4264.72,127.90,,,,not_measured,2026-12-06
+Qwen3.8-27B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (commit a105b1924), Metal",pp512 / tg128 d0,711.51,26.65,,,,not_measured,2026-12-06
+Qwen3.8-27B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,1034.91,33.78,,,,not_measured,2026-12-06
+Qwen4-35B-A3B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (commit a105b1924), Metal",pp512 / tg128 d0,2466.97,89.57,,,,not_measured,2026-12-05
+Qwen4-35B-A3B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,2824.89,75.90,,,,not_measured,2026-12-06
+Sico-GUI-9B,Apple Silicon,Apple M5 Max,GPU,GGUF Q4_K_M,"llama.cpp llama-bench (commit a105b1924), Metal",pp512 / tg128 d0,2533.42,75.73,,,,not_measured,2026-12-06
+Sico-GUI-9B,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,3449.61,96.72,,,,not_measured,2026-12-07
+gpt-oss-20b,Apple Silicon,Apple M4,GPU,GGUF MXFP4,"llama.cpp llama-bench 0.9.0 (cd959bae9), Metal",pp512 / tg128 d0,462.24,36.08,,,,not_measured,2026-11-19
+gpt-oss-20b,Apple Silicon,Apple M5 Max,GPU,GGUF MXFP4,"llama.cpp llama-bench (cd959bae9), Metal",pp512 / tg128 d0,3938.73,156.66,,,,not_measured,2026-11-29
+gpt-oss-20b,Apple Silicon,Apple M5 Max,GPU,MLX 4-bit,mlx-lm 0.32.3.dev27 (PR #2140),pp512 / tg128 d0,4772.66,165.03,,,,not_measured,2026-12-06
+Gemma-4-31B,Intel,Arc B390,GPU,Q4_K_M,llama.cpp b12503 Vulkan,pp512 / tg128 d0,160.80,5.67,,,,not_measured,2026-11-19
+Gemma-4-E2B,Apple iPad,Apple iPad M4,GPU,GGUF Q4_K_M,PocketPal 1.24.0 (llama.rn),pp512 / tg128 d0,1851.90,40.59,,,,not_measured,2026-11-28
+Gemma-4-E2B,Apple iPad,Apple iPad M5,GPU,GGUF Q4_K_M,PocketPal 1.24.0 (llama.rn),pp512 / tg128 d0,5308.29,58.84,,,,not_measured,2026-11-28
+Gemma-4-E4B,Apple iPad,Apple iPad M4,GPU,GGUF Q4_K_M,PocketPal 1.24.0 (llama.rn),pp512 / tg128 d0,516.85,24.48,,,,not_measured,2026-11-28
+Gemma-4-E4B,Apple iPad,Apple iPad M5,GPU,GGUF Q4_K_M,PocketPal 1.24.0 (llama.rn),pp512 / tg128 d0,1586.79,33.48,,,,not_measured,2026-11-28
+Llama-3.1-8B-Instruct,Apple iPad,Apple iPad M4,GPU,GGUF Q4_K_M,PocketPal 1.24.0 (llama.rn),pp512 / tg128 d0,171.35,19.56,,,,not_measured,2026-11-28
+Llama-3.1-8B-Instruct,Apple iPad,Apple iPad M5,GPU,GGUF Q4_K_M,PocketPal 1.24.0 (llama.rn),pp512 / tg128 d0,576.59,26.10,,,,not_measured,2026-11-28
+Qwen3-4B,Qualcomm Snapdragon,Snapdragon 8 Elite Gen 5 (SM8850),GPU,GGUF Q4_0 / Q4_1 / Q6_K,GenieX 0.10.0 llama_cpp 19cce69 GPUOpenCL Adreno840v2,pp512 d0 / tg128 d512,289.23,22.41,,,,not_measured,2026-11-12
+Qwen3-4B,Qualcomm Snapdragon,Snapdragon 8 Elite Gen 5 (SM8850),NPU,GGUF Q4_0 / Q4_1 / Q6_K,GenieX 0.10.0 llama_cpp 19cce69 HTP0 Hexagonv81 sustained_high_performance,pp512 d0 / tg128 d512,1330.11,18.64,,,,not_measured,2026-11-12
+Qwen3.5-4B,Apple iPad,Apple iPad M4,GPU,GGUF Q4_K_M,PocketPal 1.24.0 (llama.rn),pp512 / tg128 d0,325.32,30.80,,,,not_measured,2026-11-28
+Qwen3.5-4B,Apple iPad,Apple iPad M5,GPU,GGUF Q4_K_M,PocketPal 1.24.0 (llama.rn),pp512 / tg128 d0,1006.96,40.76,,,,not_measured,2026-11-28
+Qwen3.8-27B,Intel,Arc B390,GPU,Q4_K_M,llama.cpp b13070 Vulkan,pp512 / tg128 d0,175.21,5.78,,,,not_measured,2026-12-08
+Qwen4-35B-A3B,Intel,Arc B390,GPU,Q4_K_M,llama.cpp b13070 Vulkan,pp512 / tg128 d0,413.39,23.39,,,,not_measured,2026-12-08
+Sico-GUI-9B,Intel,Arc B390,GPU,Q4_K_M,llama.cpp b13070 Vulkan,pp512 / tg128 d0,670.62,20.22,,,,not_measured,2026-12-08
+Qwen3.8-27B,NVIDIA DGX Spark,NVIDIA GB10,GPU,GGUF UD-Q4_K_M,llama.cpp b11960,pp4395 / tg512,868,13.8,,,,not_measured,2026-10-30
+Qwen3.8-27B,NVIDIA DGX Spark,NVIDIA GB10,GPU,NVFP4,vLLM 0.32.0,pp4374 / tg512,3127,12.4,,,,not_measured,2026-10-30
+Qwen3.8-27B,NVIDIA DGX Spark,NVIDIA GB10,GPU,NVFP4,SGLang 0.5.22,pp4388 / tg512,2236,12.7,,,,not_measured,2026-10-30
+Qwen3.8-27B,NVIDIA DGX Spark,NVIDIA GB10,GPU,FP8,vLLM 0.32.0,pp4387 / tg512,2112,8.5,,,,not_measured,2026-10-29
+Qwen3.8-27B,NVIDIA DGX Spark,NVIDIA GB10 x2 (TP2),GPU,FP8,vLLM 0.32.0,pp4384 / tg512,2909,14.4,,,,not_measured,2026-10-29
+Ornith-1.5-35B-A3B,NVIDIA DGX Spark,NVIDIA GB10,GPU,NVFP4,SGLang 0.5.22,pp4328 / tg512,5625,88.2,,,,not_measured,2026-10-30
+Ornith-1.5-35B-A3B,NVIDIA DGX Spark,NVIDIA GB10,GPU,NVFP4,vLLM 0.32.0,pp4336 / tg512,7481,78.6,,,,not_measured,2026-10-29
+Ornith-1.5-35B-A3B,NVIDIA DGX Spark,NVIDIA GB10,GPU,GGUF UD-IQ4_XS,llama.cpp b11960,pp4340 / tg512,2690,66.5,,,,not_measured,2026-10-30
+Nanbeige4.3-33B,NVIDIA DGX Spark,NVIDIA GB10,GPU,NVFP4,vLLM 0.32.0,pp3952 / tg512,3018,11.3,,,,not_measured,2026-10-30
+Qwen3.5-0.8B,Qualcomm QCS6490,"Qualcomm QCS6490 (Kryo CPU, 3 big cores)",CPU,GGUF Q4_0,llama.cpp b9acf13 (dotprod + KleidiAI),llama-bench default tg / short-prompt pp,124-154,18.9,,,,not_measured,2026-10-08
+Qwen3.5-2B,Qualcomm QCS6490,"Qualcomm QCS6490 (Kryo CPU, 3 big cores)",CPU,GGUF Q4_0,llama.cpp b9acf13 (dotprod + KleidiAI),llama-bench default tg / short-prompt pp,61-78,8.8,,,,not_measured,2026-10-08
+Kanana-2-o-1.3b,Qualcomm QCS6490,"Qualcomm QCS6490 (Kryo CPU, 4 big cores)",CPU,GGUF Q4_K_M,llama.cpp b13171,pp128 / tg32 d0,86.38,19.71,,,,not_measured,2026-12-13
+Nanbeige4.3-3B,Qualcomm QCS6490,"Qualcomm QCS6490 (Kryo CPU, 4 big cores)",CPU,GGUF Q4_K_M,llama.cpp b13171,pp128 / tg32 d0,18.57,4.24,,,,not_measured,2026-12-13
