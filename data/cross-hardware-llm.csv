@@ -168,3 +168,6 @@ Qwen3.5-0.8B,Qualcomm QCS6490,"Qualcomm QCS6490 (Kryo CPU, 3 big cores)",CPU,GGU
 Qwen3.5-2B,Qualcomm QCS6490,"Qualcomm QCS6490 (Kryo CPU, 3 big cores)",CPU,GGUF Q4_0,llama.cpp b9acf13 (dotprod + KleidiAI),llama-bench default tg / short-prompt pp,61-78,8.8,,,,not_measured,2026-10-08
 Kanana-2-o-1.3b,Qualcomm QCS6490,"Qualcomm QCS6490 (Kryo CPU, 4 big cores)",CPU,GGUF Q4_K_M,llama.cpp b13171,pp128 / tg32 d0,86.38,19.71,,,,not_measured,2026-12-13
 Nanbeige4.3-3B,Qualcomm QCS6490,"Qualcomm QCS6490 (Kryo CPU, 4 big cores)",CPU,GGUF Q4_K_M,llama.cpp b13171,pp128 / tg32 d0,18.57,4.24,,,,not_measured,2026-12-13
+Kanana-2-o-1.3b,Qualcomm QCS6490,Qualcomm QCS6490 (Hexagon HTP v68 NPU),NPU,W4A16 + UINT8 KV + W8 head,"onnxruntime-qnn 2.9.0 (QNN 2.53.0, burst)",pp128 / tg32 d0 (ctx 1024),130.54,6.95,,,,not_measured,2026-12-13
+Kanana-2-o-1.3b,Qualcomm QCS6490,Qualcomm QCS6490 (Hexagon HTP v68 NPU),NPU,W4A16 + UINT16 KV + W8 head,"onnxruntime-qnn 2.9.0 (QNN 2.53.0, burst)",pp128 / tg32 d0 (ctx 1024),132.48,5.92,,,,not_measured,2026-12-13
+Nanbeige4.3-3B,Qualcomm QCS6490,Qualcomm QCS6490 (Hexagon HTP v68 NPU),NPU,QuaRot + W4A16 + L1/L20/L21-W8 + UINT8 KV,"onnxruntime-qnn 2.9.0 (QNN 2.53.0, burst)","pp128 / tg32 d0 (ctx 1024, 22Lx2 looped)",58.38,2.84,,,,not_measured,2026-12-13

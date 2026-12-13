@@ -18,8 +18,8 @@ On-device AI benchmarks collected by Xylolabs on Tenstorrent Blackhole, DEEPX DX
 | --- | --- | --- | --- | --- |
 | Tenstorrent Blackhole | 4 x Blackhole p300c (128 GB GDDR6) | 152 LLM/VLM rows (14 TP4, 21 1c `--kernels`, 114 1c/2c, 3 MoE) + 41 task rows | [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md) | [llm.csv](data/tenstorrent-blackhole-llm.csv), [tasks.csv](data/tenstorrent-blackhole-tasks.csv) |
 | DEEPX DX-M1 | M.2 2280 NPU (25 TOPS INT8, 3.92 GiB LPDDR5) | 16 rows covering 12 openpilot codenames | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [deepx-dx-m1.csv](data/deepx-dx-m1.csv) |
-| Qualcomm QCS6490 (Dragon Q6A) | Hexagon HTP v68 NPU + Kryo CPU | 32 rows (custom NPU towers, ASR, TTS, LLM, Pi 5) | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490.csv](data/qualcomm-qcs6490.csv) |
-| Cross-hardware baselines | NVIDIA H200, GB10, Apple Silicon, Arc B390, Snapdragon, Pi 5 | 169 LLM rows + speech tables | [cross-hardware.md](docs/cross-hardware.md) | [cross-hardware-llm.csv](data/cross-hardware-llm.csv) |
+| Qualcomm QCS6490 (Dragon Q6A) | Hexagon HTP v68 NPU + Kryo CPU | 35 rows (100% HTP v68 full LLMs + towers, ASR, TTS, CPU LLM, Pi 5) | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490.csv](data/qualcomm-qcs6490.csv) |
+| Cross-hardware baselines | NVIDIA H200, GB10, Apple Silicon, Arc B390, Snapdragon, Pi 5 | 172 LLM rows + speech tables | [cross-hardware.md](docs/cross-hardware.md) | [cross-hardware-llm.csv](data/cross-hardware-llm.csv) |
 
 ## Headline measurements
 
@@ -41,10 +41,12 @@ Physical hardware results (batch 1, MTP off). Blackhole chip power (`hwmon`) and
 | Blackhole p300c (1c `--kernels`) | Qwen3-TTS-12Hz-0.6B-CustomVoice | `bfp4` | 125 | Warm TTS RTF | 0.312 | 47.2 W | warm traced | 2026-12-13 |
 | DEEPX DX-M1 (PCIe Gen3 x4) | openpilot Springbock | INT8 (IQR-300, 100% NPU) | - | Single / 3-core async (FPS) | 77.01 / 240.51 | 6.990 ms NPU (cos 0.997109) | - | 2026-12-13 |
 | DEEPX DX-M1 (PCIe Gen3 x4) | openpilot Super Leicht 2 | INT8 (EMA-300, 100% NPU) | - | Single / 3-core async (FPS) | 76.76 / 130.20 | 1.314 ms NPU (cos 0.991424) | - | 2026-12-13 |
-| Qualcomm QCS6490 (HTP v68) | Kanana-2-o-1.3b Audio Tower | Custom QNN `W8A16` | - | Audio RTF (5.12 s) | 0.0124 | 63.6 ms (cos 0.9899 vs FP32) | - | 2026-12-13 |
-| Qualcomm QCS6490 (HTP v68) | Kanana-2-o-1.3b Vision Tower | Custom QNN `W8A16` | - | Latency (ms, 384x384) | 797.7 | cos 0.9881 vs FP32 | - | 2026-12-13 |
+| Qualcomm QCS6490 (HTP v68) | `kanana-2-o-1.3b` (32L Text) | `W4A16 + UINT8 KV + W8 head` | - | pp128 / tg32 (tok/s) | 130.54 / 6.95 | 1.51x CPU pp, 230 MB RSS, 50.8 C | - | 2026-12-13 |
+| Qualcomm QCS6490 (HTP v68) | `Nanbeige4.3-3B` (22Lx2 Looped) | `QuaRot + W4A16 + UINT8 KV` | - | pp128 / tg32 (tok/s) | 58.38 / 2.84 | 3.14x CPU pp, 426 MB RSS, 58.3 C | - | 2026-12-13 |
+| Qualcomm QCS6490 (HTP v68) | `kanana-2-o-1.3b` Audio Tower v2 | Custom QNN `W8A16` | - | Audio RTF (5.12 s) | 0.0125 | 63.9 ms (cos 0.9907, 48.9 C) | - | 2026-12-13 |
+| Qualcomm QCS6490 (HTP v68) | `kanana-2-o-1.3b` Vision Tower v2 | Custom QNN `W8A16` | - | Latency (ms, 384x384) | 748.3 | cos 0.9860 vs FP32 (48.9 C) | - | 2026-12-13 |
 | Qualcomm QCS6490 (Kryo 4 big) | SenseVoice-Small | INT8 (`sherpa-onnx`) | - | ASR RTF (Korean) | 0.046 | 69 C (CER 8.9%, 79 ms) | - | 2026-10-04 |
-| Qualcomm QCS6490 (Kryo 4 big) | Kanana-2-o-1.3b | GGUF `Q4_K_M` (`b13171`) | - | tg32 d0 (tok/s) | 19.71 | pp128 at 86.38 | - | 2026-12-13 |
+| Qualcomm QCS6490 (Kryo 4 big) | `kanana-2-o-1.3b` | GGUF `Q4_K_M` (`b13171`) | - | pp128 / tg32 (tok/s) | 86.38 / 19.71 | 4 big Cortex-A78 cores | - | 2026-12-13 |
 
 ## openpilot on DEEPX DX-M1
 

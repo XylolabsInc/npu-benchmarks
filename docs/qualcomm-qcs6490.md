@@ -1,32 +1,44 @@
 # Qualcomm QCS6490 (Radxa Dragon Q6A)
 
-Measured on a Radxa Dragon Q6A (Qualcomm QCS6490: Hexagon HTP v68 NPU rated at 12 TOPS, 8-core Kryo CPU with 4 x Cortex-A55 up to 1.96 GHz and 4 x Cortex-A78 up to 2.71 GHz, Adreno 643 GPU, 12 GB RAM, 128 GB UFS) running Radxa OS R2 (Ubuntu 24.04.4 LTS, kernel `6.18.2-3-qcom`).
-Board power is not instrumented on this platform; thermal peak (C) and resident memory (GB) are recorded where available.
+Radxa Dragon Q6A (Qualcomm QCS6490: Hexagon HTP v68 NPU rated at 12 TOPS, 4 x Cortex-A78 up to 2.71 GHz + 4 x Cortex-A55 up to 1.96 GHz, Adreno 643 GPU, 12 GB RAM, 128 GB UFS), Radxa OS R2 (Ubuntu 24.04.4 LTS, kernel `6.18.2-3-qcom`).
+Board power is not instrumented (`power_scope=not_measured`); peak temperature (C) and RSS are recorded where available.
 
-Machine-readable data: [qualcomm-qcs6490.csv](../data/qualcomm-qcs6490.csv).
+Data: [qualcomm-qcs6490.csv](../data/qualcomm-qcs6490.csv).
 
 ## Hexagon HTP v68 NPU (Xylolabs custom ports)
 
-Custom ONNX-to-QNN context binaries compiled and quantized (`W8A16`) by Xylolabs with QAIRT `2.52.0.261104` and executed on the Hexagon HTP v68 NPU via `onnxruntime-qnn` (2026-12-13). Output fidelity is measured by cosine similarity relative to the FP32 reference model.
+Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime 1.27.0`, `onnxruntime-qnn 2.9.0` [QNN `2.53.0`], `burst`, `disable_cpu_ep_fallback=1`, 2026-12-13).
 
-| Model | Precision / Artifact | Runtime | Mean latency (ms) | RTF | Cosine vs FP32 | Date | Conditions |
-| --- | --- | --- | ---: | ---: | ---: | --- | --- |
-| Kanana-2-o-1.3b Vision Tower | `W8A16` (132.0 MB QNN ctx) | QAIRT 2.52.0.261104 / `onnxruntime-qnn` | 797.7 | - | 0.9881 | 2026-12-13 | 384 x 384 image input |
-| Kanana-2-o-1.3b Audio Tower | `W8A16` (122.0 MB QNN ctx) | QAIRT 2.52.0.261104 / `onnxruntime-qnn` | 63.6 | 0.0124 | 0.9899 | 2026-12-13 | 5.12 s audio window |
+### Full-model LLMs (`ctx_len=1024`, `pp128 / tg32 d0`)
+
+| Model | Precision / Context binaries | Load (s) | pp128 (tok/s) | tg32 (tok/s) | Decode (ms/tok) | RSS (MB) | Temp (C) | Parity & speedup vs 4x Kryo A78 CPU |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `kakaocorp/kanana-2-o-1.3b` (32L Text) | `W4A16 + UINT8 KV + W8 head` (`740 MB` AR1+head / `584 MB` AR64) | 1.92 | 130.54 | 6.95 | 143.9 | 230 | 50.8 | `1.51x` CPU `pp128` (`86.38`); exact KO/EN greedy match vs PyTorch BF16 |
+| `kakaocorp/kanana-2-o-1.3b` (32L Text) | `W4A16 + UINT16 KV + W8 head` | - | 132.48 | 5.92 | - | 294 | 50.4 | `1.53x` CPU `pp128` |
+| `Nanbeige/Nanbeige4.3-3B` (Looped `22L x 2 = 44L`) | `QuaRot R3 x H1024 + W4A16 + L1/L20/L21-W8 + UINT8 KV + W8 head` (`2,147 MB` AR1+head / `1,648 MB` AR64, true 2x weight reuse) | 0.69 | 58.38 | 2.84 | 352.2 | 426 | 55.1 to 58.3 | `3.14x` CPU `pp128` (`18.57`); exact math (`391`), EN, and Korean reasoning |
+
+### Vision and audio encoders (v2, 100% HTP v68)
+
+| Model | Precision / Artifact | Median latency (ms) | RTF | Cosine vs FP32 | Temp (C) | Date | Input |
+| --- | --- | ---: | ---: | ---: | ---: | --- | --- |
+| `kanana-2-o-1.3b` Vision Tower v2 | `W8A16` (`129.2 MB` QNN ctx) | 748.3 | - | 0.9860 | 48.9 | 2026-12-13 | 384 x 384 image |
+| `kanana-2-o-1.3b` Audio Tower v2 | `W8A16` (`121.8 MB` QNN ctx) | 63.9 | 0.0125 | 0.9907 | 48.9 | 2026-12-13 | 5.12 s audio window |
+
+End-to-end omnimodal pipelines running 100% on HTP v68 (`50.0 to 51.6 C`): Vision+Text (`757.5 ms` vision + `122.8` tokens per second prefill), Audio+Text spoken Korean QA (`64.5 ms` audio + `107.6` tokens per second prefill), and Korean ASR (`66.1 ms` audio).
 
 ### Vendor-prebuilt NPU speech reference (Qualcomm AI Hub)
 
-Included strictly as a speech comparison baseline alongside our Kryo CPU runs (not a Xylolabs port; see [methodology.md](methodology.md#execution-rules)). Executed with Qualcomm AI Hub precompiled `w8a16` (`qualcomm_qcs6490`, release `v0.63.0`) context binaries on `onnxruntime 1.27.0` + `onnxruntime-qnn 2.6.0` (QAIRT `2.50.40`) in QNN `burst` mode on 40 Korean utterances (fanless with airflow).
+Kept strictly as a speech baseline alongside Kryo CPU runs (not a Xylolabs port; see [methodology.md](methodology.md#execution-rules)). Qualcomm AI Hub precompiled `w8a16` (`qualcomm_qcs6490`, `v0.63.0`) on `onnxruntime 1.27.0` + `onnxruntime-qnn 2.6.0` (QAIRT `2.50.40`), `burst`, 40 Korean utterances (fanless with airflow).
 
 | Model | Precision | Runtime | Mean latency (ms) | RTF | CER (%) | RSS (GB) | Peak temp (C) | Date | Conditions |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
 | Whisper-small | AI Hub `w8a16` | `onnxruntime-qnn` 2.6.0 (burst) | 584 | 0.34 | 12.6 | 0.36 | 63 | 2026-10-04 | 40 Korean utterances; decoder ~23 ms per token |
-| Whisper-large-v3-turbo | AI Hub `w8a16` | `onnxruntime-qnn` 2.6.0 (burst) | 1546 | 0.90 | 3.1 | 0.84 | 63 | 2026-10-04 | 40 Korean utterances; dominated by fixed 30 s encoder window |
-| Whisper-large-v3-turbo (encoder 30 s) | AI Hub `w8a16` | `onnxruntime-qnn` 2.6.0 (burst) | 1341-1366 | - | - | - | - | 2026-10-07 | Steady-state over 4 minutes alongside 8-core CPU load with fan |
+| Whisper-large-v3-turbo | AI Hub `w8a16` | `onnxruntime-qnn` 2.6.0 (burst) | 1546 | 0.90 | 3.1 | 0.84 | 63 | 2026-10-04 | 40 Korean utterances; fixed 30 s encoder window |
+| Whisper-large-v3-turbo (encoder 30 s) | AI Hub `w8a16` | `onnxruntime-qnn` 2.6.0 (burst) | 1341-1366 | - | - | - | - | 2026-10-07 | 4-minute steady-state alongside 8-core CPU load with fan |
 
 ## Kryo CPU offline speech recognition
 
-Evaluated on the same 40 Korean utterances (commands, questions, and numbers across 6 voice variants, ~1.7 s mean duration, 2026-10-04) pinned to the four big Cortex-A78 cores (`taskset -c 4-7`); running eight threads across all cores was slower and hotter for every model.
+40 Korean utterances (6 voice variants, ~1.7 s mean, 2026-10-04), pinned to the four big Cortex-A78 cores (`taskset -c 4-7`); eight threads across all cores was slower and hotter for every model.
 
 | Model | Target | Precision | Runtime | Mean latency (ms) | RTF | CER (%) | RSS (GB) | Peak temp (C) | Date |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -42,18 +54,18 @@ Evaluated on the same 40 Korean utterances (commands, questions, and numbers acr
 
 ## Kryo CPU real-time speech recognition (speaking pace)
 
-End-of-speech to final text latency replayed in real time, including about 275 ms of Silero VAD end-of-speech hangover (zero missed, split, or false turns across all four runs).
+End-of-speech to final text latency replayed in real time, including ~275 ms Silero VAD hangover (zero missed, split, or false turns across all four runs).
 
 | Pipeline | Target | Precision | Mean latency (ms) | CER (%) | Conditions |
 | --- | --- | --- | ---: | ---: | --- |
-| SenseVoice-Small | Kryo CPU (4 big cores) | int8 | 274 | 7.0 | Speaking pace, end of speech to final text incl. ~275 ms VAD wait; p95 379 ms |
+| SenseVoice-Small | Kryo CPU (4 big cores) | int8 | 274 | 7.0 | Speaking pace incl. ~275 ms VAD wait; p95 379 ms |
 | SenseVoice-Small | Kryo CPU (2 little cores) | int8 | 641 | 7.0 | Speaking pace; p95 890 ms |
 | Qwen3-ASR-0.6B | Kryo CPU (4 big cores) | GGUF `Q4_K_M` | 978 | 3.3 | Speaking pace; p95 1464 ms |
 | SenseVoice + Qwen3-ASR refine | Kryo CPU (4 big cores) | int8 + `Q4_K_M` | 286 | 3.1 | Fast draft 286 ms (CER 7.0%), refined 1153 ms (p95 1684 ms, CER 3.1%) |
 
 ## Kryo CPU text-to-speech
 
-Synthesizing a fixed four-sentence Korean paragraph (12.4 s for Piper, 13.3 s for Supertonic 3) and a short command on 4 big cores. Round-trip CER is measured by transcribing the synthesized audio with Qwen3-ASR and SenseVoice FP32.
+Four-sentence Korean paragraph (12.4 s for Piper, 13.3 s for Supertonic 3) and a short command on 4 big cores; round-trip CER transcribed with Qwen3-ASR and SenseVoice FP32.
 
 | Model | Precision | Runtime | First sentence (ms) | Sentence RTF | Round-trip CER (%) | Peak temp (C) | Conditions |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
@@ -61,11 +73,11 @@ Synthesizing a fixed four-sentence Korean paragraph (12.4 s for Piper, 13.3 s fo
 | Supertonic 3 | int8 | `sherpa-onnx` | 1400 | 0.42 | 4.5-8.6 | 91-97 | First sentence 1.4 s; short command 705 ms; 4.5 s for 13.3 s paragraph |
 | Supertonic 3 | fp32 | `onnxruntime` (official) | 1400 | 0.41 | 5.5-7.2 | 91-97 | First sentence 1.4 s; short command 661 ms; 4.6 s for 13.3 s paragraph |
 
-A 25-minute simultaneous soak running SenseVoice small int8 (2 big threads) alongside Supertonic 3 int8 (4 big threads) completed 170 iterations with flat STT latency (107 to 113 ms mean, 225 ms max), constant 4.5 s paragraph synthesis, zero throttling, 765 MB peak RSS, and 97.4 C peak temperature.
+25-minute simultaneous soak (SenseVoice small int8 on 2 big threads + Supertonic 3 int8 on 4 big threads): 170 iterations, flat STT latency (107 to 113 ms mean, 225 ms max), constant 4.5 s paragraph synthesis, zero throttling, 765 MB peak RSS, 97.4 C peak.
 
 ## Kryo CPU local LLMs
 
-Executed on the big Cortex-A78 cores with `llama.cpp` compiled for ARMv8.2-A `dotprod`, `fp16`, and KleidiAI (`llama.cpp` Hexagon backend requires HTP v73+ and OpenCL does not support Adreno 643). The 2026-12-13 rows (`b13171`) use explicit `pp128 / tg32 d0` coordinates on 4 big cores; the earlier 2026-10-08 rows (`b9acf13`) report `llama-bench` default generation on 3 big cores alongside prompt-speed ranges across short prompts and voice-chat first-token timings with a cached persona.
+`llama.cpp` compiled for ARMv8.2-A `dotprod`, `fp16`, and KleidiAI (`llama.cpp` Hexagon backend requires HTP v73+; OpenCL does not support Adreno 643).
 
 | Model | Precision | Target | Runtime | Test coordinate | Prefill (tok/s) | Decode (tok/s) | First token (ms) | Date | Conditions |
 | --- | --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
@@ -78,7 +90,7 @@ Executed on the big Cortex-A78 cores with `llama.cpp` compiled for ARMv8.2-A `do
 
 ## Same-set comparison against Raspberry Pi 5
 
-Identical speech evaluation scripts run on Radxa Dragon Q6A (QCS6490) and Raspberry Pi 5 (4 x Cortex-A76 overclocked to 2.8 GHz, 8 GB RAM).
+Identical speech scripts on Radxa Dragon Q6A (QCS6490) and Raspberry Pi 5 (4 x Cortex-A76 at 2.8 GHz, 8 GB RAM).
 
 | Workload | Dataset | Raspberry Pi 5 | Qualcomm QCS6490 (Kryo CPU) |
 | --- | --- | --- | --- |
