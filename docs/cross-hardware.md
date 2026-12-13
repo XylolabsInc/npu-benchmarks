@@ -7,25 +7,25 @@ Machine-readable data: [cross-hardware-llm.csv](../data/cross-hardware-llm.csv).
 
 ## Plain autoregressive LLM decode throughput (`tg128 @ d0`, tokens per second)
 
-**Selection rule for Tenstorrent Blackhole:** each Blackhole column reports the highest-throughput exact-mode variant whose KL divergence relative to BF16 does not trail GGUF Q4_K_M (where KL is recorded; otherwise the fastest exact-mode export). Precision tags appear in every Blackhole cell. For example, `Qwen3.5-4B` uses `bfp8` (`30.6`) because `bfp4` (`31.7`) trails Q4_K_M in KL, and `gpt-oss-20b` four-chip TP4 uses `bfp8-packed` (`173.0`, prefill `1,114.2`; `bfp4-packed` reaches `171.7` at lower chip energy). NVIDIA H200 and Apple M4 use `llama.cpp` GGUF Q4_K_M (`MXFP4` for `gpt-oss-20b` on Apple Silicon); Apple M5 Max reports both `llama.cpp` Metal GGUF Q4_K_M and `mlx-lm 0.32.3.dev27` 4-bit. Base and instruct checkpoints of the same architecture share identical compute and memory geometry and appear on one row.
+**Selection rule for Tenstorrent Blackhole:** each Blackhole column reports the highest-throughput exact-mode variant whose KL divergence relative to BF16 does not trail GGUF Q4_K_M (where KL is recorded; otherwise the fastest exact-mode export). Precision tags appear in every Blackhole cell. Two-chip TP2 `--kernels` runs (`Nemotron-3-Nano-30B-A3B` at `185.6`, `gpt-oss-20b` at `183.6`, `Qwen4-35B-A3B` at `80.3`, `Gemma-4-12B` at `58.0`) are in [tenstorrent-blackhole.md](tenstorrent-blackhole.md) and `cross-hardware-llm.csv`. NVIDIA H200 and Apple M4 use `llama.cpp` GGUF Q4_K_M (`MXFP4` for `gpt-oss-20b` on Apple Silicon); Apple M5 Max reports both `llama.cpp` Metal GGUF Q4_K_M and `mlx-lm 0.32.3.dev27` 4-bit.
 
 | Model | Blackhole 1c (base) | Blackhole 1c (`--kernels`) | Blackhole 4c TP4 (`--kernels`) | Apple M4 (GGUF) | Apple M5 Max (GGUF) | Apple M5 Max (MLX 4-bit) | NVIDIA H200 (GGUF) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Qwen3-4B | 44.9 (`bfp4-mlp-packed`) | - | - | 36.4 | 161.2 | 182.4 | 329.6 |
-| Qwen3-8B | 30.9 (`bfp4`) | - | 86.5 (`bfp4-packed`) | 20.4 | 86.0 | 108.3 | 258.1 |
+| Qwen3-8B | 30.9 (`bfp4`) | 63.1 (`bfp4-packed`) | 86.5 (`bfp4-packed`) | 20.4 | 86.0 | 108.3 | 258.1 |
 | Qwen3-14B | 19.5 (`bfp4`) | - | 74.5 (`bfp4-packed`) | - | - | - | - |
 | Qwen3-32B | 9.2 (`bfp4`) | - | 45.3 (`bfp4`) | - | - | - | - |
 | Qwen3.5-0.8B | 46.0 (`bfp4`) | - | - | - | - | 556.8 | - |
 | Qwen3.5-2B | 41.3 (`bfp4`) | - | - | 65.0 | 247.5 | 337.1 | 493.0 |
 | Qwen3.5-4B | 30.6 (`bfp8`) | - | - | - | - | 168.3 | 293.6 |
 | Qwen3.5-9B | 24.8 (`bfp4`) | 37.5 (`bfp4-packed`) | 124.1 (`bfp4-packed`) | - | 76.8 | 91.9 | 234.8 |
-| Qwen3.5-27B | 9.4 (`bfp4`) | - | - | 5.8 | 26.0 | 33.1 | 84.0 |
-| Qwen3.6-35B-A3B | 12.3 (`bfp4`) | - | - | 29.3 | 118.5 | 127.9 | 256.7 |
+| Qwen3.5-27B | 9.4 (`bfp4`) | - | 51.3 (`bfp4-packed`) | 5.8 | 26.0 | 33.1 | 84.0 |
+| Qwen3.6-35B-A3B | 12.3 (`bfp4`) | - | 97.9 (`bfp4-packed`) | 29.3 | 118.5 | 127.9 | 256.7 |
 | Qwen3.8-27B | 9.7 (`bfp4-packed`) | - | 51.6 (`bfp4-packed`) | - | 26.6 | 33.8 | - |
-| Qwen4-35B-A3B | 7.6 (`bfp4`) | 57.4 (`bfp4`) | - | - | 89.6 | 75.9 | - |
+| Qwen4-35B-A3B | 7.6 (`bfp4`) | 74.4 (`bfp4`) | 75.4 (`bfp4`) | - | 89.6 | 75.9 | - |
 | Gemma-4-E2B | 41.2 (`bfp4`) | 80.3 (`bfp4-packed`) | - | - | 162.8 | 174.1 | 344.4 |
 | Gemma-4-E4B | - | 52.9 (`bfp4-packed`) | - | - | 89.4 | 106.5 | 233.0 |
-| Gemma-4-12B | 18.5 (`bfp4-packed`) | 33.4 (`bfp4-packed`) | - | 13.2 | 54.0 | 63.2 | 156.8 |
+| Gemma-4-12B | 18.5 (`bfp4-packed`) | 45.5 (`bfp4-packed`) | 37.6 (`bfp8`) | 13.2 | 54.0 | 63.2 | 156.8 |
 | Gemma-4-26B-A4B | 19.0 (`bfp4-packed`) | 51.9 (`bfp4-mlp-packed`) | - | 31.0 | 119.1 | 130.0 | 242.0 |
 | Gemma-4-31B | 9.8 (`bfp4`) | 14.3 (`bfp4`) | 35.6 (`bfp4`) | 4.9 | 22.7 | 25.3 | 80.5 |
 | Llama-3.1-8B-Instruct | 33.7 (`bfp4`) | 57.0 (`bfp4-packed`) | 106.0 (`bfp8-packed`) | 20.6 | 88.7 | 111.8 | 271.0 |
@@ -33,33 +33,33 @@ Machine-readable data: [cross-hardware-llm.csv](../data/cross-hardware-llm.csv).
 | Phi-4 | 21.6 (`bfp4`) | 30.6 (`bfp4-packed`) | 65.2 (`bfp4-packed`) | 11.2 | 49.8 | - | 174.4 |
 | Phi-4-mini-instruct | 50.2 (`bfp4-packed`) | - | - | 37.1 | 143.2 | 165.9 | - |
 | Nanbeige4.3-33B | 10.1 (`bfp4`) | - | - | 4.9 | - | 28.6 | 83.5 |
-| GLM-4.7-Flash | - | - | - | 32.2 | 104.0 | 98.7 | - |
-| gpt-oss-20b | 3.8 (`bfp8`) | 65.9 (`bfp4-packed`) | 173.0 (`bfp8-packed`) | 36.1 | 156.7 | 165.0 | 322.0 |
+| GLM-4.7-Flash | - | - | 56.5 (`bfp4`) | 32.2 | 104.0 | 98.7 | - |
+| gpt-oss-20b | 3.8 (`bfp8`) | 127.6 (`bfp4-packed`) | 180.2 (`bfp8-packed`) | 36.1 | 156.7 | 165.0 | 322.0 |
 | Granite-4.2-8B | 31.8 (`bfp4-packed`) | - | - | 18.7 | 77.9 | 77.4 | 237.2 |
 | Granite-4.2-30B | 10.2 (`bfp4`) | - | - | 5.6 | 27.2 | - | 87.5 |
 | Ornith-1.5-35B-A3B | 13.3 (`text-bfp4`) | - | - | 33.7 | 143.2 | 125.5 | - |
 
-Blackhole four-chip TP4 runs use a raised 180 W/chip TDP limit (`1,350 MHz`), except `Gemma-4-31B` at the stock 125 W limit. `Qwen3-8B` TP4 averaged `86.5` at `d0` due to first-repeat warmup and reached `98.7` over sustained `tg256`.
+Blackhole four-chip TP4 and updated single-chip `--kernels` runs (`ee757d8` / `cc93a672`) use a raised 180 W/chip TDP limit (`1,350 MHz`), except stock 125 W `Gemma-4-31B` (`35.6` d0; 180 W Ring reaches `37.9` sustained `tg256`).
 
 ## Plain autoregressive LLM prompt prefill throughput (`pp512 @ d0`, tokens per second)
 
 | Model | Blackhole 1c (base) | Blackhole 1c (`--kernels`) | Blackhole 4c TP4 (`--kernels`) | Apple M4 (GGUF) | Apple M5 Max (GGUF) | Apple M5 Max (MLX 4-bit) | NVIDIA H200 (GGUF) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Qwen3-4B | 7,197.0 (`bfp4-mlp-packed`) | - | - | 400.4 | 5,085.9 | 6,163.6 | - |
-| Qwen3-8B | 4,727.0 (`bfp4`) | - | 7,859.3 (`bfp4-packed`) | 227.5 | 2,789.7 | 3,469.6 | - |
+| Qwen3-8B | 4,727.0 (`bfp4`) | 2,654.1 (`bfp4-packed`) | 7,859.3 (`bfp4-packed`) | 227.5 | 2,789.7 | 3,469.6 | - |
 | Qwen3-14B | 2,835.0 (`bfp4`) | - | 4,923.5 (`bfp4-packed`) | - | - | - | - |
 | Qwen3-32B | 1,219.0 (`bfp4`) | - | 2,462.2 (`bfp4`) | - | - | - | - |
 | Qwen3.5-0.8B | 10,822.0 (`bfp4`) | - | - | - | - | 21,899.8 | - |
 | Qwen3.5-2B | 8,628.0 (`bfp4`) | - | - | 996.4 | 9,841.9 | 12,943.6 | - |
 | Qwen3.5-4B | 4,393.0 (`bfp8`) | - | - | - | - | 6,088.0 | - |
 | Qwen3.5-9B | 3,291.0 (`bfp4`) | - | 5,667.3 (`bfp4-packed`) | - | 2,515.7 | 3,414.0 | 8,401.3 |
-| Qwen3.5-27B | 1,168.0 (`bfp4`) | - | - | 61.4 | 758.0 | 1,009.8 | 2,642.3 |
-| Qwen3.6-35B-A3B | 1,534.0 (`bfp4`) | - | - | 445.0 | 3,258.4 | 4,264.7 | - |
+| Qwen3.5-27B | 1,168.0 (`bfp4`) | - | 2,158.0 (`bfp4-packed`) | 61.4 | 758.0 | 1,009.8 | 2,642.3 |
+| Qwen3.6-35B-A3B | 1,534.0 (`bfp4`) | - | 2,947.4 (`bfp4-packed`) | 445.0 | 3,258.4 | 4,264.7 | - |
 | Qwen3.8-27B | 1,174.0 (`bfp4-packed`) | - | 2,231.0 (`bfp4-packed`) | - | 711.5 | 1,034.9 | - |
-| Qwen4-35B-A3B | 1,074.0 (`bfp4`) | 1,087.3 (`bfp4`) | - | - | 2,467.0 | 2,824.9 | - |
+| Qwen4-35B-A3B | 1,074.0 (`bfp4`) | 1,453.0 (`bfp4`) | 1,851.8 (`bfp4`) | - | 2,467.0 | 2,824.9 | - |
 | Gemma-4-E2B | 7,856.0 (`bfp4`) | 3,679.8 (`bfp4-packed`) | - | - | 18,931.9 | 19,237.2 | - |
 | Gemma-4-E4B | - | 2,891.5 (`bfp4-packed`) | - | - | 6,998.9 | 7,643.1 | - |
-| Gemma-4-12B | 2,675.0 (`bfp4-packed`) | 2,301.3 (`bfp4-packed`) | - | 143.3 | 1,719.1 | 1,966.1 | - |
+| Gemma-4-12B | 2,675.0 (`bfp4-packed`) | 2,188.7 (`bfp4-packed`) | 3,996.4 (`bfp8`) | 143.3 | 1,719.1 | 1,966.1 | - |
 | Gemma-4-26B-A4B | 1,719.0 (`bfp4-packed`) | 2,274.5 (`bfp4-mlp-packed`) | - | 402.4 | 3,707.6 | 4,316.5 | 9,723.9 |
 | Gemma-4-31B | 1,079.0 (`bfp4`) | 882.7 (`bfp4`) | 1,517.9 (`bfp4`) | 52.4 | 644.8 | 565.6 | - |
 | Llama-3.1-8B-Instruct | 4,710.0 (`bfp4`) | 1,545.5 (`bfp4-packed`) | 7,014.8 (`bfp8-packed`) | 229.2 | 2,802.0 | 3,560.9 | 10,095.9 |
@@ -67,8 +67,8 @@ Blackhole four-chip TP4 runs use a raised 180 W/chip TDP limit (`1,350 MHz`), ex
 | Phi-4 | 2,609.0 (`bfp4`) | 2,503.1 (`bfp4-packed`) | 4,381.8 (`bfp4-packed`) | 110.1 | 1,489.7 | - | - |
 | Phi-4-mini-instruct | 8,389.0 (`bfp4-packed`) | - | - | 444.1 | 5,606.4 | 7,060.3 | - |
 | Nanbeige4.3-33B | 672.0 (`bfp4`) | - | - | 51.7 | - | 768.4 | 2,449.1 |
-| GLM-4.7-Flash | - | - | - | 343.4 | 2,903.9 | 3,500.2 | - |
-| gpt-oss-20b | 141.0 (`bfp8`) | 683.6 (`bfp4-packed`) | 1,114.2 (`bfp8-packed`) | 462.2 | 3,938.7 | 4,772.7 | 10,620.1 |
+| GLM-4.7-Flash | - | - | 616.4 (`bfp4`) | 343.4 | 2,903.9 | 3,500.2 | - |
+| gpt-oss-20b | 141.0 (`bfp8`) | - | 996.6 (`bfp8-packed`) | 462.2 | 3,938.7 | 4,772.7 | 10,620.1 |
 | Granite-4.2-8B | 4,176.0 (`bfp4-packed`) | - | - | 198.7 | 2,424.9 | 2,962.7 | 8,648.7 |
 | Granite-4.2-30B | 1,338.0 (`bfp4`) | - | - | 55.1 | 725.5 | - | 2,697.3 |
 | Ornith-1.5-35B-A3B | 1,519.0 (`text-bfp4`) | - | - | 432.1 | 3,211.1 | 4,167.0 | - |
@@ -89,12 +89,16 @@ Blackhole four-chip TP4 runs use a raised 180 W/chip TDP limit (`1,350 MHz`), ex
 | Model | Blackhole config | Blackhole tg128 d0 (tok/s) | Blackhole power-run tg (tok/s) | Blackhole chip power (W) | Blackhole chip energy (J/token) | NVIDIA H200 tg128 d0 (tok/s) | NVIDIA H200 board power (W) | NVIDIA H200 board energy (J/token) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Qwen3-4B | 1 chip (`bfp4-mlp-packed`, 125 W TDP) | 44.90 | 43.72 | 64.3 | 1.470 | 329.63 | 380.1 | 1.153 |
+| Qwen3-8B | 1 chip `--kernels` (`bfp4-packed`, 180 W TDP) | 63.14 | 67.52 | 82.2 | 1.218 | 258.10 | 469.5 | 1.819 |
 | Qwen3-8B | 4 chips TP4 (`bfp4-packed`, 180 W TDP) | 86.46 | 98.67 | 207.8 | 2.106 | 258.10 | 469.5 | 1.819 |
 | Qwen3.5-4B | 1 chip (`bfp8`, 125 W TDP) | 30.60 | 29.80 | 51.6 | 1.740 | 293.55 | 371.2 | 1.264 |
+| Qwen3.5-27B | 4 chips TP4 (`bfp4-packed`, 180 W TDP) | 51.32 | 51.38 | 234.4 | 4.563 | 84.00 | 524.0 | 6.239 |
 | Qwen3.5-27B | 1 chip (`bfp4`, 125 W TDP) | 9.40 | 9.37 | 61.7 | 6.590 | 84.00 | 524.0 | 6.239 |
+| Qwen3.6-35B-A3B | 4 chips TP4 (`bfp4-packed`, 180 W TDP) | 97.86 | 97.67 | 167.2 | 1.712 | 256.68 | 283.3 | 1.104 |
 | Gemma-4-E2B | 1 chip `--kernels` (`bfp4-packed`, 125 W TDP) | 80.28 | 81.65 | 46.3 | 0.567 | 344.45 | 258.6 | 0.751 |
 | Gemma-4-E4B | 1 chip `--kernels` (`bfp4-packed`, 125 W TDP) | 52.87 | 53.04 | 56.4 | 1.071 | 232.97 | 334.2 | 1.434 |
-| Gemma-4-12B | 1 chip `--kernels` (`bfp4-packed`, 125 W TDP) | 33.44 | 33.98 | 63.4 | 1.865 | 156.80 | 462.8 | 2.952 |
+| Gemma-4-12B | 1 chip `--kernels` (`bfp4-packed`, 180 W TDP) | 45.53 | 46.67 | 74.1 | 1.587 | 156.80 | 462.8 | 2.952 |
+| Gemma-4-12B | 2 chips TP2 (`bfp4-packed`, 180 W TDP) | 58.04 | 60.34 | 116.7 | 1.934 | 156.80 | 462.8 | 2.952 |
 | Gemma-4-26B-A4B | 1 chip `--kernels` (`bfp4-mlp-packed`, 125 W TDP) | 51.85 | 53.24 | 48.0 | 0.902 | 242.02 | 324.8 | 1.342 |
 | Gemma-4-31B | 1 chip `--kernels` (`bfp4`, 125 W TDP) | 14.26 | 14.55 | 75.6 | 5.199 | 80.53 | 557.6 | 6.925 |
 | Gemma-4-31B | 4 chips TP4 (`bfp4`, 125 W TDP) | 35.65 | 35.37 | 248.0 | 7.010 | 80.53 | 557.6 | 6.925 |

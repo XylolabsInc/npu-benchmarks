@@ -41,7 +41,7 @@ Exact software build tags and commits recorded per run appear in the CSV `runtim
 
 | Platform | Compute hardware | Memory | Host / OS & pinned software stack |
 | --- | --- | --- | --- |
-| Tenstorrent Blackhole | 4 x Blackhole p300c (2 dual-chip boards, 11 x 10 Tensix cores/chip, 2 x 400G links/ring edge) | 32 GB GDDR6/chip (128 GB total, ~512 GB per second/chip) | x86-64 Linux (32 threads, 249 GiB RAM, Ubuntu 24.04.5 LTS, kernel `7.0.0-44-generic`), TT-KMD 2.12.0, firmware 19.15.0, TT-NN 0.83.0, SFPI 7.96.0, `tensix-runner` (`70287df` to `c8ea506`), `tensix-kernels` (`d402c27`) |
+| Tenstorrent Blackhole | 4 x Blackhole p300c (2 dual-chip boards, 11 x 10 Tensix cores/chip, 2 x 400G links/ring edge) | 32 GB GDDR6/chip (128 GB total, ~512 GB per second/chip) | x86-64 Linux (32 threads, 249 GiB RAM, Ubuntu 24.04.5 LTS, kernel `7.0.0-44-generic`), TT-KMD 2.12.0, firmware 19.15.0, TT-NN 0.83.0, SFPI 7.96.0, `tensix-runner` (`70287df` to `cc93a672`), `tensix-kernels` (`d402c27` / `50fa054`) |
 | Qualcomm QCS6490 (Radxa Dragon Q6A) | Hexagon HTP v68 NPU (12 TOPS), 4 x Cortex-A78 (2.4 to 2.71 GHz) + 4 x Cortex-A55 (1.96 GHz) | 12 GB RAM, 128 GB UFS | Radxa OS R2 (Ubuntu 24.04.4 LTS, kernel `6.18.2-3-qcom`), `onnxruntime` 1.27.0 + `onnxruntime-qnn` 2.9.0 (QNN 2.53.0, custom ports) and 2.6.0 (QAIRT 2.50.40, AI Hub speech ref), `sherpa-onnx` 1.13.8, `llama.cpp` `b9acf13`, `11fe021`, and `b13171` |
 | DEEPX DX-M1 | M.2 2280 NPU (25 TOPS INT8, 3 cores at 1,000 MHz, PCIe Gen3 x4) | 3.92 GiB LPDDR5 | x86-64 Linux, DX-RT v3.5.0, firmware v2.7.6, driver v2.7.0, `dx-com` 2.5.1 (`opt_level=1`) |
 | NVIDIA H200 | 1 x NVIDIA H200 SXM GPU | 141 GB HBM3e | Linux x86-64, CUDA 12.8, `llama.cpp` `b12360` (`2d8a325`) and `cd959ba` |

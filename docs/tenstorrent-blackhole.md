@@ -7,26 +7,37 @@ Machine-readable data: [tenstorrent-blackhole-llm.csv](../data/tenstorrent-black
 
 ## Four-chip tensor-parallel LLM results (`--chips 4 --kernels`)
 
-Recorded on 2026-12-13 across all four Blackhole p300c chips over a native 1 x 4 `FABRIC_1D_RING` mesh (2 active 400G links per edge) using `tensix-runner` (`c8ea506`) and `tensix-kernels` (`d402c27`), traced plain decode, batch 1, mean of 3 runs.
-Chip Vcore power is sampled at 4 Hz from TT-KMD `hwmon` `power1_input` summed across all four chips over three 256-token decode windows (`768` tokens); `Energy (J/token)` equals `Decode power (W)` divided by `Sustained tg256 (tok/s)`. Per-chip Vcore TDP limit is 180 W (1,350 MHz AICLK) for the raised-TDP runs and stock 125 W for `gemma-4-31B`.
+Recorded on 2026-12-13 across four Blackhole p300c chips over a 1 x 4 `FABRIC_1D_RING` mesh (2 active 400G links per edge) using `tensix-runner` (`c8ea506` / `cc93a672`) and `tensix-kernels` (`d402c27` / `50fa054`), traced plain decode, batch 1, mean of 3 runs.
+Chip Vcore power is sampled at 4 Hz from TT-KMD `hwmon` `power1_input` summed across four chips over sustained decode windows (`tg256`, 768 tokens). Per-chip TDP limit is 180 W (`1,350 MHz`) except the two stock 125 W `gemma-4-31B` runs.
 
-| Model | Variant | TDP / chip (W) | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Sustained tg256 (tok/s) | Chip power (W) | Chip energy (J/token) | Parity | Date |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| gpt-oss-20b | `bfp8-packed` | 180 | 1,114.2 | 173.04 | 158.13 | 165.16 | 195.7 | 1.185 | eager==traced 32/32 | 2026-12-13 |
-| gpt-oss-20b | `bfp4-packed` | 180 | 670.5 | 171.65 | 162.62 | 176.43 | 187.9 | 1.065 | eager==traced 32/32 | 2026-12-13 |
-| Qwen3.5-9B | `bfp4-packed` | 180 | 5,667.3 | 124.11 | 120.57 | 118.53 | 202.3 | 1.707 | eager==traced 32/32 | 2026-12-13 |
-| Mistral-7B-Instruct-v0.3 | `bfp4-packed` | 180 | 8,030.0 | 124.11 | 119.51 | 126.84 | 208.0 | 1.640 | eager==traced 32/32 | 2026-12-13 |
-| Llama-3.1-8B | `bfp8-packed` | 180 | 7,014.8 | 105.97 | 91.01 | 104.39 | 224.1 | 2.147 | eager==traced 32/32 | 2026-12-13 |
-| Qwen3-8B | `bfp4-packed` | 180 | 7,859.3 | 86.46 | 93.51 | 98.67 | 207.8 | 2.106 | eager==traced 32/32 | 2026-12-13 |
-| Qwen3-14B | `bfp4-packed` | 180 | 4,923.5 | 74.51 | 70.45 | 63.82 | 212.6 | 3.331 | eager==traced 32/32 | 2026-12-13 |
-| phi-4 | `bfp4-packed` | 180 | 4,381.8 | 65.25 | 54.18 | 64.36 | 234.2 | 3.639 | eager==traced 32/32 | 2026-12-13 |
-| Qwen3.8-27B | `bfp4-packed` | 180 | 2,231.0 | 51.56 | 48.89 | 48.45 | 231.6 | 4.781 | eager==traced 32/32 | 2026-12-13 |
-| Qwen3-32B | `bfp4` | 180 | 2,462.2 | 45.27 | 43.62 | 45.30 | 244.7 | 5.402 | eager==traced 32/32 | 2026-12-13 |
-| gemma-4-31B | `bfp4` | 125 | 1,517.9 | 35.65 | 32.02 | 35.37 | 248.0 | 7.010 | eager==traced 32/32 | 2026-12-13 |
-| gemma-4-31B | `bfp8` | 125 | 1,537.4 | 29.99 | 27.39 | 29.71 | 249.0 | 8.380 | eager==traced 32/32 | 2026-12-13 |
+| Model | Variant | TDP / chip (W) | Commit | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Sustained tg256 (tok/s) | Chip power (W) | Chip energy (J/token) | Parity | Date |
+| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| gpt-oss-20b | `bfp8-packed` | 180 | `cc93a672` | 996.6 | 180.24 | 164.77 | 177.84 | 197.8 | 1.112 | eager==traced 32/32 | 2026-12-13 |
+| gpt-oss-20b | `bfp4-packed` | 180 | `c8ea506` | 670.5 | 171.65 | 162.62 | 176.43 | 187.9 | 1.065 | eager==traced 32/32 | 2026-12-13 |
+| Nemotron-3-Nano-30B-A3B | `bfp4` | 180 | `cc93a672` | 501.1 | 127.17 | 127.11 | - | 177.8 | 1.398 | eager==traced 32/32 (grouped pp512: 1036.5) | 2026-12-13 |
+| Qwen3.5-9B | `bfp4-packed` | 180 | `c8ea506` | 5,667.3 | 124.11 | 120.57 | 118.53 | 202.3 | 1.707 | eager==traced 32/32 | 2026-12-13 |
+| Mistral-7B-Instruct-v0.3 | `bfp4-packed` | 180 | `c8ea506` | 8,030.0 | 124.11 | 119.51 | 126.84 | 208.0 | 1.640 | eager==traced 32/32 | 2026-12-13 |
+| Llama-3.1-8B | `bfp8-packed` | 180 | `c8ea506` | 7,014.8 | 105.97 | 91.01 | 104.39 | 224.1 | 2.147 | eager==traced 32/32 | 2026-12-13 |
+| Qwen3.6-35B-A3B | `bfp4-packed` | 180 | `cc93a672` | 2,947.4 | 97.86 | 96.02 | 97.67 | 167.2 | 1.712 | eager==traced 32/32 | 2026-12-13 |
+| Qwen3-8B | `bfp4-packed` | 180 | `c8ea506` | 7,859.3 | 86.46 | 93.51 | 98.67 | 207.8 | 2.106 | eager==traced 32/32 | 2026-12-13 |
+| Qwen4-35B-A3B | `bfp4` | 180 | `cc93a672` | 1,851.8 | 75.38 | - | 75.42 | 178.3 | 2.364 | d1536: 74.93 | 2026-12-13 |
+| Qwen3-14B | `bfp4-packed` | 180 | `c8ea506` | 4,923.5 | 74.51 | 70.45 | 63.82 | 212.6 | 3.331 | eager==traced 32/32 | 2026-12-13 |
+| phi-4 | `bfp4-packed` | 180 | `c8ea506` | 4,381.8 | 65.25 | 54.18 | 64.36 | 234.2 | 3.639 | eager==traced 32/32 | 2026-12-13 |
+| GLM-4.7-Flash | `bfp4` | 180 | `cc93a672` | 616.4 | 56.52 | 46.78 | - | 164.3 | 2.926 | traced | 2026-12-13 |
+| Qwen3.8-27B | `bfp4-packed` | 180 | `c8ea506` | 2,231.0 | 51.56 | 48.89 | 48.45 | 231.6 | 4.781 | eager==traced 32/32 | 2026-12-13 |
+| Qwen3.5-27B | `bfp4-packed` | 180 | `cc93a672` | 2,158.0 | 51.32 | 50.77 | 51.38 | 234.4 | 4.563 | eager==traced 32/32 | 2026-12-13 |
+| medgemma-2-26B-A4B-it | `bfp4` | 180 | `cc93a672` | 1,102.0 | - | 44.85 | 45.86 | 167.2 | 3.645 | eager==traced 32/32 | 2026-12-13 |
+| medgemma-2-26B-A4B-it | `bfp8` | 180 | `cc93a672` | 912.0 | 45.82 | 44.55 | - | 173.5 | 3.798 | eager==traced 32/32 | 2026-12-13 |
+| Qwen3-32B | `bfp4` | 180 | `c8ea506` | 2,462.2 | 45.27 | 43.62 | 45.30 | 244.7 | 5.402 | eager==traced 32/32 | 2026-12-13 |
+| Qwen3.8-27B | `bfp8-packed` | 180 | `cc93a672` | 2,054.6 | 38.72 | 38.07 | 38.53 | 252.9 | 6.564 | eager==traced 32/32 | 2026-12-13 |
+| gemma-4-31B | `bfp4 (ring)` | 180 | `cc93a672` | 987.6 | - | 36.28 | 37.86 | 256.5 | 6.773 | eager==traced 32/32 | 2026-12-13 |
+| gemma-4-12B-it | `bfp8` | 180 | `cc93a672` | 3,996.4 | 37.61 | 36.12 | 37.15 | 205.7 | 5.537 | eager==traced 32/32 | 2026-12-13 |
+| gemma-4-31B | `bfp4` | 125 | `c8ea506` | 1,517.9 | 35.65 | 32.02 | 35.37 | 248.0 | 7.010 | eager==traced 32/32 | 2026-12-13 |
+| gemma-4-31B | `bfp8` | 125 | `c8ea506` | 1,537.4 | 29.99 | 27.39 | 29.71 | 249.0 | 8.380 | eager==traced 32/32 | 2026-12-13 |
 
-- `Qwen3.5-9B` (`bfp4-packed`) and `Mistral-7B-Instruct-v0.3` (`bfp4-packed`) independently averaged `124.11` at `tg128 d0` across three repeats (`Qwen3.5-9B`: `124.14, 123.94, 124.24`; `Mistral-7B-Instruct-v0.3`: `124.82, 121.84, 125.66`) while diverging at `d4096` (`120.57` vs `119.51`) and `sustained tg256` (`118.53` vs `126.84`).
-- `Qwen3-8B` (`bfp4-packed`) exhibited a first-repeat warmup and clock ramp during `d0` (`81.06, 88.40, 89.91`, mean `86.46`), reaching `93.51` at `d4096` and `98.67` over the sustained `tg256` window.
+- `Qwen3.5-9B` (`bfp4-packed`) and `Mistral-7B-Instruct-v0.3` (`bfp4-packed`) independently averaged `124.11` at `tg128 d0` (`124.14, 123.94, 124.24` vs `124.82, 121.84, 125.66`) while diverging at `d4096` (`120.57` vs `119.51`) and `tg256` (`118.53` vs `126.84`).
+- `Qwen3-8B` (`bfp4-packed`) ramped across `d0` repeats (`81.06, 88.40, 89.91`, mean `86.46`), reaching `93.51` at `d4096` and `98.67` over `tg256`.
+- `Nemotron-3-Nano-30B-A3B` reaches `1,036.5` tokens per second on grouped prefill (`501.1` ungrouped).
 
 ### Four-chip stock `tensix-runner` reference (no `--kernels`)
 
@@ -37,33 +48,46 @@ Recorded on 2026-12-13 with stock `tensix-runner` (`b14ffb5`, `--chips 4 --trace
 | gemma-4-31B | `bfp4` | 1,398.7 | 15.86 | 14.80 | 15.77 | 220.2 | 13.963 | 32/32 (min layer PCC 0.999990) | 2026-12-13 |
 | gemma-4-31B | `bfp8` | 1,391.0 | 15.58 | 14.57 | 15.53 | 226.1 | 14.558 | 31+1/32 (min layer PCC 0.999991) | 2026-12-13 |
 
+## Two-chip tensor-parallel custom-kernel results (`--chips 2 --kernels`)
+
+Recorded on 2026-12-13 across two Blackhole p300c chips on one dual-chip board (`180 W` per-chip TDP limit, `tensix-kernels@50fa054`, `tensix-runner@ee757d8`, exact mode, traced plain decode, batch 1, MTP off). `Chip energy (J/token)` comes from the sustained `tg512` power window (`1,536` tokens).
+
+| Model | Variant | TDP / chip (W) | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Power-run tg512 (tok/s) | Chip power (W) | Chip energy (J/token) | Parity |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Nemotron-3-Nano-30B-A3B | `bfp4` | 180 | - | 185.60 | 182.76 | 185.36 | 111.06 | 0.599 | eager==traced 32/32 |
+| gpt-oss-20b | `bfp4-packed` | 180 | 1,146.4 | 183.63 | 162.62 | 186.39 | 117.70 | 0.631 | eager==traced 32/32 |
+| medgemma-2-26B-A4B-it | `bfp4` | 180 | 2,935.6 | 113.92 | 108.83 | 114.85 | 100.67 | 0.877 | eager==traced 32/32 |
+| Qwen4-35B-A3B | `bfp4` | 180 | 1,519.0 | 80.29 | - | - | - | - | eager==traced 32/32 (d1536: 80.22) |
+| gemma-4-12B-it | `bfp4-packed` | 180 | 2,969.1 | 58.04 | 53.08 | 60.34 | 116.67 | 1.934 | eager==traced 32/32 |
+
 ## Single-chip custom-kernel LLM and MoE results (`--kernels`)
 
-Recorded on 2026-12-13 on one Blackhole p300c chip (stock 125 W TDP limit, exact mode, traced plain decode, batch 1, MTP off) with custom `tensix-kernels` dense, MoE, RMSNorm, grouped attention, and device LM-head kernels. `Chip energy (J/token)` comes from the separate `Power-run tg512` window (`1,536` tokens).
+Recorded on 2026-12-13 on one Blackhole p300c chip (exact mode, traced plain decode, batch 1, MTP off) with custom `tensix-kernels` (`50fa054` / `ee757d8` at 180 W TDP; earlier `5fd3503+kernels` rows at stock 125 W TDP). `Chip energy (J/token)` comes from the `Power-run tg512` window (`1,536` tokens).
 
-| Model | Variant | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Power-run tg512 (tok/s) | Chip power (W) | Chip energy (J/token) | Parity |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Qwen3-0.6B | `bfp4-packed` | 11,703.9 | 248.14 | 186.82 | 261.33 | 41.80 | 0.160 | eager==traced 32/32 |
-| gemma-4-E2B | `bfp4-packed` | 3,679.8 | 80.28 | 80.42 | 81.65 | 46.33 | 0.567 | greedy-32 32/32 |
-| gemma-4-E2B | `bfp8-packed` | 4,289.1 | 71.71 | 70.10 | 71.52 | 55.10 | 0.770 | eager==traced 32/32 |
-| Nemotron-3-Nano-30B-A3B | `bfp4` | 287.6 | 76.46 | 74.93 | 76.29 | 49.90 | 0.669 | eager==traced 32/32 |
-| gpt-oss-20b | `bfp4-packed` | 683.6 | 65.89 | 59.83 | 67.81 | 48.00 | 0.708 | eager==traced 32/32 |
-| Qwen4-35B-A3B | `bfp4` | 1,087.3 | 57.40 | - | 58.41 | 55.51 | 0.966 | eager==traced 32/32 (d1536: 56.78) |
-| Llama-3.1-8B | `bfp4-packed` | 1,545.5 | 56.96 | 52.74 | 58.02 | 74.22 | 1.279 | eager==traced 32/32 |
-| medgemma-2-26B-A4B-it | `bfp4` | 2,454.2 | 55.50 | 53.30 | 56.59 | 48.35 | 0.854 | eager==traced 32/32 |
-| gemma-4-E4B-it | `bfp4-packed` | 2,891.5 | 52.87 | 51.73 | 53.04 | 56.39 | 1.071 | eager==traced 32/32 |
-| medgemma-2-E4B-it | `bfp4` | 2,233.7 | 52.28 | 51.45 | 52.98 | 57.50 | 1.085 | eager==traced 32/32 |
-| gemma-4-26B-A4B-it-qat | `bfp4-mlp-packed` | 2,274.5 | 51.85 | 50.15 | 53.24 | 48.00 | 0.902 | eager==traced 32/32 |
-| Sico-GUI-9B | `bfp4_obs_v2` | 2,403.5 | 51.79 | 50.58 | 51.98 | 68.24 | 1.313 | eager==traced 32/32 |
-| medgemma-2-E4B-it | `bfp8` | 2,944.5 | 42.39 | 42.04 | 42.91 | 60.83 | 1.418 | eager==traced 32/32 |
-| Qwen3.5-9B | `bfp4-packed` | - | 37.48 | 37.24 | 37.66 | 62.01 | 1.646 | eager==traced 32/32 |
-| gemma-4-12B-it | `bfp4-packed` | 2,301.3 | 33.44 | 32.51 | 33.98 | 63.38 | 1.865 | eager==traced 32/32 |
-| phi-4 | `bfp4-packed` | 2,503.1 | 30.55 | 28.61 | 31.27 | 67.40 | 2.155 | eager==traced 32/32 |
-| gemma-4-12B-it-qat | `bfp4-gateup-packed` | 2,154.0 | 27.63 | 27.08 | 28.10 | 65.47 | 2.346 | eager==traced 32/32 |
-| Sico-GUI-9B | `bfp4` | 2,251.8 | 26.72 | 26.49 | 26.95 | 60.25 | 2.236 | eager==traced 32/32 |
-| Sico-GUI-9B | `bfp8` | 1,376.9 | 23.67 | 23.45 | 23.59 | 61.05 | 2.588 | eager==traced 32/32 |
-| gemma-4-12B-it | `bfp8-packed` | 841.7 | 23.40 | 22.98 | 23.92 | 61.86 | 2.586 | eager==traced 32/32 |
-| gemma-4-31B | `bfp4` | 882.7 | 14.26 | 13.83 | 14.55 | 75.64 | 5.199 | greedy-32 32/32 |
+| Model | Variant | TDP / chip (W) | Commit | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Power-run tg512 (tok/s) | Chip power (W) | Chip energy (J/token) | Parity |
+| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Qwen3-0.6B | `bfp4-packed` | 125 | `5fd3503+kernels` | 11,703.9 | 248.14 | 186.82 | 261.33 | 41.80 | 0.160 | eager==traced 32/32 |
+| Nemotron-3-Nano-30B-A3B | `bfp4` | 180 | `ee757d8` | - | 132.84 | 130.04 | 134.55 | 61.80 | 0.459 | eager==traced 32/32 |
+| gpt-oss-20b | `bfp4-packed` | 180 | `ee757d8` | - | 127.61 | 115.05 | 126.56 | 64.65 | 0.511 | eager==traced 32/32 |
+| medgemma-2-26B-A4B-it | `bfp4` | 180 | `ee757d8` | 2,491.2 | 83.82 | 76.93 | 86.21 | 55.39 | 0.642 | eager==traced 32/32 |
+| gemma-4-E2B | `bfp4-packed` | 125 | `5fd3503+kernels` | 3,679.8 | 80.28 | 80.42 | 81.65 | 46.33 | 0.567 | greedy-32 32/32 |
+| Qwen4-35B-A3B | `bfp4` | 180 | `ee757d8` | 1,453.0 | 74.38 | - | 73.88 | 55.84 | 0.756 | eager==traced 32/32 (d1536: 72.79) |
+| gemma-4-E2B | `bfp8-packed` | 125 | `5fd3503+kernels` | 4,289.1 | 71.71 | 70.10 | 71.52 | 55.10 | 0.770 | eager==traced 32/32 |
+| Qwen3-8B | `bfp4-packed` | 180 | `ee757d8` | 2,654.1 | 63.14 | 58.79 | 67.52 | 82.23 | 1.218 | eager==traced 32/32 |
+| Llama-3.1-8B | `bfp4-packed` | 125 | `5fd3503+kernels` | 1,545.5 | 56.96 | 52.74 | 58.02 | 74.22 | 1.279 | eager==traced 32/32 |
+| gemma-4-E4B-it | `bfp4-packed` | 125 | `5fd3503+kernels` | 2,891.5 | 52.87 | 51.73 | 53.04 | 56.39 | 1.071 | eager==traced 32/32 |
+| medgemma-2-E4B-it | `bfp4` | 125 | `5fd3503+kernels` | 2,233.7 | 52.28 | 51.45 | 52.98 | 57.50 | 1.085 | eager==traced 32/32 |
+| gemma-4-26B-A4B-it-qat | `bfp4-mlp-packed` | 125 | `5fd3503+kernels` | 2,274.5 | 51.85 | 50.15 | 53.24 | 48.00 | 0.902 | eager==traced 32/32 |
+| Sico-GUI-9B | `bfp4_obs_v2` | 125 | `5fd3503+kernels` | 2,403.5 | 51.79 | 50.58 | 51.98 | 68.24 | 1.313 | eager==traced 32/32 |
+| gemma-4-12B-it | `bfp4-packed` | 180 | `ee757d8` | 2,188.7 | 45.53 | 44.23 | 46.67 | 74.06 | 1.587 | eager==traced 32/32 |
+| medgemma-2-E4B-it | `bfp8` | 125 | `5fd3503+kernels` | 2,944.5 | 42.39 | 42.04 | 42.91 | 60.83 | 1.418 | eager==traced 32/32 |
+| Qwen3.5-9B | `bfp4-packed` | 125 | `5fd3503+kernels` | - | 37.48 | 37.24 | 37.66 | 62.01 | 1.646 | eager==traced 32/32 |
+| phi-4 | `bfp4-packed` | 125 | `5fd3503+kernels` | 2,503.1 | 30.55 | 28.61 | 31.27 | 67.40 | 2.155 | eager==traced 32/32 |
+| gemma-4-12B-it-qat | `bfp4-gateup-packed` | 125 | `5fd3503+kernels` | 2,154.0 | 27.63 | 27.08 | 28.10 | 65.47 | 2.346 | eager==traced 32/32 |
+| Sico-GUI-9B | `bfp4` | 125 | `5fd3503+kernels` | 2,251.8 | 26.72 | 26.49 | 26.95 | 60.25 | 2.236 | eager==traced 32/32 |
+| Sico-GUI-9B | `bfp8` | 125 | `5fd3503+kernels` | 1,376.9 | 23.67 | 23.45 | 23.59 | 61.05 | 2.588 | eager==traced 32/32 |
+| gemma-4-12B-it | `bfp8-packed` | 125 | `5fd3503+kernels` | 841.7 | 23.40 | 22.98 | 23.92 | 61.86 | 2.586 | eager==traced 32/32 |
+| gemma-4-31B | `bfp4` | 125 | `5fd3503+kernels` | 882.7 | 14.26 | 13.83 | 14.55 | 75.64 | 5.199 | greedy-32 32/32 |
 
 ## Exact-mode single-chip and two-chip LLM and VLM catalog
 

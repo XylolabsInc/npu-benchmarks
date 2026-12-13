@@ -16,10 +16,10 @@ On-device AI benchmarks collected by Xylolabs on Tenstorrent Blackhole, DEEPX DX
 
 | Platform | Accelerator | Dataset | Docs | Data |
 | --- | --- | --- | --- | --- |
-| Tenstorrent Blackhole | 4 x Blackhole p300c (128 GB GDDR6) | 152 LLM/VLM rows (14 TP4, 21 1c `--kernels`, 114 1c/2c, 3 MoE) + 41 task rows | [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md) | [llm.csv](data/tenstorrent-blackhole-llm.csv), [tasks.csv](data/tenstorrent-blackhole-tasks.csv) |
+| Tenstorrent Blackhole | 4 x Blackhole p300c (128 GB GDDR6) | 168 LLM/VLM rows (24 TP4, 5 TP2 `--kernels`, 22 1c `--kernels`, 114 1c/2c, 3 MoE) + 41 task rows | [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md) | [llm.csv](data/tenstorrent-blackhole-llm.csv), [tasks.csv](data/tenstorrent-blackhole-tasks.csv) |
 | DEEPX DX-M1 | M.2 2280 NPU (25 TOPS INT8, 3.92 GiB LPDDR5) | 16 rows covering 12 openpilot codenames | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [deepx-dx-m1.csv](data/deepx-dx-m1.csv) |
 | Qualcomm QCS6490 (Dragon Q6A) | Hexagon HTP v68 NPU + Kryo CPU | 35 rows (100% HTP v68 full LLMs + towers, ASR, TTS, CPU LLM, Pi 5) | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490.csv](data/qualcomm-qcs6490.csv) |
-| Cross-hardware baselines | NVIDIA H200, GB10, Apple Silicon, Arc B390, Snapdragon, Pi 5 | 172 LLM rows + speech tables | [cross-hardware.md](docs/cross-hardware.md) | [cross-hardware-llm.csv](data/cross-hardware-llm.csv) |
+| Cross-hardware baselines | NVIDIA H200, GB10, Apple Silicon, Arc B390, Snapdragon, Pi 5 | 182 LLM rows + speech tables | [cross-hardware.md](docs/cross-hardware.md) | [cross-hardware-llm.csv](data/cross-hardware-llm.csv) |
 
 ## Headline measurements
 
@@ -27,16 +27,22 @@ Physical hardware results (batch 1, MTP off). Blackhole chip power (`hwmon`) and
 
 | Platform | Model | Precision / Variant | TDP / chip (W) | Metric | Result | Telemetry | Energy window | Date |
 | --- | --- | --- | ---: | --- | ---: | --- | --- | --- |
-| Blackhole p300c (4c TP4) | gpt-oss-20b | `bfp8-packed` | 180 | tg128 d0 (tok/s) | 173.04 | 195.7 W (1.185 J/token) | tg256 (165.16) | 2026-12-13 |
-| Blackhole p300c (4c TP4) | gpt-oss-20b | `bfp4-packed` | 180 | tg128 d0 (tok/s) | 171.65 | 187.9 W (1.065 J/token) | tg256 (176.43) | 2026-12-13 |
+| Blackhole p300c (1c `--kernels`) | Qwen3-0.6B | `bfp4-packed` | 125 | tg128 d0 (tok/s) | 248.14 | 41.8 W (0.160 J/token) | tg512 (261.33) | 2026-12-13 |
+| Blackhole p300c (2c TP2) | Nemotron-3-Nano-30B-A3B | `bfp4` | 180 | tg128 d0 (tok/s) | 185.60 | 111.1 W (0.599 J/token) | tg512 (185.36) | 2026-12-13 |
+| Blackhole p300c (2c TP2) | gpt-oss-20b | `bfp4-packed` | 180 | tg128 d0 (tok/s) | 183.63 | 117.7 W (0.631 J/token) | tg512 (186.39) | 2026-12-13 |
+| Blackhole p300c (4c TP4) | gpt-oss-20b | `bfp8-packed` | 180 | tg128 d0 (tok/s) | 180.24 | 197.8 W (1.112 J/token) | tg256 (177.84) | 2026-12-13 |
+| Blackhole p300c (1c `--kernels`) | Nemotron-3-Nano-30B-A3B | `bfp4` | 180 | tg128 d0 (tok/s) | 132.84 | 61.8 W (0.459 J/token) | tg512 (134.55) | 2026-12-13 |
+| Blackhole p300c (1c `--kernels`) | gpt-oss-20b | `bfp4-packed` | 180 | tg128 d0 (tok/s) | 127.61 | 64.7 W (0.511 J/token) | tg512 (126.56) | 2026-12-13 |
 | Blackhole p300c (4c TP4) | Qwen3.5-9B | `bfp4-packed` | 180 | tg128 d0 (tok/s) | 124.11 | 202.3 W (1.707 J/token) | tg256 (118.53) | 2026-12-13 |
 | Blackhole p300c (4c TP4) | Mistral-7B-Instruct-v0.3 | `bfp4-packed` | 180 | tg128 d0 (tok/s) | 124.11 | 208.0 W (1.640 J/token) | tg256 (126.84) | 2026-12-13 |
+| Blackhole p300c (2c TP2) | medgemma-2-26B-A4B-it | `bfp4` | 180 | tg128 d0 (tok/s) | 113.92 | 100.7 W (0.877 J/token) | tg512 (114.85) | 2026-12-13 |
 | Blackhole p300c (4c TP4) | Llama-3.1-8B | `bfp8-packed` | 180 | tg128 d0 (tok/s) | 105.97 | 224.1 W (2.147 J/token) | tg256 (104.39) | 2026-12-13 |
+| Blackhole p300c (4c TP4) | Qwen3.6-35B-A3B | `bfp4-packed` | 180 | tg128 d0 (tok/s) | 97.86 | 167.2 W (1.712 J/token) | tg256 (97.67) | 2026-12-13 |
+| Blackhole p300c (2c TP2) | Qwen4-35B-A3B | `bfp4` | 180 | tg128 d0 (tok/s) | 80.29 | 1c: 74.38 (0.756 J/token) | - | 2026-12-13 |
 | Blackhole p300c (4c TP4) | Qwen3-14B | `bfp4-packed` | 180 | tg128 d0 (tok/s) | 74.51 | 212.6 W (3.331 J/token) | tg256 (63.82) | 2026-12-13 |
+| Blackhole p300c (1c `--kernels`) | Qwen3-8B | `bfp4-packed` | 180 | tg128 d0 (tok/s) | 63.14 | 82.2 W (1.218 J/token) | tg512 (67.52) | 2026-12-13 |
 | Blackhole p300c (4c TP4) | Qwen3.8-27B | `bfp4-packed` | 180 | tg128 d0 (tok/s) | 51.56 | 231.6 W (4.781 J/token) | tg256 (48.45) | 2026-12-13 |
-| Blackhole p300c (4c TP4) | gemma-4-31B | `bfp4` | 125 | tg128 d0 (tok/s) | 35.65 | 248.0 W (7.010 J/token) | tg256 (35.37) | 2026-12-13 |
-| Blackhole p300c (1c `--kernels`) | Qwen3-0.6B | `bfp4-packed` | 125 | tg128 d0 (tok/s) | 248.14 | 41.8 W (0.160 J/token) | tg512 (261.33) | 2026-12-13 |
-| Blackhole p300c (1c `--kernels`) | Nemotron-3-Nano-30B-A3B | `bfp4` | 125 | tg128 d0 (tok/s) | 76.46 | 49.9 W (0.669 J/token) | tg512 (76.29) | 2026-12-13 |
+| Blackhole p300c (4c TP4) | gemma-4-31B | `bfp4` (ring) | 180 | tg256 (tok/s) | 37.86 | 256.5 W (6.773 J/token) | tg256 (37.86) | 2026-12-13 |
 | Blackhole p300c (1c `--kernels`) | Whisper-large-v3-turbo | `bfp4-packed` | 125 | ASR RTF (2-window) | 0.0200 | 41.7 W | warm traced | 2026-12-13 |
 | Blackhole p300c (1c `--kernels`) | Qwen3-TTS-12Hz-0.6B-CustomVoice | `bfp4` | 125 | Warm TTS RTF | 0.312 | 47.2 W | warm traced | 2026-12-13 |
 | DEEPX DX-M1 (PCIe Gen3 x4) | openpilot Springbock | INT8 (IQR-300, 100% NPU) | - | Single / 3-core async (FPS) | 77.01 / 240.51 | 6.990 ms NPU (cos 0.997109) | - | 2026-12-13 |
