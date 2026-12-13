@@ -9,7 +9,7 @@
 
 </div>
 
-On-device AI benchmark measurements collected by Xylolabs on Tenstorrent Blackhole, Qualcomm QCS6490, and reference GPU, Apple Silicon, and ARM CPU platforms.
+On-device AI benchmark measurements collected by Xylolabs on Tenstorrent Blackhole, DEEPX DX-M1, Qualcomm QCS6490, and reference GPU, Apple Silicon, and ARM CPU platforms.
 All LLM headlines use batch size 1 and plain autoregressive decode with multi-token prediction off, paired with machine-readable CSV datasets recording per-run software builds, precision, and power conditions.
 
 ## Hardware coverage
@@ -17,10 +17,9 @@ All LLM headlines use batch size 1 and plain autoregressive decode with multi-to
 | Platform | Accelerator | Dataset summary | Documentation | Data |
 | --- | --- | --- | --- | --- |
 | Tenstorrent TT-QuietBox 2 | 4 x Blackhole p300c (128 GB GDDR6) | 152 LLM/VLM rows (14 four-chip TP4: 12 `--kernels` + 2 stock; 21 single-chip `--kernels`; 114 exact 1c/2c catalog; 3 experimental 100B-320B MoE) plus 41 task rows (8 ASR, 14 TTS, 10 forecasting, 9 LIBERO simulation) | [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md) | [tenstorrent-blackhole-llm.csv](data/tenstorrent-blackhole-llm.csv), [tenstorrent-blackhole-tasks.csv](data/tenstorrent-blackhole-tasks.csv) |
+| DEEPX DX-M1 | M.2 2280 NPU (25 TOPS INT8, 3 cores, 3.92 GiB LPDDR5, PCIe Gen3 x4) | 5 rows (`commaai/openpilot v0.11.2` `driving_supercombo` 34.30M + `dmonitoring_model` 3.62M compiled 100% NPU / 0 CPU groups, 200-frame closed-loop C++, dual-model budget) | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [deepx-dx-m1.csv](data/deepx-dx-m1.csv) |
 | Qualcomm QCS6490 (Radxa Dragon Q6A) | Hexagon HTP v68 NPU + 8-core Kryo CPU | 32 rows (2 custom NPU towers, 3 AI Hub NPU speech references, 13 CPU ASR, 3 CPU TTS, 6 CPU LLM, 5 Raspberry Pi 5 speech comparisons) | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490.csv](data/qualcomm-qcs6490.csv) |
 | Cross-hardware baselines | NVIDIA H200, DGX Spark GB10, Apple M5 Max/M4, iPad M5/M4, Intel Arc B390, Snapdragon 8 Elite Gen 5, QCS6490, Pi 5 | 169 in-house LLM rows plus cross-platform speech tables | [cross-hardware.md](docs/cross-hardware.md) | [cross-hardware-llm.csv](data/cross-hardware-llm.csv) |
-
-Planned: custom Xylolabs `dx-com` ports for DEEPX DX-M1 are in progress ([deepx-dx-m1.md](docs/deepx-dx-m1.md)); precompiled third-party binaries are excluded as primary entries.
 
 ## Headline measurements (physical hardware)
 
@@ -40,6 +39,8 @@ Selected plain-decode (batch 1, MTP off) and multimodal/speech highlights record
 | Blackhole p300c (1 chip, `--kernels`) | Nemotron-3-Nano-30B-A3B | `bfp4` | 125 | tg128 d0 (tok/s) | 76.46 | 49.9 W (0.669 J/token) | tg512 sustained (76.29) | 2026-12-13 |
 | Blackhole p300c (1 chip, `--kernels`) | Whisper-large-v3-turbo | `bfp4-packed` | 125 | ASR RTF (2-window) | 0.0200 | 41.7 W | warm traced | 2026-12-13 |
 | Blackhole p300c (1 chip, `--kernels`) | Qwen3-TTS-12Hz-0.6B-CustomVoice | `bfp4` | 125 | Warm TTS RTF | 0.312 | 47.2 W | warm traced | 2026-12-13 |
+| DEEPX DX-M1 (PCIe Gen3 x4) | openpilot v0.11.2 `driving_supercombo` | INT8 (`dx-com` 2.5.1, 100% NPU) | - | Single / 3-core async (FPS) | 85.46 / 240.61 | 6.993 ms NPU (cos 0.99711, 50 C) | - | 2026-12-13 |
+| DEEPX DX-M1 (PCIe Gen3 x4) | openpilot v0.11.2 `dmonitoring_model` | INT8 (`dx-com` 2.5.1, 100% NPU) | - | Single / 3-core async (FPS) | 83.17 / 134.05 | 1.312 ms NPU (cos 0.99142, 50 C) | - | 2026-12-13 |
 | Qualcomm QCS6490 (Hexagon HTP v68) | Kanana-2-o-1.3b Audio Tower | Custom QNN `W8A16` | - | Audio RTF (5.12 s) | 0.0124 | 63.6 ms (cosine 0.9899 vs FP32) | - | 2026-12-13 |
 | Qualcomm QCS6490 (Hexagon HTP v68) | Kanana-2-o-1.3b Vision Tower | Custom QNN `W8A16` | - | Latency (ms, 384x384) | 797.7 | cosine 0.9881 vs FP32 | - | 2026-12-13 |
 | Qualcomm QCS6490 (Kryo CPU, 4 big) | SenseVoice-Small | INT8 (`sherpa-onnx`) | - | ASR RTF (Korean) | 0.046 | 69 C (CER 8.9%, 79 ms) | - | 2026-10-04 |
