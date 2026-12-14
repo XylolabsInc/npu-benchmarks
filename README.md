@@ -11,7 +11,7 @@
 
 <p align="center">
   <img alt="Tenstorrent Blackhole: 209 rows" src="https://img.shields.io/badge/Tenstorrent%20Blackhole-209%20rows-41B9B9">
-  <img alt="DEEPX DX-M1: 27 rows" src="https://img.shields.io/badge/DEEPX%20DX--M1-27%20rows-41B9B9">
+  <img alt="DEEPX DX-M1: 36 rows" src="https://img.shields.io/badge/DEEPX%20DX--M1-36%20rows-41B9B9">
   <img alt="Qualcomm QCS6490: 35 rows" src="https://img.shields.io/badge/Qualcomm%20QCS6490-35%20rows-41B9B9">
   <img alt="Cross-hardware baselines: 182 rows" src="https://img.shields.io/badge/cross--hardware%20baselines-182%20rows-41B9B9">
   <br>
@@ -29,7 +29,7 @@ On-device AI benchmarks collected by Xylolabs on Tenstorrent Blackhole, DEEPX DX
 | Platform | Accelerator | Dataset | Docs | Data |
 | --- | --- | --- | --- | --- |
 | Tenstorrent Blackhole | 4 x Blackhole p300c (128 GB GDDR6) | 168 LLM/VLM rows (24 TP4, 5 TP2 `--kernels`, 22 1c `--kernels`, 114 1c/2c, 3 MoE) + 41 task rows | [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md) | [llm.csv](data/tenstorrent-blackhole-llm.csv), [tasks.csv](data/tenstorrent-blackhole-tasks.csv) |
-| DEEPX DX-M1 | M.2 2280 NPU (25 TOPS INT8, 3.92 GiB LPDDR5) | 17 open-runtime rows (4 LLMs, 1 ASR, 2 VLM vision towers, 1 audio tower, 1 text embedding, 3 vision, 2 openpilot) + 16 openpilot codename catalog rows | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [open-runtime.csv](data/deepx-dx-m1-open-runtime.csv), [deepx-dx-m1.csv](data/deepx-dx-m1.csv) |
+| DEEPX DX-M1 | M.2 2280 NPU (25 TOPS INT8, 3.92 GiB LPDDR5) | 20 open-runtime rows (7 LLMs/VLM decoders, 1 ASR, 2 VLM vision towers, 1 audio tower, 1 text embedding, 3 vision, 2 openpilot) + 16 openpilot codename catalog rows | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [open-runtime.csv](data/deepx-dx-m1-open-runtime.csv), [deepx-dx-m1.csv](data/deepx-dx-m1.csv) |
 | Qualcomm QCS6490 (Dragon Q6A) | Hexagon HTP v68 NPU + Kryo CPU | 35 rows (100% HTP v68 full LLMs + towers, ASR, TTS, CPU LLM, Pi 5) | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490.csv](data/qualcomm-qcs6490.csv) |
 | Cross-hardware baselines | NVIDIA H200, GB10, Apple Silicon, Arc B390, Snapdragon, Pi 5 | 182 LLM rows + speech tables | [cross-hardware.md](docs/cross-hardware.md) | [cross-hardware-llm.csv](data/cross-hardware-llm.csv) |
 
@@ -75,6 +75,9 @@ Physical hardware results (batch 1, MTP off). Blackhole chip power (`hwmon`) and
 | Blackhole p300c (4c TP4) | gemma-4-31B | `bfp4` (ring) | 180 | tg256 (tok/s) | 37.86 | 256.5 W (6.773 J/token) | tg256 (37.86) | 2026-12-13 |
 | Blackhole p300c (1c `--kernels`) | Whisper-large-v3-turbo | `bfp4-packed` | 125 | ASR RTF (2-window) | 0.0200 | 41.7 W | warm traced | 2026-12-13 |
 | Blackhole p300c (1c `--kernels`) | Qwen3-TTS-12Hz-0.6B-CustomVoice | `bfp4` | 125 | Warm TTS RTF | 0.312 | 47.2 W | warm traced | 2026-12-13 |
+| DEEPX DX-M1 (`dxm1-open 3.1.0`) | [Qwen/Qwen3.5-0.8B](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-DX-M1) | INT8 DXNN v9 (224 graphs, `S=16` prefill) | - | Decode (tokens/s) / TTFT (ms) | 32.79 / 518.6 | 1.18 GiB LPDDR5, Wiki KL `0.00984` (`0.32x` `Q4_K_M`), `21/33` answer check | - | 2026-12-15 |
+| DEEPX DX-M1 (`dxm1-open 3.1.0`) | [Qwen/Qwen3.5-2B](https://huggingface.co/Xylolabs/Qwen3.5-2B-DX-M1) | INT8 DXNN v9 (224 graphs, `S=16` prefill) | - | Decode (tokens/s) / TTFT (ms) | 16.45 / 800.7 | 3.05 GiB LPDDR5, Wiki KL `0.01288` (`0.61x` `Q4_K_M`), `20/33` answer check | - | 2026-12-15 |
+| DEEPX DX-M1 (`dxm1-open 3.1.0`) | [Qwen/Qwen3-VL-2B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-2B-DX-M1) (Text) | INT8 DXNN v9 + `k=8` outliers (256 graphs) | - | Decode (tokens/s) / TTFT (ms) | 16.49 / 882.0 | 2.94 GiB LPDDR5, Wiki KL `0.00699` (`0.11x` `Q4_K_M`), `29/33` answer check | - | 2026-12-15 |
 | DEEPX DX-M1 (`dxm1-open 3.0.0`) | [LiquidAI/LFM3-1.7B](https://huggingface.co/Xylolabs/LFM3-1.7B-DX-M1) | INT8 DXNN v9 (114 graphs, 100% NPU) | - | Decode trace / greedy (tokens/s) | 17.77 / 17.75 | 1.62 GiB LPDDR5, cos 0.996870 (1.43x DX-RT 3.5.1) | - | 2026-12-14 |
 | DEEPX DX-M1 (`dxm1-open 3.0.0`) | Qwen3-0.6B | INT8 DXNN v9 (131 graphs, 100% NPU) | - | Decode greedy (tokens/s) | 36.36 | 574.5 MiB LPDDR5, 1.55x stock DX-RT (bit-exact) | - | 2026-12-14 |
 | DEEPX DX-M1 (`dxm1-open 3.0.0`) | SmolLM2-135M-Instruct | INT8 DXNN v9 (126 graphs, 100% NPU) | - | Decode greedy (tokens/s) | 63.69 | 131.8 MiB LPDDR5, 1.77x stock DX-RT (bit-exact) | - | 2026-12-14 |
