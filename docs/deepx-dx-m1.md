@@ -1,8 +1,8 @@
 # DEEPX DX-M1
 
-Measurements on DEEPX DX-M1 M.2 2280 cards (PCIe Gen3 x4, 3 NPU cores at 1,000 MHz, 3.92 GiB LPDDR5, firmware 2.7.6) use our open C++20 runtime and `dxm1-open 3.0.0` Linux driver (`exec_abi=3`, [dxm1-open-runtime](https://github.com/XylolabsInc/dxm1-open-runtime)). Every compiled DXNN v9 graph runs with one NPU partition and zero CPU fallback (`NPU 1 / CPU 0`).
+Measurements on DEEPX DX-M1 M.2 2280 cards (PCIe Gen3 x4, 3 NPU cores at 1,000 MHz, 3.92 GiB LPDDR5, firmware 2.7.6) use our open C++20 runtime and `dxm1-open 3.0.0` Linux driver (`exec_abi=3`, [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime)). Every compiled DXNN v9 graph runs with one NPU partition and zero CPU fallback (`NPU 1 / CPU 0`).
 
-[LFM3-1.7B weights](https://huggingface.co/Xylolabs/LFM3-1.7B-DX-M1) · [openpilot weights](https://huggingface.co/Xylolabs/openpilot-DX-M1) · [Open runtime](https://github.com/XylolabsInc/dxm1-open-runtime) · [openpilot compiler](https://github.com/XylolabsInc/dxm1-openpilot) · [Open-runtime CSV](../data/deepx-dx-m1-open-runtime.csv) · [openpilot catalog CSV](../data/deepx-dx-m1.csv)
+[LFM3-1.7B weights](https://huggingface.co/Xylolabs/LFM3-1.7B-DX-M1) · [openpilot weights](https://huggingface.co/Xylolabs/openpilot-DX-M1) · [Open runtime](https://github.com/XylolabsInc/dx-open-runtime) · [openpilot compiler](https://github.com/XylolabsInc/dx-openpilot) · [Open-runtime CSV](../data/deepx-dx-m1-open-runtime.csv) · [openpilot catalog CSV](../data/deepx-dx-m1.csv)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/edge-npu-summary-dark.png">
@@ -12,7 +12,7 @@ Measurements on DEEPX DX-M1 M.2 2280 cards (PCIe Gen3 x4, 3 NPU cores at 1,000 M
 
 ## LLM decoding (`dxm1-open 3.0.0`)
 
-All linear projections and tied vocabulary LM-head shards stay resident in DX-M1 LPDDR5 (`NPU 1 / CPU 0`), while token embedding lookup, RMSNorm, short-convolution state, RoPE, cached FP32 attention, and sampling run in C++20 on the host with zero `libdxrt.so` linkage. Runs below use `dxm1-open-runtime` (`EXEC_BATCH`) on `dxm1-open 3.0.0` (`exec_abi=3`); speedups and bit-exact checks compare against stock vendor DX-RT (`DX-RT 3.5.1` for LFM3-1.7B; earlier stock vendor DX-RT baseline for Qwen3-0.6B and SmolLM2-135M).
+All linear projections and tied vocabulary LM-head shards stay resident in DX-M1 LPDDR5 (`NPU 1 / CPU 0`), while token embedding lookup, RMSNorm, short-convolution state, RoPE, cached FP32 attention, and sampling run in C++20 on the host with zero `libdxrt.so` linkage. Runs below use `dx-open-runtime` (`EXEC_BATCH`) on `dxm1-open 3.0.0` (`exec_abi=3`); speedups and bit-exact checks compare against stock vendor DX-RT (`DX-RT 3.5.1` for LFM3-1.7B; earlier stock vendor DX-RT baseline for Qwen3-0.6B and SmolLM2-135M).
 
 | Model | Graphs | Resident LPDDR5 | Open runtime (ms/token) | Open runtime (tokens/s) | Speedup vs vendor DX-RT | Parity vs vendor DX-RT |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |

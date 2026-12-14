@@ -167,7 +167,7 @@ def get_dx_llm(rows: list[dict[str, str]], model: str, vendor: bool = False) -> 
             continue
         if vendor and "Vendor" in r["runtime_stack"]:
             return float(r["decode_tok_s"])
-        if not vendor and "dxm1-open-runtime" in r["runtime_stack"] and r["category"] == "llm-decode":
+        if not vendor and "dx-open-runtime" in r["runtime_stack"] and r["category"] == "llm-decode":
             return float(r["decode_tok_s"])
     raise KeyError(f"Missing DX-M1 LLM row for {model} (vendor={vendor})")
 
