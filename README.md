@@ -11,7 +11,7 @@
 
 <p align="center">
   <img alt="Tenstorrent Blackhole: 209 rows" src="https://img.shields.io/badge/Tenstorrent%20Blackhole-209%20rows-41B9B9">
-  <img alt="DEEPX DX-M1: 36 rows" src="https://img.shields.io/badge/DEEPX%20DX--M1-36%20rows-41B9B9">
+  <img alt="DEEPX DX-M1: 47 rows" src="https://img.shields.io/badge/DEEPX%20DX--M1-47%20rows-41B9B9">
   <img alt="Qualcomm QCS6490: 35 rows" src="https://img.shields.io/badge/Qualcomm%20QCS6490-35%20rows-41B9B9">
   <img alt="Cross-hardware baselines: 182 rows" src="https://img.shields.io/badge/cross--hardware%20baselines-182%20rows-41B9B9">
   <br>
@@ -29,7 +29,7 @@ On-device AI benchmarks collected by Xylolabs on Tenstorrent Blackhole, DEEPX DX
 | Platform | Accelerator | Dataset | Docs | Data |
 | --- | --- | --- | --- | --- |
 | Tenstorrent Blackhole | 4 x Blackhole p300c (128 GB GDDR6) | 168 LLM/VLM rows (24 TP4, 5 TP2 `--kernels`, 22 1c `--kernels`, 114 1c/2c, 3 MoE) + 41 task rows | [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md) | [llm.csv](data/tenstorrent-blackhole-llm.csv), [tasks.csv](data/tenstorrent-blackhole-tasks.csv) |
-| DEEPX DX-M1 | M.2 2280 NPU (25 TOPS INT8, 3.92 GiB LPDDR5) | 20 open-runtime rows (7 LLMs/VLM decoders, 1 ASR, 2 VLM vision towers, 1 audio tower, 1 text embedding, 3 vision, 2 openpilot) + 16 openpilot codename catalog rows | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [open-runtime.csv](data/deepx-dx-m1-open-runtime.csv), [deepx-dx-m1.csv](data/deepx-dx-m1.csv) |
+| DEEPX DX-M1 | M.2 2280 NPU (25 TOPS INT8, 3.92 GiB LPDDR5) | 31 open-runtime rows (7 LLMs/VLM decoders, 12 ASR incl. 11/11 Whisper + SenseVoice, 2 VLM vision towers, 1 audio tower, 1 text embedding, 3 vision, 2 openpilot) + 16 openpilot codename catalog rows | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [open-runtime.csv](data/deepx-dx-m1-open-runtime.csv), [deepx-dx-m1.csv](data/deepx-dx-m1.csv) |
 | Qualcomm QCS6490 (Dragon Q6A) | Hexagon HTP v68 NPU + Kryo CPU | 35 rows (100% HTP v68 full LLMs + towers, ASR, TTS, CPU LLM, Pi 5) | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490.csv](data/qualcomm-qcs6490.csv) |
 | Cross-hardware baselines | NVIDIA H200, GB10, Apple Silicon, Arc B390, Snapdragon, Pi 5 | 182 LLM rows + speech tables | [cross-hardware.md](docs/cross-hardware.md) | [cross-hardware-llm.csv](data/cross-hardware-llm.csv) |
 
@@ -81,6 +81,7 @@ Physical hardware results (batch 1, MTP off). Blackhole chip power (`hwmon`) and
 | DEEPX DX-M1 (`dxm1-open 3.0.0`) | [LiquidAI/LFM3-1.7B](https://huggingface.co/Xylolabs/LFM3-1.7B-DX-M1) | INT8 DXNN v9 (114 graphs, 100% NPU) | - | Decode trace / greedy (tokens/s) | 17.77 / 17.75 | 1.62 GiB LPDDR5, cos 0.996870 (1.43x DX-RT 3.5.1) | - | 2026-12-14 |
 | DEEPX DX-M1 (`dxm1-open 3.0.0`) | Qwen3-0.6B | INT8 DXNN v9 (131 graphs, 100% NPU) | - | Decode greedy (tokens/s) | 36.36 | 574.5 MiB LPDDR5, 1.55x stock DX-RT (bit-exact) | - | 2026-12-14 |
 | DEEPX DX-M1 (`dxm1-open 3.0.0`) | SmolLM2-135M-Instruct | INT8 DXNN v9 (126 graphs, 100% NPU) | - | Decode greedy (tokens/s) | 63.69 | 131.8 MiB LPDDR5, 1.77x stock DX-RT (bit-exact) | - | 2026-12-14 |
+| DEEPX DX-M1 (`dxm1-open 3.1.0`) | Whisper large-v3 / turbo / SenseVoiceSmall | INT8 DXNN v9 (11/11 Speech suite) | - | 11.065 s transcribe (s) / RTF | 4.59 / 2.98 / 0.164 (0.415 / 0.269 / 0.015) | 100% exact FP32 tokens (`0.00%` WER diff), 11/11 faster than DEEPX v0.4.3 (`1.02-1.14x`) | - | 2026-12-15 |
 | DEEPX DX-M1 (`dxm1-open 3.0.0`) | [Qwen/Qwen3-ASR-0.6B](https://huggingface.co/Xylolabs/Qwen3-ASR-0.6B-DX-M1) | INT8 DXNN v9 (319 graphs incl. NPU Conv2d) | - | E2E ASR real-time factor / decode (tokens/s) | 0.1710 / 35.47 | 1.16 GiB LPDDR5, 36/36 exact tokens (`0.00%` WER) | - | 2026-12-14 |
 | DEEPX DX-M1 (stock `v2.7.0`, open runtime) | [kakaocorp/kanana-2-o-1.3b](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-DX-M1) (Text+Vision+Audio) | INT8 DXNN v9 (`fwht128`, 431 graphs, 100% NPU) | - | Decode (tokens/s) / TTFT (ms) | 19.12 / 840.68 | 1.21 GiB decode, Wiki KL `0.00564` (`0.122x` `Q4_K_M`), Audio cos `0.99925` (`0.00%` WER) | - | 2026-12-14 |
 | DEEPX DX-M1 (`dxm1-open 3.0.0`) | [LiquidAI/LFM3-VL-2B Vision](https://huggingface.co/Xylolabs/LFM3-VL-2B-Vision-DX-M1) | INT8 DXNN v9 (59 `S=16` graphs, 100% NPU) | - | Encode latency (`384x384`, ms) | 879.24 | 182.7 MiB LPDDR5, 186.7 ms NPU FW, cos 0.996611 (4 COCO) | - | 2026-12-14 |

@@ -39,6 +39,24 @@ Multimodal omnimodal decoders, speech recognition pipelines, vision towers, and 
 | [Qwen/Qwen3.5-2B](https://huggingface.co/Xylolabs/Qwen3.5-2B-DX-M1) (128 in / 128 out) | `dxm1-open 3.1.0` | 224 | 3.05 GiB (`1.77` decode) | TTFT `800.7` ms (`3.0.0`: `731.8` ms), `60.79` ms per token (`16.45` tokens per second) | 71.38 / tok | Wiki KL `0.01288` (`0.61x` `Q4_K_M`), Chat KL `0.00892` (`0.52x`), `20/33` answer check (`0` reg) |
 | [Qwen/Qwen3-VL-2B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-2B-DX-M1) (Text `k=8` outliers, 128 in / 128 out) | `dxm1-open 3.1.0` | 256 | 2.94 GiB | TTFT `882.0` ms, `60.66` ms per token (`16.49` tokens per second; decode-only `16.63`) | 58.05 / tok | Wiki KL `0.00699` (`0.11x` `Q4_K_M`), Chat KL `0.01441` (`0.11x`), `29/33` answer check (`0` reg) |
 
+## Speech recognition (`dxm1-open 3.1.0`, 11/11 Whisper + SenseVoice)
+
+All ten OpenAI Whisper checkpoints and SenseVoice-Small run end-to-end on `dxm1-open 3.1.0` (`exec_abi=3`, 6 host threads with AVX2/FMA/F16C host math, LibriSpeech test-clean `6930-75918-0004`, 11.065 s clip, median of 10 timed runs after 2 warmups). Every model emits the exact PyTorch FP32 token sequence (`0.00%` WER difference vs FP32, `3.23%` WER vs reference) and outperforms the published DEEPX v0.4.3 alpha PC reference across all 11 models.
+
+| Model | Graphs | Resident LPDDR5 | Encoder (s) | Transcribe (s) | Real-time factor | DEEPX v0.4.3 (s) | Speedup | Parity vs PyTorch FP32 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `openai/whisper-tiny` | 41 | 114.0 MiB | 0.0869 | 0.2038 | 0.0184 | 0.21 | 1.030x | `42/42` exact tokens (`0.00%` WER diff) |
+| `openai/whisper-tiny.en` | 41 | 113.9 MiB | 0.0899 | 0.2064 | 0.0187 | 0.21 | 1.018x | `39/39` exact tokens (`0.00%` WER diff) |
+| `openai/whisper-base` | 57 | 176.0 MiB | 0.1794 | 0.3725 | 0.0337 | 0.40 | 1.074x | `42/42` exact tokens (`0.00%` WER diff) |
+| `openai/whisper-base.en` | 57 | 175.9 MiB | 0.1796 | 0.3736 | 0.0338 | 0.38 | 1.017x | `39/39` exact tokens (`0.00%` WER diff) |
+| `openai/whisper-small` | 105 | 409.6 MiB | 0.5380 | 1.0262 | 0.0927 | 1.10 | 1.072x | `42/42` exact tokens (`0.00%` WER diff) |
+| `openai/whisper-small.en` | 105 | 409.8 MiB | 0.5334 | 1.0058 | 0.0909 | 1.08 | 1.074x | `39/39` exact tokens (`0.00%` WER diff) |
+| `openai/whisper-medium` | 202 | 1,049.0 MiB | 1.4882 | 2.8293 | 0.2557 | 2.98 | 1.053x | `42/42` exact tokens (`0.00%` WER diff) |
+| `openai/whisper-medium.en` | 202 | 1,049.6 MiB | 1.4776 | 2.7504 | 0.2486 | 2.84 | 1.033x | `40/40` exact tokens (`0.00%` WER diff) |
+| `openai/whisper-large-v3` | 267 | 1,885.6 MiB | 2.6256 | 4.5896 | 0.4148 | 5.24 | 1.142x | `38/38` exact tokens (`0.00%` WER diff) |
+| `openai/whisper-large-v3-turbo` | 97 | 1,061.7 MiB | 2.6694 | 2.9754 | 0.2689 | 3.06 | 1.028x | `38/38` exact tokens (`0.00%` WER diff) |
+| `FunAudioLLM/SenseVoiceSmall` | 211 | 273.0 MiB | 0.1476 | 0.1643 | 0.0148 | 0.17 | 1.035x | `39/39` exact tokens (`0.00%` WER diff) |
+
 ## Vision and openpilot replay (`dxm1-open 3.0.0`)
 
 Single-stream C++20 timings on `dxm1-open 3.0.0` repeat frame zero 100 times after 10 warmups (packing, DMA transfers, NPU execution, and unpacking; excludes file I/O and load). All 145 distinct replay frames produced byte-identical FP32 outputs (`max_abs_diff = 0.000000`) relative to vendor DX-RT.
