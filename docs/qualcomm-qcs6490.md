@@ -37,10 +37,10 @@ Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime
 | [`ResNet-50`](https://huggingface.co/Xylolabs/ResNet-50-QCS6490) (`224x224`) | `W8A16` per-channel (`25.96 MB`) | 4.615 | 216.66 | 0.995487 | 16/16 top-1 | 75.5 | 61.4 |
 | [`YOLO11n`](https://huggingface.co/Xylolabs/YOLO11n-QCS6490) (`640x640`) | `W8A8` per-channel (`3.39 MB`) | 14.552 | 68.72 | 0.999032 | 3 heads | 141.8 | 56.3 |
 | [`YOLO11n`](https://huggingface.co/Xylolabs/YOLO11n-QCS6490) (`640x640`) | `W8A16` per-channel (`3.60 MB`) | 27.824 | 35.94 | 0.999729 | 3 heads | 141.6 | 58.3 |
-| `openpilot Super Leicht 2` (DM) | `W8A16` per-channel (`5.95 MB`) | 4.636 | 215.71 | 0.999159 | 30 EV6 frames | 236.1 | 55.5 |
-| `openpilot Super Leicht 2` (DM) | `W8A8` per-channel (`5.73 MB`) | 3.627 | 275.68 | 0.977452 | 30 EV6 frames | 236.1 | 57.4 |
-| `openpilot Springbock` (Driving) | `W8A16` (`42.7 MB`) | 8.355 | 119.70 | 0.990196 | 30 EV6 frames (`0.804m` x-MAE) | 184.9 | 74.3 |
-| `openpilot Springbock` (Driving) | `W8A8` per-channel (`42.5 MB`) | 5.273 | 189.64 | 0.976225 | 30 EV6 frames | 184.9 | 57.5 |
+| [`openpilot Super Leicht 2`](https://huggingface.co/Xylolabs/openpilot-QCS6490) (DM) | `W8A16` per-channel (`5.95 MB`) | 5.927 | 168.73 | 0.999370 | 30 EV6 frames (`0.0269` MAE) | 235.5 | 44.2 |
+| [`openpilot Super Leicht 2`](https://huggingface.co/Xylolabs/openpilot-QCS6490) (DM) | `W8A8` per-channel (`5.73 MB`) | 3.472 | 287.99 | 0.977452 | 30 EV6 frames (`0.1191` MAE) | 235.4 | 44.2 |
+| [`openpilot Springbock`](https://huggingface.co/Xylolabs/openpilot-QCS6490) (Driving) | `W8A16` per-channel (`42.69 MB`) | 8.753 | 114.25 | 0.999612 | 30 EV6 frames (`0.143m` x, `0.017m` y) | 184.2 | 46.9 |
+| [`openpilot Springbock`](https://huggingface.co/Xylolabs/openpilot-QCS6490) (Driving) | `W8A8` per-channel (`42.47 MB`) | 6.349 | 157.50 | 0.976225 | 30 EV6 frames (`2.868m` x, `0.150m` y) | 184.3 | 45.7 |
 
 ### Vision and audio encoders (v2, 100% HTP v68)
 
