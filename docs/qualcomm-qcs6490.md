@@ -13,15 +13,34 @@ Data: [qualcomm-qcs6490.csv](../data/qualcomm-qcs6490.csv).
 
 ## Hexagon HTP v68 NPU (Xylolabs custom ports)
 
-Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime 1.27.0`, `onnxruntime-qnn 2.9.0` [QNN `2.53.0`], `burst`, `disable_cpu_ep_fallback=1`, 2026-12-13). Public packages: [kanana-2-o-1.3b-QCS6490](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-QCS6490), [Nanbeige4.3-3B-QCS6490](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-QCS6490), and the [Qualcomm QCS6490 NPU collection](https://huggingface.co/collections/Xylolabs/qualcomm-qcs6490-npu-6b1fc90926326d12718fff54).
+Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime 1.27.0`, `onnxruntime-qnn 2.9.0` [QNN `2.53.0`], `burst`, `disable_cpu_ep_fallback=1`, 2026-12-13 to 2026-12-14). All published QCS6490 builds are indexed in the [Qualcomm QCS6490 NPU collection](https://huggingface.co/collections/Xylolabs/qualcomm-qcs6490-npu-6b1fc90926326d12718fff54).
 
 ### Full-model LLMs (`ctx_len=1024`, `pp128 / tg32 d0`)
 
 | Model | Precision / Context binaries | Load (s) | pp128 (tok/s) | tg32 (tok/s) | Decode (ms/tok) | RSS (MB) | Temp (C) | Parity & speedup vs 4x Kryo A78 CPU |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `kakaocorp/kanana-2-o-1.3b` (32L Text) | `W4A16 + UINT8 KV + W8 head` (`740 MB` AR1+head / `584 MB` AR64) | 1.92 | 130.54 | 6.95 | 143.9 | 230 | 50.8 | `1.51x` CPU `pp128` (`86.38`); exact KO/EN greedy match vs PyTorch BF16 |
+| [`openbmb/MiniCPM5-1B`](https://huggingface.co/Xylolabs/MiniCPM5-1B-QCS6490) (24L GQA) | `QuaRot + W4A16 + L4-W8 + UINT8 KV + W8 head` (`550 MB` AR1+head / `350 MB` AR64) | 1.22 | 611.27 | 22.04 | 45.4 | 176 | 59.8 | `6.31x` CPU `pp128` (`96.83`); 3/3 CPU QDQ top-1 match; exact EN/KO |
+| [`openbmb/MiniCPM5-2B`](https://huggingface.co/Xylolabs/MiniCPM5-2B-QCS6490) (42L GQA) | `QuaRot + W4A16 + L7/L40/L41-W8 + UINT8 KV + W8 head` (`1,288 MB` AR1+head / `1,025 MB` AR64) | 0.74 | 287.00 | 10.54 | 94.9 | 181 | 58.3 | `9.64x` CPU `pp128` (`29.76`), `1.03x` CPU `tg32` (`10.22`); exact `Paris.`, `391`, `서울` |
+| [`LiquidAI/LFM3-1.7B`](https://huggingface.co/Xylolabs/LFM3-1.7B-QCS6490) (13 ShortConv + 11 GQA) | `W4A16 + W8 gates + UINT8 KV + W8 head` (`1,006 MB` AR1+head / `748 MB` AR64) | 2.14 | 227.44 | 10.51 | 95.2 | 244 | 59.0 | `8.95x` CPU `pp128` (`25.41`); 3/3 exact top-1; exact `Paris.`, `391`, `서울` |
+| [`Qwen/Qwen3-1.7B`](https://huggingface.co/Xylolabs/Qwen3-1.7B-QCS6490) (28L GQA) | `QuaRot + W4A16 + L2/L21..27-W8 + UINT8 KV + W8 head` (`1,076 MB` AR1+head / `769 MB` AR64) | 4.09 | 186.50 | 6.99 | 143.1 | 210 | 57.7 | `2.86x` CPU `pp128` (`65.22`); 3/3 CPU QDQ top-1 match; exact EN/KO |
+| [`kakaocorp/kanana-2-o-1.3b`](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-QCS6490) (32L Text) | `W4A16 + UINT8 KV + W8 head` (`740 MB` AR1+head / `584 MB` AR64) | 1.92 | 130.54 | 6.95 | 143.9 | 230 | 50.8 | `1.51x` CPU `pp128` (`86.38`); exact KO/EN greedy match vs PyTorch BF16 |
 | `kakaocorp/kanana-2-o-1.3b` (32L Text) | `W4A16 + UINT16 KV + W8 head` | - | 132.48 | 5.92 | - | 294 | 50.4 | `1.53x` CPU `pp128` |
-| `Nanbeige/Nanbeige4.3-3B` (Looped `22L x 2 = 44L`) | `QuaRot R3 x H1024 + W4A16 + L1/L20/L21-W8 + UINT8 KV + W8 head` (`2,147 MB` AR1+head / `1,648 MB` AR64, true 2x weight reuse) | 0.69 | 58.38 | 2.84 | 352.2 | 426 | 55.1 to 58.3 | `3.14x` CPU `pp128` (`18.57`); exact math (`391`), EN, and Korean reasoning |
+| [`Nanbeige/Nanbeige4.3-3B`](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-QCS6490) (Looped `22L x 2 = 44L`) | `QuaRot R3 x H1024 + W4A16 + L1/L20/L21-W8 + UINT8 KV + W8 head` (`2,147 MB` AR1+head / `1,648 MB` AR64, true 2x weight reuse) | 0.69 | 58.38 | 2.84 | 352.2 | 426 | 55.1 to 58.3 | `3.14x` CPU `pp128` (`18.57`); exact math (`391`), EN, and Korean reasoning |
+
+### Edge vision and autonomous driving (100% HTP v68, 2026-12-14)
+
+| Model | Precision / Artifact | Median latency (ms) | Single FPS | Cosine vs FP32 | Parity | RSS (MB) | Temp (C) |
+| --- | --- | ---: | ---: | ---: | --- | ---: | ---: |
+| [`MobileNetV2`](https://huggingface.co/Xylolabs/MobileNetV2-QCS6490) (`224x224`) | `W8A8` per-channel (`5.52 MB`) | 1.474 | 678.29 | 0.989937 | 16/16 top-1 | 75.5 | 55.1 |
+| [`MobileNetV2`](https://huggingface.co/Xylolabs/MobileNetV2-QCS6490) (`224x224`) | `W8A16` per-channel (`5.53 MB`) | 2.065 | 484.25 | 0.993184 | 16/16 top-1 | 75.5 | 56.3 |
+| [`ResNet-50`](https://huggingface.co/Xylolabs/ResNet-50-QCS6490) (`224x224`) | `W8A8` per-channel (`25.93 MB`) | 2.884 | 346.72 | 0.987328 | 15/16 top-1 | 75.5 | 59.0 |
+| [`ResNet-50`](https://huggingface.co/Xylolabs/ResNet-50-QCS6490) (`224x224`) | `W8A16` per-channel (`25.96 MB`) | 4.615 | 216.66 | 0.995487 | 16/16 top-1 | 75.5 | 61.4 |
+| [`YOLO11n`](https://huggingface.co/Xylolabs/YOLO11n-QCS6490) (`640x640`) | `W8A8` per-channel (`3.39 MB`) | 14.552 | 68.72 | 0.999032 | 3 heads | 141.8 | 56.3 |
+| [`YOLO11n`](https://huggingface.co/Xylolabs/YOLO11n-QCS6490) (`640x640`) | `W8A16` per-channel (`3.60 MB`) | 27.824 | 35.94 | 0.999729 | 3 heads | 141.6 | 58.3 |
+| `openpilot Super Leicht 2` (DM) | `W8A16` per-channel (`5.95 MB`) | 4.636 | 215.71 | 0.999159 | 30 EV6 frames | 236.1 | 55.5 |
+| `openpilot Super Leicht 2` (DM) | `W8A8` per-channel (`5.73 MB`) | 3.627 | 275.68 | 0.977452 | 30 EV6 frames | 236.1 | 57.4 |
+| `openpilot Springbock` (Driving) | `W8A16` (`42.7 MB`) | 8.355 | 119.70 | 0.990196 | 30 EV6 frames (`0.804m` x-MAE) | 184.9 | 74.3 |
+| `openpilot Springbock` (Driving) | `W8A8` per-channel (`42.5 MB`) | 5.273 | 189.64 | 0.976225 | 30 EV6 frames | 184.9 | 57.5 |
 
 ### Vision and audio encoders (v2, 100% HTP v68)
 
@@ -89,6 +108,14 @@ Four-sentence Korean paragraph (12.4 s for Piper, 13.3 s for Supertonic 3) and a
 | --- | --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
 | Kanana-2-o-1.3b | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 86.38 | 19.71 | - | 2026-12-13 | 4 big Cortex-A78 cores |
 | Nanbeige4.3-3B | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 18.57 | 4.24 | - | 2026-12-13 | 4 big Cortex-A78 cores |
+| MiniCPM5-1B | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 96.83 | 25.82 | - | 2026-12-14 | 4 big Cortex-A78 cores (`80.2 C`) |
+| MiniCPM5-2B | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 29.76 | 10.22 | - | 2026-12-14 | 4 big Cortex-A78 cores (`81.4 C`) |
+| LFM3-1.7B | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 25.41 | 12.00 | - | 2026-12-14 | 4 big Cortex-A78 cores (`82.2 C`) |
+| Qwen3-1.7B | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 65.22 | 14.07 | - | 2026-12-14 | 4 big Cortex-A78 cores (`78.7 C`) |
+| Llama-3.2-3B-Instruct | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 28.55 | 7.61 | - | 2026-12-14 | 4 big Cortex-A78 cores (`81.4 C`) |
+| Qwen3-4B | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 8.81 | 5.11 | - | 2026-12-14 | 4 big Cortex-A78 cores (`84.5 C`) |
+| gemma-4-E2B-it | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 105.14 | 8.01 | - | 2026-12-14 | 4 big Cortex-A78 cores (`70.5 C`) |
+| gemma-4-E4B-it | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 27.32 | 4.35 | - | 2026-12-14 | 4 big Cortex-A78 cores (`73.6 C`) |
 | Qwen3.5-0.8B | GGUF `Q4_0` | Kryo CPU (3 big cores) | `llama.cpp b9acf13` | `llama-bench` default tg / short-prompt pp | 124-154 | 18.90 | 270 | 2026-10-08 | 4 threads: 18.7; first spoken chunk 0.82 s |
 | Qwen3.5-2B | GGUF `Q4_0` | Kryo CPU (3 big cores) | `llama.cpp b9acf13` | `llama-bench` default tg / short-prompt pp | 61-78 | 8.80 | 500 | 2026-10-08 | 4 threads: 9.0; first spoken chunk 1.59 s |
 | Qwen3-1.7B | GGUF `Q4_0` | Kryo CPU (3 big cores) | `llama.cpp b9acf13` | `llama-bench` default tg | - | 9.00 | 440 | 2026-10-08 | Requantized from Q8_0; first spoken chunk 1.47 s |
