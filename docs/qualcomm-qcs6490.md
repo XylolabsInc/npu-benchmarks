@@ -50,6 +50,7 @@ Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime
 | --- | --- | ---: | ---: | ---: | ---: | --- | --- |
 | `kanana-2-o-1.3b` Vision Tower v2 | `W8A16` (`129.2 MB` QNN ctx) | 748.3 | - | 0.9860 | 48.9 | 2026-12-13 | 384 x 384 image |
 | `kanana-2-o-1.3b` Audio Tower v2 | `W8A16` (`121.8 MB` QNN ctx) | 63.9 | 0.0125 | 0.9907 | 48.9 | 2026-12-13 | 5.12 s audio window |
+| [`openai/whisper-large-v3-turbo`](https://huggingface.co/Xylolabs/whisper-large-v3-turbo-QCS6490) (32L Enc + 4L Dec) | `W8A16` + `UINT16` KV (`1.19 GB` QNN ctx) | 5,421 (enc) | 0.246 (30 s) | 0.9994 (FP32) | 48.1 | 2026-12-14 | 30 s window + `18.22` tokens per second decoder (`204 MB` RSS; exact LibriSpeech) |
 
 End-to-end omnimodal pipelines running 100% on HTP v68 (`50.0 to 51.6 C`): Vision+Text (`757.5 ms` vision + `122.8` tokens per second prefill), Audio+Text spoken Korean QA (`64.5 ms` audio + `107.6` tokens per second prefill), and Korean ASR (`66.1 ms` audio).
 
