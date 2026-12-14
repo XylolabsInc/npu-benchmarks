@@ -5,10 +5,10 @@ Every table and CSV in `XylolabsInc/npu-benchmarks` records measurements collect
 ## Execution rules
 
 1. Plain autoregressive decode (batch size 1, multi-token prediction disabled) is used for all headline LLM rows so platforms compare on identical token-generation semantics. Non-autoregressive block-diffusion decoders (`flung-8b`) are separated from autoregressive comparison tables.
-2. Standard prompt and generation coordinates follow `llama-bench` conventions: `pp512` (512-token prompt prefill from depth 0), `tg128 d0` (128 generated tokens from depth 0), and `tg128 d4096` (128 generated tokens at a 4,096-token KV cache depth). Where a serving engine or embedded baseline uses a different prompt or generation length (such as DGX Spark 4K-prompt `tg512` or QCS6490 `pp128 / tg32 d0`), the exact coordinate is stated in the row.
+2. Standard prompt and generation coordinates follow `llama-bench` conventions: `pp512` (512-token prompt prefill from depth 0), `tg128 d0` (128 generated tokens from depth 0), and `tg128 d4096` (128 generated tokens at a 4,096-token KV cache depth). Where a serving engine or embedded baseline uses a different prompt or generation length (such as DGX Spark 4K-prompt `tg512` or QCS6490 DragonWing `pp128 / tg32 d0`), the exact coordinate is stated in the row.
 3. On Tenstorrent Blackhole, all tables use exact decode accumulation (`TENSIX_DECODE_PROGRAM=exact`, the default in `tensix-runner`). Uncalibrated fast-mode accumulation (`TENSIX_DECODE_PROGRAM=fast`) is excluded.
 4. On-device execution keeps embeddings, transformer blocks, LM head, argmax, and MoE routing on the accelerator; the host performs only tokenization, scheduling, and I/O.
-5. Primary accelerator entries cover models compiled, ported, or quantized by Xylolabs (or standard open runtimes evaluated directly on our own machines). Precompiled third-party SDK binaries are excluded as primary entries (including on DEEPX DX-M1); where a vendor-prebuilt SDK binary is kept alongside custom ports as a speech baseline on Qualcomm QCS6490 (Qualcomm AI Hub Whisper `w8a16`), it is separated into its own labeled reference subsection rather than headlined as a Xylolabs port.
+5. Primary accelerator entries cover models compiled, ported, or quantized by Xylolabs (or standard open runtimes evaluated directly on our own machines). Precompiled third-party SDK binaries are excluded as primary entries (including on DEEPX DX-M1); where a vendor-prebuilt SDK binary is kept alongside custom ports as a speech baseline on QCS6490 DragonWing (Qualcomm AI Hub Whisper `w8a16`), it is separated into its own labeled reference subsection rather than headlined as a Xylolabs port.
 
 ## Power and energy telemetry
 
@@ -19,7 +19,7 @@ Power scopes differ across platforms and are tagged per row in `cross-hardware-l
 | Tenstorrent Blackhole p300c | Chip Vcore (`chip_vcore_hwmon_4hz`) | TT-KMD `hwmon` `power1_input` summed across active chips | Polled at 4 Hz over dedicated steady-state decode windows (`1,536` tokens via `--pp 32 --tg 512 --repeat 3` on 1c/2c/stock-4c; `768` tokens via `tg256 --repeat 3` on 4c `--kernels`); `Chip power (W) = total_energy_j / decode_seconds`, `Chip energy (J/token) = total_energy_j / tokens` |
 | NVIDIA H200 | Full GPU board (`gpu_board_nvml_10hz`) | `nvidia-smi power.draw.instant` (NVML, active GPU only) | Polled at 100 ms (10 Hz) during `llama-bench` steady-state decode (`-p 0 -n 128 -d 0 -r 10`) and prefill windows; `Board energy (J/token) = mean_power_w / tok_s` |
 | DEEPX DX-M1 | Not measured (`not_measured`) | NPU thermal sensor & NPU DRAM | Driver/runtime reports allocated NPU DRAM in bytes, converted to MiB. Temperature is included where available. |
-| Qualcomm QCS6490 | Not measured (`not_measured`) | SoC thermal zones & RSS | Thermal peak (C) and process resident set size (GB) recorded where available; board power not instrumented |
+| QCS6490 DragonWing | Not measured (`not_measured`) | SoC thermal zones & RSS | Thermal peak (C) and process resident set size (GB) recorded where available; board power not instrumented |
 | DGX Spark, Apple Silicon, iPad, Intel Arc B390, Snapdragon 8 Elite Gen 5, Pi 5 | Not measured (`not_measured`) | None | Throughput only; power telemetry not instrumented (`power_w` left blank in CSVs) |
 
 ## Accuracy and parity protocols
@@ -29,10 +29,10 @@ Power scopes differ across platforms and are tagged per row in `cross-hardware-l
 | Tenstorrent Blackhole LLMs (exact baseline & 4c stock) | 3-layer PCC (`layers 0, mid, last`) and 32-step teacher-forced greedy parity (`tensix-runner pcc --greedy 32`) relative to a CPU FP32 `transformers` reference built from identical quantized weights. Model-card KL divergence and top-1 agreement use BF16 and GGUF Q4_K_M references. |
 | Tenstorrent Blackhole LLMs (`--kernels` 1c & 4c TP4) | 32/32 eager-versus-traced token parity on device plus qualitative completion sanity checks; runs with degenerate outputs are excluded. |
 | Tenstorrent Blackhole experimental 4c MoE (100B to 320B) | Multi-layer hidden-state PCC and final logits PCC / top-1 / top-5 overlap relative to PyTorch FP32 reference; full-model KL and answer evaluations remain pending and rows are explicitly labeled experimental. |
-| Qualcomm QCS6490 custom NPU models | Greedy KO/EN/math token parity relative to PyTorch BF16 for full HTP v68 LLMs (`disable_cpu_ep_fallback=1`) and cosine similarity relative to FP32 ONNX reference tensors for vision/audio towers. |
+| QCS6490 DragonWing custom NPU models | Greedy KO/EN/math token parity relative to PyTorch BF16 for full HTP v68 LLMs (`disable_cpu_ep_fallback=1`) and cosine similarity relative to FP32 ONNX reference tensors for vision/audio towers. |
 | DEEPX DX-M1 openpilot and LLMs | [Per-model results](deepx-dx-m1.md) compare each distinct openpilot binary with its FP16 ONNX graph on 30 held-out Kia EV6 frames (with a separate 200-frame self-fed Springbock replay). DX-M1 LLMs execute all linear projections and tied LM-head shards on the NPU (`NPU 1 / CPU 0`) with C++20 host embeddings, norms, short-conv state, RoPE, cached FP32 attention, and sampling; teacher-forced logits are compared against PyTorch FP32 and match byte for byte (`max_abs_diff = 0.000000`) between `dx-open-runtime` and vendor DX-RT. |
-| Whisper ASR | Word error rate (WER) on 40 LibriSpeech test-clean clips (362.0 s, 945 words) on Blackhole; character error rate (CER) on 40 Korean utterances on QCS6490; traced Blackhole runs confirm bit-exact token IDs relative to eager mode. |
-| Qwen3-TTS & Korean TTS | Warm real-time factor (`RTF = synthesis wall time / audio duration`), bit-exact audio-code parity relative to eager mode on Blackhole, and round-trip ASR CER on QCS6490. |
+| Whisper ASR | Word error rate (WER) on 40 LibriSpeech test-clean clips (362.0 s, 945 words) on Blackhole; character error rate (CER) on 40 Korean utterances on QCS6490 DragonWing; traced Blackhole runs confirm bit-exact token IDs relative to eager mode. |
+| Qwen3-TTS & Korean TTS | Warm real-time factor (`RTF = synthesis wall time / audio duration`), bit-exact audio-code parity relative to eager mode on Blackhole, and round-trip ASR CER on QCS6490 DragonWing. |
 | GR00T-N1.7-3B VLA (simulation) | Paired closed-loop task success rate in MuJoCo 3.3.1 EGL across 100 LIBERO-Spatial and 50 LIBERO-10 Long episodes per arm (1,350 total episodes) with identical seeds and initial flow-matching noise per chunk, reported with 95% Wilson confidence intervals and two-sided exact McNemar p-values relative to BF16, plus open-loop action nRMSE and end-effector trajectory drift. |
 
 ## Hardware specifications
@@ -42,7 +42,7 @@ Exact software build tags and commits recorded per run appear in the CSV `runtim
 | Platform | Compute hardware | Memory | Host / OS & pinned software stack |
 | --- | --- | --- | --- |
 | Tenstorrent Blackhole | 4 x Blackhole p300c (2 dual-chip boards, 11 x 10 Tensix cores/chip, 2 x 400G links/ring edge) | 32 GB GDDR6/chip (128 GB total, ~512 GB per second/chip) | x86-64 Linux (32 threads, 249 GiB RAM, Ubuntu 24.04.5 LTS, kernel `7.0.0-44-generic`), TT-KMD 2.12.0, firmware 19.15.0, TT-NN 0.83.0, SFPI 7.96.0, `tensix-runner` (`70287df` to `cc93a672`), `tensix-kernels` (`d402c27` / `50fa054`) |
-| Qualcomm QCS6490 (Radxa Dragon Q6A) | Hexagon HTP v68 NPU (12 TOPS), 4 x Cortex-A78 (2.4 to 2.71 GHz) + 4 x Cortex-A55 (1.96 GHz) | 12 GB RAM, 128 GB UFS | Radxa OS R2 (Ubuntu 24.04.4 LTS, kernel `6.18.2-3-qcom`), `onnxruntime` 1.27.0 + `onnxruntime-qnn` 2.9.0 (QNN 2.53.0, custom ports) and 2.6.0 (QAIRT 2.50.40, AI Hub speech ref), `sherpa-onnx` 1.13.8, `llama.cpp` `b9acf13`, `11fe021`, and `b13171` |
+| QCS6490 DragonWing (Radxa Dragon Q6A) | Hexagon HTP v68 NPU (12 TOPS), 4 x Cortex-A78 (2.4 to 2.71 GHz) + 4 x Cortex-A55 (1.96 GHz) | 12 GB RAM, 128 GB UFS | Radxa OS R2 (Ubuntu 24.04.4 LTS, kernel `6.18.2-3-qcom`), `onnxruntime` 1.27.0 + `onnxruntime-qnn` 2.9.0 (QNN 2.53.0, custom ports) and 2.6.0 (QAIRT 2.50.40, AI Hub speech ref), `sherpa-onnx` 1.13.8, `llama.cpp` `b9acf13`, `11fe021`, and `b13171` |
 | DEEPX DX-M1 | M.2 2280 NPU (25 TOPS INT8, 3 cores at 1,000 MHz, PCIe Gen3 x4) | 3.92 GiB LPDDR5 | x86-64 Linux (`7.0.0-48-generic`), `dx-open-runtime` on `dxm1-open 3.0.0` (`exec_abi=3`), firmware v2.7.6, vendor DX-RT v3.5.1 (LFM3 reference; v3.5.0 for earlier openpilot catalog), `dx-com` 2.5.1 (`opt_level=0` for LFM3, `opt_level=1` for openpilot) |
 | NVIDIA H200 | 1 x NVIDIA H200 SXM GPU | 141 GB HBM3e | Linux x86-64, CUDA 12.8, `llama.cpp` `b12360` (`2d8a325`) and `cd959ba` |
 | NVIDIA DGX Spark | 1 x or 2 x NVIDIA GB10 Grace Blackwell Superchip | 128 GB unified LPDDR5X per node | Linux ARM64, `vLLM` 0.32.0, `SGLang` 0.5.22, `llama.cpp` `b11960` (`8642541b2`, CUDA 13.4) |
@@ -73,7 +73,7 @@ Active decoder weight bytes come from published safetensors headers and GGUF siz
 | Apple M4 / iPad M4 | Unified LPDDR5X | 120.0 |
 | Qualcomm Snapdragon 8 Elite Gen 5 | 64-bit LPDDR5X-10667 | 84.8 |
 | DEEPX DX-M1 | 64-bit LPDDR5-5600 | 44.8 |
-| Qualcomm QCS6490 | 32-bit LPDDR5-6400 | 25.6 |
+| QCS6490 DragonWing | 32-bit LPDDR5-6400 | 25.6 |
 
 ## Glossary
 

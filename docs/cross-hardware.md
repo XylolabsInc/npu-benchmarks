@@ -1,6 +1,6 @@
 # Cross-Hardware Comparison
 
-Side-by-side results collected directly by Xylolabs across Tenstorrent Blackhole, NVIDIA H200, NVIDIA DGX Spark GB10, Apple Silicon (M5 Max, M4, iPad M5/M4), Intel Arc B390, Qualcomm Snapdragon 8 Elite Gen 5, Qualcomm QCS6490, and Raspberry Pi 5.
+Side-by-side results collected directly by Xylolabs across Tenstorrent Blackhole, NVIDIA H200, NVIDIA DGX Spark GB10, Apple Silicon (M5 Max, M4, iPad M5/M4), Intel Arc B390, Qualcomm Snapdragon 8 Elite Gen 5, QCS6490 DragonWing, and Raspberry Pi 5.
 Third-party and vendor claims are excluded; every cell comes from in-house hardware runs at batch size 1 with plain autoregressive decode (multi-token prediction off), except where a non-autoregressive block decoder is separated below.
 
 Machine-readable data: [cross-hardware-llm.csv](../data/cross-hardware-llm.csv). Chart generator: [render_charts.py](../scripts/render_charts.py).
@@ -96,7 +96,7 @@ Blackhole four-chip TP4 and updated single-chip `--kernels` runs (`ee757d8` / `c
 
 ## Decode power and energy per token (Blackhole chip Vcore vs NVIDIA H200 GPU board)
 
-**Measurement scope difference:** Blackhole p300c reports **chip Vcore power** (`TT-KMD hwmon power1_input` summed across active chips at 4 Hz over dedicated `tg512` or `tg256` windows), whereas NVIDIA H200 reports **full GPU board power** (`nvidia-smi power.draw.instant` via NVML at 100 ms / 10 Hz on the active GPU during `llama-bench tg128 d0 -r 10`). Because board power includes HBM, VRMs, and board overhead that chip Vcore omits, the two energy columns are **not** same-scope like-for-like comparisons; wall-plug power was not captured for either system. Power telemetry was not recorded on NVIDIA DGX Spark, Apple Silicon, Intel Arc B390, Snapdragon 8 Elite Gen 5, Qualcomm QCS6490, or Raspberry Pi 5.
+**Measurement scope difference:** Blackhole p300c reports **chip Vcore power** (`TT-KMD hwmon power1_input` summed across active chips at 4 Hz over dedicated `tg512` or `tg256` windows), whereas NVIDIA H200 reports **full GPU board power** (`nvidia-smi power.draw.instant` via NVML at 100 ms / 10 Hz on the active GPU during `llama-bench tg128 d0 -r 10`). Because board power includes HBM, VRMs, and board overhead that chip Vcore omits, the two energy columns are **not** same-scope like-for-like comparisons; wall-plug power was not captured for either system. Power telemetry was not recorded on NVIDIA DGX Spark, Apple Silicon, Intel Arc B390, Snapdragon 8 Elite Gen 5, QCS6490 DragonWing, or Raspberry Pi 5.
 
 | Model | Blackhole config | Blackhole tg128 d0 (tok/s) | Blackhole power-run tg (tok/s) | Blackhole chip power (W) | Blackhole chip energy (J/token) | NVIDIA H200 tg128 d0 (tok/s) | NVIDIA H200 board power (W) | NVIDIA H200 board energy (J/token) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -138,7 +138,7 @@ Measured on single-node GB10 and dual-node GB10 x2 (tensor parallel) at batch si
 
 ## Mobile, tablet, embedded CPU, and integrated GPU baselines
 
-Measured by Xylolabs on Intel Arc B390 (`llama.cpp b12503` / `b13070` Vulkan), Apple iPad M4 and M5 (`PocketPal 1.24.0` `llama.rn` Metal), Qualcomm Snapdragon 8 Elite Gen 5 (`GenieX 0.10.0` `llama_cpp 19cce69` Hexagon NPU and Adreno GPU), and Qualcomm QCS6490 (`llama.cpp b13171` and `b9acf13` Kryo CPU; power not instrumented).
+Measured by Xylolabs on Intel Arc B390 (`llama.cpp b12503` / `b13070` Vulkan), Apple iPad M4 and M5 (`PocketPal 1.24.0` `llama.rn` Metal), Qualcomm Snapdragon 8 Elite Gen 5 (`GenieX 0.10.0` `llama_cpp 19cce69` Hexagon NPU and Adreno GPU), and QCS6490 DragonWing (`llama.cpp b13171` and `b9acf13` Kryo CPU; power not instrumented).
 
 | Model | Platform | Accelerator | Engine | Precision | Runtime | Test coordinate | Prefill (tok/s) | Decode (tok/s) | Date |
 | --- | --- | --- | --- | --- | --- | --- | ---: | ---: | --- |
@@ -156,13 +156,13 @@ Measured by Xylolabs on Intel Arc B390 (`llama.cpp b12503` / `b13070` Vulkan), A
 | Qwen3.8-27B | Intel | Arc B390 | GPU | Q4_K_M | llama.cpp b13070 Vulkan | pp512 / tg128 d0 | 175.2 | 5.78 | 2026-12-08 |
 | Qwen4-35B-A3B | Intel | Arc B390 | GPU | Q4_K_M | llama.cpp b13070 Vulkan | pp512 / tg128 d0 | 413.4 | 23.39 | 2026-12-08 |
 | Sico-GUI-9B | Intel | Arc B390 | GPU | Q4_K_M | llama.cpp b13070 Vulkan | pp512 / tg128 d0 | 670.6 | 20.22 | 2026-12-08 |
-| Qwen3.5-0.8B | Qualcomm QCS6490 | Qualcomm QCS6490 (Kryo CPU, 3 big cores) | CPU | GGUF Q4_0 | llama.cpp b9acf13 (dotprod + KleidiAI) | llama-bench default tg / short-prompt pp | 124-154 | 18.90 | 2026-10-08 |
-| Qwen3.5-2B | Qualcomm QCS6490 | Qualcomm QCS6490 (Kryo CPU, 3 big cores) | CPU | GGUF Q4_0 | llama.cpp b9acf13 (dotprod + KleidiAI) | llama-bench default tg / short-prompt pp | 61-78 | 8.80 | 2026-10-08 |
-| Kanana-2-o-1.3b | Qualcomm QCS6490 | Qualcomm QCS6490 (Kryo CPU, 4 big cores) | CPU | GGUF Q4_K_M | llama.cpp b13171 | pp128 / tg32 d0 | 86.4 | 19.71 | 2026-12-13 |
-| Kanana-2-o-1.3b | Qualcomm QCS6490 | Qualcomm QCS6490 (Hexagon HTP v68 NPU) | NPU | W4A16 + UINT8 KV + W8 head | onnxruntime-qnn 2.9.0 (QNN 2.53.0, burst) | pp128 / tg32 d0 (ctx 1024) | 130.5 | 6.95 | 2026-12-13 |
-| Kanana-2-o-1.3b | Qualcomm QCS6490 | Qualcomm QCS6490 (Hexagon HTP v68 NPU) | NPU | W4A16 + UINT16 KV + W8 head | onnxruntime-qnn 2.9.0 (QNN 2.53.0, burst) | pp128 / tg32 d0 (ctx 1024) | 132.5 | 5.92 | 2026-12-13 |
-| Nanbeige4.3-3B | Qualcomm QCS6490 | Qualcomm QCS6490 (Kryo CPU, 4 big cores) | CPU | GGUF Q4_K_M | llama.cpp b13171 | pp128 / tg32 d0 | 18.6 | 4.24 | 2026-12-13 |
-| Nanbeige4.3-3B | Qualcomm QCS6490 | Qualcomm QCS6490 (Hexagon HTP v68 NPU) | NPU | QuaRot + W4A16 + L1/L20/L21-W8 + UINT8 KV | onnxruntime-qnn 2.9.0 (QNN 2.53.0, burst) | pp128 / tg32 d0 (ctx 1024, 22Lx2 looped) | 58.4 | 2.84 | 2026-12-13 |
+| Qwen3.5-0.8B | QCS6490 DragonWing | QCS6490 DragonWing (Kryo CPU, 3 big cores) | CPU | GGUF Q4_0 | llama.cpp b9acf13 (dotprod + KleidiAI) | llama-bench default tg / short-prompt pp | 124-154 | 18.90 | 2026-10-08 |
+| Qwen3.5-2B | QCS6490 DragonWing | QCS6490 DragonWing (Kryo CPU, 3 big cores) | CPU | GGUF Q4_0 | llama.cpp b9acf13 (dotprod + KleidiAI) | llama-bench default tg / short-prompt pp | 61-78 | 8.80 | 2026-10-08 |
+| Kanana-2-o-1.3b | QCS6490 DragonWing | QCS6490 DragonWing (Kryo CPU, 4 big cores) | CPU | GGUF Q4_K_M | llama.cpp b13171 | pp128 / tg32 d0 | 86.4 | 19.71 | 2026-12-13 |
+| Kanana-2-o-1.3b | QCS6490 DragonWing | QCS6490 DragonWing (Hexagon HTP v68 NPU) | NPU | W4A16 + UINT8 KV + W8 head | onnxruntime-qnn 2.9.0 (QNN 2.53.0, burst) | pp128 / tg32 d0 (ctx 1024) | 130.5 | 6.95 | 2026-12-13 |
+| Kanana-2-o-1.3b | QCS6490 DragonWing | QCS6490 DragonWing (Hexagon HTP v68 NPU) | NPU | W4A16 + UINT16 KV + W8 head | onnxruntime-qnn 2.9.0 (QNN 2.53.0, burst) | pp128 / tg32 d0 (ctx 1024) | 132.5 | 5.92 | 2026-12-13 |
+| Nanbeige4.3-3B | QCS6490 DragonWing | QCS6490 DragonWing (Kryo CPU, 4 big cores) | CPU | GGUF Q4_K_M | llama.cpp b13171 | pp128 / tg32 d0 | 18.6 | 4.24 | 2026-12-13 |
+| Nanbeige4.3-3B | QCS6490 DragonWing | QCS6490 DragonWing (Hexagon HTP v68 NPU) | NPU | QuaRot + W4A16 + L1/L20/L21-W8 + UINT8 KV | onnxruntime-qnn 2.9.0 (QNN 2.53.0, burst) | pp128 / tg32 d0 (ctx 1024, 22Lx2 looped) | 58.4 | 2.84 | 2026-12-13 |
 
 ## Speech and audio workloads across platforms
 
@@ -177,12 +177,12 @@ Cross-hardware speech recognition, audio encoding, and speech synthesis speeds c
 | Whisper-large-v3-turbo | Apple M5 Max | GPU | FP16 | `mlx-audio` 0.6.5 | English ASR test set | 0.0231 | WER 2.84% | 2026-12-07 |
 | Whisper-large-v3-turbo | Apple M5 Max | GPU | FP16 | `mlx-audio` 0.6.5 | Korean ASR test set | 0.0179 | CER 2.47% | 2026-12-07 |
 | Whisper-large-v3-turbo | Apple M4 | GPU | FP16 | `whisper.cpp` Metal | Korean / English ASR sets | 0.1751 / 0.2444 | CER 2.24% / WER 2.27% | 2026-11-23 |
-| Whisper-large-v3-turbo | Qualcomm QCS6490 | NPU (HTP v68) | AI Hub `w8a16` (vendor-prebuilt) | `onnxruntime-qnn` 2.6.0 (`burst`) | 40 Korean utterances (~1.7 s mean) | 0.90 | CER 3.1% (63 C) | 2026-10-04 |
+| Whisper-large-v3-turbo | QCS6490 DragonWing | NPU (HTP v68) | AI Hub `w8a16` (vendor-prebuilt) | `onnxruntime-qnn` 2.6.0 (`burst`) | 40 Korean utterances (~1.7 s mean) | 0.90 | CER 3.1% (63 C) | 2026-10-04 |
 | Whisper-large-v3 | Tenstorrent Blackhole p300c (1 chip) | NPU | `bfp8-packed` | `tensix-runner` + `tensix-kernels` (traced) | 2 warm 30 s windows | 0.0723 | exact token IDs vs eager (42.8 W chip) | 2026-12-13 |
 | Whisper-large-v3 | Tenstorrent Blackhole p300c (1 chip) | NPU | `bfp4-packed` | `tensix-runner` (eager) | 40 LibriSpeech test-clean clips (362 s EN) | 0.0779 | WER 1.16% | 2026-12-12 |
 | Whisper-large-v3 | Apple M4 | GPU | FP16 | `whisper.cpp` Metal | Korean / English ASR sets | 0.3107 / 0.3969 | CER 1.35% / WER 2.84% | 2026-11-23 |
-| Kanana-2-o-1.3b Audio Tower v2 | Qualcomm QCS6490 | NPU (HTP v68) | Custom QNN `W8A16` | `onnxruntime-qnn` 2.9.0 (QNN 2.53.0) | 5.12 s audio window | 0.0125 | cosine 0.9907 vs FP32 (63.9 ms, 48.9 C) | 2026-12-13 |
-| SenseVoice-Small | Qualcomm QCS6490 | Kryo CPU (4 big) | INT8 | `sherpa-onnx` 1.13.8 | 40 Korean utterances (~1.7 s mean) | 0.046 | CER 8.9% (79 ms) | 2026-10-04 |
+| Kanana-2-o-1.3b Audio Tower v2 | QCS6490 DragonWing | NPU (HTP v68) | Custom QNN `W8A16` | `onnxruntime-qnn` 2.9.0 (QNN 2.53.0) | 5.12 s audio window | 0.0125 | cosine 0.9907 vs FP32 (63.9 ms, 48.9 C) | 2026-12-13 |
+| SenseVoice-Small | QCS6490 DragonWing | Kryo CPU (4 big) | INT8 | `sherpa-onnx` 1.13.8 | 40 Korean utterances (~1.7 s mean) | 0.046 | CER 8.9% (79 ms) | 2026-10-04 |
 | SenseVoice-Small | Raspberry Pi 5 (2.8 GHz) | Cortex-A76 CPU (4 thr) | INT8 | `sherpa-onnx` | 40 Korean utterances (~1.7 s mean) | 0.069 | same set (119 ms) | 2026-10-04 |
 
 ### Text-to-speech (TTS)
@@ -192,5 +192,5 @@ Cross-hardware speech recognition, audio encoding, and speech synthesis speeds c
 | Qwen3-TTS-12Hz-0.6B-CustomVoice | Tenstorrent Blackhole p300c (1 chip) | NPU | `bfp4` | `tensix-runner` + `tensix-kernels` (traced) | English prompt (7.60 s audio) | 0.312 | bit-exact vs eager (47.2 W chip) | 2026-12-13 |
 | Qwen3-TTS-12Hz-1.7B-CustomVoice | Tenstorrent Blackhole p300c (1 chip) | NPU | `bfp4` | `tensix-runner` + `tensix-kernels` (traced) | English prompt (6.24 s audio) | 0.421 | bit-exact vs eager (45.9 W chip) | 2026-12-13 |
 | Qwen3-TTS-12Hz-1.7B-CustomVoice | Apple M4 | GPU | BF16 | `mlx-audio` 0.6.7 | Korean / English TTS set | 0.905 | CER 5.48% | 2026-11-24 |
-| Supertonic 3 | Qualcomm QCS6490 | Kryo CPU (4 big) | INT8 | `sherpa-onnx` | Korean 4-sentence paragraph (13.3 s) | 0.42 | round-trip CER 4.5-8.6% | 2026-10-04 |
+| Supertonic 3 | QCS6490 DragonWing | Kryo CPU (4 big) | INT8 | `sherpa-onnx` | Korean 4-sentence paragraph (13.3 s) | 0.42 | round-trip CER 4.5-8.6% | 2026-10-04 |
 | Supertonic 3 | Raspberry Pi 5 (2.8 GHz) | Cortex-A76 CPU | INT8 | `sherpa-onnx` | Korean 4-sentence paragraph (13.3 s) | 0.61 | same set | 2026-10-04 |

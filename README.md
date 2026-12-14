@@ -12,7 +12,7 @@
 <p align="center">
   <img alt="Tenstorrent Blackhole: 209 rows" src="https://img.shields.io/badge/Tenstorrent%20Blackhole-209%20rows-41B9B9">
   <img alt="DEEPX DX-M1: 49 rows" src="https://img.shields.io/badge/DEEPX%20DX--M1-49%20rows-41B9B9">
-  <img alt="Qualcomm QCS6490: 35 rows" src="https://img.shields.io/badge/Qualcomm%20QCS6490-35%20rows-41B9B9">
+  <img alt="QCS6490 DragonWing: 60 rows" src="https://img.shields.io/badge/QCS6490%20DragonWing-60%20rows-41B9B9">
   <img alt="Cross-hardware baselines: 182 rows" src="https://img.shields.io/badge/cross--hardware%20baselines-182%20rows-41B9B9">
   <br>
   <img alt="Decode: batch 1, MTP off" src="https://img.shields.io/badge/decode-batch%201%2C%20MTP%20off-555555">
@@ -22,7 +22,7 @@
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-555555">
 </p>
 
-On-device AI benchmarks collected by Xylolabs on Tenstorrent Blackhole, DEEPX DX-M1, Qualcomm QCS6490, and GPU/CPU reference platforms (batch 1, plain decode, MTP off).
+On-device AI benchmarks collected by Xylolabs on Tenstorrent Blackhole, DEEPX DX-M1, Qualcomm Hexagon NPU (QCS6490 DragonWing), and GPU/CPU reference platforms (batch 1, plain decode, MTP off).
 
 ## Hardware coverage
 
@@ -30,7 +30,7 @@ On-device AI benchmarks collected by Xylolabs on Tenstorrent Blackhole, DEEPX DX
 | --- | --- | --- | --- | --- |
 | Tenstorrent Blackhole | 4 x Blackhole p300c (128 GB GDDR6) | 168 LLM/VLM rows (24 TP4, 5 TP2 `--kernels`, 22 1c `--kernels`, 114 1c/2c, 3 MoE) + 41 task rows | [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md) | [llm.csv](data/tenstorrent-blackhole-llm.csv), [tasks.csv](data/tenstorrent-blackhole-tasks.csv) |
 | DEEPX DX-M1 | M.2 2280 NPU (25 TOPS INT8, 3.92 GiB LPDDR5) | 34 open-runtime rows (10 LLMs/VLM decoders, 12 ASR incl. 11/11 Whisper + SenseVoice, 2 VLM vision towers, 1 audio tower, 1 text embedding, 3 vision, 2 openpilot) + 16 openpilot codename catalog rows | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [open-runtime.csv](data/deepx-dx-m1-open-runtime.csv), [deepx-dx-m1.csv](data/deepx-dx-m1.csv) |
-| Qualcomm QCS6490 (Dragon Q6A) | Hexagon HTP v68 NPU + Kryo CPU | 35 rows (100% HTP v68 full LLMs + towers, ASR, TTS, CPU LLM, Pi 5) | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490.csv](data/qualcomm-qcs6490.csv) |
+| Qualcomm (QCS6490 DragonWing) | Hexagon HTP v68 NPU + Kryo CPU | 60 rows (100% HTP v68 LLMs, VLMs, openpilot, edge vision, Whisper, towers, CPU LLM/ASR/TTS, Pi 5) | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490.csv](data/qualcomm-qcs6490.csv) |
 | Cross-hardware baselines | NVIDIA H200, GB10, Apple Silicon, Arc B390, Snapdragon, Pi 5 | 182 LLM rows + speech tables | [cross-hardware.md](docs/cross-hardware.md) | [cross-hardware-llm.csv](data/cross-hardware-llm.csv) |
 
 ## Charts
@@ -91,12 +91,16 @@ Physical hardware results (batch 1, MTP off). Blackhole chip power (`hwmon`) and
 | DEEPX DX-M1 (stock `v2.7.0`, open runtime) | [Qwen/Qwen3-Embedding-0.6B](https://huggingface.co/Xylolabs/Qwen3-Embedding-0.6B-DX-M1) | INT8 DXNN v9 (112 `S=16` graphs, 100% NPU) | - | 128-token encode (ms / tok/s) | 427.44 / 299.5 | 424.7 MiB LPDDR5, 100.8 ms NPU FW, cos 0.996603 (`8/8` retrieval) | - | 2026-12-14 |
 | DEEPX DX-M1 (`dxm1-open 3.0.0`) | MobileNetV2 / ResNet-50 / YOLO11n | INT8 DXNN v9 (100% NPU) | - | Single-stream (FPS) | 1,234.32 / 464.04 / 96.03 | bit-exact vs stock DX-RT (1.25x / 1.12x / 1.30x) | - | 2026-12-14 |
 | DEEPX DX-M1 (`dxm1-open 3.0.0`) | openpilot Springbock / Super Leicht 2 | INT8 DXNN v9 (100% NPU) | - | Single-stream (FPS) | 95.64 / 98.46 | EV6 cos 0.997109 / 0.991424, bit-exact (1.20x / 1.24x) | - | 2026-12-14 |
-| Qualcomm QCS6490 (HTP v68) | [`kanana-2-o-1.3b`](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-QCS6490) (32L Text) | `W4A16 + UINT8 KV + W8 head` | - | pp128 / tg32 (tok/s) | 130.54 / 6.95 | 1.51x CPU pp, 230 MB RSS, 50.8 C | - | 2026-12-13 |
-| Qualcomm QCS6490 (HTP v68) | [`Nanbeige4.3-3B`](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-QCS6490) (22Lx2 Looped) | `QuaRot + W4A16 + UINT8 KV` | - | pp128 / tg32 (tok/s) | 58.38 / 2.84 | 3.14x CPU pp, 426 MB RSS, 58.3 C | - | 2026-12-13 |
-| Qualcomm QCS6490 (HTP v68) | `kanana-2-o-1.3b` Audio Tower v2 | Custom QNN `W8A16` | - | Audio RTF (5.12 s) | 0.0125 | 63.9 ms (cos 0.9907, 48.9 C) | - | 2026-12-13 |
-| Qualcomm QCS6490 (HTP v68) | `kanana-2-o-1.3b` Vision Tower v2 | Custom QNN `W8A16` | - | Latency (ms, 384x384) | 748.3 | cos 0.9860 vs FP32 (48.9 C) | - | 2026-12-13 |
-| Qualcomm QCS6490 (Kryo 4 big) | SenseVoice-Small | INT8 (`sherpa-onnx`) | - | ASR RTF (Korean) | 0.046 | 69 C (CER 8.9%, 79 ms) | - | 2026-10-04 |
-| Qualcomm QCS6490 (Kryo 4 big) | `kanana-2-o-1.3b` | GGUF `Q4_K_M` (`b13171`) | - | pp128 / tg32 (tok/s) | 86.38 / 19.71 | 4 big Cortex-A78 cores | - | 2026-12-13 |
+| QCS6490 DragonWing (HTP v68) | [`MiniCPM5-1B`](https://huggingface.co/Xylolabs/MiniCPM5-1B-QC) (24L GQA) | `W4A16 + UINT8 KV + W8 head` | - | pp128 / tg32 (tok/s) | 611.27 / 22.04 | 176 MB RSS, 59.8 C | - | 2026-12-14 |
+| QCS6490 DragonWing (HTP v68) | [`LFM3-1.7B`](https://huggingface.co/Xylolabs/LFM3-1.7B-QC) (ShortConv + GQA) | `W4A16 + W8 gates + UINT8 KV` | - | pp128 / tg32 (tok/s) | 227.44 / 10.51 | 244 MB RSS, 59.0 C | - | 2026-12-14 |
+| QCS6490 DragonWing (HTP v68) | [`Qwen3-VL-2B-Instruct`](https://huggingface.co/Xylolabs/Qwen3-VL-2B-Instruct-QC) (Vision + 28L Text) | `Vision W8A16` + `W4A16` | - | pp128 / tg32 (tok/s) | 186.58 / 7.19 | Vision 710.2 ms, 265 MB RSS, 48.4 C | - | 2026-12-14 |
+| QCS6490 DragonWing (HTP v68) | [`kanana-2-o-1.3b`](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-QC) (32L Text) | `W4A16 + UINT8 KV + W8 head` | - | pp128 / tg32 (tok/s) | 130.54 / 6.95 | 230 MB RSS, 50.8 C | - | 2026-12-13 |
+| QCS6490 DragonWing (HTP v68) | [`Nanbeige4.3-3B`](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-QC) (22Lx2 Looped) | `W4A16 + UINT8 KV + W8 head` | - | pp128 / tg32 (tok/s) | 58.38 / 2.84 | 426 MB RSS, 58.3 C | - | 2026-12-13 |
+| QCS6490 DragonWing (HTP v68) | [`openpilot`](https://huggingface.co/Xylolabs/openpilot-QC) Springbock / Super Leicht 2 | `W8A16` (`W8A8`) | - | Single-stream (FPS) | 114.25 / 168.73 (157.50 / 287.99) | EV6 cos 0.999612 / 0.999370, 44.2-46.9 C | - | 2026-12-14 |
+| QCS6490 DragonWing (HTP v68) | `kanana-2-o-1.3b` Audio Tower v2 | `W8A16` | - | Audio RTF (5.12 s) | 0.0125 | 63.9 ms (cos 0.9907, 48.9 C) | - | 2026-12-13 |
+| QCS6490 DragonWing (HTP v68) | `kanana-2-o-1.3b` Vision Tower v2 | `W8A16` | - | Latency (ms, 384x384) | 748.3 | cos 0.9860 vs FP32 (48.9 C) | - | 2026-12-13 |
+| QCS6490 DragonWing (Kryo 4 big) | SenseVoice-Small | INT8 (`sherpa-onnx`) | - | ASR RTF (Korean) | 0.046 | 69 C (CER 8.9%, 79 ms) | - | 2026-10-04 |
+| QCS6490 DragonWing (Kryo 4 big) | `kanana-2-o-1.3b` | GGUF `Q4_K_M` (`b13171`) | - | pp128 / tg32 (tok/s) | 86.38 / 19.71 | 4 big Cortex-A78 cores | - | 2026-12-13 |
 
 ## openpilot on DEEPX DX-M1
 
@@ -122,6 +126,6 @@ Closed-loop MuJoCo 3.3.1 EGL simulation using TT-NN `bfloat4_b` / `bfloat8_b` we
 - Methodology, power scopes, glossary, hardware specs: [docs/methodology.md](docs/methodology.md)
 - Tenstorrent stack: [tensix-runner](https://github.com/XylolabsInc/tensix-runner), [tensix-kernels](https://github.com/XylolabsInc/tensix-kernels), [tensix-bfp-gptq](https://github.com/XylolabsInc/tensix-bfp-gptq), [oTensix](https://github.com/XylolabsInc/oTensix)
 - DEEPX NPU (DX-M1): [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime), [LFM3-1.7B-DX-M1](https://huggingface.co/Xylolabs/LFM3-1.7B-DX-M1), [dx-openpilot](https://github.com/XylolabsInc/dx-openpilot), [openpilot-DX-M1](https://huggingface.co/Xylolabs/openpilot-DX-M1), [DEEPX NPU collection](https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5)
-- Qualcomm QCS6490 NPU: [kanana-2-o-1.3b-QCS6490](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-QCS6490), [Nanbeige4.3-3B-QCS6490](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-QCS6490), [Qualcomm QCS6490 NPU collection](https://huggingface.co/collections/Xylolabs/qualcomm-qcs6490-npu-6b1fc90926326d12718fff54)
+- Qualcomm Hexagon NPU (QCS6490 DragonWing): [kanana-2-o-1.3b-QC](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-QC), [Nanbeige4.3-3B-QC](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-QC), [openpilot-QC](https://huggingface.co/Xylolabs/openpilot-QC), [LFM3-1.7B-QC](https://huggingface.co/Xylolabs/LFM3-1.7B-QC), [QC NPU collection](https://huggingface.co/collections/Xylolabs/qc-npu-6b204e97003ec15a80ed765a)
 - Models: [huggingface.co/Xylolabs](https://huggingface.co/Xylolabs)
 - License: Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE))

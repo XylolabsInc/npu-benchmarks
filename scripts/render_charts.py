@@ -33,8 +33,8 @@ PEAK_BW_GBS: dict[str, float] = {
     "Apple iPad M4": 120.0,
     "Snapdragon 8 Elite Gen 5": 84.8,
     "DEEPX DX-M1": 44.8,
-    "Qualcomm QCS6490 (Kryo)": 25.6,
-    "Qualcomm QCS6490 (HTP v68)": 25.6,
+    "QCS6490 DragonWing (Kryo)": 25.6,
+    "QCS6490 DragonWing (HTP v68)": 25.6,
 }
 
 # Active decoder weight bytes streamed per decode token (decimal GB = 10^9 B),
@@ -334,7 +334,7 @@ def render_chart_1_cross_hardware(
                 ("Apple M5 Max (MLX 4-bit)", t["m5"], get_best_ch(ch, "Qwen3.5-2B", "Apple M5 Max", "MLX 4-bit")),
                 ("Apple M4 (GGUF Q4)", t["m4"], get_best_ch(ch, "Qwen3.5-2B", "Apple M4")),
                 ("Blackhole 1c", t["bh1"], get_best_ch(ch, "Qwen3.5-2B", "Blackhole p300c (1 chip)")),
-                ("QCS6490 Kryo CPU", t["qcs"], qcs_q35_2b_cpu),
+                ("QCS6490 DragonWing (Kryo CPU)", t["qcs"], qcs_q35_2b_cpu),
             ],
         ),
         (
@@ -354,8 +354,8 @@ def render_chart_1_cross_hardware(
         (
             "Kanana-2-o-1.3B",
             [
-                ("QCS6490 Kryo CPU (4c Q4_K_M)", t["qcs"], qcs_kanana_cpu),
-                ("QCS6490 Hexagon HTP v68 NPU", t["gb10"], qcs_kanana_htp),
+                ("QCS6490 DragonWing (Kryo CPU)", t["qcs"], qcs_kanana_cpu),
+                ("QCS6490 DragonWing (HTP v68 NPU)", t["gb10"], qcs_kanana_htp),
             ],
         ),
     ]
@@ -398,8 +398,8 @@ def render_chart_1_cross_hardware(
         ("Snapdragon 8 Elite Gen 5", t["snap"]),
         ("DEEPX DX-M1 (dxm1-open 3.0)", t["dxm1"]),
         ("DEEPX DX-M1 (Vendor DX-RT)", t["vendor"]),
-        ("QCS6490 Kryo CPU", t["qcs"]),
-        ("QCS6490 Hexagon HTP v68", t["gb10"]),
+        ("QCS6490 DragonWing (Kryo CPU)", t["qcs"]),
+        ("QCS6490 DragonWing (HTP v68)", t["gb10"]),
     ]
     handles_b = [plt.Rectangle((0, 0), 1, 1, color=c, label=l) for l, c in legend_b_items]
     ax2.legend(
@@ -465,12 +465,12 @@ def render_chart_2_bandwidth_efficiency(
         ("Blackhole 1c", "Qwen3-8B (bfp4-packed, --kernels)", get_best_ch(ch, "Qwen3-8B", "Blackhole p300c (1 chip, --kernels)"), ACTIVE_GB[("Qwen3-8B", "bfp4-packed")], t["bh1"]),
         ("DGX Spark GB10 x2", "Qwen3.8-27B (FP8 TP2)", get_best_ch(ch, "Qwen3.8-27B", "NVIDIA GB10 x2 (TP2)", "FP8"), ACTIVE_GB[("Qwen3.8-27B", "FP8")], t["gb10"]),
         ("DEEPX DX-M1", "LFM3-1.7B (dxm1-open 3.0)", dx_lfm3, ACTIVE_GB[("LiquidAI/LFM3-1.7B", "INT8 DXNN")], t["dxm1"]),
-        ("Qualcomm QCS6490 (Kryo)", "Kanana-2-o-1.3B (GGUF Q4)", qcs_kanana_cpu, ACTIVE_GB[("Kanana-2-o-1.3b", "GGUF Q4_K_M")], t["qcs"]),
+        ("QCS6490 DragonWing (Kryo)", "Kanana-2-o-1.3B (GGUF Q4)", qcs_kanana_cpu, ACTIVE_GB[("Kanana-2-o-1.3b", "GGUF Q4_K_M")], t["qcs"]),
         ("Snapdragon 8 Elite Gen 5", "Qwen3-4B (GGUF Q4)", get_best_ch(ch, "Qwen3-4B", "Snapdragon 8 Elite Gen 5 (SM8850)"), ACTIVE_GB[("Qwen3-4B", "GGUF Q4_0 / Q4_1 / Q6_K")], t["snap"]),
         ("Blackhole 2c TP2", "Gemma-4-12B (bfp4-packed, --kernels)", get_best_ch(ch, "Gemma-4-12B", "Blackhole p300c (2 chips TP2, --kernels)"), ACTIVE_GB[("Gemma-4-12B", "bfp4-packed")], t["bh2"]),
         ("Blackhole 4c TP4", "Llama-3.1-8B (bfp8-packed, --kernels)", get_best_ch(ch, "Llama-3.1-8B-Instruct", "Blackhole p300c (4 chips TP4, --kernels)"), ACTIVE_GB[("Llama-3.1-8B-Instruct", "bfp8-packed")], t["bh4"]),
         ("NVIDIA H200 (1 GPU)", "Gemma-4-31B (GGUF Q4, batch 1)", get_best_ch(ch, "Gemma-4-31B", "NVIDIA H200 (1 GPU)"), ACTIVE_GB[("Gemma-4-31B", "GGUF Q4_K_M")], t["h200"]),
-        ("Qualcomm QCS6490 (HTP v68)", "Kanana-2-o-1.3B (W4A16 NPU)", qcs_kanana_htp, ACTIVE_GB[("kakaocorp/kanana-2-o-1.3b", "W4A16+W8")], t["vendor"]),
+        ("QCS6490 DragonWing (HTP v68)", "Kanana-2-o-1.3B (W4A16 NPU)", qcs_kanana_htp, ACTIVE_GB[("kakaocorp/kanana-2-o-1.3b", "W4A16+W8")], t["vendor"]),
     ]
 
     computed_a = []
@@ -627,7 +627,7 @@ def render_chart_2_bandwidth_efficiency(
     fig.text(
         0.5,
         0.012,
-        "Effective BW = Active decoder weight bytes/token (excluding vision/MTP & untied input embeddings) × decode tokens/s. Official peak specs: H200 4,800 · BH 512/chip · M5 Max 614 · GB10 273 · iPad M5 153 · M4 120 · SD8EG5 84.8 · DX-M1 44.8 · QCS6490 25.6 GB/s.",
+        "Effective BW = Active decoder weight bytes/token (excluding vision/MTP & untied input embeddings) × decode tokens/s. Official peak specs: H200 4,800 · BH 512/chip · M5 Max 614 · GB10 273 · iPad M5 153 · M4 120 · SD8EG5 84.8 · DX-M1 44.8 · QCS6490 DragonWing 25.6 GB/s.",
         ha="center",
         fontsize=7.8,
         color=t["muted"],
@@ -907,7 +907,7 @@ def render_chart_4_edge_npus(
     ax2.invert_yaxis()
     ax2.set_xlim(0, 178)
     ax2.set_xlabel("Throughput (tokens/s, ctx_len = 1024)")
-    ax2.set_title("B. Qualcomm QCS6490: 100% Hexagon HTP v68 vs 4× Kryo CPU", fontsize=11, fontweight="bold", pad=10)
+    ax2.set_title("B. QCS6490 DragonWing: 100% Hexagon HTP v68 vs 4× Kryo CPU", fontsize=11, fontweight="bold", pad=10)
     h_q = [
         plt.Rectangle((0, 0), 1, 1, color=t["gb10"], label="Hexagon HTP v68 NPU (W4A16, 0% CPU fallback)"),
         plt.Rectangle((0, 0), 1, 1, color=t["qcs"], label="4× Kryo A78 CPU (llama.cpp GGUF Q4_K_M)"),
@@ -923,7 +923,7 @@ def render_chart_4_edge_npus(
     )
 
     fig.suptitle(
-        "Edge NPU Benchmarks: DEEPX DX-M1 & Qualcomm QCS6490",
+        "Edge NPU Benchmarks: DEEPX DX-M1 & QCS6490 DragonWing",
         fontsize=13.5,
         fontweight="bold",
         color=t["fg"],
@@ -932,7 +932,7 @@ def render_chart_4_edge_npus(
     fig.text(
         0.5,
         0.014,
-        "Source: Xylolabs data/deepx-dx-m1-open-runtime.csv (DX-M1 PCIe Gen3 x4, fw 2.7.6) and data/qualcomm-qcs6490.csv (Dragon Q6A, QNN 2.53.0).",
+        "Source: Xylolabs data/deepx-dx-m1-open-runtime.csv (DX-M1 PCIe Gen3 x4, fw 2.7.6) and data/qualcomm-qcs6490.csv (QCS6490 DragonWing, QNN 2.53.0).",
         ha="center",
         fontsize=8.2,
         color=t["muted"],

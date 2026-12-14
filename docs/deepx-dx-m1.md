@@ -7,7 +7,7 @@ Measurements on DEEPX DX-M1 M.2 2280 cards (PCIe Gen3 x4, 3 NPU cores at 1,000 M
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/edge-npu-summary-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="../assets/charts/edge-npu-summary-light.png">
-  <img alt="Edge NPU benchmarks for DEEPX DX-M1 and Qualcomm QCS6490" src="../assets/charts/edge-npu-summary-light.png" width="100%">
+  <img alt="Edge NPU benchmarks for DEEPX DX-M1 and QCS6490 DragonWing" src="../assets/charts/edge-npu-summary-light.png" width="100%">
 </picture>
 
 ## LLM decoding (`dxm1-open 3.0.0`)
