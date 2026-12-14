@@ -5,6 +5,12 @@ Board power is not instrumented (`power_scope=not_measured`); peak temperature (
 
 Data: [qualcomm-qcs6490.csv](../data/qualcomm-qcs6490.csv).
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/edge-npu-summary-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../assets/charts/edge-npu-summary-light.png">
+  <img alt="Edge NPU benchmarks for DEEPX DX-M1 and Qualcomm QCS6490" src="../assets/charts/edge-npu-summary-light.png" width="100%">
+</picture>
+
 ## Hexagon HTP v68 NPU (Xylolabs custom ports)
 
 Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime 1.27.0`, `onnxruntime-qnn 2.9.0` [QNN `2.53.0`], `burst`, `disable_cpu_ep_fallback=1`, 2026-12-13).

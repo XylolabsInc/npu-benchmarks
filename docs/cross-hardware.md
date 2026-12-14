@@ -3,7 +3,19 @@
 Side-by-side results collected directly by Xylolabs across Tenstorrent Blackhole, NVIDIA H200, NVIDIA DGX Spark GB10, Apple Silicon (M5 Max, M4, iPad M5/M4), Intel Arc B390, Qualcomm Snapdragon 8 Elite Gen 5, Qualcomm QCS6490, and Raspberry Pi 5.
 Third-party and vendor claims are excluded; every cell comes from in-house hardware runs at batch size 1 with plain autoregressive decode (multi-token prediction off), except where a non-autoregressive block decoder is separated below.
 
-Machine-readable data: [cross-hardware-llm.csv](../data/cross-hardware-llm.csv).
+Machine-readable data: [cross-hardware-llm.csv](../data/cross-hardware-llm.csv). Chart generator: [render_charts.py](../scripts/render_charts.py).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/cross-hardware-same-model-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../assets/charts/cross-hardware-same-model-light.png">
+  <img alt="Same-model LLM decode throughput across hardware" src="../assets/charts/cross-hardware-same-model-light.png" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/memory-bandwidth-efficiency-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../assets/charts/memory-bandwidth-efficiency-light.png">
+  <img alt="Batch-1 decode memory bandwidth efficiency as percentage of theoretical peak" src="../assets/charts/memory-bandwidth-efficiency-light.png" width="100%">
+</picture>
 
 ## Plain autoregressive LLM decode throughput (`tg128 @ d0`, tokens per second)
 

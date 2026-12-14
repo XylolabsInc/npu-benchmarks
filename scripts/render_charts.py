@@ -1,0 +1,969 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Jiyong Youn (Xylolabs Inc.)
+"""Render reproducible light and dark benchmark charts directly from data/*.csv."""
+
+from __future__ import annotations
+
+import csv
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import matplotlib.ticker as ticker
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+OUT = ROOT / "assets" / "charts"
+
+# Official public theoretical peak memory bandwidth (decimal GB/s = 10^9 B/s).
+PEAK_BW_GBS: dict[str, float] = {
+    "NVIDIA H200 (1 GPU)": 4800.0,
+    "Blackhole 4c TP4": 2048.0,
+    "Blackhole 2c TP2": 1024.0,
+    "Apple M5 Max": 614.0,
+    "DGX Spark GB10 x2": 546.0,
+    "Blackhole 1c": 512.0,
+    "DGX Spark GB10": 273.0,
+    "Apple iPad M5": 153.0,
+    "Apple M4": 120.0,
+    "Apple iPad M4": 120.0,
+    "Snapdragon 8 Elite Gen 5": 84.8,
+    "DEEPX DX-M1": 44.8,
+    "Qualcomm QCS6490 (Kryo)": 25.6,
+    "Qualcomm QCS6490 (HTP v68)": 25.6,
+}
+
+# Active decoder weight bytes streamed per decode token (decimal GB = 10^9 B),
+# measured from published safetensors headers / GGUF sizes (excluding unused
+# vision/audio/MTP towers and untied input embedding lookup tables).
+ACTIVE_GB: dict[tuple[str, str], float] = {
+    # MLX 4-bit (measured from Xylolabs/*-MLX-4bit safetensors headers)
+    ("Nanbeige4.3-33B", "MLX 4-bit"): 18.453,
+    ("Gemma-4-31B", "MLX 4-bit"): 17.974,
+    ("Qwen3.5-27B", "MLX 4-bit"): 14.779,
+    ("Qwen3.8-27B", "MLX 4-bit"): 14.418,
+    ("Gemma-4-12B", "MLX 4-bit"): 6.896,
+    ("Qwen3.5-9B", "MLX 4-bit"): 5.065,
+    ("Qwen3-8B", "MLX 4-bit"): 4.367,
+    ("Llama-3.1-8B-Instruct", "MLX 4-bit"): 4.348,
+    ("Mistral-7B-Instruct-v0.3", "MLX 4-bit"): 4.128,
+    # GGUF Q4_K_M / UD-Q4_K_M / Q4_0 (file size minus untied token_embd)
+    ("Gemma-4-31B", "GGUF Q4_K_M"): 18.308,
+    ("Qwen3.5-27B", "GGUF Q4_K_M"): 16.091,
+    ("Qwen3.8-27B", "GGUF Q4_K_M"): 15.844,
+    ("Qwen3.8-27B", "GGUF UD-Q4_K_M"): 15.844,
+    ("Qwen3.8-27B", "FP8"): 25.730,
+    ("Qwen3.5-9B", "GGUF Q4_K_M"): 4.944,
+    ("Llama-3.1-8B-Instruct", "GGUF Q4_K_M"): 4.694,
+    ("Qwen3-8B", "GGUF Q4_K_M"): 4.678,
+    ("Mistral-7B-Instruct-v0.3", "GGUF Q4_K_M"): 4.293,
+    ("Qwen3-4B", "GGUF Q4_0 / Q4_1 / Q6_K"): 2.250,
+    # Tenstorrent Blackhole Tensix packed (measured from bfp*-packed/ headers,
+    # excluding visual/audio/MTP towers and untied BF16 embed_tokens)
+    ("Qwen3.5-27B", "bfp4-packed"): 16.279,
+    ("Qwen3.8-27B", "bfp4-packed"): 15.087,
+    ("Llama-3.1-8B-Instruct", "bfp8-packed"): 8.467,
+    ("Gemma-4-12B", "bfp4-packed"): 8.146,
+    ("Llama-3.1-8B-Instruct", "bfp4-packed"): 6.095,
+    ("Qwen3.5-9B", "bfp4-packed"): 5.928,
+    ("Qwen3-8B", "bfp4-packed"): 5.907,
+    ("Mistral-7B-Instruct-v0.3", "bfp4-packed"): 4.195,
+    # Edge NPUs (exact compiled artifact / active weight footprints)
+    ("LiquidAI/LFM3-1.7B", "INT8 DXNN"): 1.620,
+    ("kakaocorp/kanana-2-o-1.3b", "W4A16+W8"): 0.740,
+    ("Kanana-2-o-1.3b", "GGUF Q4_K_M"): 0.800,
+}
+
+
+def theme(dark: bool) -> dict[str, str]:
+    if dark:
+        return {
+            "bg": "#0D1117",
+            "panel": "#161B22",
+            "fg": "#E6EDF3",
+            "muted": "#8B949E",
+            "grid": "#262C36",
+            "spine": "#30363D",
+            "h200": "#76B900",
+            "bh4": "#0D9573",
+            "bh2": "#31B180",
+            "bh1": "#41B9B9",
+            "bh_base": "#6E7681",
+            "m5": "#58A6FF",
+            "m4": "#A371F7",
+            "gb10": "#D29922",
+            "b390": "#F778BA",
+            "dxm1": "#FF7B72",
+            "qcs": "#FFA657",
+            "snap": "#79C0FF",
+            "vendor": "#6E7681",
+        }
+    return {
+        "bg": "#FFFFFF",
+        "panel": "#F6F8FA",
+        "fg": "#1F2328",
+        "muted": "#59636E",
+        "grid": "#D8DEE4",
+        "spine": "#D0D7DE",
+        "h200": "#5A9200",
+        "bh4": "#0D9573",
+        "bh2": "#259D6E",
+        "bh1": "#2C9AA0",
+        "bh_base": "#8C959F",
+        "m5": "#0969DA",
+        "m4": "#8250DF",
+        "gb10": "#BF8700",
+        "b390": "#BF3989",
+        "dxm1": "#CF222E",
+        "qcs": "#BC4C00",
+        "snap": "#218BFF",
+        "vendor": "#8C959F",
+    }
+
+
+def load_csv(name: str) -> list[dict[str, str]]:
+    with (DATA / name).open(newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def style_axes(ax: plt.Axes, t: dict[str, str], grid_axis: str = "x") -> None:
+    ax.set_facecolor(t["panel"])
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(t["spine"])
+        ax.spines[side].set_linewidth(0.9)
+    ax.tick_params(colors=t["fg"], labelsize=8.8)
+    ax.xaxis.label.set_color(t["fg"])
+    ax.yaxis.label.set_color(t["fg"])
+    ax.title.set_color(t["fg"])
+    ax.grid(axis=grid_axis, color=t["grid"], linestyle="--", linewidth=0.7, alpha=0.85)
+    ax.set_axisbelow(True)
+
+
+def get_best_ch(
+    rows: list[dict[str, str]],
+    model: str,
+    accelerator: str,
+    precision_substr: str | None = None,
+) -> float | None:
+    vals = []
+    for r in rows:
+        if r["model"] != model or r["accelerator"] != accelerator or not r["decode_tok_s"]:
+            continue
+        if precision_substr and precision_substr.lower() not in r["precision"].lower():
+            continue
+        vals.append(float(r["decode_tok_s"]))
+    return max(vals) if vals else None
+
+
+def get_dx_llm(rows: list[dict[str, str]], model: str, vendor: bool = False) -> float:
+    for r in rows:
+        if r["model"] != model or not r["decode_tok_s"]:
+            continue
+        if vendor and "Vendor" in r["runtime_stack"]:
+            return float(r["decode_tok_s"])
+        if not vendor and "dxm1-open-runtime" in r["runtime_stack"] and r["category"] == "llm-decode":
+            return float(r["decode_tok_s"])
+    raise KeyError(f"Missing DX-M1 LLM row for {model} (vendor={vendor})")
+
+
+def get_dx_vision(rows: list[dict[str, str]], model: str) -> tuple[float, float]:
+    # Returns (open_v3_fps, speedup_vs_vendor)
+    for r in rows:
+        if r["model"] == model and r["single_fps"]:
+            fps = float(r["single_fps"])
+            # Parse "1.12x stock DX-RT" from conditions to recover baseline cleanly
+            import re
+
+            m = re.search(r"(\d+\.\d+)x stock DX-RT", r["conditions"])
+            spd = float(m.group(1)) if m else 1.0
+            return fps, spd
+    raise KeyError(f"Missing DX-M1 vision row for {model}")
+
+
+def get_tt_best(
+    rows: list[dict[str, str]], model: str, chips: int, kernels_only: bool | None = None
+) -> float | None:
+    vals = []
+    for r in rows:
+        if r["model"].lower() != model.lower() or int(r["chips"]) != chips or not r["tg128_d0_tok_s"]:
+            continue
+        has_k = "--kernels" in r["mode"] or "kernels" in r["suite"]
+        if kernels_only is True and not has_k:
+            continue
+        if kernels_only is False and has_k:
+            continue
+        vals.append(float(r["tg128_d0_tok_s"]))
+    return max(vals) if vals else None
+
+
+def render_chart_1_cross_hardware(
+    ch: list[dict[str, str]],
+    tt: list[dict[str, str]],
+    dx: list[dict[str, str]],
+    qc: list[dict[str, str]],
+    dark: bool,
+) -> None:
+    t = theme(dark)
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(15.5, 7.6), gridspec_kw={"width_ratios": [1.22, 1.0]}
+    )
+    fig.patch.set_facecolor(t["bg"])
+
+    # Panel A: Mid/Large Models (7B-35B) across major platforms
+    models_a = [
+        "Gemma-4-31B",
+        "Qwen3.8-27B",
+        "Qwen3.5-27B",
+        "Qwen3.6-35B-A3B",
+        "gpt-oss-20b",
+        "Llama-3.1-8B-Instruct",
+        "Qwen3.5-9B",
+        "Qwen3-8B",
+        "Mistral-7B-Instruct-v0.3",
+    ]
+    labels_a = [
+        "Gemma-4-31B",
+        "Qwen3.8-27B",
+        "Qwen3.5-27B",
+        "Qwen3.6-35B-A3B",
+        "gpt-oss-20b",
+        "Llama-3.1-8B",
+        "Qwen3.5-9B",
+        "Qwen3-8B",
+        "Mistral-7B-v0.3",
+    ]
+    series_a = [
+        ("NVIDIA H200 (GGUF Q4)", t["h200"], lambda m: get_best_ch(ch, m, "NVIDIA H200 (1 GPU)")),
+        ("Apple M5 Max (MLX 4-bit)", t["m5"], lambda m: get_best_ch(ch, m, "Apple M5 Max", "MLX 4-bit")),
+        (
+            "Blackhole 4c TP4 (--kernels)",
+            t["bh4"],
+            lambda m: get_best_ch(ch, m, "Blackhole p300c (4 chips TP4, --kernels)"),
+        ),
+        (
+            "Blackhole 1c (--kernels / base)",
+            t["bh1"],
+            lambda m: get_best_ch(ch, m, "Blackhole p300c (1 chip, --kernels)")
+            or get_best_ch(ch, m, "Blackhole p300c (1 chip)"),
+        ),
+        ("DGX Spark GB10", t["gb10"], lambda m: get_best_ch(ch, m, "NVIDIA GB10")),
+        ("Apple M4 (GGUF Q4)", t["m4"], lambda m: get_best_ch(ch, m, "Apple M4")),
+    ]
+
+    style_axes(ax1, t, "x")
+    y_pos = np.arange(len(models_a))
+    for i, m in enumerate(models_a):
+        pts = [(lbl, col, fn(m)) for lbl, col, fn in series_a if fn(m) is not None]
+        n = len(pts)
+        h = 0.76 / max(n, 1)
+        offsets = np.linspace(-(n - 1) / 2 * h, (n - 1) / 2 * h, n)
+        for (lbl, col, val), off in zip(pts, offsets):
+            ax1.barh(i + off, val, height=h * 0.88, color=col, edgecolor="none", zorder=3)
+            ax1.text(
+                val + 3.5,
+                i + off,
+                f"{val:.1f}",
+                va="center",
+                ha="left",
+                fontsize=7.3,
+                color=t["fg"],
+                fontweight="normal",
+            )
+    ax1.set_yticks(y_pos)
+    ax1.set_yticklabels(labels_a, fontweight="bold")
+    ax1.invert_yaxis()
+    ax1.set_xlim(0, 380)
+    ax1.set_xlabel("Decode throughput (tokens/s, batch 1, tg128 @ d0)")
+    ax1.set_title("A. 7B–35B Models: Same-Model Hardware Comparison", fontsize=11, fontweight="bold", pad=10)
+    handles_a = [plt.Rectangle((0, 0), 1, 1, color=col, label=lbl) for lbl, col, _ in series_a]
+    ax1.legend(
+        handles=handles_a,
+        loc="upper right",
+        frameon=True,
+        facecolor=t["bg"],
+        edgecolor=t["spine"],
+        fontsize=7.9,
+        labelcolor=t["fg"],
+    )
+
+    # Panel B: Compact & Edge Models (0.6B-4B) incl. Blackhole, M5 Max, M4, iPad M5, Snapdragon, DX-M1, QCS6490
+    qcs_kanana_htp = next(
+        float(r["decode_tok_s"]) for r in qc if "kanana-2-o-1.3b" in r["model"].lower() and "HTP" in r["target"] and "UINT8" in r["precision"]
+    )
+    qcs_kanana_cpu = next(
+        float(r["decode_tok_s"]) for r in qc if "kanana-2-o-1.3b" in r["model"].lower() and "Kryo" in r["target"]
+    )
+    qcs_q35_2b_cpu = next(
+        float(r["decode_tok_s"]) for r in qc if r["model"] == "Qwen3.5-2B" and "Kryo" in r["target"]
+    )
+    bh_q3_06b = get_tt_best(tt, "Qwen3-0.6B", 1, True)
+    dx_q3_06b = get_dx_llm(dx, "Qwen3-0.6B", vendor=False)
+    dx_lfm3 = get_dx_llm(dx, "LiquidAI/LFM3-1.7B", vendor=False)
+    dx_lfm3_vendor = get_dx_llm(dx, "LiquidAI/LFM3-1.7B", vendor=True)
+
+    panel_b_groups = [
+        (
+            "Qwen3-4B",
+            [
+                ("NVIDIA H200 (GGUF Q4)", t["h200"], get_best_ch(ch, "Qwen3-4B", "NVIDIA H200 (1 GPU)")),
+                ("Apple M5 Max (MLX 4-bit)", t["m5"], get_best_ch(ch, "Qwen3-4B", "Apple M5 Max", "MLX 4-bit")),
+                ("Blackhole 1c", t["bh1"], get_best_ch(ch, "Qwen3-4B", "Blackhole p300c (1 chip)")),
+                ("Apple M4 (GGUF Q4)", t["m4"], get_best_ch(ch, "Qwen3-4B", "Apple M4")),
+                ("Snapdragon 8 Elite Gen 5", t["snap"], get_best_ch(ch, "Qwen3-4B", "Snapdragon 8 Elite Gen 5 (SM8850)")),
+            ],
+        ),
+        (
+            "Gemma-4-E2B",
+            [
+                ("NVIDIA H200 (GGUF Q4)", t["h200"], get_best_ch(ch, "Gemma-4-E2B", "NVIDIA H200 (1 GPU)")),
+                ("Apple M5 Max (MLX 4-bit)", t["m5"], get_best_ch(ch, "Gemma-4-E2B", "Apple M5 Max", "MLX 4-bit")),
+                ("Blackhole 1c (--kernels)", t["bh1"], get_best_ch(ch, "Gemma-4-E2B", "Blackhole p300c (1 chip, --kernels)")),
+                ("Apple iPad M5 (GGUF Q4)", t["b390"], get_best_ch(ch, "Gemma-4-E2B", "Apple iPad M5")),
+            ],
+        ),
+        (
+            "Qwen3.5-2B",
+            [
+                ("NVIDIA H200 (GGUF Q4)", t["h200"], get_best_ch(ch, "Qwen3.5-2B", "NVIDIA H200 (1 GPU)")),
+                ("Apple M5 Max (MLX 4-bit)", t["m5"], get_best_ch(ch, "Qwen3.5-2B", "Apple M5 Max", "MLX 4-bit")),
+                ("Apple M4 (GGUF Q4)", t["m4"], get_best_ch(ch, "Qwen3.5-2B", "Apple M4")),
+                ("Blackhole 1c", t["bh1"], get_best_ch(ch, "Qwen3.5-2B", "Blackhole p300c (1 chip)")),
+                ("QCS6490 Kryo CPU", t["qcs"], qcs_q35_2b_cpu),
+            ],
+        ),
+        (
+            "Qwen3-0.6B",
+            [
+                ("Blackhole 1c (--kernels)", t["bh1"], bh_q3_06b),
+                ("DEEPX DX-M1 (dxm1-open 3.0)", t["dxm1"], dx_q3_06b),
+            ],
+        ),
+        (
+            "LFM3-1.7B",
+            [
+                ("DEEPX DX-M1 (dxm1-open 3.0)", t["dxm1"], dx_lfm3),
+                ("DEEPX DX-M1 (Vendor DX-RT 3.5.1)", t["vendor"], dx_lfm3_vendor),
+            ],
+        ),
+        (
+            "Kanana-2-o-1.3B",
+            [
+                ("QCS6490 Kryo CPU (4c Q4_K_M)", t["qcs"], qcs_kanana_cpu),
+                ("QCS6490 Hexagon HTP v68 NPU", t["gb10"], qcs_kanana_htp),
+            ],
+        ),
+    ]
+
+    style_axes(ax2, t, "x")
+    y_pos_b = np.arange(len(panel_b_groups))
+    for i, (m, pts) in enumerate(panel_b_groups):
+        pts = [(l, c, v) for l, c, v in pts if v is not None]
+        n = len(pts)
+        h = 0.74 / max(n, 1)
+        offsets = np.linspace(-(n - 1) / 2 * h, (n - 1) / 2 * h, n)
+        for (lbl, col, val), off in zip(pts, offsets):
+            ax2.barh(i + off, val, height=h * 0.86, color=col, edgecolor="none", zorder=3)
+            ax2.text(
+                val * 1.07,
+                i + off,
+                f"{val:.1f}",
+                va="center",
+                ha="left",
+                fontsize=7.6,
+                color=t["fg"],
+                fontweight="normal",
+            )
+    ax2.set_xscale("log")
+    ax2.set_xlim(4, 1150)
+    ax2.xaxis.set_major_formatter(ticker.ScalarFormatter())
+    ax2.set_xticks([5, 10, 20, 50, 100, 200, 500])
+    ax2.set_yticks(y_pos_b)
+    ax2.set_yticklabels([g[0] for g in panel_b_groups], fontweight="bold")
+    ax2.invert_yaxis()
+    ax2.set_xlabel("Decode throughput (tokens/s, log scale, batch 1)")
+    ax2.set_title("B. 0.6B–4B & Edge Models (Datacenter to Edge NPU)", fontsize=11, fontweight="bold", pad=10)
+
+    legend_b_items = [
+        ("NVIDIA H200", t["h200"]),
+        ("Apple M5 Max (MLX)", t["m5"]),
+        ("Blackhole 1c", t["bh1"]),
+        ("Apple M4", t["m4"]),
+        ("Apple iPad M5", t["b390"]),
+        ("Snapdragon 8 Elite Gen 5", t["snap"]),
+        ("DEEPX DX-M1 (dxm1-open 3.0)", t["dxm1"]),
+        ("DEEPX DX-M1 (Vendor DX-RT)", t["vendor"]),
+        ("QCS6490 Kryo CPU", t["qcs"]),
+        ("QCS6490 Hexagon HTP v68", t["gb10"]),
+    ]
+    handles_b = [plt.Rectangle((0, 0), 1, 1, color=c, label=l) for l, c in legend_b_items]
+    ax2.legend(
+        handles=handles_b,
+        loc="lower right",
+        frameon=True,
+        facecolor=t["bg"],
+        edgecolor=t["spine"],
+        fontsize=7.3,
+        labelcolor=t["fg"],
+        ncol=1,
+    )
+
+    fig.suptitle(
+        "Same-Model LLM Decode Throughput Across Hardware (Batch 1, Plain Decode, MTP Off)",
+        fontsize=13.5,
+        fontweight="bold",
+        color=t["fg"],
+        y=0.975,
+    )
+    fig.text(
+        0.5,
+        0.012,
+        "Source: Xylolabs npu-benchmarks (data/cross-hardware-llm.csv, tenstorrent-blackhole-llm.csv, deepx-dx-m1-open-runtime.csv, qualcomm-qcs6490.csv).",
+        ha="center",
+        fontsize=8.2,
+        color=t["muted"],
+    )
+    plt.tight_layout(rect=[0, 0.032, 1, 0.945])
+    suffix = "dark" if dark else "light"
+    fig.savefig(OUT / f"cross-hardware-same-model-{suffix}.png", dpi=220, facecolor=t["bg"])
+    plt.close(fig)
+
+
+def render_chart_2_bandwidth_efficiency(
+    ch: list[dict[str, str]],
+    dx: list[dict[str, str]],
+    qc: list[dict[str, str]],
+    dark: bool,
+) -> None:
+    t = theme(dark)
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(15.8, 7.9), gridspec_kw={"width_ratios": [1.18, 1.0]}
+    )
+    fig.patch.set_facecolor(t["bg"])
+
+    # Panel A: Peak achieved % of theoretical memory bandwidth per hardware platform
+    # Formula: effective_bw (GB/s) = active_decoder_weight_GB * decode_tok_s
+    qcs_kanana_cpu = next(
+        float(r["decode_tok_s"]) for r in qc if "kanana-2-o-1.3b" in r["model"].lower() and "Kryo" in r["target"]
+    )
+    qcs_kanana_htp = next(
+        float(r["decode_tok_s"]) for r in qc if "kanana-2-o-1.3b" in r["model"].lower() and "HTP" in r["target"] and "UINT8" in r["precision"]
+    )
+    dx_lfm3 = get_dx_llm(dx, "LiquidAI/LFM3-1.7B", vendor=False)
+
+    peak_entries = [
+        ("Apple M5 Max", "Nanbeige4.3-33B (MLX 4-bit)", get_best_ch(ch, "Nanbeige4.3-33B", "Apple M5 Max", "MLX 4-bit"), ACTIVE_GB[("Nanbeige4.3-33B", "MLX 4-bit")], t["m5"]),
+        ("Apple M4", "Llama-3.1-8B (GGUF Q4)", get_best_ch(ch, "Llama-3.1-8B-Instruct", "Apple M4", "GGUF Q4_K_M"), ACTIVE_GB[("Llama-3.1-8B-Instruct", "GGUF Q4_K_M")], t["m4"]),
+        ("DGX Spark GB10", "Qwen3.8-27B (FP8 / GGUF)", get_best_ch(ch, "Qwen3.8-27B", "NVIDIA GB10", "FP8"), ACTIVE_GB[("Qwen3.8-27B", "FP8")], t["gb10"]),
+        ("Apple iPad M5", "Llama-3.1-8B (GGUF Q4)", get_best_ch(ch, "Llama-3.1-8B-Instruct", "Apple iPad M5", "GGUF Q4_K_M"), ACTIVE_GB[("Llama-3.1-8B-Instruct", "GGUF Q4_K_M")], t["b390"]),
+        ("Apple iPad M4", "Llama-3.1-8B (GGUF Q4)", get_best_ch(ch, "Llama-3.1-8B-Instruct", "Apple iPad M4", "GGUF Q4_K_M"), ACTIVE_GB[("Llama-3.1-8B-Instruct", "GGUF Q4_K_M")], t["m4"]),
+        ("Blackhole 1c", "Qwen3-8B (bfp4-packed, --kernels)", get_best_ch(ch, "Qwen3-8B", "Blackhole p300c (1 chip, --kernels)"), ACTIVE_GB[("Qwen3-8B", "bfp4-packed")], t["bh1"]),
+        ("DGX Spark GB10 x2", "Qwen3.8-27B (FP8 TP2)", get_best_ch(ch, "Qwen3.8-27B", "NVIDIA GB10 x2 (TP2)", "FP8"), ACTIVE_GB[("Qwen3.8-27B", "FP8")], t["gb10"]),
+        ("DEEPX DX-M1", "LFM3-1.7B (dxm1-open 3.0)", dx_lfm3, ACTIVE_GB[("LiquidAI/LFM3-1.7B", "INT8 DXNN")], t["dxm1"]),
+        ("Qualcomm QCS6490 (Kryo)", "Kanana-2-o-1.3B (GGUF Q4)", qcs_kanana_cpu, ACTIVE_GB[("Kanana-2-o-1.3b", "GGUF Q4_K_M")], t["qcs"]),
+        ("Snapdragon 8 Elite Gen 5", "Qwen3-4B (GGUF Q4)", get_best_ch(ch, "Qwen3-4B", "Snapdragon 8 Elite Gen 5 (SM8850)"), ACTIVE_GB[("Qwen3-4B", "GGUF Q4_0 / Q4_1 / Q6_K")], t["snap"]),
+        ("Blackhole 2c TP2", "Gemma-4-12B (bfp4-packed, --kernels)", get_best_ch(ch, "Gemma-4-12B", "Blackhole p300c (2 chips TP2, --kernels)"), ACTIVE_GB[("Gemma-4-12B", "bfp4-packed")], t["bh2"]),
+        ("Blackhole 4c TP4", "Llama-3.1-8B (bfp8-packed, --kernels)", get_best_ch(ch, "Llama-3.1-8B-Instruct", "Blackhole p300c (4 chips TP4, --kernels)"), ACTIVE_GB[("Llama-3.1-8B-Instruct", "bfp8-packed")], t["bh4"]),
+        ("NVIDIA H200 (1 GPU)", "Gemma-4-31B (GGUF Q4, batch 1)", get_best_ch(ch, "Gemma-4-31B", "NVIDIA H200 (1 GPU)"), ACTIVE_GB[("Gemma-4-31B", "GGUF Q4_K_M")], t["h200"]),
+        ("Qualcomm QCS6490 (HTP v68)", "Kanana-2-o-1.3B (W4A16 NPU)", qcs_kanana_htp, ACTIVE_GB[("kakaocorp/kanana-2-o-1.3b", "W4A16+W8")], t["vendor"]),
+    ]
+
+    computed_a = []
+    for hw, mlabel, tg, agb, col in peak_entries:
+        assert tg is not None, f"Missing tg for {hw} {mlabel}"
+        peak = PEAK_BW_GBS[hw]
+        eff = tg * agb
+        pct = 100.0 * eff / peak
+        computed_a.append((hw, mlabel, eff, peak, pct, col))
+    computed_a.sort(key=lambda x: -x[4])
+
+    style_axes(ax1, t, "x")
+    y_a = np.arange(len(computed_a))
+    for i, (hw, mlabel, eff, peak, pct, col) in enumerate(computed_a):
+        ax1.barh(i, pct, height=0.68, color=col, edgecolor="none", zorder=3)
+        bw_str = f"{eff:.0f}/{peak:.0f}" if peak >= 100 else f"{eff:.1f}/{peak:.1f}"
+        ax1.text(
+            pct + 1.2,
+            i,
+            f"{pct:.1f}%  ({bw_str} GB/s · {mlabel})",
+            va="center",
+            ha="left",
+            fontsize=7.4,
+            color=t["fg"],
+        )
+    ax1.axvline(100.0, color=t["muted"], linestyle=":", linewidth=1.0, alpha=0.7)
+    ax1.set_yticks(y_a)
+    ax1.set_yticklabels([x[0] for x in computed_a], fontweight="bold", fontsize=8.5)
+    ax1.invert_yaxis()
+    ax1.set_xlim(0, 178)
+    ax1.set_xticks([0, 20, 40, 60, 80, 100])
+    ax1.xaxis.set_major_formatter(ticker.PercentFormatter(decimals=0))
+    ax1.set_xlabel("Effective weight bandwidth (% of theoretical DRAM peak)")
+    ax1.set_title("A. Peak Decode Bandwidth Utilization by Platform", fontsize=11, fontweight="bold", pad=10)
+
+    # Panel B: Same-model bandwidth efficiency (%) across dense flagship models
+    dense_models = [
+        ("Qwen3.8-27B", "Qwen3.8-27B"),
+        ("Qwen3.5-27B", "Qwen3.5-27B"),
+        ("Gemma-4-31B", "Gemma-4-31B"),
+        ("Qwen3.5-9B", "Qwen3.5-9B"),
+        ("Llama-3.1-8B-Instruct", "Llama-3.1-8B"),
+        ("Qwen3-8B", "Qwen3-8B"),
+        ("Mistral-7B-Instruct-v0.3", "Mistral-7B-v0.3"),
+    ]
+    bw_series = [
+        (
+            "Apple M5 Max (614 GB/s)",
+            t["m5"],
+            lambda m: (
+                get_best_ch(ch, m, "Apple M5 Max", "MLX 4-bit"),
+                ACTIVE_GB.get((m, "MLX 4-bit")),
+                614.0,
+            ),
+        ),
+        (
+            "Apple M4 (120 GB/s)",
+            t["m4"],
+            lambda m: (
+                get_best_ch(ch, m, "Apple M4", "GGUF Q4_K_M"),
+                ACTIVE_GB.get((m, "GGUF Q4_K_M")),
+                120.0,
+            ),
+        ),
+        (
+            "DGX Spark GB10 (273 GB/s)",
+            t["gb10"],
+            lambda m: (
+                get_best_ch(ch, m, "NVIDIA GB10", "GGUF UD-Q4_K_M"),
+                ACTIVE_GB.get((m, "GGUF UD-Q4_K_M")),
+                273.0,
+            ),
+        ),
+        (
+            "Blackhole 1c --kernels (512 GB/s)",
+            t["bh1"],
+            lambda m: (
+                get_best_ch(ch, m, "Blackhole p300c (1 chip, --kernels)"),
+                ACTIVE_GB.get((m, "bfp4-packed")),
+                512.0,
+            ),
+        ),
+        (
+            "Blackhole 4c TP4 (2,048 GB/s)",
+            t["bh4"],
+            lambda m: (
+                get_best_ch(ch, m, "Blackhole p300c (4 chips TP4, --kernels)"),
+                ACTIVE_GB.get(
+                    (m, "bfp8-packed" if m == "Llama-3.1-8B-Instruct" else "bfp4-packed")
+                ),
+                2048.0,
+            ),
+        ),
+        (
+            "NVIDIA H200 batch 1 (4,800 GB/s)",
+            t["h200"],
+            lambda m: (
+                get_best_ch(ch, m, "NVIDIA H200 (1 GPU)", "GGUF Q4_K_M"),
+                ACTIVE_GB.get((m, "GGUF Q4_K_M")),
+                4800.0,
+            ),
+        ),
+    ]
+
+    style_axes(ax2, t, "x")
+    y_b = np.arange(len(dense_models))
+    for i, (m, _) in enumerate(dense_models):
+        pts = []
+        for lbl, col, fn in bw_series:
+            tg, agb, peak = fn(m)
+            if tg is not None and agb is not None:
+                pts.append((lbl, col, 100.0 * tg * agb / peak))
+        n = len(pts)
+        h = 0.76 / max(n, 1)
+        offsets = np.linspace(-(n - 1) / 2 * h, (n - 1) / 2 * h, n)
+        for (lbl, col, pct), off in zip(pts, offsets):
+            ax2.barh(i + off, pct, height=h * 0.86, color=col, edgecolor="none", zorder=3)
+            ax2.text(
+                pct + 1.1,
+                i + off,
+                f"{pct:.1f}%",
+                va="center",
+                ha="left",
+                fontsize=7.3,
+                color=t["fg"],
+            )
+    ax2.set_yticks(y_b)
+    ax2.set_yticklabels([x[1] for x in dense_models], fontweight="bold")
+    ax2.invert_yaxis()
+    ax2.set_xlim(0, 96)
+    ax2.xaxis.set_major_formatter(ticker.PercentFormatter(decimals=0))
+    ax2.set_xlabel("Effective weight bandwidth (% of theoretical DRAM peak)")
+    ax2.set_title("B. Same-Model Bandwidth Efficiency (Dense LLMs)", fontsize=11, fontweight="bold", pad=10)
+    handles_b = [plt.Rectangle((0, 0), 1, 1, color=col, label=lbl) for lbl, col, _ in bw_series]
+    ax2.legend(
+        handles=handles_b,
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.125),
+        ncol=2,
+        frameon=True,
+        facecolor=t["bg"],
+        edgecolor=t["spine"],
+        fontsize=7.6,
+        labelcolor=t["fg"],
+    )
+
+    fig.suptitle(
+        "Batch-1 Decode Memory Bandwidth Efficiency (% of Theoretical Hardware Peak)",
+        fontsize=13.5,
+        fontweight="bold",
+        color=t["fg"],
+        y=0.975,
+    )
+    fig.text(
+        0.5,
+        0.012,
+        "Effective BW = Active decoder weight bytes/token (excluding vision/MTP & untied input embeddings) × decode tokens/s. Official peak specs: H200 4,800 · BH 512/chip · M5 Max 614 · GB10 273 · iPad M5 153 · M4 120 · SD8EG5 84.8 · DX-M1 44.8 · QCS6490 25.6 GB/s.",
+        ha="center",
+        fontsize=7.8,
+        color=t["muted"],
+    )
+    plt.tight_layout(rect=[0, 0.045, 1, 0.945])
+    suffix = "dark" if dark else "light"
+    fig.savefig(OUT / f"memory-bandwidth-efficiency-{suffix}.png", dpi=220, facecolor=t["bg"])
+    plt.close(fig)
+
+
+def render_chart_3_blackhole_scaling_energy(
+    tt: list[dict[str, str]],
+    dark: bool,
+) -> None:
+    t = theme(dark)
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(15.5, 6.8), gridspec_kw={"width_ratios": [1.15, 1.0]}
+    )
+    fig.patch.set_facecolor(t["bg"])
+
+    # Panel A: Blackhole 1c base -> 1c --kernels -> 2c TP2 -> 4c TP4 scaling
+    models = [
+        ("gpt-oss-20b", "gpt-oss-20b"),
+        ("Nemotron-3-Nano-30B-A3B", "Nemotron-3-Nano-30B"),
+        ("Qwen3.5-9B", "Qwen3.5-9B"),
+        ("Mistral-7B-Instruct-v0.3", "Mistral-7B-v0.3"),
+        ("Llama-3.1-8B", "Llama-3.1-8B"),
+        ("Qwen3-8B", "Qwen3-8B"),
+        ("Qwen4-35B-A3B", "Qwen4-35B-A3B"),
+        ("Qwen3.8-27B", "Qwen3.8-27B"),
+        ("gemma-4-31B", "Gemma-4-31B"),
+    ]
+    cfgs = [
+        ("1c base", t["bh_base"], lambda m: get_tt_best(tt, m, 1, False)),
+        ("1c --kernels", t["bh1"], lambda m: get_tt_best(tt, m, 1, True)),
+        ("2c TP2 --kernels", t["bh2"], lambda m: get_tt_best(tt, m, 2, True)),
+        ("4c TP4 --kernels", t["bh4"], lambda m: get_tt_best(tt, m, 4, True)),
+    ]
+
+    style_axes(ax1, t, "x")
+    y = np.arange(len(models))
+    for i, (m, _) in enumerate(models):
+        pts = [(lbl, col, fn(m)) for lbl, col, fn in cfgs if fn(m) is not None]
+        n = len(pts)
+        h = 0.76 / max(n, 1)
+        offsets = np.linspace(-(n - 1) / 2 * h, (n - 1) / 2 * h, n)
+        for (lbl, col, val), off in zip(pts, offsets):
+            ax1.barh(i + off, val, height=h * 0.86, color=col, edgecolor="none", zorder=3)
+            ax1.text(val + 2.5, i + off, f"{val:.1f}", va="center", ha="left", fontsize=7.5, color=t["fg"])
+    ax1.set_yticks(y)
+    ax1.set_yticklabels([x[1] for x in models], fontweight="bold")
+    ax1.invert_yaxis()
+    ax1.set_xlim(0, 215)
+    ax1.set_xlabel("Decode throughput (tokens/s, tg128 @ d0)")
+    ax1.set_title("A. Blackhole p300c Custom Kernel & Multi-Chip Scaling", fontsize=11, fontweight="bold", pad=10)
+    handles_1 = [plt.Rectangle((0, 0), 1, 1, color=col, label=lbl) for lbl, col, _ in cfgs]
+    ax1.legend(
+        handles=handles_1,
+        loc="lower right",
+        frameon=True,
+        facecolor=t["bg"],
+        edgecolor=t["spine"],
+        fontsize=8.0,
+        labelcolor=t["fg"],
+    )
+
+    # Panel B: Speed (tok/s) vs Chip Energy (J/token) Pareto scatter across 1c/2c/4c
+    style_axes(ax2, t, "both")
+    chip_color = {1: t["bh1"], 2: t["bh2"], 4: t["bh4"]}
+    chip_marker = {1: "o", 2: "s", 4: "^"}
+    chip_label = {1: "1 chip (512 GB/s)", 2: "2 chips TP2 (1,024 GB/s)", 4: "4 chips TP4 (2,048 GB/s)"}
+
+    # Deduplicate to best point per (model, chips) where both tg and energy are present
+    best_pt: dict[tuple[str, int], tuple[float, float, str]] = {}
+    for r in tt:
+        if not r["tg128_d0_tok_s"] or not r["energy_j_per_tok"]:
+            continue
+        chips = int(r["chips"])
+        if chips not in chip_color:
+            continue
+        tg = float(r["tg128_d0_tok_s"])
+        ej = float(r["energy_j_per_tok"])
+        key = (r["model"], chips)
+        if key not in best_pt or tg > best_pt[key][0]:
+            best_pt[key] = (tg, ej, r["variant"])
+
+    for chips in (1, 2, 4):
+        xs = [v[1] for (m, c), v in best_pt.items() if c == chips]
+        ys = [v[0] for (m, c), v in best_pt.items() if c == chips]
+        ax2.scatter(
+            xs,
+            ys,
+            s=48,
+            color=chip_color[chips],
+            marker=chip_marker[chips],
+            alpha=0.88,
+            edgecolors=t["bg"],
+            linewidths=0.6,
+            label=chip_label[chips],
+            zorder=4,
+        )
+
+    callouts = [
+        ("Qwen3-0.6B", 1, "Qwen3-0.6B (1c)\n248 tok/s · 0.16 J", (12, -10)),
+        ("Nemotron-3-Nano-30B-A3B", 2, "Nemotron-30B-A3B (2c)\n186 tok/s · 0.60 J", (14, 14)),
+        ("gpt-oss-20b", 2, "gpt-oss-20b (2c)\n184 tok/s · 0.63 J", (16, -24)),
+        ("Nemotron-3-Nano-30B-A3B", 1, "Nemotron-30B (1c)\n133 · 0.46 J", (-78, -22)),
+        ("Qwen3.5-9B", 4, "Qwen3.5-9B / Mistral-7B (4c)\n124 tok/s · 1.6–1.7 J", (12, 18)),
+        ("Qwen3-8B", 1, "Qwen3-8B (1c)\n63 · 1.22 J", (-95, -10)),
+        ("Qwen3.8-27B", 4, "Qwen3.8-27B (4c)\n52 · 4.78 J", (14, 14)),
+        ("gemma-4-31B", 4, "Gemma-4-31B (4c)\n36 · 7.01 J", (12, -26)),
+    ]
+    for model, chips, text, offset in callouts:
+        if (model, chips) in best_pt:
+            tg, ej, _ = best_pt[(model, chips)]
+            ax2.annotate(
+                text,
+                xy=(ej, tg),
+                xytext=offset,
+                textcoords="offset points",
+                fontsize=7.3,
+                color=t["fg"],
+                arrowprops={"arrowstyle": "-", "color": t["muted"], "lw": 0.7},
+                zorder=5,
+            )
+
+    ax2.set_xscale("log")
+    ax2.set_yscale("log")
+    ax2.set_xlim(0.12, 22)
+    ax2.set_ylim(6, 360)
+    ax2.xaxis.set_major_formatter(ticker.FuncFormatter(lambda x, _: f"{x:g}"))
+    ax2.yaxis.set_major_formatter(ticker.FuncFormatter(lambda y, _: f"{y:g}"))
+    ax2.set_xlabel("Chip Vcore energy per token (J/token, lower is better, log scale)")
+    ax2.set_ylabel("Decode throughput (tokens/s, higher is better, log scale)")
+    ax2.set_title("B. Decode Speed vs Chip Energy Frontier (Vcore hwmon)", fontsize=11, fontweight="bold", pad=10)
+    ax2.legend(
+        loc="lower left",
+        frameon=True,
+        facecolor=t["bg"],
+        edgecolor=t["spine"],
+        fontsize=8.0,
+        labelcolor=t["fg"],
+    )
+
+    fig.suptitle(
+        "Tenstorrent Blackhole p300c: Multi-Chip Scaling & Energy Efficiency",
+        fontsize=13.5,
+        fontweight="bold",
+        color=t["fg"],
+        y=0.975,
+    )
+    fig.text(
+        0.5,
+        0.012,
+        "Source: Xylolabs data/tenstorrent-blackhole-llm.csv (4× Blackhole p300c, batch 1, plain decode, MTP off; chip Vcore hwmon power).",
+        ha="center",
+        fontsize=8.2,
+        color=t["muted"],
+    )
+    plt.tight_layout(rect=[0, 0.032, 1, 0.945])
+    suffix = "dark" if dark else "light"
+    fig.savefig(OUT / f"blackhole-scaling-and-energy-{suffix}.png", dpi=220, facecolor=t["bg"])
+    plt.close(fig)
+
+
+def render_chart_4_edge_npus(
+    dx: list[dict[str, str]],
+    qc: list[dict[str, str]],
+    dark: bool,
+) -> None:
+    t = theme(dark)
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(15.5, 6.2), gridspec_kw={"width_ratios": [1.18, 1.0]}
+    )
+    fig.patch.set_facecolor(t["bg"])
+
+    # Panel A: DEEPX DX-M1 dxm1-open 3.0.0 speedup over vendor DX-RT across LLMs & Vision/openpilot
+    # Speedup factors verified in data/deepx-dx-m1-open-runtime.csv conditions & rows
+    dx_items = [
+        ("SmolLM2-135M (LLM)", get_dx_llm(dx, "SmolLM2-135M-Instruct"), 1.77, "tok/s"),
+        ("Qwen3-0.6B (LLM)", get_dx_llm(dx, "Qwen3-0.6B"), 1.55, "tok/s"),
+        ("LFM3-1.7B (LLM)", get_dx_llm(dx, "LiquidAI/LFM3-1.7B"), 1.43, "tok/s"),
+        ("YOLO11n (Detect)", *get_dx_vision(dx, "YOLO11n"), "FPS"),
+        ("MobileNetV2 (Cls)", *get_dx_vision(dx, "MobileNetV2"), "FPS"),
+        ("openpilot Super Leicht 2", *get_dx_vision(dx, "commaai/openpilot Super Leicht 2"), "FPS"),
+        ("openpilot Springbock", *get_dx_vision(dx, "commaai/openpilot Springbock"), "FPS"),
+        ("ResNet-50 (Cls)", *get_dx_vision(dx, "ResNet-50"), "FPS"),
+    ]
+
+    style_axes(ax1, t, "x")
+    y1 = np.arange(len(dx_items))
+    for i, (label, val, spd, unit) in enumerate(dx_items):
+        col = t["dxm1"] if unit == "tok/s" else t["bh4"]
+        ax1.barh(i, spd, height=0.62, color=col, edgecolor="none", zorder=3)
+        ax1.text(
+            spd + 0.03,
+            i,
+            f"{spd:.2f}×  ({val:,.1f} {unit})" if val >= 100 else f"{spd:.2f}×  ({val:.2f} {unit})",
+            va="center",
+            ha="left",
+            fontsize=8.2,
+            color=t["fg"],
+            fontweight="normal",
+        )
+    ax1.axvline(1.0, color=t["muted"], linestyle="--", linewidth=1.1)
+    ax1.set_yticks(y1)
+    ax1.set_yticklabels([x[0] for x in dx_items], fontweight="bold")
+    ax1.invert_yaxis()
+    ax1.set_xlim(0, 2.55)
+    ax1.set_ylim(7.6, -0.6)
+    ax1.set_xlabel("Speedup over vendor DX-RT (higher is better, bit-exact 0.000000 diff)")
+    ax1.set_title("A. DEEPX DX-M1: dxm1-open 3.0.0 vs Vendor DX-RT", fontsize=11, fontweight="bold", pad=10)
+    h_dx = [
+        plt.Rectangle((0, 0), 1, 1, color=t["dxm1"], label="Resident LLM decode (tokens/s)"),
+        plt.Rectangle((0, 0), 1, 1, color=t["bh4"], label="Vision / openpilot 1-stream (FPS)"),
+        plt.Line2D([0], [0], color=t["muted"], linestyle="--", linewidth=1.1, label="Vendor DX-RT baseline (1.00×)"),
+    ]
+    ax1.legend(
+        handles=h_dx,
+        loc="lower right",
+        frameon=True,
+        facecolor=t["bg"],
+        edgecolor=t["spine"],
+        fontsize=8.0,
+        labelcolor=t["fg"],
+    )
+
+    # Panel B: Qualcomm QCS6490 Hexagon HTP v68 NPU vs 4x Kryo A78 CPU (Prefill & Decode)
+    def qc_metric(model_sub: str, target_sub: str, col_name: str, prec_sub: str = "") -> float:
+        for r in qc:
+            if (
+                model_sub.lower() in r["model"].lower()
+                and target_sub.lower() in r["target"].lower()
+                and (not prec_sub or prec_sub.lower() in r["precision"].lower())
+                and r[col_name]
+            ):
+                return float(r[col_name])
+        raise KeyError(f"Missing QCS6490 row: {model_sub} {target_sub} {col_name}")
+
+    q_groups = [
+        (
+            "Kanana-2-o-1.3B\nPrefill (pp128)",
+            qc_metric("kanana-2-o-1.3b", "HTP", "prefill_tok_s", "UINT8"),
+            qc_metric("kanana-2-o-1.3b", "Kryo", "prefill_tok_s"),
+            "1.51× NPU",
+        ),
+        (
+            "Nanbeige4.3-3B\nPrefill (pp128)",
+            qc_metric("Nanbeige4.3-3B", "HTP", "prefill_tok_s"),
+            qc_metric("Nanbeige4.3-3B", "Kryo", "prefill_tok_s"),
+            "3.14× NPU",
+        ),
+        (
+            "Kanana-2-o-1.3B\nDecode (tg32)",
+            qc_metric("kanana-2-o-1.3b", "HTP", "decode_tok_s", "UINT8"),
+            qc_metric("kanana-2-o-1.3b", "Kryo", "decode_tok_s"),
+            "0.35× NPU",
+        ),
+        (
+            "Nanbeige4.3-3B\nDecode (tg32)",
+            qc_metric("Nanbeige4.3-3B", "HTP", "decode_tok_s"),
+            qc_metric("Nanbeige4.3-3B", "Kryo", "decode_tok_s"),
+            "0.67× NPU",
+        ),
+    ]
+
+    style_axes(ax2, t, "x")
+    y2 = np.arange(len(q_groups))
+    bh = 0.34
+    for i, (lbl, npu_v, cpu_v, note) in enumerate(q_groups):
+        ax2.barh(i - bh / 2, npu_v, height=bh * 0.9, color=t["gb10"], zorder=3)
+        ax2.barh(i + bh / 2, cpu_v, height=bh * 0.9, color=t["qcs"], zorder=3)
+        ax2.text(npu_v + 2.2, i - bh / 2, f"{npu_v:.2f}  ({note})", va="center", ha="left", fontsize=8.0, color=t["fg"], fontweight="normal")
+        ax2.text(cpu_v + 2.2, i + bh / 2, f"{cpu_v:.2f}", va="center", ha="left", fontsize=8.0, color=t["fg"])
+    ax2.set_yticks(y2)
+    ax2.set_yticklabels([g[0] for g in q_groups], fontweight="bold")
+    ax2.invert_yaxis()
+    ax2.set_xlim(0, 178)
+    ax2.set_xlabel("Throughput (tokens/s, ctx_len = 1024)")
+    ax2.set_title("B. Qualcomm QCS6490: 100% Hexagon HTP v68 vs 4× Kryo CPU", fontsize=11, fontweight="bold", pad=10)
+    h_q = [
+        plt.Rectangle((0, 0), 1, 1, color=t["gb10"], label="Hexagon HTP v68 NPU (W4A16, 0% CPU fallback)"),
+        plt.Rectangle((0, 0), 1, 1, color=t["qcs"], label="4× Kryo A78 CPU (llama.cpp GGUF Q4_K_M)"),
+    ]
+    ax2.legend(
+        handles=h_q,
+        loc="lower right",
+        frameon=True,
+        facecolor=t["bg"],
+        edgecolor=t["spine"],
+        fontsize=7.8,
+        labelcolor=t["fg"],
+    )
+
+    fig.suptitle(
+        "Edge NPU Benchmarks: DEEPX DX-M1 & Qualcomm QCS6490",
+        fontsize=13.5,
+        fontweight="bold",
+        color=t["fg"],
+        y=0.975,
+    )
+    fig.text(
+        0.5,
+        0.014,
+        "Source: Xylolabs data/deepx-dx-m1-open-runtime.csv (DX-M1 PCIe Gen3 x4, fw 2.7.6) and data/qualcomm-qcs6490.csv (Dragon Q6A, QNN 2.53.0).",
+        ha="center",
+        fontsize=8.2,
+        color=t["muted"],
+    )
+    plt.tight_layout(rect=[0, 0.036, 1, 0.94])
+    suffix = "dark" if dark else "light"
+    fig.savefig(OUT / f"edge-npu-summary-{suffix}.png", dpi=220, facecolor=t["bg"])
+    plt.close(fig)
+
+
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    plt.rcParams["font.sans-serif"] = ["DejaVu Sans", "Helvetica", "Arial", "sans-serif"]
+    plt.rcParams["axes.unicode_minus"] = False
+
+    ch = load_csv("cross-hardware-llm.csv")
+    tt = load_csv("tenstorrent-blackhole-llm.csv")
+    dx = load_csv("deepx-dx-m1-open-runtime.csv")
+    qc = load_csv("qualcomm-qcs6490.csv")
+
+    for dark in (False, True):
+        render_chart_1_cross_hardware(ch, tt, dx, qc, dark)
+        render_chart_2_bandwidth_efficiency(ch, dx, qc, dark)
+        render_chart_3_blackhole_scaling_energy(tt, dark)
+        render_chart_4_edge_npus(dx, qc, dark)
+
+    written = sorted(OUT.glob("*.png"))
+    print(f"Rendered {len(written)} charts into {OUT}:")
+    for p in written:
+        print(f"  {p.name} ({p.stat().st_size / 1024:.1f} KiB)")
+
+
+if __name__ == "__main__":
+    main()

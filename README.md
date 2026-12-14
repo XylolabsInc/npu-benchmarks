@@ -21,6 +21,24 @@ On-device AI benchmarks collected by Xylolabs on Tenstorrent Blackhole, DEEPX DX
 | Qualcomm QCS6490 (Dragon Q6A) | Hexagon HTP v68 NPU + Kryo CPU | 35 rows (100% HTP v68 full LLMs + towers, ASR, TTS, CPU LLM, Pi 5) | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490.csv](data/qualcomm-qcs6490.csv) |
 | Cross-hardware baselines | NVIDIA H200, GB10, Apple Silicon, Arc B390, Snapdragon, Pi 5 | 182 LLM rows + speech tables | [cross-hardware.md](docs/cross-hardware.md) | [cross-hardware-llm.csv](data/cross-hardware-llm.csv) |
 
+## Charts
+
+Rendered directly from `data/*.csv` via [scripts/render_charts.py](scripts/render_charts.py).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/charts/cross-hardware-same-model-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/charts/cross-hardware-same-model-light.png">
+  <img alt="Same-model LLM decode throughput across hardware" src="assets/charts/cross-hardware-same-model-light.png" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/charts/memory-bandwidth-efficiency-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/charts/memory-bandwidth-efficiency-light.png">
+  <img alt="Batch-1 decode memory bandwidth efficiency as percentage of theoretical peak" src="assets/charts/memory-bandwidth-efficiency-light.png" width="100%">
+</picture>
+
+Additional platform charts are in [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md), [deepx-dx-m1.md](docs/deepx-dx-m1.md), and [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md).
+
 ## Headline measurements
 
 Physical hardware results (batch 1, MTP off). Blackhole chip power (`hwmon`) and energy come from the sustained decode window in `Energy window`.

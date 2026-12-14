@@ -52,6 +52,29 @@ Exact software build tags and commits recorded per run appear in the CSV `runtim
 | Qualcomm Snapdragon 8 Elite Gen 5 | Hexagon HTP v81 NPU & Adreno 840 GPU (`SM8850`) | Mobile LPDDR5X | Android, `GenieX` `0.10.0` (`llama_cpp` `19cce69`, `GPUOpenCL Adreno840v2` and `HTP0 Hexagonv81 sustained_high_performance`) |
 | Raspberry Pi 5 | 4 x Cortex-A76 CPU (2.8 GHz overclock) | 8 GB LPDDR4X | Debian 13 ARM64, `sherpa-onnx`, `whisper.cpp`, `onnxruntime` |
 
+## Memory bandwidth efficiency
+
+The bandwidth efficiency chart ([render_charts.py](../scripts/render_charts.py)) computes batch-1 decode weight bandwidth utilization as:
+
+```text
+Effective BW (GB/s) = Active decoder weight bytes per token (decimal GB) * Decode throughput (tokens/s)
+Efficiency (%)      = 100 * Effective BW / Official theoretical peak DRAM bandwidth
+```
+
+Active decoder weight bytes come from published safetensors headers and GGUF sizes, excluding unused vision/audio/MTP towers and untied input embedding tables (tied embeddings are counted once for the output head). KV-cache reads at `d0` are omitted, making the reported percentage a conservative lower bound on total memory traffic.
+
+| Platform | Memory interface | Theoretical peak (GB/s) |
+| --- | --- | ---: |
+| NVIDIA H200 SXM (1 GPU) | 141 GB HBM3e | 4,800.0 |
+| Tenstorrent Blackhole p300c | 8ch x 32-bit GDDR6-16G per chip (`1c / 2c / 4c`) | 512.0 / 1,024.0 / 2,048.0 |
+| Apple M5 Max (40-core GPU, 128 GB) | Unified LPDDR5X | 614.0 |
+| NVIDIA DGX Spark GB10 | 256-bit LPDDR5X (`1x / 2x TP2`) | 273.0 / 546.0 |
+| Apple iPad M5 | Unified LPDDR5X | 153.0 |
+| Apple M4 / iPad M4 | Unified LPDDR5X | 120.0 |
+| Qualcomm Snapdragon 8 Elite Gen 5 | 64-bit LPDDR5X-10667 | 84.8 |
+| DEEPX DX-M1 | 64-bit LPDDR5-5600 | 44.8 |
+| Qualcomm QCS6490 | 32-bit LPDDR5-6400 | 25.6 |
+
 ## Glossary
 
 - **`Greedy-32` (`a+b/32`)**: 32-step teacher-forced greedy next-token parity on device relative to a CPU FP32 reference built from the same quantized weights. `a` is the count of exact top-1 matches; `b` is the count of BF16 near-ties where the top two reference logits lie within one BF16 step (`ULP`).

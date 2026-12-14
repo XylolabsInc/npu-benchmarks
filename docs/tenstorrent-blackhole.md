@@ -5,6 +5,12 @@ All LLM rows use batch size 1 and plain autoregressive decode with multi-token p
 
 Machine-readable data: [tenstorrent-blackhole-llm.csv](../data/tenstorrent-blackhole-llm.csv) and [tenstorrent-blackhole-tasks.csv](../data/tenstorrent-blackhole-tasks.csv).
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/blackhole-scaling-and-energy-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../assets/charts/blackhole-scaling-and-energy-light.png">
+  <img alt="Tenstorrent Blackhole p300c multi-chip scaling and chip energy efficiency" src="../assets/charts/blackhole-scaling-and-energy-light.png" width="100%">
+</picture>
+
 ## Four-chip tensor-parallel LLM results (`--chips 4 --kernels`)
 
 Recorded on 2026-12-13 across four Blackhole p300c chips over a 1 x 4 `FABRIC_1D_RING` mesh (2 active 400G links per edge) using `tensix-runner` (`c8ea506` / `cc93a672`) and `tensix-kernels` (`d402c27` / `50fa054`), traced plain decode, batch 1, mean of 3 runs.
