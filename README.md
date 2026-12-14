@@ -19,7 +19,7 @@
   <img alt="Data: CSV" src="https://img.shields.io/badge/data-CSV-555555">
   <img alt="Python 3" src="https://img.shields.io/badge/Python-3-3776AB?logo=python&amp;logoColor=white">
   <img alt="Charts: matplotlib" src="https://img.shields.io/badge/charts-matplotlib-11557C">
-  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-555555">
+  <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-555555">
 </p>
 
 On-device AI benchmarks collected by Xylolabs on Tenstorrent Blackhole, DEEPX DX-M1, Qualcomm QCS6490, and GPU/CPU reference platforms (batch 1, plain decode, MTP off).
@@ -113,4 +113,4 @@ Closed-loop MuJoCo 3.3.1 EGL simulation using TT-NN `bfloat4_b` / `bfloat8_b` we
 - DEEPX NPU (DX-M1): [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime), [LFM3-1.7B-DX-M1](https://huggingface.co/Xylolabs/LFM3-1.7B-DX-M1), [dx-openpilot](https://github.com/XylolabsInc/dx-openpilot), [openpilot-DX-M1](https://huggingface.co/Xylolabs/openpilot-DX-M1), [DEEPX NPU collection](https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5)
 - Qualcomm QCS6490 NPU: [kanana-2-o-1.3b-QCS6490](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-QCS6490), [Nanbeige4.3-3B-QCS6490](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-QCS6490), [Qualcomm QCS6490 NPU collection](https://huggingface.co/collections/Xylolabs/qualcomm-qcs6490-npu-6b1fc90926326d12718fff54)
 - Models: [huggingface.co/Xylolabs](https://huggingface.co/Xylolabs)
-- License: MIT ([LICENSE](LICENSE))
+- License: Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE))
