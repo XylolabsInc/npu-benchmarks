@@ -1,14 +1,26 @@
-<div align="center">
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/xylolabs-lockup-dark.svg">
+    <img src="assets/xylolabs-lockup.svg" alt="Xylolabs" width="360">
+  </picture>
+</p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/xylolabs-lockup-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/xylolabs-lockup.svg">
-  <img class="mx-auto" alt="Xylolabs" src="assets/xylolabs-lockup.svg" width="256" height="40">
-</picture>
+<h1 align="center">npu-benchmarks</h1>
 
-<h1>npu-benchmarks</h1>
+<p align="center"><b>Measured speed and power of on-device AI on NPUs</b></p>
 
-</div>
+<p align="center">
+  <img alt="Tenstorrent Blackhole: 209 rows" src="https://img.shields.io/badge/Tenstorrent%20Blackhole-209%20rows-41B9B9">
+  <img alt="DEEPX DX-M1: 27 rows" src="https://img.shields.io/badge/DEEPX%20DX--M1-27%20rows-41B9B9">
+  <img alt="Qualcomm QCS6490: 35 rows" src="https://img.shields.io/badge/Qualcomm%20QCS6490-35%20rows-41B9B9">
+  <img alt="Cross-hardware baselines: 182 rows" src="https://img.shields.io/badge/cross--hardware%20baselines-182%20rows-41B9B9">
+  <br>
+  <img alt="Decode: batch 1, MTP off" src="https://img.shields.io/badge/decode-batch%201%2C%20MTP%20off-555555">
+  <img alt="Data: CSV" src="https://img.shields.io/badge/data-CSV-555555">
+  <img alt="Python 3" src="https://img.shields.io/badge/Python-3-3776AB?logo=python&amp;logoColor=white">
+  <img alt="Charts: matplotlib" src="https://img.shields.io/badge/charts-matplotlib-11557C">
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-555555">
+</p>
 
 On-device AI benchmarks collected by Xylolabs on Tenstorrent Blackhole, DEEPX DX-M1, Qualcomm QCS6490, and GPU/CPU reference platforms (batch 1, plain decode, MTP off).
 
