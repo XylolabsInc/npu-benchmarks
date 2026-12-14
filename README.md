@@ -68,8 +68,8 @@ Physical hardware results (batch 1, MTP off). Blackhole chip power (`hwmon`) and
 | DEEPX DX-M1 (`dxm1-open 3.0.0`) | SmolLM2-135M-Instruct | INT8 DXNN v9 (126 graphs, 100% NPU) | - | Decode greedy (tokens/s) | 63.69 | 131.8 MiB LPDDR5, 1.77x stock DX-RT (bit-exact) | - | 2026-12-14 |
 | DEEPX DX-M1 (`dxm1-open 3.0.0`) | MobileNetV2 / ResNet-50 / YOLO11n | INT8 DXNN v9 (100% NPU) | - | Single-stream (FPS) | 1,234.32 / 464.04 / 96.03 | bit-exact vs stock DX-RT (1.25x / 1.12x / 1.30x) | - | 2026-12-14 |
 | DEEPX DX-M1 (`dxm1-open 3.0.0`) | openpilot Springbock / Super Leicht 2 | INT8 DXNN v9 (100% NPU) | - | Single-stream (FPS) | 95.64 / 98.46 | EV6 cos 0.997109 / 0.991424, bit-exact (1.20x / 1.24x) | - | 2026-12-14 |
-| Qualcomm QCS6490 (HTP v68) | `kanana-2-o-1.3b` (32L Text) | `W4A16 + UINT8 KV + W8 head` | - | pp128 / tg32 (tok/s) | 130.54 / 6.95 | 1.51x CPU pp, 230 MB RSS, 50.8 C | - | 2026-12-13 |
-| Qualcomm QCS6490 (HTP v68) | `Nanbeige4.3-3B` (22Lx2 Looped) | `QuaRot + W4A16 + UINT8 KV` | - | pp128 / tg32 (tok/s) | 58.38 / 2.84 | 3.14x CPU pp, 426 MB RSS, 58.3 C | - | 2026-12-13 |
+| Qualcomm QCS6490 (HTP v68) | [`kanana-2-o-1.3b`](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-QCS6490) (32L Text) | `W4A16 + UINT8 KV + W8 head` | - | pp128 / tg32 (tok/s) | 130.54 / 6.95 | 1.51x CPU pp, 230 MB RSS, 50.8 C | - | 2026-12-13 |
+| Qualcomm QCS6490 (HTP v68) | [`Nanbeige4.3-3B`](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-QCS6490) (22Lx2 Looped) | `QuaRot + W4A16 + UINT8 KV` | - | pp128 / tg32 (tok/s) | 58.38 / 2.84 | 3.14x CPU pp, 426 MB RSS, 58.3 C | - | 2026-12-13 |
 | Qualcomm QCS6490 (HTP v68) | `kanana-2-o-1.3b` Audio Tower v2 | Custom QNN `W8A16` | - | Audio RTF (5.12 s) | 0.0125 | 63.9 ms (cos 0.9907, 48.9 C) | - | 2026-12-13 |
 | Qualcomm QCS6490 (HTP v68) | `kanana-2-o-1.3b` Vision Tower v2 | Custom QNN `W8A16` | - | Latency (ms, 384x384) | 748.3 | cos 0.9860 vs FP32 (48.9 C) | - | 2026-12-13 |
 | Qualcomm QCS6490 (Kryo 4 big) | SenseVoice-Small | INT8 (`sherpa-onnx`) | - | ASR RTF (Korean) | 0.046 | 69 C (CER 8.9%, 79 ms) | - | 2026-10-04 |
@@ -99,5 +99,6 @@ Closed-loop MuJoCo 3.3.1 EGL simulation using TT-NN `bfloat4_b` / `bfloat8_b` we
 - Methodology, power scopes, glossary, hardware specs: [docs/methodology.md](docs/methodology.md)
 - Tenstorrent stack: [tensix-runner](https://github.com/XylolabsInc/tensix-runner), [tensix-kernels](https://github.com/XylolabsInc/tensix-kernels), [tensix-bfp-gptq](https://github.com/XylolabsInc/tensix-bfp-gptq), [oTensix](https://github.com/XylolabsInc/oTensix)
 - DEEPX NPU (DX-M1): [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime), [LFM3-1.7B-DX-M1](https://huggingface.co/Xylolabs/LFM3-1.7B-DX-M1), [dx-openpilot](https://github.com/XylolabsInc/dx-openpilot), [openpilot-DX-M1](https://huggingface.co/Xylolabs/openpilot-DX-M1), [DEEPX NPU collection](https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5)
+- Qualcomm QCS6490 NPU: [kanana-2-o-1.3b-QCS6490](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-QCS6490), [Nanbeige4.3-3B-QCS6490](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-QCS6490), [Qualcomm QCS6490 NPU collection](https://huggingface.co/collections/Xylolabs/qualcomm-qcs6490-npu-6b1fc90926326d12718fff54)
 - Models: [huggingface.co/Xylolabs](https://huggingface.co/Xylolabs)
 - License: MIT ([LICENSE](LICENSE))
