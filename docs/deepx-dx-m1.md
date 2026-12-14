@@ -2,7 +2,7 @@
 
 Measurements on DEEPX DX-M1 M.2 2280 cards (PCIe Gen3 x4, 3 NPU cores at 1,000 MHz, 3.92 GiB LPDDR5, firmware 2.7.6) use our open C++20 runtime and `dxm1-open 3.0.0` Linux driver (`exec_abi=3`, [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime)). Every compiled DXNN v9 graph runs with one NPU partition and zero CPU fallback (`NPU 1 / CPU 0`).
 
-[LFM3-1.7B weights](https://huggingface.co/Xylolabs/LFM3-1.7B-DX-M1) · [LFM3-VL-2B Vision weights](https://huggingface.co/Xylolabs/LFM3-VL-2B-Vision-DX-M1) · [Qwen3-Embedding-0.6B weights](https://huggingface.co/Xylolabs/Qwen3-Embedding-0.6B-DX-M1) · [openpilot weights](https://huggingface.co/Xylolabs/openpilot-DX-M1) · [Open runtime](https://github.com/XylolabsInc/dx-open-runtime) · [openpilot compiler](https://github.com/XylolabsInc/dx-openpilot) · [Open-runtime CSV](../data/deepx-dx-m1-open-runtime.csv) · [openpilot catalog CSV](../data/deepx-dx-m1.csv)
+[LFM3-1.7B weights](https://huggingface.co/Xylolabs/LFM3-1.7B-DX-M1) · [kanana-2-o-1.3b weights](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-DX-M1) · [Qwen3-ASR-0.6B weights](https://huggingface.co/Xylolabs/Qwen3-ASR-0.6B-DX-M1) · [LFM3-VL-2B Vision weights](https://huggingface.co/Xylolabs/LFM3-VL-2B-Vision-DX-M1) · [Qwen3-Embedding-0.6B weights](https://huggingface.co/Xylolabs/Qwen3-Embedding-0.6B-DX-M1) · [openpilot weights](https://huggingface.co/Xylolabs/openpilot-DX-M1) · [Open runtime](https://github.com/XylolabsInc/dx-open-runtime) · [openpilot compiler](https://github.com/XylolabsInc/dx-openpilot) · [Open-runtime CSV](../data/deepx-dx-m1-open-runtime.csv) · [openpilot catalog CSV](../data/deepx-dx-m1.csv)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/edge-npu-summary-dark.png">
@@ -23,14 +23,18 @@ All linear projections and tied vocabulary LM-head shards stay resident in DX-M1
 
 LFM3-1.7B timings span 106 decode steps across eight English, Korean, math, and code prompts (302 teacher-forced rows: `0.996870` mean cosine vs PyTorch FP32, `278/302` or `92.05%` top-1). Against stock vendor `DX-RT 3.5.1` (`80.341` ms/token, `12.45` tokens/s, load `2.73-3.40 s`), `dxm1-open 3.0.0` reaches `1.43x` decode speed and loads in `1.01 s`. At `ctx=1280` (1,060 prompt tokens + 16 decode steps, exercising the `W=256` sliding window and `L=7` short convolution), LFM3-1.7B reached `0.997446` mean cosine (`15/16` top-1), `17.76` prefill tokens per second (`56.303` ms per token), and `14.61` decode tokens per second (`68.448` ms per token). Qwen3-0.6B and SmolLM2-135M-Instruct timings span 36 and 44 greedy steps with a 2,048-token cache; full rows are in [deepx-dx-m1-open-runtime.csv](../data/deepx-dx-m1-open-runtime.csv).
 
-## Vision towers and embeddings (`S=16` batched open runtime)
+## Multimodal, ASR, vision towers, and embeddings (`S=16` batched open runtime)
 
-Multimodal vision towers and dense text encoders execute every linear projection as static `S=16` batched `NPU 1 / CPU 0` DXNN v9 graphs resident in DX-M1 LPDDR5, with norms, RoPE, spatial convolutions, and attention in C++20 on the host.
+Multimodal omnimodal decoders, speech recognition pipelines, vision towers, and dense text encoders execute every linear projection (and the fused 3-layer Conv2d frontend of `Qwen3-ASR-0.6B`) as `NPU 1 / CPU 0` DXNN v9 graphs resident in DX-M1 LPDDR5, with norms, RoPE, causal convolutions, and attention in C++20 on the host.
 
-| Workload | Driver | Graphs | Resident LPDDR5 | Median wall (ms) | NPU FW (ms) | FP32 parity |
-| --- | --- | ---: | ---: | ---: | ---: | --- |
-| [LiquidAI/LFM3-VL-2B Vision + Projector](https://huggingface.co/Xylolabs/LFM3-VL-2B-Vision-DX-M1) (`384x384` -> `144` tokens) | `dxm1-open 3.0.0` | 59 | 182.7 MiB | 879.238 | 186.726 | `0.996611` mean cosine (4 COCO images, 576 tokens) |
-| [Qwen/Qwen3-Embedding-0.6B](https://huggingface.co/Xylolabs/Qwen3-Embedding-0.6B-DX-M1) (128 tokens) | Stock `v2.7.0` | 112 | 424.7 MiB | 427.441 | 100.839 | `0.996603` mean cosine, `8/8` EN/KO/code top-1 retrieval |
+| Workload | Driver | Graphs | Resident LPDDR5 | Median latency / throughput | NPU FW (ms) | FP32 / Q4_K_M parity |
+| --- | --- | ---: | ---: | --- | ---: | --- |
+| [Qwen/Qwen3-ASR-0.6B](https://huggingface.co/Xylolabs/Qwen3-ASR-0.6B-DX-M1) (11.065 s E2E) | `dxm1-open 3.0.0` | 319 | 1.156 GiB | `1,891.62` ms (real-time factor `0.1710`, `35.47` decode tokens per second) | 1,022.95 | `36/36` exact tokens (`0.00%` WER vs FP32 & truth); audio cos `0.993000` |
+| [kakaocorp/kanana-2-o-1.3b](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-DX-M1) (Text `fwht128_down`, 128 in / 128 out) | Stock `v2.7.0` | 272 | 2.269 GiB (`1.212` decode) | TTFT `840.68` ms, `52.303` ms per token (`19.12` tokens per second) | 37.319 / tok | Wiki KL `0.00564` (`0.122x` `Q4_K_M`), Chat KL `0.00551` (`0.074x`), `28/33` answer check (`0` reg) |
+| [kakaocorp/kanana-2-o-1.3b Vision](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-DX-M1) (`384x384` -> `144` tokens) | Stock `v2.7.0` | 75 | 102.2 MiB | `1,221.33` ms | 121.54 | `0.989223` mean cosine (4 COCO images); E2E silicon caption matches FP32 |
+| [kakaocorp/kanana-2-o-1.3b Audio](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-DX-M1) (11.065 s -> `139` tokens) | Stock `v2.7.0` | 84 | 109.6 MiB | `1,755.15` ms (real-time factor `0.159`) | 34.591 | `0.999251` mean cosine (`0.997831` min); E2E silicon transcript `0.00%` WER |
+| [LiquidAI/LFM3-VL-2B Vision + Projector](https://huggingface.co/Xylolabs/LFM3-VL-2B-Vision-DX-M1) (`384x384` -> `144` tokens) | `dxm1-open 3.0.0` | 59 | 182.7 MiB | `879.238` ms | 186.726 | `0.996611` mean cosine (4 COCO images, 576 tokens) |
+| [Qwen/Qwen3-Embedding-0.6B](https://huggingface.co/Xylolabs/Qwen3-Embedding-0.6B-DX-M1) (128 tokens) | Stock `v2.7.0` | 112 | 424.7 MiB | `427.441` ms (`299.5` tokens per second) | 100.839 | `0.996603` mean cosine, `8/8` EN/KO/code top-1 retrieval |
 
 ## Vision and openpilot replay (`dxm1-open 3.0.0`)
 
