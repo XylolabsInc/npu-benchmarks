@@ -17,7 +17,7 @@ On-device AI benchmarks collected by Xylolabs on Tenstorrent Blackhole, DEEPX DX
 | Platform | Accelerator | Dataset | Docs | Data |
 | --- | --- | --- | --- | --- |
 | Tenstorrent Blackhole | 4 x Blackhole p300c (128 GB GDDR6) | 168 LLM/VLM rows (24 TP4, 5 TP2 `--kernels`, 22 1c `--kernels`, 114 1c/2c, 3 MoE) + 41 task rows | [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md) | [llm.csv](data/tenstorrent-blackhole-llm.csv), [tasks.csv](data/tenstorrent-blackhole-tasks.csv) |
-| DEEPX DX-M1 | M.2 2280 NPU (25 TOPS INT8, 3.92 GiB LPDDR5) | 16 stock openpilot rows + 25 open-runtime rows (3 LLMs, 3 vision, 2 openpilot) | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [deepx-dx-m1.csv](data/deepx-dx-m1.csv), [open-runtime.csv](data/deepx-dx-m1-open-runtime.csv) |
+| DEEPX DX-M1 | M.2 2280 NPU (25 TOPS INT8, 3.92 GiB LPDDR5) | 11 open-runtime rows (3 LLMs, 3 vision, 2 openpilot) + 16 openpilot codename catalog rows | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [open-runtime.csv](data/deepx-dx-m1-open-runtime.csv), [deepx-dx-m1.csv](data/deepx-dx-m1.csv) |
 | Qualcomm QCS6490 (Dragon Q6A) | Hexagon HTP v68 NPU + Kryo CPU | 35 rows (100% HTP v68 full LLMs + towers, ASR, TTS, CPU LLM, Pi 5) | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490.csv](data/qualcomm-qcs6490.csv) |
 | Cross-hardware baselines | NVIDIA H200, GB10, Apple Silicon, Arc B390, Snapdragon, Pi 5 | 182 LLM rows + speech tables | [cross-hardware.md](docs/cross-hardware.md) | [cross-hardware-llm.csv](data/cross-hardware-llm.csv) |
 
@@ -45,13 +45,11 @@ Physical hardware results (batch 1, MTP off). Blackhole chip power (`hwmon`) and
 | Blackhole p300c (4c TP4) | gemma-4-31B | `bfp4` (ring) | 180 | tg256 (tok/s) | 37.86 | 256.5 W (6.773 J/token) | tg256 (37.86) | 2026-12-13 |
 | Blackhole p300c (1c `--kernels`) | Whisper-large-v3-turbo | `bfp4-packed` | 125 | ASR RTF (2-window) | 0.0200 | 41.7 W | warm traced | 2026-12-13 |
 | Blackhole p300c (1c `--kernels`) | Qwen3-TTS-12Hz-0.6B-CustomVoice | `bfp4` | 125 | Warm TTS RTF | 0.312 | 47.2 W | warm traced | 2026-12-13 |
-| DEEPX DX-M1 (v3 open runtime) | [LiquidAI/LFM3-1.7B](https://huggingface.co/Xylolabs/LFM3-1.7B-DX-M1) | INT8 DXNN v9 (114 graphs, 100% NPU) | - | Decode trace / greedy (tokens/s) | 17.77 / 17.75 | 1.62 GiB LPDDR5, cos 0.996870 (1.43x stock DX-RT) | - | 2026-12-14 |
-| DEEPX DX-M1 (v3 open runtime) | Qwen3-0.6B | INT8 DXNN v9 (131 graphs, 100% NPU) | - | Decode greedy (tokens/s) | 36.36 | 574.5 MiB LPDDR5, 1.55x stock DX-RT (bit-exact) | - | 2026-12-14 |
-| DEEPX DX-M1 (v3 open runtime) | SmolLM2-135M-Instruct | INT8 DXNN v9 (126 graphs, 100% NPU) | - | Decode greedy (tokens/s) | 63.69 | 131.8 MiB LPDDR5, 1.77x stock DX-RT (bit-exact) | - | 2026-12-14 |
-| DEEPX DX-M1 (v3 open runtime) | MobileNetV2 / ResNet-50 / YOLO11n | INT8 DXNN v9 (100% NPU) | - | Single-stream (FPS) | 1,234.32 / 464.04 / 96.03 | bit-exact vs stock DX-RT (1.25x / 1.12x / 1.30x) | - | 2026-12-14 |
-| DEEPX DX-M1 (v3 open runtime) | openpilot Springbock / Super Leicht 2 | INT8 DXNN v9 (100% NPU) | - | Single-stream (FPS) | 95.64 / 98.46 | bit-exact vs stock DX-RT (1.20x / 1.24x) | - | 2026-12-14 |
-| DEEPX DX-M1 (stock DX-RT 3.5.0) | openpilot Springbock | INT8 (IQR-300, 100% NPU) | - | Single / 3-core async (FPS) | 77.01 / 240.51 | 6.990 ms NPU (cos 0.997109) | - | 2026-12-13 |
-| DEEPX DX-M1 (stock DX-RT 3.5.0) | openpilot Super Leicht 2 | INT8 (EMA-300, 100% NPU) | - | Single / 3-core async (FPS) | 76.76 / 130.20 | 1.314 ms NPU (cos 0.991424) | - | 2026-12-13 |
+| DEEPX DX-M1 (`dxm1-open 3.0.0`) | [LiquidAI/LFM3-1.7B](https://huggingface.co/Xylolabs/LFM3-1.7B-DX-M1) | INT8 DXNN v9 (114 graphs, 100% NPU) | - | Decode trace / greedy (tokens/s) | 17.77 / 17.75 | 1.62 GiB LPDDR5, cos 0.996870 (1.43x DX-RT 3.5.1) | - | 2026-12-14 |
+| DEEPX DX-M1 (`dxm1-open 3.0.0`) | Qwen3-0.6B | INT8 DXNN v9 (131 graphs, 100% NPU) | - | Decode greedy (tokens/s) | 36.36 | 574.5 MiB LPDDR5, 1.55x stock DX-RT (bit-exact) | - | 2026-12-14 |
+| DEEPX DX-M1 (`dxm1-open 3.0.0`) | SmolLM2-135M-Instruct | INT8 DXNN v9 (126 graphs, 100% NPU) | - | Decode greedy (tokens/s) | 63.69 | 131.8 MiB LPDDR5, 1.77x stock DX-RT (bit-exact) | - | 2026-12-14 |
+| DEEPX DX-M1 (`dxm1-open 3.0.0`) | MobileNetV2 / ResNet-50 / YOLO11n | INT8 DXNN v9 (100% NPU) | - | Single-stream (FPS) | 1,234.32 / 464.04 / 96.03 | bit-exact vs stock DX-RT (1.25x / 1.12x / 1.30x) | - | 2026-12-14 |
+| DEEPX DX-M1 (`dxm1-open 3.0.0`) | openpilot Springbock / Super Leicht 2 | INT8 DXNN v9 (100% NPU) | - | Single-stream (FPS) | 95.64 / 98.46 | EV6 cos 0.997109 / 0.991424, bit-exact (1.20x / 1.24x) | - | 2026-12-14 |
 | Qualcomm QCS6490 (HTP v68) | `kanana-2-o-1.3b` (32L Text) | `W4A16 + UINT8 KV + W8 head` | - | pp128 / tg32 (tok/s) | 130.54 / 6.95 | 1.51x CPU pp, 230 MB RSS, 50.8 C | - | 2026-12-13 |
 | Qualcomm QCS6490 (HTP v68) | `Nanbeige4.3-3B` (22Lx2 Looped) | `QuaRot + W4A16 + UINT8 KV` | - | pp128 / tg32 (tok/s) | 58.38 / 2.84 | 3.14x CPU pp, 426 MB RSS, 58.3 C | - | 2026-12-13 |
 | Qualcomm QCS6490 (HTP v68) | `kanana-2-o-1.3b` Audio Tower v2 | Custom QNN `W8A16` | - | Audio RTF (5.12 s) | 0.0125 | 63.9 ms (cos 0.9907, 48.9 C) | - | 2026-12-13 |
