@@ -129,3 +129,7 @@ Closed-loop MuJoCo 3.3.1 EGL simulation using TT-NN `bfloat4_b` / `bfloat8_b` we
 - Qualcomm Hexagon NPU (QCS6490 DragonWing): [kanana-2-o-1.3b-QC](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-QC), [Nanbeige4.3-3B-QC](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-QC), [openpilot-QC](https://huggingface.co/Xylolabs/openpilot-QC), [LFM3-1.7B-QC](https://huggingface.co/Xylolabs/LFM3-1.7B-QC), [QC NPU collection](https://huggingface.co/collections/Xylolabs/qc-npu-6b204e97003ec15a80ed765a)
 - Models: [huggingface.co/Xylolabs](https://huggingface.co/Xylolabs)
 - License: Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE))
+
+## Trademarks
+
+Independent community projects; not affiliated with, endorsed by, or sponsored by Tenstorrent Inc., DEEPX Co., Ltd., Mobilint, Inc., or Qualcomm Incorporated. Tenstorrent, Tensix, Blackhole, Wormhole, DEEPX, DX-M1, Mobilint, ARIES, Qualcomm, Dragonwing, and Hexagon are trademarks or registered trademarks of their respective owners.
