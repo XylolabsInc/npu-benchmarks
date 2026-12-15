@@ -119,6 +119,14 @@ tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",ETA0-27B,bfp8-pa
 1c-kernels,Other LLMs and VLMs,Phi-4-mini-instruct,bfp4-packed,1,180,"traced, --kernels",ce67aea,5399.67,114.34,95.85,120.48,75.60,0.629,greedy-32 32/32 (min layer PCC 0.999990),see model card,2026-12-15
 1c-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-4B-Base,bfp4-packed,1,180,"traced, --kernels",ce67aea,1666.29,70.47,87.13,95.10,72.50,0.764,greedy-32 32/32 (min layer PCC 0.999991),see model card,2026-12-15
 1c-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-4B-Base,bfp8-packed,1,180,"traced, --kernels",ce67aea,3022.34,69.03,67.80,69.34,73.20,1.056,greedy-32 31+1/32 (min layer PCC 0.999989),see model card,2026-12-15
+1c-kernels,Qwen3,Qwen3-4B-SafeRL,bfp4-packed,1,180,"traced, --kernels",ce67aea,5492.32,114.62,93.73,119.87,74.50,0.622,greedy-32 31+1/32 (min layer PCC 0.999993),see model card,2026-12-15
+1c-kernels,Qwen3,Qwen3-4B-Base,bfp4-packed,1,180,"traced, --kernels",ce67aea,5298.56,113.83,92.00,125.10,77.10,0.616,greedy-32 32/32 (min layer PCC 0.999988),see model card,2026-12-15
+1c-kernels,Qwen3,Qwen3-4B-Base,bfp8-packed,1,180,"traced, --kernels",ce67aea,4116.11,84.53,64.85,88.64,80.90,0.913,greedy-32 32/32 (min layer PCC 0.999979),see model card,2026-12-15
+1c-kernels,Qwen3,Qwen3-4B-SafeRL,bfp8-packed,1,180,"traced, --kernels",ce67aea,4720.99,83.15,71.15,87.60,71.50,0.816,greedy-32 32/32 (min layer PCC 0.999991),see model card,2026-12-15
+1c-kernels,Qwen3,Qwen3-8B-Base,bfp4-packed,1,180,"traced, --kernels",ce67aea,3960.52,75.26,64.97,81.09,83.90,1.034,greedy-32 32/32 (min layer PCC 0.999965),see model card,2026-12-15
+1c-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-9B-Base,bfp4-packed,1,180,"traced, --kernels",ce67aea,2772.18,56.03,56.25,63.78,70.60,1.108,greedy-32 32/32 (min layer PCC 0.999994),see model card,2026-12-15
+1c-kernels,Qwen3,Qwen3-8B-Base,bfp8-packed,1,180,"traced, --kernels",ce67aea,3303.14,50.73,45.23,53.71,87.40,1.628,greedy-32 32/32 (min layer PCC 0.999991),see model card,2026-12-15
+1c-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-9B-Base,bfp8-packed,1,180,"traced, --kernels",ce67aea,1602.25,40.95,42.34,45.62,74.00,1.622,greedy-32 32/32 (min layer PCC 0.999993),see model card,2026-12-15
 exact-baseline,Qwen3,Qwen3-0.6B,bfp4,1,125,traced,70287df,24109,113.9,96.2,106.10,45.1,0.42,31/32,not measured,2026-12-11
 exact-baseline,Qwen3,Qwen3-0.6B,bfp4-packed,1,125,traced,9f98058,23761,115.6,99.8,119.39,47.2,0.40,31/32,not measured,2026-12-12
 exact-baseline,Qwen3,Qwen3-1.7B,bfp4,1,125,traced,580d273,14501,71.1,65.1,72.07,55.4,0.77,30+2/32,not measured,2026-12-12
