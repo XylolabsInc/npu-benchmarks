@@ -140,6 +140,20 @@ tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",ETA0-27B,bfp8-pa
 1c-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Sico-GUI-9B,bfp8-packed,1,180,"traced, --kernels",ce67aea,2175.19,28.51,27.80,28.89,67.30,2.328,greedy-32 32/32,see model card,2026-12-16
 1c-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.8-27B,bfp4-packed,1,180,"traced, --kernels",ce67aea,1007.73,21.26,18.08,21.93,77.80,3.550,greedy-32 32/32,see model card,2026-12-16
 1c-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-27B,bfp4-packed,1,180,"traced, --kernels",ce67aea,1010.02,21.28,20.72,21.90,82.90,3.784,greedy-32 32/32,see model card,2026-12-16
+1c-kernels,Gemma 4 and MedGemma 2,gemma-4-E2B-it-qat,bfp4-mlp-packed,1,180,"traced, --kernels",ce67aea,3984.31,90.61,89.79,105.68,53.00,0.502,greedy-32 32/32,see model card,2026-12-16
+1c-kernels,Gemma 4 and MedGemma 2,gemma-4-E2B-it-qat,bfp8-packed,1,180,"traced, --kernels",ce67aea,4522.98,79.37,83.24,98.59,63.80,0.647,greedy-32 32/32,see model card,2026-12-16
+1c-kernels,Qwen2.5,Qwen2.5-7B-Instruct,bfp4-packed,1,180,"traced, --kernels",ce67aea,4277.98,57.32,54.28,57.98,75.60,1.305,greedy-32 31+1/32,see model card,2026-12-16
+1c-kernels,Qwen2.5,Qwen2.5-7B-Instruct,bfp8-packed,1,180,"traced, --kernels",ce67aea,3901.02,44.58,41.66,44.11,68.00,1.542,greedy-32 32/32,see model card,2026-12-16
+1c-kernels,Qwen2.5,Qwen2.5-14B-Instruct,bfp4-packed,1,180,"traced, --kernels",ce67aea,2176.35,28.08,25.81,27.89,78.30,2.809,greedy-32 32/32,see model card,2026-12-16
+1c-kernels,Qwen2.5,Qwen2.5-14B-Instruct,bfp8-packed,1,180,"traced, --kernels",ce67aea,1881.53,22.55,21.73,23.46,70.30,2.996,greedy-32 32/32,see model card,2026-12-16
+1c-kernels,Other LLMs and VLMs,Phi-4-reasoning,bfp4-packed,1,180,"traced, --kernels",ce67aea,1587.08,38.85,35.96,41.60,91.20,2.194,greedy-32 32/32,see model card,2026-12-16
+1c-kernels,Other LLMs and VLMs,Phi-4-reasoning-plus,bfp4-packed,1,180,"traced, --kernels",ce67aea,2360.40,41.10,38.03,43.80,85.50,1.951,greedy-32 32/32,see model card,2026-12-16
+1c-kernels,Other LLMs and VLMs,Cosmos3-Nano,text-bfp4-packed,1,180,"traced, --kernels",ce67aea,4247.49,80.96,69.32,84.71,83.10,0.981,greedy-32 32/32,see model card,2026-12-16
+1c-kernels,Other LLMs and VLMs,Cosmos3-Nano,text-bfp8-packed,1,180,"traced, --kernels",ce67aea,3492.79,51.16,44.94,53.98,80.10,1.483,greedy-32 31+1/32,see model card,2026-12-16
+1c-kernels,Other LLMs and VLMs,InternVL3.5-8B,text-bfp4-packed,1,180,"traced, --kernels",ce67aea,4176.82,77.74,67.74,83.25,83.00,0.997,greedy-32 32/32,see model card,2026-12-16
+1c-kernels,Gemma 4 and MedGemma 2,gemma-4-26B-A4B,bfp4-packed,1,180,"traced, --kernels",ce67aea,2519.67,89.28,80.54,101.85,62.40,0.612,greedy-32 32/32,see model card,2026-12-16
+1c-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",AREX-2,bfp4-packed,1,180,"traced, --kernels",ce67aea,1008.12,21.45,20.99,22.08,77.90,3.529,greedy-32 32/32,see model card,2026-12-16
+1c-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Arete-27B,bfp4-packed,1,180,"traced, --kernels",ce67aea,1019.00,21.09,20.58,21.91,84.90,3.877,greedy-32 32/32,see model card,2026-12-16
 exact-baseline,Qwen3,Qwen3-0.6B,bfp4,1,125,traced,70287df,24109,113.9,96.2,106.10,45.1,0.42,31/32,not measured,2026-12-11
 exact-baseline,Qwen3,Qwen3-0.6B,bfp4-packed,1,125,traced,9f98058,23761,115.6,99.8,119.39,47.2,0.40,31/32,not measured,2026-12-12
 exact-baseline,Qwen3,Qwen3-1.7B,bfp4,1,125,traced,580d273,14501,71.1,65.1,72.07,55.4,0.77,30+2/32,not measured,2026-12-12
