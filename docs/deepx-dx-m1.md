@@ -1,6 +1,6 @@
 # DEEPX DX-M1
 
-Measurements on DEEPX DX-M1 M.2 2280 cards (PCIe 3.0 x4 at 8 GT/s, 3 NPU cores, 3.92 GiB LPDDR5, firmware 2.7.6; host: AMD Ryzen 5 9600X 6C/12T, AMD B850, 64 GB [2x32 GB] DDR5-5200, 2 TB NVMe SSD PCIe 5.0 x4 at 32 GT/s, Ubuntu 26.04.1 LTS / Linux `7.0.0-48-generic`) use our open runtime ([dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime)) and open Linux driver `dxm1-open` `3.0.0` to `3.2.2` (`exec_abi=3`, [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver)). Every compiled DXNN v9 graph executes in one NPU partition with zero CPU fallback (`NPU 1 / CPU 0`).
+Measurements on DEEPX DX-M1 (4 GB, PCIe 3.0 x4, 8 GT/s, fw 2.7.6, `dxm1-open` `3.0.0` to `3.2.2`, 3 NPU cores, 3.92 GiB usable LPDDR5) use our open compiler ([dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler)), open runtime ([dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime)), and open Linux driver ([dx-open-driver](https://github.com/XylolabsInc/dx-open-driver)). Host: AMD Ryzen 5 9600X (6C/12T), AMD B850, 64 GB (2x32 GB) DDR5-5200, 2 TB NVMe SSD (PCIe 5.0 x4, 32 GT/s), Ubuntu 26.04.1 LTS (Linux 7.0.0-48-generic). Every compiled DXNN v9 graph executes in one NPU partition with zero CPU fallback (`NPU 1 / CPU 0`).
 
 [DEEPX NPU HF collection (40 repos)](https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5) · [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime) · [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver) · [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler) · [dx-openpilot](https://github.com/XylolabsInc/dx-openpilot) · [Open-runtime CSV](../data/deepx-dx-m1-open-runtime.csv) · [openpilot catalog CSV](../data/deepx-dx-m1.csv)
 
@@ -10,7 +10,59 @@ Measurements on DEEPX DX-M1 M.2 2280 cards (PCIe 3.0 x4 at 8 GT/s, 3 NPU cores, 
   <img alt="Edge NPU benchmarks for DEEPX DX-M1 and QCS6490 DragonWing" src="../assets/charts/edge-npu-summary-light.png" width="100%">
 </picture>
 
-## Text LLMs and hybrid decoders (17 models, `dxm1-open 3.0.0` to `3.2.2`)
+## Open compiler (`dxcc`) INT8 LLM and VLM scoreboard (17 models, `dxm1-open 3.2.2`)
+
+Clean-room `dxcc` graphs (native FP32 K-split, SRAM residual+RMSNorm fusion, `S = 16` to `128` fused FFN prefill, `conv-mega`, `lfm-chain` multi-layer super-graphs, `gemma4-mega`, and `mega`) running on `dx-open-runtime` (`FAST_CAPS_V2` 4 MiB coherent window, `SpinKvPool`, and `zoo_llm_mega`) outperform the published DEEPX v0.4.3 alpha reference on both TTFT and decode throughput across all 17 INT8 models (128-in / 128-out greedy, median of 10 cool-board trials starting at `<= 70 C` and 1,000 MHz). `Qwen3-4B` INT8 (`3.76 GiB` bank-swapped in the baseline table below) exceeds the 3.50 GiB single-bank device limit where DEEPX ran 6-bit weights.
+
+| Model | Type | Decode (tokens/s) | TPOT (ms) | TTFT (ms) | NPU FW (ms) | DEEPX v0.4.3 TPS / TTFT (ms) | WikiText-2 KL |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Qwen/Qwen2.5-0.5B-Instruct](https://huggingface.co/Xylolabs/Qwen2.5-0.5B-Instruct-DX-M1) | LLM | 61.75 | 16.194 | 144.0 | 19.525 | 58.30 / 148.0 | 0.0160 |
+| [Qwen/Qwen3-0.6B](https://huggingface.co/Xylolabs/Qwen3-0.6B-DX-M1) | LLM | 46.43 | 21.538 | 171.2 | 24.980 | 44.20 / 260.0 | 0.0230 |
+| [Qwen/Qwen3.5-0.8B](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-DX-M1) | VLM | 43.62 | 22.925 | 220.4 | 29.162 | 39.80 / 372.0 | `<= Q4_K_M` |
+| [openbmb/MiniCPM5-1B](https://huggingface.co/Xylolabs/MiniCPM5-1B-DX-M1) | LLM | 38.48 | 25.988 | 227.4 | 31.471 | 37.80 / 259.0 | 0.0160 |
+| [LiquidAI/LFM2.5-1.2B-Thinking](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-DX-M1) | LLM | 33.28 | 30.045 | 175.9 | 32.153 | 33.20 / 187.0 | 0.0379 |
+| [LiquidAI/LFM2.5-1.2B-Instruct](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-DX-M1) | LLM | 33.25 | 30.075 | 174.6 | 32.195 | 33.20 / 188.0 | 0.0435 |
+| [meta-llama/Llama-3.2-1B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-DX-M1) | LLM | 31.07 | 32.190 | 173.8 | 42.408 | 30.80 / 249.0 | 0.0158 |
+| [Qwen/Qwen2.5-1.5B-Instruct](https://huggingface.co/Xylolabs/Qwen2.5-1.5B-Instruct-DX-M1) | LLM | 24.25 | 41.243 | 271.8 | 49.299 | 24.10 / 322.0 | 0.0328 |
+| [LiquidAI/LFM3-1.7B](https://huggingface.co/Xylolabs/LFM3-1.7B-DX-M1) | LLM | 22.27 | 44.913 | 267.6 | 49.236 | 22.20 / 286.0 | 0.0315 |
+| [LiquidAI/LFM3-VL-2B](https://huggingface.co/Xylolabs/LFM3-VL-2B-DX-M1) | VLM | 22.22 | 45.000 | 262.7 | 49.236 | 22.20 / 286.0 | 0.0315 |
+| [Qwen/Qwen3-1.7B](https://huggingface.co/Xylolabs/Qwen3-1.7B-DX-M1) | LLM | 22.10 | 45.251 | 290.1 | 56.583 | 21.30 / 373.0 | 0.0544 |
+| [Qwen/Qwen3-VL-2B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-2B-DX-M1) | VLM | 21.94 | 45.579 | 325.2 | 56.582 | 21.90 / 349.0 | `<= Q4_K_M` |
+| [Qwen/Qwen3.5-2B](https://huggingface.co/Xylolabs/Qwen3.5-2B-DX-M1) | VLM | 20.32 | 49.210 | 370.5 | 65.621 | 20.20 / 462.0 | `<= Q4_K_M` |
+| [openbmb/MiniCPM5-2B](https://huggingface.co/Xylolabs/MiniCPM5-2B-DX-M1) | LLM | 16.61 | 60.187 | 410.3 | 68.142 | 16.30 / 527.0 | 0.0339 |
+| [google/gemma-4-E2B-it](https://huggingface.co/Xylolabs/Gemma-4-E2B-DX-M1) | VLM | 15.77 | 63.406 | 378.0 | 74.505 | 15.40 / 747.0 | 0.0832 |
+| [LiquidAI/LFM2.5-2.6B](https://huggingface.co/Xylolabs/LFM2.5-2.6B-DX-M1) | LLM | 15.01 | 66.608 | 374.8 | 71.419 | 15.00 / 380.0 | 0.1316 |
+| [meta-llama/Llama-3.2-3B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-DX-M1) | LLM | 12.61 | 79.311 | 401.9 | 85.623 | 12.60 / 590.0 | 0.0440 |
+
+## End-to-end multimodal execution on DX-M1 silicon (6 encoders, 5 models)
+
+COCO validation images (`coco_0139`, `coco_39769`) and LibriSpeech clips (`aud_01125`, `aud_00985`) are encoded live on DX-M1 with symmetric INT8 calibration (`[-128/127, +1.0]`, zero-point offset ~0.0), fed directly into the live DX-M1 decoder (greedy decoding, 3D MRoPE, Qwen3-VL DeepStack 4-tensor injection, and Gemma-4 unscaled multimodal embeddings with `PAD=0` PLE), and compared against Hugging Face FP32 (`transformers 5.27.1`).
+
+### Live DX-M1 silicon encoders (6 of 6)
+
+| Encoder | Modality | Graphs | Device DRAM | Sample | Wall (ms) | NPU FW (ms) | Cosine vs HF FP32 | Rel L2 |
+| --- | --- | ---: | ---: | --- | ---: | ---: | --- | ---: |
+| `LFM3-VL-2B` ViT (`lfm3vl_vit`) | Image (`384x384`) | 59 | 184 MB | `coco_0139` / `coco_39769` | 648.5 / 664.3 | 180.2 | 0.997123 / 0.997897 | 0.0759 / 0.0653 |
+| `Qwen3-VL-2B` ViT (`vit_pub`, DeepStack) | Image (`448x448`) | 105 | 411 MB | `coco_0139` | 1,446.2 | 204.5 | 0.998616 (`m 0.9974`, `ds 0.9990-0.9998`) | 0.0526 |
+| `Qwen3.5-0.8B` ViT (`vit_pub`) | Image (`448x448`) | 51 | 103 MB | `coco_0139` / `coco_39769` | 529.4 / 576.9 | 57.0 | 0.992502 / 0.973714 | 0.1223 / 0.2280 |
+| `Qwen3.5-2B` ViT (`vit_pub`) | Image (`448x448`) | 99 | 335 MB | `coco_0139` / `coco_39769` | 1,978.6 / 1,412.0 | 189.6 / 189.7 | 0.970357 / 0.966252 | 0.2426 / 0.2580 |
+| `Gemma-4-E2B` Vision (`gemma4_vit`) | Image (`448x448`) | 114 | 159 MB | `coco_0139` / `coco_39769` | 5,589.6 / 4,426.6 | 251.3 | 0.996168 / 0.997645 | 0.0876 / 0.0686 |
+| `Gemma-4-E2B` Audio (`gemma4_aud`, Conformer) | Audio (16 kHz) | 123 | 298 MB | `aud_01125` (53 tok) / `aud_00985` (185 tok) | 241.8 / 517.6 | 41.7 / 125.0 | 0.992023 / 0.977202 (~10x to 14x RT) | 0.1264 / 0.2137 |
+
+### Full end-to-end multimodal decode (5 of 5 models)
+
+| Model | Modality & sample | Prompt tokens | Decode (tokens/s) | TPOT (ms) | Decoder TTFT (ms) | Parity vs HF FP32 |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| `Qwen3.5-0.8B` (DeltaNet + 3D MRoPE) | Image `coco_39769` / `coco_0139` | 217 | 44.18 / 44.16 | 22.63 / 22.65 | 421.7 / 424.7 | 3-token / 2-token exact prefix; accurate captions |
+| `Qwen3-VL-2B` (DeepStack + 3D MRoPE) | Image `coco_0139` | 217 | 21.80 | 45.88 | 638.2 | Matches FP32 living-room objects and layout |
+| `LFM3-VL-2B` | Image `coco_39769` / `coco_0139` | 168 | 21.45 / 21.45 | 46.62 / 46.63 | 6,798.6 / 6,772.5 (1-tok prefill) | `15/15` (100% exact) on `coco_39769`; 12-token exact prefix on `coco_0139` |
+| `Qwen3.5-2B` (DeltaNet + 3D MRoPE) | Image `coco_39769` / `coco_0139` | 217 | 20.15 / 20.14 | 49.62 / 49.64 | 710.1 / 716.5 | 7-token exact prefix on `coco_39769`; accurate room caption |
+| `Gemma-4-E2B` (Omni-Modal) | Image `coco_39769` / `coco_0139` | 274 | 15.39 / 15.19 | 64.98 / 65.84 | 800.9 / 841.1 | 13-token / 8-token exact prefix |
+| `Gemma-4-E2B` (Omni-Modal) | Audio `aud_01125` / `aud_00985` | 70 / 202 | 15.79 / 15.50 | 63.32 / 64.52 | 253.5 / 595.0 | `8/8` (0.0% WER) and `25/25` (0.0% WER) exact match |
+
+`LFM3-VL-2B` end-to-end ran single-token prefill (168 steps) on its trimmed decode pack; its batched `S = 128` prefill TTFT on 128 tokens is `262.7` ms in the scoreboard above.
+
+## Text LLMs and hybrid decoders (`dx-com` baseline, 17 models, `dxm1-open 3.0.0` to `3.2.2`)
 
 All linear projections and vocabulary LM-head shards stay resident in DX-M1 LPDDR5 (`NPU 1 / CPU 0`), while embedding lookup, RMSNorm, short-convolution or DeltaNet state, RoPE, cached FP32 attention, and greedy sampling run on the host with zero `libdxrt.so` linkage. Standard 128-in / 128-out runs report the median of 10 greedy runs on `S = 16` batched prefill (`dx_open_llm` Rust v3 or `dx_open_vlm` C++20); earlier `3.0.0` baseline runs (`SmolLM2-135M-Instruct`, `LFM3-1.7B`) report token-by-token decode vs stock vendor DX-RT.
 

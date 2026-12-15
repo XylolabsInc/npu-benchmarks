@@ -161,18 +161,29 @@ def get_best_ch(
     return max(vals) if vals else None
 
 
-def get_dx_llm(rows: list[dict[str, str]], model: str, vendor: bool = False) -> float:
+def get_dx_llm(
+    rows: list[dict[str, str]],
+    model: str,
+    vendor: bool = False,
+    driver_substr: str | None = None,
+) -> float:
     vals = []
     for r in rows:
         if r["model"] != model or not r["decode_tok_s"]:
             continue
+        if driver_substr and driver_substr not in r["driver_stack"]:
+            continue
         if vendor and "Vendor" in r["runtime_stack"]:
             vals.append(float(r["decode_tok_s"]))
-        if not vendor and "dx-open-runtime" in r["runtime_stack"] and r["category"] in ("llm-decode", "vlm-decoder"):
+        if (
+            not vendor
+            and ("dx-open-runtime" in r["runtime_stack"] or "zoo_llm_mega" in r["runtime_stack"])
+            and r["category"] in ("llm-decode", "vlm-decoder")
+        ):
             vals.append(float(r["decode_tok_s"]))
     if vals:
         return max(vals)
-    raise KeyError(f"Missing DX-M1 LLM row for {model} (vendor={vendor})")
+    raise KeyError(f"Missing DX-M1 LLM row for {model} (vendor={vendor}, driver={driver_substr})")
 
 
 def get_dx_vision(rows: list[dict[str, str]], model: str) -> tuple[float, float]:
@@ -475,7 +486,7 @@ def render_chart_2_bandwidth_efficiency(
         ("Apple iPad M4", "Llama-3.1-8B (GGUF Q4)", get_best_ch(ch, "Llama-3.1-8B-Instruct", "Apple iPad M4", "GGUF Q4_K_M"), ACTIVE_GB[("Llama-3.1-8B-Instruct", "GGUF Q4_K_M")], t["m4"]),
         ("Blackhole 1c", "Qwen3-8B (bfp4-packed, --kernels)", get_best_ch(ch, "Qwen3-8B", "Blackhole p300c (1 chip, --kernels)"), ACTIVE_GB[("Qwen3-8B", "bfp4-packed")], t["bh1"]),
         ("DGX Spark GB10 x2", "Qwen3.8-27B (FP8 TP2)", get_best_ch(ch, "Qwen3.8-27B", "NVIDIA GB10 x2 (TP2)", "FP8"), ACTIVE_GB[("Qwen3.8-27B", "FP8")], t["gb10"]),
-        ("DEEPX DX-M1", "LFM3-1.7B (dxm1-open 3.0)", dx_lfm3, ACTIVE_GB[("LiquidAI/LFM3-1.7B", "INT8 DXNN")], t["dxm1"]),
+        ("DEEPX DX-M1", "LFM3-1.7B (dxcc + 3.2.2)", dx_lfm3, ACTIVE_GB[("LiquidAI/LFM3-1.7B", "INT8 DXNN")], t["dxm1"]),
         ("QCS6490 DragonWing (Kryo)", "Kanana-2-o-1.3B (GGUF Q4)", qcs_kanana_cpu, ACTIVE_GB[("Kanana-2-o-1.3b", "GGUF Q4_K_M")], t["qcs"]),
         ("Snapdragon 8 Elite Gen 5", "Qwen3-4B (GGUF Q4)", get_best_ch(ch, "Qwen3-4B", "Snapdragon 8 Elite Gen 5 (SM8850)"), ACTIVE_GB[("Qwen3-4B", "GGUF Q4_0 / Q4_1 / Q6_K")], t["snap"]),
         ("Blackhole 2c TP2", "Gemma-4-12B (bfp4-packed, --kernels)", get_best_ch(ch, "Gemma-4-12B", "Blackhole p300c (2 chips TP2, --kernels)"), ACTIVE_GB[("Gemma-4-12B", "bfp4-packed")], t["bh2"]),
@@ -818,9 +829,9 @@ def render_chart_4_edge_npus(
     # Panel A: DEEPX DX-M1 dxm1-open 3.0.0 speedup over vendor DX-RT across LLMs & Vision/openpilot
     # Speedup factors verified in data/deepx-dx-m1-open-runtime.csv conditions & rows
     dx_items = [
-        ("SmolLM2-135M (LLM)", get_dx_llm(dx, "SmolLM2-135M-Instruct"), 1.77, "tok/s"),
-        ("Qwen3-0.6B (LLM)", get_dx_llm(dx, "Qwen3-0.6B"), 1.55, "tok/s"),
-        ("LFM3-1.7B (LLM)", get_dx_llm(dx, "LiquidAI/LFM3-1.7B"), 1.43, "tok/s"),
+        ("SmolLM2-135M (LLM)", get_dx_llm(dx, "SmolLM2-135M-Instruct", driver_substr="3.0.0"), 1.77, "tok/s"),
+        ("Qwen3-0.6B (LLM)", get_dx_llm(dx, "Qwen3-0.6B", driver_substr="3.0.0"), 1.55, "tok/s"),
+        ("LFM3-1.7B (LLM)", get_dx_llm(dx, "LiquidAI/LFM3-1.7B", driver_substr="3.0.0"), 1.43, "tok/s"),
         ("YOLO11n (Detect)", *get_dx_vision(dx, "YOLO11n"), "FPS"),
         ("MobileNetV2 (Cls)", *get_dx_vision(dx, "MobileNetV2"), "FPS"),
         ("openpilot Super Leicht 2", *get_dx_vision(dx, "commaai/openpilot Super Leicht 2"), "FPS"),
