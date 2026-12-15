@@ -23,6 +23,16 @@ tts,Qwen3-TTS-12Hz-0.6B-CustomVoice,bfp4,traced dual-stack --kernels,warm_rtf,0.
 tts,Qwen3-TTS-12Hz-0.6B-CustomVoice,bfp8,traced dual-stack --kernels,warm_rtf,0.325,warm_wall_s,2.47,7.60,43.4,2026-12-13,7.60 s audio; bit-exact vs eager (1520/1520 codes)
 tts,Qwen3-TTS-12Hz-1.7B-CustomVoice,bfp4,traced dual-stack --kernels,warm_rtf,0.421,warm_wall_s,2.63,6.24,45.9,2026-12-13,6.24 s audio; bit-exact vs eager (1248/1248 codes)
 tts,Qwen3-TTS-12Hz-1.7B-CustomVoice,bfp8,traced dual-stack --kernels,warm_rtf,0.499,warm_wall_s,3.39,6.80,41.1,2026-12-13,6.80 s audio; bit-exact vs eager (1360/1360 codes)
+tts,Qwen3-TTS-12Hz-0.6B-Base,bfp4-packed,eager packed,warm_rtf,2.6544,first_audio_s,11.51,8.08,34.5,2026-12-15,"4 English sentences (17.36 s audio, first-run RTF of 21.0947)"
+tts,Qwen3-TTS-12Hz-0.6B-Base,bfp8-packed,eager packed,warm_rtf,3.1379,first_audio_s,13.48,11.43,41.1,2026-12-15,"4 English sentences (17.20 s audio, first-run RTF of 13.8715)"
+tts,Qwen3-TTS-12Hz-0.6B-CustomVoice,bfp4-packed,eager packed,warm_rtf,2.6908,first_audio_s,17.69,7.71,41.6,2026-12-15,"4 English sentences (26.32 s audio, first-run RTF of 9.8318)"
+tts,Qwen3-TTS-12Hz-0.6B-CustomVoice,bfp8-packed,eager packed,warm_rtf,2.4564,first_audio_s,16.24,8.01,35.0,2026-12-15,"4 English sentences (26.48 s audio, first-run RTF of 10.2783)"
+tts,Qwen3-TTS-12Hz-1.7B-Base,bfp4-packed,eager packed,warm_rtf,1.9303,first_audio_s,8.49,11.53,40.0,2026-12-15,"4 English sentences (17.60 s audio, first-run RTF of 17.4084)"
+tts,Qwen3-TTS-12Hz-1.7B-Base,bfp8-packed,eager packed,warm_rtf,2.3414,first_audio_s,10.01,18.66,41.6,2026-12-15,"4 English sentences (17.12 s audio, first-run RTF of 10.2876)"
+tts,Qwen3-TTS-12Hz-1.7B-CustomVoice,bfp4-packed,eager packed,warm_rtf,2.0024,first_audio_s,10.36,15.79,35.2,2026-12-15,"4 English sentences (20.72 s audio, first-run RTF of 9.9891)"
+tts,Qwen3-TTS-12Hz-1.7B-CustomVoice,bfp8-packed,eager packed,warm_rtf,2.0894,first_audio_s,11.11,16.43,36.8,2026-12-15,"4 English sentences (21.28 s audio, first-run RTF of 9.2072)"
+tts,Qwen3-TTS-12Hz-1.7B-VoiceDesign,bfp4-packed,eager packed,warm_rtf,2.3149,first_audio_s,11.33,14.32,41.8,2026-12-15,"4 English sentences (19.60 s audio, first-run RTF of 8.0482)"
+tts,Qwen3-TTS-12Hz-1.7B-VoiceDesign,bfp8-packed,eager packed,warm_rtf,2.6258,first_audio_s,12.91,11.80,35.2,2026-12-15,"4 English sentences (19.68 s audio, first-run RTF of 9.5127)"
 forecast,chronos-3-tiny,bfp4-packed,1-chip exact,median_forecast_s,0.0093,mase,1.2044,0.3,,2026-12-12,"AirPassengers (120->24); mean 0.0100 s, batch-32 0.0313 s, MAE 34.41"
 forecast,chronos-3-tiny,bfp8-packed,1-chip exact,median_forecast_s,0.0165,mase,1.4960,0.2,,2026-12-12,"AirPassengers (120->24); mean 0.0184 s, batch-32 0.0426 s, MAE 42.75"
 forecast,chronos-3-mini,bfp4-packed,1-chip exact,median_forecast_s,0.0131,mase,1.7580,0.7,,2026-12-12,"AirPassengers (120->24); mean 0.0146 s, batch-32 0.0461 s, MAE 50.23"

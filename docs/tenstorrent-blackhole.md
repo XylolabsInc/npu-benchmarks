@@ -80,11 +80,14 @@ Recorded on 2026-12-13 to 2026-12-15 on one Blackhole p300c chip (exact mode, pl
 | medgemma-2-26B-A4B-it | `bfp4` | 180 | `ee757d8` | 2,491.2 | 83.82 | 76.93 | 86.21 | 55.39 | 0.642 | eager==traced 32/32 |
 | gemma-4-E2B | `bfp4-packed` | 125 | `5fd3503+kernels` | 3,679.8 | 80.28 | 80.42 | 81.65 | 46.33 | 0.567 | greedy-32 32/32 |
 | Qwen4-35B-A3B | `bfp4` | 180 | `ee757d8` | 1,453.0 | 74.38 | - | 73.88 | 55.84 | 0.756 | eager==traced 32/32 (d1536: 72.79) |
+| gemma-4-E2B-it | `bfp8-packed` | 180 | `fc5416c` | 4,527.3 | 73.05 | 71.25 | 92.22 | 55.00 | 0.597 | greedy-32 32/32 |
 | gemma-4-E2B | `bfp8-packed` | 125 | `5fd3503+kernels` | 4,289.1 | 71.71 | 70.10 | 71.52 | 55.10 | 0.770 | eager==traced 32/32 |
 | Qwen3-8B | `bfp4-packed` | 180 | `d4a3e84` | 3,863.7 | 68.86 | 60.61 | 72.91 | 80.80 | 1.109 | greedy-32 32/32 |
 | Nanbeige4.3-3B | `bfp4-packed` | 180 | `1b16043` | 3,297.3 | 67.05 | 56.71 | 70.47 | 78.10 | 1.108 | greedy-32 32/32 |
 | Llama-3.1-8B-Instruct | `bfp4-packed` | 180 | `d4a3e84` | 3,688.6 | 60.67 | 57.86 | 68.83 | 91.20 | 1.325 | greedy-32 31+1/32 |
+| gemma-4-E4B | `bfp4-packed` | 180 | `fc5416c` | 2,028.3 | 58.83 | 63.24 | 77.06 | 67.00 | 0.870 | greedy-32 32/32 |
 | Llama-3.1-8B | `bfp4-packed` | 125 | `5fd3503+kernels` | 1,545.5 | 56.96 | 52.74 | 58.02 | 74.22 | 1.279 | eager==traced 32/32 |
+| gemma-4-E4B | `bfp8-packed` | 180 | `fc5416c` | 3,174.2 | 54.84 | 54.40 | 59.08 | 64.40 | 1.091 | greedy-32 32/32 |
 | Nanbeige4.3-3B | `bfp8-packed` | 180 | `1b16043` | 2,812.6 | 54.18 | 47.47 | 55.77 | 76.90 | 1.380 | greedy-32 31+1/32 |
 | Qwen3-8B | `bfp8-packed` | 180 | `c9dc18b` | 3,593.8 | 53.64 | 48.27 | 54.51 | 81.90 | 1.503 | greedy-32 32/32 |
 | gemma-4-E4B-it | `bfp4-packed` | 125 | `5fd3503+kernels` | 2,891.5 | 52.87 | 51.73 | 53.04 | 56.39 | 1.071 | eager==traced 32/32 |
@@ -232,6 +235,21 @@ Single Blackhole p300c chip. Eager baseline runs synthesize 4 English sentences;
 | Qwen3-TTS-12Hz-1.7B-CustomVoice | `bfp8` | 2.1722 | 11.16 | 2.23 | 20.56 | 7.6854 | 2026-12-12 |
 | Qwen3-TTS-12Hz-1.7B-VoiceDesign | `bfp4` | 1.5098 | 7.09 | 1.63 | 18.80 | 6.3136 | 2026-12-12 |
 | Qwen3-TTS-12Hz-1.7B-VoiceDesign | `bfp8` | 1.5500 | 7.31 | 1.88 | 18.88 | 9.0333 | 2026-12-12 |
+
+### Eager tile-packed exports (4 English sentences)
+
+| Model | Variant | Warm RTF | First audio (s) | Load (s) | Audio (s) | First-run RTF | Chip power (W) | Date |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Qwen3-TTS-12Hz-0.6B-Base | `bfp4-packed` | 2.6544 | 11.51 | 8.08 | 17.36 | 21.0947 | 34.5 | 2026-12-15 |
+| Qwen3-TTS-12Hz-0.6B-Base | `bfp8-packed` | 3.1379 | 13.48 | 11.43 | 17.20 | 13.8715 | 41.1 | 2026-12-15 |
+| Qwen3-TTS-12Hz-0.6B-CustomVoice | `bfp4-packed` | 2.6908 | 17.69 | 7.71 | 26.32 | 9.8318 | 41.6 | 2026-12-15 |
+| Qwen3-TTS-12Hz-0.6B-CustomVoice | `bfp8-packed` | 2.4564 | 16.24 | 8.01 | 26.48 | 10.2783 | 35.0 | 2026-12-15 |
+| Qwen3-TTS-12Hz-1.7B-Base | `bfp4-packed` | 1.9303 | 8.49 | 11.53 | 17.60 | 17.4084 | 40.0 | 2026-12-15 |
+| Qwen3-TTS-12Hz-1.7B-Base | `bfp8-packed` | 2.3414 | 10.01 | 18.66 | 17.12 | 10.2876 | 41.6 | 2026-12-15 |
+| Qwen3-TTS-12Hz-1.7B-CustomVoice | `bfp4-packed` | 2.0024 | 10.36 | 15.79 | 20.72 | 9.9891 | 35.2 | 2026-12-15 |
+| Qwen3-TTS-12Hz-1.7B-CustomVoice | `bfp8-packed` | 2.0894 | 11.11 | 16.43 | 21.28 | 9.2072 | 36.8 | 2026-12-15 |
+| Qwen3-TTS-12Hz-1.7B-VoiceDesign | `bfp4-packed` | 2.3149 | 11.33 | 14.32 | 19.60 | 8.0482 | 41.8 | 2026-12-15 |
+| Qwen3-TTS-12Hz-1.7B-VoiceDesign | `bfp8-packed` | 2.6258 | 12.91 | 11.80 | 19.68 | 9.5127 | 35.2 | 2026-12-15 |
 
 ### Traced dual-stack with `--kernels`
 
