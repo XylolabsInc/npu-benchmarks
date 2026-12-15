@@ -12,6 +12,7 @@
 <p align="center">
   <img alt="Tenstorrent Blackhole: 308 rows" src="https://img.shields.io/badge/Tenstorrent%20Blackhole-308%20rows-41B9B9">
   <img alt="DEEPX DX-M1: 76 rows" src="https://img.shields.io/badge/DEEPX%20DX--M1-76%20rows-41B9B9">
+  <img alt="Mobilint MLA100: 28 rows" src="https://img.shields.io/badge/Mobilint%20MLA100-28%20rows-41B9B9">
   <img alt="QCS6490 DragonWing: 75 rows" src="https://img.shields.io/badge/QCS6490%20DragonWing-75%20rows-41B9B9">
   <img alt="Cross-hardware baselines: 182 rows" src="https://img.shields.io/badge/cross--hardware%20baselines-182%20rows-41B9B9">
   <br>
@@ -22,7 +23,7 @@
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-555555">
 </p>
 
-On-device AI benchmarks collected by Xylolabs on Tenstorrent Blackhole, DEEPX DX-M1, Qualcomm Hexagon NPU (QCS6490 DragonWing), and GPU/CPU reference platforms (batch 1, plain decode, MTP off).
+On-device AI benchmarks collected by Xylolabs on Tenstorrent Blackhole, DEEPX DX-M1, Mobilint MLA100 (ARIES), Qualcomm Hexagon NPU (QCS6490 DragonWing), and GPU/CPU reference platforms (batch 1, plain decode, MTP off).
 
 ## Hardware coverage
 
@@ -30,6 +31,7 @@ On-device AI benchmarks collected by Xylolabs on Tenstorrent Blackhole, DEEPX DX
 | --- | --- | --- | --- | --- |
 | Tenstorrent Blackhole | 4 x Blackhole p300c (128 GB GDDR6) | 255 LLM/VLM rows (26 TP4, 6 TP2 `--kernels`, 96 1c `--kernels`, 115 1c/2c, 12 100B-320B) + 53 task rows | [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md) | [llm.csv](data/tenstorrent-blackhole-llm.csv), [tasks.csv](data/tenstorrent-blackhole-tasks.csv) |
 | DEEPX DX-M1 | M.2 2280 NPU (25 TOPS INT8, 3.92 GiB LPDDR5; Ryzen 5 9600X / 64 GB DDR5-4800 / Ubuntu 26.04.1) | 60 open-runtime rows (17 text LLMs, 4 VLM/omni decoders, 3 vision towers, 1 audio tower, 12 ASR incl. 11/11 Whisper + SenseVoice on 3.1.0 & 3.2.2, 1 embedding, 3 vision, 2 openpilot; 40 HF repos) + 16 openpilot catalog rows | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [open-runtime.csv](data/deepx-dx-m1-open-runtime.csv), [deepx-dx-m1.csv](data/deepx-dx-m1.csv) |
+| Mobilint MLA100 (ARIES) | PCIe 4.0 x8 NPU (8 local + 2 global cores, 16 GiB LPDDR4X, fw `1.2.8`; Ryzen 5 9600X / 64 GB DDR5-4800 / Ubuntu 26.04.1) | 28 open-stack rows (5 pure-Rust LLMs, Qwen3-VL-2B E2E VLM, clean-room `mxcc` 32L `skt/A.X-3.1-Light` W4A8/W8A8, 16 bit-exact ImageNet vision rows) | [mobilint-mla100.md](docs/mobilint-mla100.md) | [mobilint-mla100.csv](data/mobilint-mla100.csv) |
 | Qualcomm (QCS6490 DragonWing) | Hexagon HTP v68 NPU + Kryo CPU | 75 rows (26 HF `-QC` repos: 100% HTP v68 LLMs, VLMs, Whisper tiny-turbo, Qwen3-ASR, DINOv2, Depth-Anything-V2, SigLIP2, BGE-M3, Qwen3-Embed/Reranker, openpilot, edge vision, CPU LLM/ASR/TTS, Pi 5) | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490.csv](data/qualcomm-qcs6490.csv) |
 | Cross-hardware baselines | NVIDIA H200, GB10, Apple Silicon, Arc B390, Snapdragon, Pi 5 | 182 LLM rows + speech tables | [cross-hardware.md](docs/cross-hardware.md) | [cross-hardware-llm.csv](data/cross-hardware-llm.csv) |
 
@@ -49,7 +51,7 @@ Rendered directly from `data/*.csv` via [scripts/render_charts.py](scripts/rende
   <img alt="Batch-1 decode memory bandwidth efficiency as percentage of theoretical peak" src="assets/charts/memory-bandwidth-efficiency-light.png" width="100%">
 </picture>
 
-Additional platform charts are in [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md), [deepx-dx-m1.md](docs/deepx-dx-m1.md), and [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md).
+Additional platform charts are in [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md), [deepx-dx-m1.md](docs/deepx-dx-m1.md), and [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md); full Mobilint MLA100 tables are in [mobilint-mla100.md](docs/mobilint-mla100.md).
 
 ## Headline measurements
 
@@ -102,6 +104,11 @@ Physical hardware results (batch 1, MTP off). Blackhole chip power (`hwmon`) and
 | DEEPX DX-M1 (stock `v2.7.0`, open runtime) | [Qwen/Qwen3-Embedding-0.6B](https://huggingface.co/Xylolabs/Qwen3-Embedding-0.6B-DX-M1) | INT8 DXNN v9 (112 `S=16` graphs, 100% NPU) | - | 128-token encode (ms / tokens/s) | 427.44 / 299.5 | 424.7 MiB LPDDR5, 100.8 ms NPU FW, cos 0.996603 (`8/8` retrieval) | - | 2026-12-14 |
 | DEEPX DX-M1 (`dxm1-open 3.0.0`) | [MobileNetV2](https://huggingface.co/Xylolabs/MobileNetV2-DX-M1) / [ResNet-50](https://huggingface.co/Xylolabs/ResNet-50-DX-M1) / [YOLO11n](https://huggingface.co/Xylolabs/YOLO11n-DX-M1) | INT8 DXNN v9 (100% NPU) | - | Single-stream (FPS) | 1,234.32 / 464.04 / 96.03 | bit-exact vs stock DX-RT (1.25x / 1.12x / 1.30x) | - | 2026-12-14 |
 | DEEPX DX-M1 (`dxm1-open 3.0.0`) | [openpilot](https://huggingface.co/Xylolabs/openpilot-DX-M1) Springbock / Super Leicht 2 | INT8 DXNN v9 (100% NPU) | - | Single-stream (FPS) | 95.64 / 98.46 | EV6 cos 0.997109 / 0.991424, bit-exact (1.20x / 1.24x) | - | 2026-12-14 |
+| Mobilint MLA100 (`aries-open` `fw 1.2.8`) | `Qwen2.5-0.5B-Instruct` / `Llama-3.2-1B-Instruct` / `Qwen3-1.7B` | MXQv8 (`global8`, pure-Rust runtime) | - | Decode (tokens/s) | 136.77 / 71.44 / 47.38 | TTFT 10.43 / 17.79 / 26.90 ms, 1.59-3.43 GiB DDR | - | 2026-12-15 |
+| Mobilint MLA100 (`aries-open` `fw 1.2.8`) | `Llama-3.1-8B-Instruct` | MXQv8 (`global8`, Bank 0+1) | - | Decode (tokens/s) / TTFT (ms) | 13.94 / 87.34 | 7.37 GiB DDR across 2 banks | - | 2026-12-15 |
+| Mobilint MLA100 (`aries-open` `fw 1.2.8`) | `Qwen3-VL-2B-Instruct` (E2E VLM) | MXQv8 (`global8`, Vision + 3 DeepStack) | - | Decode (tokens/s) / Vision (ms) | 21.68 / 132.87 | 234 vision tokens, TTFT 354.68 ms | - | 2026-12-16 |
+| Mobilint MLA100 (`aries-open` + `mxcc`, `fw 1.2.8`) | `skt/A.X-3.1-Light` (7.26B, clean-room) | W4A8 + W8 head / W8A8 (225 graphs, 4 banks) | - | Decode (tokens/s) | 9.01 / 6.56 | 3.40 / 6.39 GiB DDR, Layer-0 14/14 bit-exact | - | 2026-12-16 |
+| Mobilint MLA100 (`aries-open` `fw 1.2.8`) | `MobileNetV2` / `EfficientNet-B0` / `ResNet-50` / `AlexNet` | INT8 MXQ (`single` mode, 8 replicas) | - | Throughput (FPS) | 9,397.9 / 4,232.6 / 1,983.4 / 1,027.9 | 200/200 bit-exact vs `qbruntime 1.6.0` (24.8-27.7 W) | - | 2026-12-16 |
 | QCS6490 DragonWing (HTP v68) | [`MiniCPM5-1B`](https://huggingface.co/Xylolabs/MiniCPM5-1B-QC) (24L GQA) | `W4A16 + UINT8 KV + W8 head` | - | pp128 / tg32 (tok/s) | 611.27 / 22.04 | 176 MB RSS, 59.8 C | - | 2026-12-14 |
 | QCS6490 DragonWing (HTP v68) | [`LFM3-1.7B`](https://huggingface.co/Xylolabs/LFM3-1.7B-QC) (ShortConv + GQA) | `W4A16 + W8 gates + UINT8 KV` | - | pp128 / tg32 (tok/s) | 227.44 / 10.51 | 244 MB RSS, 59.0 C | - | 2026-12-14 |
 | QCS6490 DragonWing (HTP v68) | [`Qwen3-VL-2B-Instruct`](https://huggingface.co/Xylolabs/Qwen3-VL-2B-Instruct-QC) (Vision + 28L Text) | `Vision W8A16` + `W4A16` | - | pp128 / tg32 (tok/s) | 186.58 / 7.19 | Vision 710.2 ms, 265 MB RSS, 48.4 C | - | 2026-12-14 |
@@ -141,6 +148,7 @@ Closed-loop MuJoCo 3.3.1 EGL simulation using TT-NN `bfloat4_b` / `bfloat8_b` we
 - Methodology, power scopes, glossary, hardware specs: [docs/methodology.md](docs/methodology.md)
 - Tenstorrent stack: [tensix-runner](https://github.com/XylolabsInc/tensix-runner), [tensix-kernels](https://github.com/XylolabsInc/tensix-kernels), [tensix-bfp-gptq](https://github.com/XylolabsInc/tensix-bfp-gptq), [oTensix](https://github.com/XylolabsInc/oTensix)
 - DEEPX NPU (DX-M1): [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime), [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver), [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler), [dx-openpilot](https://github.com/XylolabsInc/dx-openpilot), [DEEPX NPU collection (40 repos)](https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5)
+- Mobilint NPU (MLA100 / ARIES): [aries-open-suite](https://github.com/XylolabsInc/aries-open-suite), [aries-open-driver](https://github.com/XylolabsInc/aries-open-driver), [aries-open-runtime](https://github.com/XylolabsInc/aries-open-runtime), [aries-open-compiler](https://github.com/XylolabsInc/aries-open-compiler)
 - Qualcomm Hexagon NPU (QCS6490 DragonWing): [kanana-2-o-1.3b-QC](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-QC), [Nanbeige4.3-3B-QC](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-QC), [openpilot-QC](https://huggingface.co/Xylolabs/openpilot-QC), [LFM3-1.7B-QC](https://huggingface.co/Xylolabs/LFM3-1.7B-QC), [QC NPU collection (26 repos)](https://huggingface.co/collections/Xylolabs/qc-npu-6b204e97003ec15a80ed765a)
 - Models: [huggingface.co/Xylolabs](https://huggingface.co/Xylolabs)
 - License: Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE))
