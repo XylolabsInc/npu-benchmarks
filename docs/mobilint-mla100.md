@@ -1,6 +1,6 @@
 # Mobilint MLA100 (ARIES)
 
-Measurements on a Mobilint MLA100 card (PCIe 4.0 x8 at 16 GT/s, ARIES NPU, 2 clusters / 8 local cores + 2 global cores, 16 GiB LPDDR4X across 4 x 4 GiB banks, 1,250 MHz NPU / 1,000 MHz NoC active clocks, firmware `1.2.8`; host: AMD Ryzen 5 9600X 6C/12T, AMD B850, 64 GB [2x32 GB] DDR5-5200, 2 TB NVMe SSD PCIe 5.0 x4 at 32 GT/s, Ubuntu 26.04.1 LTS / Linux `7.0.0-48-generic`, IOMMU `DMA`) using our open Linux kernel driver ([aries-open-driver](https://github.com/XylolabsInc/aries-open-driver), `1.15.0`, commit `a1bfa28`), pure-Rust runtime ([aries-open-runtime](https://github.com/XylolabsInc/aries-open-runtime), commits `215992d` / `514ed02`), and clean-room compiler ([aries-open-compiler](https://github.com/XylolabsInc/aries-open-compiler), `mxcc` v4).
+Measurements on a Mobilint MLA100 card (PCIe 4.0 x8 at 16 GT/s, ARIES NPU, 2 clusters / 8 local cores + 2 global cores, 16 GiB LPDDR4X across 4 x 4 GiB banks, 1,250 MHz NPU / 1,000 MHz NoC active clocks, firmware `1.2.8`; host: AMD Ryzen 5 9600X 6C/12T, AMD B850, 64 GB [2x32 GB] DDR5-5200, 2 TB NVMe SSD PCIe 5.0 x4 at 32 GT/s, Ubuntu 26.04.1 LTS / Linux `7.0.0-48-generic`, IOMMU `DMA`) using our open Linux kernel driver ([aries-open-driver](https://github.com/XylolabsInc/aries-open-driver), `1.15.0`, commit `a1bfa28`), pure-Rust runtime ([aries-open-runtime](https://github.com/XylolabsInc/aries-open-runtime), commits `215992d` / `514ed02` / `5f6424e`), and clean-room compiler ([aries-open-compiler](https://github.com/XylolabsInc/aries-open-compiler), `mxcc` v4).
 
 [aries-open-suite](https://github.com/XylolabsInc/aries-open-suite) · [aries-open-driver](https://github.com/XylolabsInc/aries-open-driver) · [aries-open-runtime](https://github.com/XylolabsInc/aries-open-runtime) · [aries-open-compiler](https://github.com/XylolabsInc/aries-open-compiler) · [MLA100 CSV](../data/mobilint-mla100.csv)
 
@@ -12,18 +12,19 @@ Full 32-layer `skt/A.X-3.1-Light` (7.26B, MHA 32/32, `hidden_size = 4096`, `inte
 | --- | --- | ---: | ---: | ---: | --- | --- |
 | W4A8 + W8 head, 8-core fused + `--mmap-imem` (`1,032` subgraphs, `129` waves x 8 cores) | KO chat (16 out) | 3,521.31 | 3.51 | 14.25 | 70.19 / 67.62 / 2.57 | Coherent Korean response; token-exact vs 1-core W4A8 |
 | W4A8 + W8 head, 8-core fused + `--mmap-imem` (`1,032` subgraphs, `129` waves x 8 cores) | EN chat (16 out) | 3,521.31 | 3.51 | 13.91 | 71.91 / 68.75 / 3.16 | Coherent English response; token-exact vs 1-core W4A8 |
-| W4A8 + W8 head, 1-core `--parallel-qkv` (`225` subgraphs) | EN chat (16 out) | 3,483.25 | 4.28 | 11.87 | 84.27 / 81.66 / 2.61 | Layer-0 7/7 projections bit-exact (`max_err = 0`, `cos = 1.000000`) |
-| W4A8 + W8 head, 1-core `--parallel-qkv` (`225` subgraphs) | KO chat (16 out) | 3,483.25 | 4.28 | 11.84 | 84.47 / 81.73 / 2.74 | Layer-0 7/7 projections bit-exact (`max_err = 0`, `cos = 1.000000`) |
-| W8A8 (`225` subgraphs) | EN (7 in / 16 out) | 6,546.94 | 9.30 | 6.56 | 152.37 / 149.42 / 2.95 | Answers `Seoul.` on capital prompt; Layer-0 7/7 bit-exact (`max_err = 0`) |
-| W8A8 (`225` subgraphs) | KO chat (11 in / 16 out) | 6,546.94 | 8.57 | 6.54 | 152.97 / 149.46 / 3.51 | Layer-0 7/7 projections bit-exact (`max_err = 0`, `cos = 1.000000`) |
+| W4A8 + W8 head, 4-core fused + `--mmap-imem` (`516` subgraphs) | KO / EN chat (16 out) | 3,497.31 | 4.25 | 13.74 / 13.82 | 72.79 / 69.76 / 3.03 (72.35 / 69.51 / 2.84) | Bit-identical greedy tokens vs 2-core and 8-core fused |
+| W4A8 + W8 head, 2-core fused + `--mmap-imem` (`258` subgraphs) | KO / EN chat (16 out) | 3,489.31 | 5.21 | 13.32 / 13.26 | 75.07 / 72.30 / 2.77 (75.40 / 72.40 / 2.99) | Bit-identical greedy tokens vs 4-core and 8-core fused |
+| W4A8 + W8 head, 1-core `--parallel-qkv` (`225` subgraphs) | EN / KO chat (16 out) | 3,483.25 | 4.28 | 11.87 / 11.84 | 84.27 / 81.66 / 2.61 (84.47 / 81.73 / 2.74) | Layer-0 7/7 projections bit-exact (`max_err = 0`, `cos = 1.000000`) |
+| W8A8, 8-core fused + `--mmap-imem` (`1,032` subgraphs) | EN / KO chat (9 / 16 out) | 6,593.31 | 5.82 | 8.14 / 8.13 | 122.88 / 119.94 / 2.94 (123.06 / 119.93 / 3.13) | Clean EOS on EN chat (`EN_RAW`: `8.16`); Layer-0 7/7 bit-exact |
+| W8A8, 1-core (`225` subgraphs) | EN / KO (16 out) | 6,546.94 | 9.30 | 6.56 / 6.54 | 152.37 / 149.42 / 2.95 (152.97 / 149.46 / 3.51) | Answers `Seoul.` on capital prompt; Layer-0 7/7 bit-exact |
 
 All 17 clean-room DMA and INT8/W4 GEMM micro-probes (`64x64` through `10880x4096` and `4096x10880`) passed bit-exact against simulation on firmware `1.2.8` (`max_err = 0`, `cos = 1.000000`, `77.01 ms` total), alongside all 14 real Layer-0 W4A8 (`40.03 ms`) and W8A8 (`73.17 ms`) weight projections.
 
-## Pure-Rust LLMs and VLMs (`aries-open-runtime` on public `mobilint/*` MXQv8 bundles)
+## Pure-Rust LLMs, VLMs, and ASR (`aries-open-runtime` on public `mobilint/*` MXQv8 bundles)
 
-Batch-1 greedy runs on `aries-open-driver@a1bfa28` (firmware `1.2.8`, IOMMU `DMA`) with zero vendor runtime libraries. On-chip transformer blocks, KV cache, and LM head execute on ARIES; host handles tokenization and embedding lookup.
+Batch-1 greedy runs on `aries-open-driver@a1bfa28` (firmware `1.2.8`, IOMMU `DMA`) with zero vendor runtime libraries. On-chip transformer blocks, vision/audio encoders, KV cache, and LM head execute on ARIES; host handles tokenization, mel filterbank, and embedding lookup.
 
-| Model | Core mode | Resident DDR (MiB) | Vision / Prefill (ms) | TTFT (ms) | Decode (tokens/s) | Notes |
+| Model | Core mode | Resident DDR (MiB) | Encoder / Prefill (ms) | TTFT (ms) | Decode (tokens/s) | Notes |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | `mobilint/Qwen2.5-0.5B-Instruct-aries-rb` | `global8` | 1,628.0 | 10.62 | 10.72 | 137.84 | 5 in / 24 out EN (`514ed02`); deterministic KV replay |
 | `mobilint/Qwen2.5-0.5B-Instruct-aries-rb` | `global4` | 1,675.9 | 8.16 | 8.25 | 130.02 | 2 in / 3 out EN (`215992d`) |
@@ -34,29 +35,31 @@ Batch-1 greedy runs on `aries-open-driver@a1bfa28` (firmware `1.2.8`, IOMMU `DMA
 | `mobilint/Llama-3.1-8B-Instruct-aries-rb` | `global8` | 7,550.8 | 87.72 | 87.83 | 13.92 | 6 in / 24 out EN (`514ed02`); spans DDR Banks 0 and 1 |
 | `mobilint/Qwen2-VL-2B-Instruct` (E2E VLM) | `global8` | - | 99.81 / 90.16 | 189.97 | 18.62 | 64 vision tokens, IEEE-754 FP16 (`0x8003`) + 10-core RMI (`514ed02`) |
 | `mobilint/Qwen3-VL-2B-Instruct` (E2E VLM) | `global8` | - | 128.87 / 204.57 | 339.54 | 21.74 | 234 merged vision tokens + 3 DeepStack streams + 3-D M-RoPE (`514ed02`) |
+| `mobilint/Qwen3-ASR-1.7B` (E2E ASR, EN 1.97 s) | `global8` | - | 33.14 / 69.15 | 69.16 | 17.46 | Exact EN transcript, 2 chunks / 26 audio tokens (`5f6424e`) |
+| `mobilint/Qwen3-ASR-1.7B` (E2E ASR, KO 3.06 s) | `global8` | - | 62.48 / 92.71 | 92.71 | 17.45 | Exact KO transcript, 4 chunks / 40 audio tokens (`5f6424e`) |
 
 ## Vision classification parity and throughput (`fw 1.2.8`)
 
-Quiet-host parity and throughput across four ImageNet classification MXQs (`224x224` INT8) comparing `aries-open-runtime` (`514ed02` on `aries-open-driver@a1bfa28`, IOMMU `DMA`) against official `qbruntime 1.6.0` on firmware `1.2.8`. Every model and core mode matched `200/200` ImageNet validation images with `max_abs_diff = 0.0` and identical top-1 accuracy.
+Quiet-host parity and throughput across four ImageNet classification MXQs (`224x224` INT8) comparing `aries-open-runtime` (`5f6424e` on `aries-open-driver@a1bfa28`, IOMMU `DMA`) against official `qbruntime 1.6.0` on firmware `1.2.8`. Every model and core mode matched `200/200` ImageNet validation images with `max_abs_diff = 0.0` and identical top-1 accuracy (92.6% to 100.4% of official throughput).
 
 | Model | Mode | Open FPS (`aries-rt bench`) | Official FPS (`qbruntime 1.6.0`) | 1-in-flight C ABI (ms) | 200-image parity | Card power (W, official `fw 1.2.8`) |
 | --- | --- | ---: | ---: | ---: | --- | ---: |
-| `AlexNet` | `single` | 1,028.1 | 1,023.3 | 1.61 | 200/200 exact (`0.0`, Top-1 `52.5%`) | 25.55 |
-| `AlexNet` | `multi` | 495.1 | 502.5 | 4.05 | 200/200 exact (`0.0`, Top-1 `52.5%`) | 23.09 |
-| `AlexNet` | `global4` | 936.0 | 966.9 | 1.51 | 200/200 exact (`0.0`, Top-1 `52.5%`) | 24.93 |
-| `AlexNet` | `global8` | 666.1 | 695.3 | 1.51 | 200/200 exact (`0.0`, Top-1 `52.5%`) | 22.48 |
-| `EfficientNet_B0` | `single` | 4,249.4 | 4,290.7 | 1.23 | 200/200 exact (`0.0`, Top-1 `72.5%`) | 24.79 |
-| `EfficientNet_B0` | `multi` | 1,064.6 | 1,082.4 | 1.65 | 200/200 exact (`0.0`, Top-1 `72.5%`) | 22.89 |
-| `EfficientNet_B0` | `global4` | 1,856.2 | 1,941.8 | 0.97 | 200/200 exact (`0.0`, Top-1 `72.5%`) | 21.38 |
-| `EfficientNet_B0` | `global8` | 1,031.2 | 1,094.5 | 0.97 | 200/200 exact (`0.0`, Top-1 `72.5%`) | 19.46 |
-| `MobileNet_V2.tv2_in1k` | `single` | 9,574.6 | 10,253.9 | 0.63 | 200/200 exact (`0.0`, Top-1 `70.0%`) | 25.89 |
-| `MobileNet_V2.tv2_in1k` | `multi` | 2,572.7 | 2,802.0 | 0.76 | 200/200 exact (`0.0`, Top-1 `70.0%`) | 23.08 |
-| `MobileNet_V2.tv2_in1k` | `global4` | 4,628.9 | 5,461.0 | 0.41 | 200/200 exact (`0.0`, Top-1 `70.0%`) | 21.87 |
-| `MobileNet_V2.tv2_in1k` | `global8` | 2,535.3 | 3,059.8 | 0.40 | 200/200 exact (`0.0`, Top-1 `70.0%`) | 19.73 |
-| `ResNet50.tv1_in1k` | `single` | 1,991.0 | 1,990.5 | 1.62 | 200/200 exact (`0.0`, Top-1 `73.5%`) | 27.65 |
-| `ResNet50.tv1_in1k` | `multi` | 730.4 | 750.1 | 2.66 | 200/200 exact (`0.0`, Top-1 `73.5%`) | 25.63 |
-| `ResNet50.tv1_in1k` | `global4` | 1,325.0 | 1,389.3 | 1.29 | 200/200 exact (`0.0`, Top-1 `73.5%`) | 25.15 |
-| `ResNet50.tv1_in1k` | `global8` | 845.2 | 889.4 | 1.19 | 200/200 exact (`0.0`, Top-1 `73.5%`) | 22.04 |
+| `AlexNet` | `single` | 1,027.5 | 1,023.3 | 1.59 | 200/200 exact (`0.0`, Top-1 `52.5%`) | 25.55 |
+| `AlexNet` | `multi` | 501.2 | 502.5 | 4.06 | 200/200 exact (`0.0`, Top-1 `52.5%`) | 23.09 |
+| `AlexNet` | `global4` | 961.4 | 966.9 | 1.54 | 200/200 exact (`0.0`, Top-1 `52.5%`) | 24.93 |
+| `AlexNet` | `global8` | 680.8 | 695.3 | 1.51 | 200/200 exact (`0.0`, Top-1 `52.5%`) | 22.48 |
+| `EfficientNet_B0` | `single` | 4,230.7 | 4,290.7 | 1.23 | 200/200 exact (`0.0`, Top-1 `72.5%`) | 24.79 |
+| `EfficientNet_B0` | `multi` | 1,077.5 | 1,082.4 | 1.64 | 200/200 exact (`0.0`, Top-1 `72.5%`) | 22.89 |
+| `EfficientNet_B0` | `global4` | 1,902.9 | 1,941.8 | 0.97 | 200/200 exact (`0.0`, Top-1 `72.5%`) | 21.38 |
+| `EfficientNet_B0` | `global8` | 1,063.9 | 1,094.5 | 0.98 | 200/200 exact (`0.0`, Top-1 `72.5%`) | 19.46 |
+| `MobileNet_V2.tv2_in1k` | `single` | 9,834.1 | 10,253.9 | 0.63 | 200/200 exact (`0.0`, Top-1 `70.0%`) | 25.89 |
+| `MobileNet_V2.tv2_in1k` | `multi` | 2,680.5 | 2,802.0 | 0.77 | 200/200 exact (`0.0`, Top-1 `70.0%`) | 23.08 |
+| `MobileNet_V2.tv2_in1k` | `global4` | 5,103.8 | 5,461.0 | 0.41 | 200/200 exact (`0.0`, Top-1 `70.0%`) | 21.87 |
+| `MobileNet_V2.tv2_in1k` | `global8` | 2,832.2 | 3,059.8 | 0.40 | 200/200 exact (`0.0`, Top-1 `70.0%`) | 19.73 |
+| `ResNet50.tv1_in1k` | `single` | 1,976.2 | 1,990.5 | 1.61 | 200/200 exact (`0.0`, Top-1 `73.5%`) | 27.65 |
+| `ResNet50.tv1_in1k` | `multi` | 742.1 | 750.1 | 2.66 | 200/200 exact (`0.0`, Top-1 `73.5%`) | 25.63 |
+| `ResNet50.tv1_in1k` | `global4` | 1,356.9 | 1,389.3 | 1.28 | 200/200 exact (`0.0`, Top-1 `73.5%`) | 25.15 |
+| `ResNet50.tv1_in1k` | `global8` | 862.0 | 889.4 | 1.19 | 200/200 exact (`0.0`, Top-1 `73.5%`) | 22.04 |
 
 ## Trademarks
 
