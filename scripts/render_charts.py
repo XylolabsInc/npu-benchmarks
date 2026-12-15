@@ -162,13 +162,16 @@ def get_best_ch(
 
 
 def get_dx_llm(rows: list[dict[str, str]], model: str, vendor: bool = False) -> float:
+    vals = []
     for r in rows:
         if r["model"] != model or not r["decode_tok_s"]:
             continue
         if vendor and "Vendor" in r["runtime_stack"]:
-            return float(r["decode_tok_s"])
-        if not vendor and "dx-open-runtime" in r["runtime_stack"] and r["category"] == "llm-decode":
-            return float(r["decode_tok_s"])
+            vals.append(float(r["decode_tok_s"]))
+        if not vendor and "dx-open-runtime" in r["runtime_stack"] and r["category"] in ("llm-decode", "vlm-decoder"):
+            vals.append(float(r["decode_tok_s"]))
+    if vals:
+        return max(vals)
     raise KeyError(f"Missing DX-M1 LLM row for {model} (vendor={vendor})")
 
 
@@ -303,9 +306,13 @@ def render_chart_1_cross_hardware(
         float(r["decode_tok_s"]) for r in qc if r["model"] == "Qwen3.5-2B" and "Kryo" in r["target"]
     )
     bh_q3_06b = get_tt_best(tt, "Qwen3-0.6B", 1, True)
-    dx_q3_06b = get_dx_llm(dx, "Qwen3-0.6B", vendor=False)
+    dx_q3_06b = get_dx_llm(dx, "Qwen/Qwen3-0.6B", vendor=False)
+    dx_q3_4b = get_dx_llm(dx, "Qwen/Qwen3-4B", vendor=False)
+    dx_gemma4_e2b = get_dx_llm(dx, "google/gemma-4-E2B-it", vendor=False)
+    dx_q35_2b = get_dx_llm(dx, "Qwen/Qwen3.5-2B", vendor=False)
     dx_lfm3 = get_dx_llm(dx, "LiquidAI/LFM3-1.7B", vendor=False)
     dx_lfm3_vendor = get_dx_llm(dx, "LiquidAI/LFM3-1.7B", vendor=True)
+    dx_kanana = get_dx_llm(dx, "kakaocorp/kanana-2-o-1.3b", vendor=False)
 
     panel_b_groups = [
         (
@@ -316,6 +323,7 @@ def render_chart_1_cross_hardware(
                 ("Blackhole 1c", t["bh1"], get_best_ch(ch, "Qwen3-4B", "Blackhole p300c (1 chip)")),
                 ("Apple M4 (GGUF Q4)", t["m4"], get_best_ch(ch, "Qwen3-4B", "Apple M4")),
                 ("Snapdragon 8 Elite Gen 5", t["snap"], get_best_ch(ch, "Qwen3-4B", "Snapdragon 8 Elite Gen 5 (SM8850)")),
+                ("DEEPX DX-M1 (open runtime)", t["dxm1"], dx_q3_4b),
             ],
         ),
         (
@@ -325,6 +333,7 @@ def render_chart_1_cross_hardware(
                 ("Apple M5 Max (MLX 4-bit)", t["m5"], get_best_ch(ch, "Gemma-4-E2B", "Apple M5 Max", "MLX 4-bit")),
                 ("Blackhole 1c (--kernels)", t["bh1"], get_best_ch(ch, "Gemma-4-E2B", "Blackhole p300c (1 chip, --kernels)")),
                 ("Apple iPad M5 (GGUF Q4)", t["b390"], get_best_ch(ch, "Gemma-4-E2B", "Apple iPad M5")),
+                ("DEEPX DX-M1 (open runtime)", t["dxm1"], dx_gemma4_e2b),
             ],
         ),
         (
@@ -334,6 +343,7 @@ def render_chart_1_cross_hardware(
                 ("Apple M5 Max (MLX 4-bit)", t["m5"], get_best_ch(ch, "Qwen3.5-2B", "Apple M5 Max", "MLX 4-bit")),
                 ("Apple M4 (GGUF Q4)", t["m4"], get_best_ch(ch, "Qwen3.5-2B", "Apple M4")),
                 ("Blackhole 1c", t["bh1"], get_best_ch(ch, "Qwen3.5-2B", "Blackhole p300c (1 chip)")),
+                ("DEEPX DX-M1 (open runtime)", t["dxm1"], dx_q35_2b),
                 ("QCS6490 DragonWing (Kryo CPU)", t["qcs"], qcs_q35_2b_cpu),
             ],
         ),
@@ -341,13 +351,13 @@ def render_chart_1_cross_hardware(
             "Qwen3-0.6B",
             [
                 ("Blackhole 1c (--kernels)", t["bh1"], bh_q3_06b),
-                ("DEEPX DX-M1 (dxm1-open 3.0)", t["dxm1"], dx_q3_06b),
+                ("DEEPX DX-M1 (open runtime)", t["dxm1"], dx_q3_06b),
             ],
         ),
         (
             "LFM3-1.7B",
             [
-                ("DEEPX DX-M1 (dxm1-open 3.0)", t["dxm1"], dx_lfm3),
+                ("DEEPX DX-M1 (open runtime)", t["dxm1"], dx_lfm3),
                 ("DEEPX DX-M1 (Vendor DX-RT 3.5.1)", t["vendor"], dx_lfm3_vendor),
             ],
         ),
@@ -355,6 +365,7 @@ def render_chart_1_cross_hardware(
             "Kanana-2-o-1.3B",
             [
                 ("QCS6490 DragonWing (Kryo CPU)", t["qcs"], qcs_kanana_cpu),
+                ("DEEPX DX-M1 (open runtime)", t["dxm1"], dx_kanana),
                 ("QCS6490 DragonWing (HTP v68 NPU)", t["gb10"], qcs_kanana_htp),
             ],
         ),
@@ -396,7 +407,7 @@ def render_chart_1_cross_hardware(
         ("Apple M4", t["m4"]),
         ("Apple iPad M5", t["b390"]),
         ("Snapdragon 8 Elite Gen 5", t["snap"]),
-        ("DEEPX DX-M1 (dxm1-open 3.0)", t["dxm1"]),
+        ("DEEPX DX-M1 (open runtime)", t["dxm1"]),
         ("DEEPX DX-M1 (Vendor DX-RT)", t["vendor"]),
         ("QCS6490 DragonWing (Kryo CPU)", t["qcs"]),
         ("QCS6490 DragonWing (HTP v68)", t["gb10"]),
