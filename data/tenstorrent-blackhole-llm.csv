@@ -8,6 +8,7 @@ tp4-kernels,Llama 3.1 and Llama 3.2,Llama-3.1-8B,bfp8-packed,4,180,"traced, TP4,
 tp4-kernels,Qwen3.5 / 3.6 / 3.8 / 4,Qwen3.6-35B-A3B,bfp4-packed,4,180,"traced, --kernels",cc93a672,2947.4,97.86,96.02,97.67,167.2,1.712,eager==traced 32/32,see model card,2026-12-13
 tp4-kernels,Qwen3,Qwen3-8B,bfp4-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",c8ea506,7859.32,86.46,93.51,98.67,207.81,2.106,eager==traced 32/32,see model card,2026-12-13
 tp4-kernels,Qwen3.5 / 3.6 / 3.8 / 4,Qwen4-35B-A3B,bfp4,4,180,"traced, --kernels",cc93a672,1851.8,75.38,,75.42,178.3,2.364,d1536: 74.93,see model card,2026-12-13
+tp4-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Pine-1-Preview,bfp4-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",2f1c8f9,1801.59,71.29,,78.43,190.2,2.425,eager==traced 32/32 (d1536: 71.31),see model card,2026-12-15
 tp4-kernels,Qwen3,Qwen3-14B,bfp4-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",c8ea506,4923.47,74.51,70.45,63.82,212.56,3.331,eager==traced 32/32,see model card,2026-12-13
 tp4-kernels,Other LLMs and VLMs,phi-4,bfp4-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",c8ea506,4381.77,65.25,54.18,64.36,234.22,3.639,eager==traced 32/32,see model card,2026-12-13
 tp4-kernels,Other,GLM-4.7-Flash,bfp4,4,180,"traced, --kernels",cc93a672,616.4,56.52,46.78,,164.3,2.926,traced,see model card,2026-12-13
