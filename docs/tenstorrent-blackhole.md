@@ -97,6 +97,7 @@ Recorded on 2026-12-13 to 2026-12-15 on one Blackhole p300c chip (exact mode, pl
 | gemma-4-E2B | `bfp4-packed` | 180 | `fc5416c` | 3,572.0 | 86.74 | 88.40 | 107.48 | 60.80 | 0.566 | greedy-32 32/32 |
 | gemma-4-E2B | `bfp8-packed` | 180 | `fc5416c` | 5,122.0 | 85.16 | 82.19 | 99.97 | 55.60 | 0.556 | greedy-32 32/32 |
 | medgemma-2-26B-A4B-it | `bfp4` | 180 | `ee757d8` | 2,491.2 | 83.82 | 76.93 | 86.21 | 55.39 | 0.642 | eager==traced 32/32 |
+| gemma-4-26B-A4B-it-qat | `bfp4-mlp-packed` | 180 | `ce67aea` | 2,323.9 | 80.96 | 73.83 | 88.35 | 63.30 | 0.716 | greedy-32 32/32 |
 | Mistral-7B-v0.3 | `bfp4-packed` | 180 | `ce67aea` | 4,008.5 | 80.51 | 70.43 | 89.21 | 86.40 | 0.969 | greedy-32 32/32 |
 | Qwen3.6-35B-A3B | `bfp4-packed` | 180 | `836ea8b` | 1,958.0 | 80.31 | 81.43 | 90.53 | 54.80 | 0.606 | eager==traced 32/32 |
 | gemma-4-E2B | `bfp4-packed` | 125 | `5fd3503+kernels` | 3,679.8 | 80.28 | 80.42 | 81.65 | 46.33 | 0.567 | greedy-32 32/32 |
@@ -130,6 +131,7 @@ Recorded on 2026-12-13 to 2026-12-15 on one Blackhole p300c chip (exact mode, pl
 | gemma-4-26B-A4B-it-qat | `bfp4-mlp-packed` | 125 | `5fd3503+kernels` | 2,274.5 | 51.85 | 50.15 | 53.24 | 48.00 | 0.902 | eager==traced 32/32 |
 | Sico-GUI-9B | `bfp4_obs_v2` | 125 | `5fd3503+kernels` | 2,403.5 | 51.79 | 50.58 | 51.98 | 68.24 | 1.313 | eager==traced 32/32 |
 | Llama-3.1-8B-Instruct | `bfp8-packed` | 180 | `d4a3e84` | 3,152.7 | 49.35 | 49.31 | 56.59 | 88.70 | 1.568 | greedy-32 32/32 |
+| gemma-4-12B | `bfp4-packed` | 180 | `ce67aea` | 2,475.9 | 46.30 | 42.04 | 48.56 | 81.90 | 1.687 | greedy-32 32/32 |
 | gemma-4-12B-it | `bfp4-packed` | 180 | `ee757d8` | 2,188.7 | 45.53 | 44.23 | 46.67 | 74.06 | 1.587 | eager==traced 32/32 |
 | medgemma-2-E4B-it | `bfp8` | 125 | `5fd3503+kernels` | 2,944.5 | 42.39 | 42.04 | 42.91 | 60.83 | 1.418 | eager==traced 32/32 |
 | Qwen3.5-9B | `bfp8-packed` | 180 | `ce67aea` | 2,711.9 | 41.37 | 41.63 | 45.94 | 74.70 | 1.625 | greedy-32 32/32 |
@@ -141,6 +143,7 @@ Recorded on 2026-12-13 to 2026-12-15 on one Blackhole p300c chip (exact mode, pl
 | gemma-4-12B-it-qat | `bfp4-gateup-packed` | 180 | `fc5416c` | 2,172.9 | 38.85 | 36.67 | 39.93 | 81.60 | 2.045 | greedy-32 30+2/32 |
 | gemma-4-12B-it-qat | `bfp8-packed` | 180 | `fc5416c` | 2,016.1 | 32.48 | 30.99 | 33.08 | 82.50 | 2.493 | greedy-32 32/32 |
 | gemma-4-12B-it | `bfp8-packed` | 180 | `fc5416c` | 2,158.8 | 31.86 | 29.73 | 33.23 | 76.40 | 2.299 | greedy-32 32/32 |
+| gemma-4-12B | `bfp8-packed` | 180 | `ce67aea` | 1,764.6 | 31.26 | 30.39 | 32.80 | 82.10 | 2.504 | greedy-32 32/32 |
 | gemma-4-12B-it | `bfp8-packed` | 125 | `5fd3503+kernels` | 841.7 | 23.40 | 22.98 | 23.92 | 61.86 | 2.586 | eager==traced 32/32 |
 | ETA0-27B | `bfp4-packed` | 180 | `fc5416c` | 1,007.0 | 21.13 | 20.68 | 21.66 | 77.80 | 3.593 | greedy-32 32/32 |
 | gemma-4-31B | `bfp4` | 125 | `5fd3503+kernels` | 882.7 | 14.26 | 13.83 | 14.55 | 75.64 | 5.199 | greedy-32 32/32 |
