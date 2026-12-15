@@ -68,19 +68,22 @@ Recorded on 2026-12-13 across two Blackhole p300c chips on one dual-chip board (
 
 ## Single-chip custom-kernel LLM and MoE results (`--kernels`)
 
-Recorded on 2026-12-13 on one Blackhole p300c chip (exact mode, traced plain decode, batch 1, MTP off) with custom `tensix-kernels` (`50fa054` / `ee757d8` at 180 W TDP; earlier `5fd3503+kernels` rows at stock 125 W TDP). `Chip energy (J/token)` comes from the `Power-run tg512` window (`1,536` tokens).
+Recorded on 2026-12-13 to 2026-12-15 on one Blackhole p300c chip (exact mode, plain decode, batch 1, MTP off; traced unless noted) with custom `tensix-kernels` (`50fa054`, `ee757d8`, `836ea8b`, and `1b16043` at 180 W TDP; earlier `5fd3503+kernels` rows at stock 125 W TDP). `Chip energy (J/token)` comes from the `Power-run tg512` window (`1,536` tokens).
 
 | Model | Variant | TDP / chip (W) | Commit | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Power-run tg512 (tok/s) | Chip power (W) | Chip energy (J/token) | Parity |
 | --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | Qwen3-0.6B | `bfp4-packed` | 125 | `5fd3503+kernels` | 11,703.9 | 248.14 | 186.82 | 261.33 | 41.80 | 0.160 | eager==traced 32/32 |
 | Nemotron-3-Nano-30B-A3B | `bfp4` | 180 | `ee757d8` | - | 132.84 | 130.04 | 134.55 | 61.80 | 0.459 | eager==traced 32/32 |
 | gpt-oss-20b | `bfp4-packed` | 180 | `ee757d8` | - | 127.61 | 115.05 | 126.56 | 64.65 | 0.511 | eager==traced 32/32 |
+| gemma-4-E2B-it | `bfp4-mlp-packed` | 180 | `836ea8b` | 4,676.4 | 89.95 | 91.79 | 99.00 | 51.00 | 0.516 | greedy-32 32/32 |
 | medgemma-2-26B-A4B-it | `bfp4` | 180 | `ee757d8` | 2,491.2 | 83.82 | 76.93 | 86.21 | 55.39 | 0.642 | eager==traced 32/32 |
 | gemma-4-E2B | `bfp4-packed` | 125 | `5fd3503+kernels` | 3,679.8 | 80.28 | 80.42 | 81.65 | 46.33 | 0.567 | greedy-32 32/32 |
 | Qwen4-35B-A3B | `bfp4` | 180 | `ee757d8` | 1,453.0 | 74.38 | - | 73.88 | 55.84 | 0.756 | eager==traced 32/32 (d1536: 72.79) |
 | gemma-4-E2B | `bfp8-packed` | 125 | `5fd3503+kernels` | 4,289.1 | 71.71 | 70.10 | 71.52 | 55.10 | 0.770 | eager==traced 32/32 |
+| Nanbeige4.3-3B | `bfp4-packed` | 180 | `1b16043` | 3,297.3 | 67.05 | 56.71 | 70.47 | 78.10 | 1.108 | greedy-32 32/32 |
 | Qwen3-8B | `bfp4-packed` | 180 | `ee757d8` | 2,654.1 | 63.14 | 58.79 | 67.52 | 82.23 | 1.218 | eager==traced 32/32 |
 | Llama-3.1-8B | `bfp4-packed` | 125 | `5fd3503+kernels` | 1,545.5 | 56.96 | 52.74 | 58.02 | 74.22 | 1.279 | eager==traced 32/32 |
+| Nanbeige4.3-3B | `bfp8-packed` | 180 | `1b16043` | 2,812.6 | 54.18 | 47.47 | 55.77 | 76.90 | 1.380 | greedy-32 31+1/32 |
 | gemma-4-E4B-it | `bfp4-packed` | 125 | `5fd3503+kernels` | 2,891.5 | 52.87 | 51.73 | 53.04 | 56.39 | 1.071 | eager==traced 32/32 |
 | medgemma-2-E4B-it | `bfp4` | 125 | `5fd3503+kernels` | 2,233.7 | 52.28 | 51.45 | 52.98 | 57.50 | 1.085 | eager==traced 32/32 |
 | gemma-4-26B-A4B-it-qat | `bfp4-mlp-packed` | 125 | `5fd3503+kernels` | 2,274.5 | 51.85 | 50.15 | 53.24 | 48.00 | 0.902 | eager==traced 32/32 |
@@ -94,6 +97,9 @@ Recorded on 2026-12-13 on one Blackhole p300c chip (exact mode, traced plain dec
 | Sico-GUI-9B | `bfp8` | 125 | `5fd3503+kernels` | 1,376.9 | 23.67 | 23.45 | 23.59 | 61.05 | 2.588 | eager==traced 32/32 |
 | gemma-4-12B-it | `bfp8-packed` | 125 | `5fd3503+kernels` | 841.7 | 23.40 | 22.98 | 23.92 | 61.86 | 2.586 | eager==traced 32/32 |
 | gemma-4-31B | `bfp4` | 125 | `5fd3503+kernels` | 882.7 | 14.26 | 13.83 | 14.55 | 75.64 | 5.199 | greedy-32 32/32 |
+| LFM3-Omni-2B | `bfp8` (eager) | 180 | `836ea8b` | 6,000.5 | 11.17 | 12.03 | 12.95 | 36.70 | 2.861 | greedy-32 31+1/32 |
+| LFM3-1.7B | `bfp8` (eager) | 180 | `836ea8b` | 3,380.2 | 10.50 | 8.97 | 10.38 | 37.70 | 3.641 | greedy-32 32/32 |
+| LFM3-1.7B | `bfp4` (eager) | 180 | `836ea8b` | 4,544.8 | 8.48 | 10.89 | 10.83 | 37.30 | 3.465 | greedy-32 31+1/32 |
 
 ## Exact-mode single-chip and two-chip LLM and VLM catalog
 
