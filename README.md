@@ -10,7 +10,7 @@
 <p align="center"><b>Measured speed and power of on-device AI on NPUs</b></p>
 
 <p align="center">
-  <img alt="Tenstorrent Blackhole: 247 rows" src="https://img.shields.io/badge/Tenstorrent%20Blackhole-247%20rows-41B9B9">
+  <img alt="Tenstorrent Blackhole: 254 rows" src="https://img.shields.io/badge/Tenstorrent%20Blackhole-254%20rows-41B9B9">
   <img alt="DEEPX DX-M1: 76 rows" src="https://img.shields.io/badge/DEEPX%20DX--M1-76%20rows-41B9B9">
   <img alt="QCS6490 DragonWing: 60 rows" src="https://img.shields.io/badge/QCS6490%20DragonWing-60%20rows-41B9B9">
   <img alt="Cross-hardware baselines: 182 rows" src="https://img.shields.io/badge/cross--hardware%20baselines-182%20rows-41B9B9">
@@ -28,7 +28,7 @@ On-device AI benchmarks collected by Xylolabs on Tenstorrent Blackhole, DEEPX DX
 
 | Platform | Accelerator | Dataset | Docs | Data |
 | --- | --- | --- | --- | --- |
-| Tenstorrent Blackhole | 4 x Blackhole p300c (128 GB GDDR6) | 194 LLM/VLM rows (24 TP4, 5 TP2 `--kernels`, 38 1c `--kernels`, 115 1c/2c, 12 100B-320B) + 53 task rows | [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md) | [llm.csv](data/tenstorrent-blackhole-llm.csv), [tasks.csv](data/tenstorrent-blackhole-tasks.csv) |
+| Tenstorrent Blackhole | 4 x Blackhole p300c (128 GB GDDR6) | 201 LLM/VLM rows (24 TP4, 5 TP2 `--kernels`, 45 1c `--kernels`, 115 1c/2c, 12 100B-320B) + 53 task rows | [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md) | [llm.csv](data/tenstorrent-blackhole-llm.csv), [tasks.csv](data/tenstorrent-blackhole-tasks.csv) |
 | DEEPX DX-M1 | M.2 2280 NPU (25 TOPS INT8, 3.92 GiB LPDDR5) | 60 open-runtime rows (17 text LLMs, 4 VLM/omni decoders, 3 vision towers, 1 audio tower, 12 ASR incl. 11/11 Whisper + SenseVoice on 3.1.0 & 3.2.2, 1 embedding, 3 vision, 2 openpilot; 40 HF repos) + 16 openpilot catalog rows | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [open-runtime.csv](data/deepx-dx-m1-open-runtime.csv), [deepx-dx-m1.csv](data/deepx-dx-m1.csv) |
 | Qualcomm (QCS6490 DragonWing) | Hexagon HTP v68 NPU + Kryo CPU | 60 rows (100% HTP v68 LLMs, VLMs, openpilot, edge vision, Whisper, towers, CPU LLM/ASR/TTS, Pi 5) | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490.csv](data/qualcomm-qcs6490.csv) |
 | Cross-hardware baselines | NVIDIA H200, GB10, Apple Silicon, Arc B390, Snapdragon, Pi 5 | 182 LLM rows + speech tables | [cross-hardware.md](docs/cross-hardware.md) | [cross-hardware-llm.csv](data/cross-hardware-llm.csv) |
@@ -57,6 +57,7 @@ Physical hardware results (batch 1, MTP off). Blackhole chip power (`hwmon`) and
 
 | Platform | Model | Precision / Variant | TDP / chip (W) | Metric | Result | Telemetry | Energy window | Date |
 | --- | --- | --- | ---: | --- | ---: | --- | --- | --- |
+| Blackhole p300c (1c `--kernels`) | MiniCPM5-1B | `bfp4` | 180 | tg128 d0 (tok/s) | 280.16 | 56.8 W (0.184 J/token) | tg512 (308.62) | 2026-12-15 |
 | Blackhole p300c (1c `--kernels`) | Qwen3-0.6B | `bfp4-packed` | 125 | tg128 d0 (tok/s) | 248.14 | 41.8 W (0.160 J/token) | tg512 (261.33) | 2026-12-13 |
 | Blackhole p300c (2c TP2) | Nemotron-3-Nano-30B-A3B | `bfp4` | 180 | tg128 d0 (tok/s) | 185.60 | 111.1 W (0.599 J/token) | tg512 (185.36) | 2026-12-13 |
 | Blackhole p300c (2c TP2) | gpt-oss-20b | `bfp4-packed` | 180 | tg128 d0 (tok/s) | 183.63 | 117.7 W (0.631 J/token) | tg512 (186.39) | 2026-12-13 |
