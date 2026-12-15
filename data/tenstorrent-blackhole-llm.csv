@@ -73,6 +73,12 @@ tp2-kernels,Gemma 4 / MedGemma 2,gemma-4-12B-it,bfp4-packed,2,180,"traced, --ker
 1c-kernels,Gemma 4 and MedGemma 2,gemma-4-E4B-it,bfp4-packed,1,180,"traced, --kernels",fc5416c,1605.40,57.03,59.19,72.56,65.80,0.907,greedy-32 32/32 (min layer PCC 0.999980),see model card,2026-12-15
 1c-kernels,Gemma 4 and MedGemma 2,gemma-4-E4B-it,bfp8-packed,1,180,"traced, --kernels",fc5416c,3088.81,54.67,54.12,61.17,61.60,1.006,greedy-32 32/32 (min layer PCC 0.999976),see model card,2026-12-15
 1c-kernels,Gemma 4 and MedGemma 2,gemma-4-E4B-it-qat,bfp8-packed,1,180,"traced, --kernels",fc5416c,3074.91,53.77,52.63,60.84,66.20,1.088,greedy-32 32/32 (min layer PCC 0.999950),see model card,2026-12-15
+1c-kernels,MiniCPM 5,MiniCPM5-2B,bfp4,1,180,"traced, --kernels",fc5416c,8115.05,151.48,123.96,164.36,63.30,0.385,greedy-32 32/32 (min layer PCC 0.999968),see model card,2026-12-15
+1c-kernels,MiniCPM 5,MiniCPM5-2B,bfp8,1,180,"traced, --kernels",fc5416c,7245.66,124.49,104.76,132.57,66.80,0.504,greedy-32 32/32 (min layer PCC 0.999977),see model card,2026-12-15
+1c-kernels,Gemma 4 and MedGemma 2,gemma-4-26B-A4B-it,bfp4-packed,1,180,"traced, --kernels",fc5416c,2675.62,88.67,79.07,98.52,65.20,0.662,greedy-32 29+1/32 (min layer PCC 0.999984),see model card,2026-12-15
+1c-kernels,Qwen 3 VL,Qwen3-VL-8B-Instruct,bfp4-packed,1,180,"traced, --kernels",fc5416c,3904.38,62.69,56.01,65.91,82.70,1.254,greedy-32 31+1/32 (min layer PCC 0.999992),see model card,2026-12-15
+1c-kernels,Gemma 4 and MedGemma 2,gemma-4-12B-it-qat,bfp4-gateup-packed,1,180,"traced, --kernels",fc5416c,2172.92,38.85,36.67,39.93,81.60,2.045,greedy-32 30+2/32 (min layer PCC 0.999986),see model card,2026-12-15
+1c-kernels,Gemma 4 and MedGemma 2,gemma-4-12B-it,bfp8-packed,1,180,"traced, --kernels",fc5416c,2158.76,31.86,29.73,33.23,76.40,2.299,greedy-32 32/32 (min layer PCC 0.999986),see model card,2026-12-15
 exact-baseline,Qwen3,Qwen3-0.6B,bfp4,1,125,traced,70287df,24109,113.9,96.2,106.10,45.1,0.42,31/32,not measured,2026-12-11
 exact-baseline,Qwen3,Qwen3-0.6B,bfp4-packed,1,125,traced,9f98058,23761,115.6,99.8,119.39,47.2,0.40,31/32,not measured,2026-12-12
 exact-baseline,Qwen3,Qwen3-1.7B,bfp4,1,125,traced,580d273,14501,71.1,65.1,72.07,55.4,0.77,30+2/32,not measured,2026-12-12
