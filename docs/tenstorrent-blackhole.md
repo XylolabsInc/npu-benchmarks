@@ -65,6 +65,7 @@ Recorded on 2026-12-13 across two Blackhole p300c chips on one dual-chip board (
 | medgemma-2-26B-A4B-it | `bfp4` | 180 | 2,935.6 | 113.92 | 108.83 | 114.85 | 100.67 | 0.877 | eager==traced 32/32 |
 | Qwen4-35B-A3B | `bfp4` | 180 | 1,519.0 | 80.29 | - | - | - | - | eager==traced 32/32 (d1536: 80.22) |
 | gemma-4-12B-it | `bfp4-packed` | 180 | 2,969.1 | 58.04 | 53.08 | 60.34 | 116.67 | 1.934 | eager==traced 32/32 |
+| ETA0-27B | `bfp8-packed` | 180 | 1,351.0 | 23.06 | 22.79 | 23.98 | 142.80 | 5.957 | greedy-32 32/32 |
 
 ## Single-chip custom-kernel LLM and MoE results (`--kernels`)
 
@@ -92,6 +93,7 @@ Recorded on 2026-12-13 to 2026-12-15 on one Blackhole p300c chip (exact mode, pl
 | Qwen4-35B-A3B | `bfp4` | 180 | `ee757d8` | 1,453.0 | 74.38 | - | 73.88 | 55.84 | 0.756 | eager==traced 32/32 (d1536: 72.79) |
 | gemma-4-E2B-it | `bfp8-packed` | 180 | `fc5416c` | 4,527.3 | 73.05 | 71.25 | 92.22 | 55.00 | 0.597 | greedy-32 32/32 |
 | gemma-4-E2B | `bfp8-packed` | 125 | `5fd3503+kernels` | 4,289.1 | 71.71 | 70.10 | 71.52 | 55.10 | 0.770 | eager==traced 32/32 |
+| flung-8b | `bfp4` | 180 | `fc5416c` | 138.3 | 69.28 | 118.26 | 147.59 | 71.70 | 0.490 | flung-block 128/128 |
 | Qwen3-8B | `bfp4-packed` | 180 | `d4a3e84` | 3,863.7 | 68.86 | 60.61 | 72.91 | 80.80 | 1.109 | greedy-32 32/32 |
 | Nanbeige4.3-3B | `bfp4-packed` | 180 | `1b16043` | 3,297.3 | 67.05 | 56.71 | 70.47 | 78.10 | 1.108 | greedy-32 32/32 |
 | Qwen3-VL-8B-Instruct | `bfp4-packed` | 180 | `fc5416c` | 3,904.4 | 62.69 | 56.01 | 65.91 | 82.70 | 1.254 | greedy-32 31+1/32 |
@@ -122,6 +124,7 @@ Recorded on 2026-12-13 to 2026-12-15 on one Blackhole p300c chip (exact mode, pl
 | gemma-4-12B-it-qat | `bfp8-packed` | 180 | `fc5416c` | 2,016.1 | 32.48 | 30.99 | 33.08 | 82.50 | 2.493 | greedy-32 32/32 |
 | gemma-4-12B-it | `bfp8-packed` | 180 | `fc5416c` | 2,158.8 | 31.86 | 29.73 | 33.23 | 76.40 | 2.299 | greedy-32 32/32 |
 | gemma-4-12B-it | `bfp8-packed` | 125 | `5fd3503+kernels` | 841.7 | 23.40 | 22.98 | 23.92 | 61.86 | 2.586 | eager==traced 32/32 |
+| ETA0-27B | `bfp4-packed` | 180 | `fc5416c` | 1,007.0 | 21.13 | 20.68 | 21.66 | 77.80 | 3.593 | greedy-32 32/32 |
 | gemma-4-31B | `bfp4` | 125 | `5fd3503+kernels` | 882.7 | 14.26 | 13.83 | 14.55 | 75.64 | 5.199 | greedy-32 32/32 |
 | GLM-4.6V-Flash | `bfp4-mix-packed` (eager) | 180 | `c9dc18b` | 3,933.7 | 11.57 | 11.58 | 12.79 | 50.00 | 3.931 | greedy-32 32/32 |
 | MiniCPM5-15B-A2.5B | `bfp8` | 180 | `d4a3e84` | 132.9 | 11.44 | 11.56 | 11.84 | 39.90 | 3.368 | greedy-32 31+1/32 |

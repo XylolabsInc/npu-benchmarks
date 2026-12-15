@@ -28,6 +28,7 @@ tp2-kernels,Other,gpt-oss-20b,bfp4-packed,2,180,"traced, --kernels",ee757d8,1146
 tp2-kernels,Gemma 4 / MedGemma 2,medgemma-2-26B-A4B-it,bfp4,2,180,"traced, --kernels",ee757d8,2935.6,113.92,108.83,114.85,100.67,0.877,eager==traced 32/32,see model card,2026-12-13
 tp2-kernels,Qwen3.5 / 3.6 / 3.8 / 4,Qwen4-35B-A3B,bfp4,2,180,"traced, --kernels",ee757d8,1519.0,80.29,,,,,eager==traced 32/32 (d1536: 80.22),see model card,2026-12-13
 tp2-kernels,Gemma 4 / MedGemma 2,gemma-4-12B-it,bfp4-packed,2,180,"traced, --kernels",ee757d8,2969.1,58.04,53.08,60.34,116.67,1.934,eager==traced 32/32,see model card,2026-12-13
+tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",ETA0-27B,bfp8-packed,2,180,"traced, --kernels",fc5416c,1350.98,23.06,22.79,23.98,142.80,5.957,greedy-32 32/32 (min layer PCC 0.999993),see model card,2026-12-15
 1c-kernels,Qwen3,Qwen3-0.6B,bfp4-packed,1,180,"traced, --kernels",d4a3e84,6950.64,250.23,192.24,308.01,54.10,0.176,greedy-32 32/32,see model card,2026-12-15
 1c-kernels,Other LLMs and VLMs,Nemotron-3-Nano-30B-A3B,bfp4,1,180,"traced, --kernels",ee757d8,,132.84,130.04,134.55,61.80,0.459,eager==traced 32/32,see model card,2026-12-13
 1c-kernels,Other LLMs and VLMs,gpt-oss-20b,bfp4-packed,1,180,"traced, --kernels",ee757d8,,127.61,115.05,126.56,64.65,0.511,eager==traced 32/32,see model card,2026-12-13
@@ -85,6 +86,8 @@ tp2-kernels,Gemma 4 / MedGemma 2,gemma-4-12B-it,bfp4-packed,2,180,"traced, --ker
 1c-kernels,Gemma 4 and MedGemma 2,medgemma-2-E4B-it,bfp4,1,180,"traced, --kernels",fc5416c,2473.70,61.79,60.26,75.85,65.30,0.861,greedy-32 32/32 (min layer PCC 0.999969),see model card,2026-12-15
 1c-kernels,Gemma 4 and MedGemma 2,medgemma-2-E4B-it,bfp8,1,180,"traced, --kernels",fc5416c,2822.05,54.57,53.91,62.92,60.40,0.960,greedy-32 32/32 (min layer PCC 0.999969),see model card,2026-12-15
 1c-kernels,Gemma 4 and MedGemma 2,gemma-4-12B-it-qat,bfp8-packed,1,180,"traced, --kernels",fc5416c,2016.13,32.48,30.99,33.08,82.50,2.493,greedy-32 32/32 (min layer PCC 0.999988),see model card,2026-12-15
+1c-kernels,Flung (Language Flow),flung-8b,bfp4,1,180,"traced, --kernels",fc5416c,138.25,69.28,118.26,147.59,71.70,0.490,flung-block 128/128 (8180/8192 pos; PCC 0.991356),see model card,2026-12-15
+1c-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",ETA0-27B,bfp4-packed,1,180,"traced, --kernels",fc5416c,1007.01,21.13,20.68,21.66,77.80,3.593,greedy-32 32/32 (min layer PCC 0.999995),see model card,2026-12-15
 exact-baseline,Qwen3,Qwen3-0.6B,bfp4,1,125,traced,70287df,24109,113.9,96.2,106.10,45.1,0.42,31/32,not measured,2026-12-11
 exact-baseline,Qwen3,Qwen3-0.6B,bfp4-packed,1,125,traced,9f98058,23761,115.6,99.8,119.39,47.2,0.40,31/32,not measured,2026-12-12
 exact-baseline,Qwen3,Qwen3-1.7B,bfp4,1,125,traced,580d273,14501,71.1,65.1,72.07,55.4,0.77,30+2/32,not measured,2026-12-12
