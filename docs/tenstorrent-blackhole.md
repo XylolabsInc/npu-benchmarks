@@ -97,6 +97,7 @@ Recorded on 2026-12-13 to 2026-12-15 on one Blackhole p300c chip (exact mode, pl
 | Sico-GUI-9B | `bfp8` | 125 | `5fd3503+kernels` | 1,376.9 | 23.67 | 23.45 | 23.59 | 61.05 | 2.588 | eager==traced 32/32 |
 | gemma-4-12B-it | `bfp8-packed` | 125 | `5fd3503+kernels` | 841.7 | 23.40 | 22.98 | 23.92 | 61.86 | 2.586 | eager==traced 32/32 |
 | gemma-4-31B | `bfp4` | 125 | `5fd3503+kernels` | 882.7 | 14.26 | 13.83 | 14.55 | 75.64 | 5.199 | greedy-32 32/32 |
+| MiniCPM5-15B-A2.5B | `bfp8` | 180 | `d4a3e84` | 132.9 | 11.44 | 11.56 | 11.84 | 39.90 | 3.368 | greedy-32 31+1/32 |
 | LFM3-Omni-2B | `bfp8` (eager) | 180 | `836ea8b` | 6,000.5 | 11.17 | 12.03 | 12.95 | 36.70 | 2.861 | greedy-32 31+1/32 |
 | LFM3-1.7B | `bfp8` (eager) | 180 | `836ea8b` | 3,380.2 | 10.50 | 8.97 | 10.38 | 37.70 | 3.641 | greedy-32 32/32 |
 | LFM3-1.7B | `bfp4` (eager) | 180 | `836ea8b` | 4,544.8 | 8.48 | 10.89 | 10.83 | 37.30 | 3.465 | greedy-32 31+1/32 |
@@ -191,12 +192,14 @@ Experimental runs on 4 x Blackhole p300c (`TP4+EP4` or `TP4` over `1x4 FABRIC_1D
 | Qwen3-235B-A22B-Instruct-2507 (235B, 94L) | `EP4 MCKP 3.25` | 24.11 | 140.80 | 10.96 | 10.65 | 168.4 | 15.36 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
 | Devstral-2-123B-Instruct-2512 (123B, 88L) | `TP4 BFP4 (dense)` | 17.61 | 288.30 | 8.92 | 8.69 | 220.9 | 24.75 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
 
-## Speech recognition (Whisper ASR)
+## Speech recognition (ASR)
 
-Single Blackhole p300c chip. Baseline runs evaluate 40 LibriSpeech test-clean clips (362.0 s total English audio, 945 words). Traced `--kernels` runs measure warm 2-window decode latency (30 s encoder windows) with 4 Hz chip power and exact token ID parity relative to eager mode.
+Single Blackhole p300c chip. LibriSpeech runs evaluate 40 `test-clean` clips (362.0 s total English audio). Whisper traced `--kernels` rows measure warm 2-window decode latency (30 s encoder windows) with 4 Hz chip power; Parakeet TDT and Granite Speech rows report pass-2 steady-state cached execution (pass 1 warms variable-length program cache) with `hwmon` chip power.
 
 | Model | Variant | Mode | RTF | WER (%) | Load (s) | Chip power (W) | Date | Conditions |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- |
+| parakeet-tdt-0.6b-v3 | `fp32-rne9` | 1-chip steady state | 0.0099 | 2.00 | 10.9 | 44.9 | 2026-12-15 | 40 LibriSpeech test-clean clips (362.0 s); pass 2 warm cached (pass 1 cold-compile 1.0797) |
+| granite-speech-4.1-2b | `bfp8` | 1-chip steady state | 0.0708 | 1.69 | 10.5 | 45.4 | 2026-12-15 | 40 LibriSpeech test-clean clips (362.0 s); pass 2 warm cached (pass 1 0.0741) |
 | whisper-large-v3 | `bfp4-packed` | eager baseline | 0.0779 | 1.16 | 15.5 | not measured | 2026-12-12 | 40 LibriSpeech test-clean clips (362.0 s) |
 | whisper-large-v3 | `bfp8-packed` | eager baseline | 0.0782 | 1.16 | 9.6 | not measured | 2026-12-12 | 40 LibriSpeech test-clean clips (362.0 s) |
 | whisper-large-v3-turbo | `bfp4-packed` | eager baseline | 0.0266 | 1.48 | 6.6 | not measured | 2026-12-12 | 40 LibriSpeech test-clean clips (362.0 s) |

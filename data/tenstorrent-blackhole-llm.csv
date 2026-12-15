@@ -53,6 +53,7 @@ tp2-kernels,Gemma 4 / MedGemma 2,gemma-4-12B-it,bfp4-packed,2,180,"traced, --ker
 1c-kernels,Other LLMs and VLMs,Sico-GUI-9B,bfp8,1,125,"traced, --kernels",5fd3503+kernels,1376.9,23.67,23.45,23.59,61.05,2.588,eager==traced 32/32,see model card,2026-12-13
 1c-kernels,Gemma 4 and MedGemma 2,gemma-4-12B-it,bfp8-packed,1,125,"traced, --kernels",5fd3503+kernels,841.7,23.40,22.98,23.92,61.86,2.586,eager==traced 32/32,see model card,2026-12-13
 1c-kernels,Gemma 4 and MedGemma 2,gemma-4-31B,bfp4,1,125,"traced, --kernels",5fd3503+kernels,882.7,14.26,13.83,14.55,75.64,5.199,greedy-32 32/32,see model card,2026-12-13
+1c-kernels,Other LLMs and VLMs,MiniCPM5-15B-A2.5B,bfp8,1,180,"traced, --kernels",d4a3e84,132.88,11.44,11.56,11.84,39.90,3.368,greedy-32 31+1/32 (min layer PCC 0.999976),see model card,2026-12-15
 1c-kernels,Other LLMs and VLMs,LFM3-Omni-2B,bfp8,1,180,"eager, --kernels",836ea8b,6000.52,11.17,12.03,12.95,36.70,2.861,greedy-32 31+1/32 (min layer PCC 0.999969),see model card,2026-12-15
 1c-kernels,Other LLMs and VLMs,LFM3-1.7B,bfp8,1,180,"eager, --kernels",836ea8b,3380.22,10.50,8.97,10.38,37.70,3.641,greedy-32 32/32 (min layer PCC 0.999957),see model card,2026-12-15
 1c-kernels,Other LLMs and VLMs,LFM3-1.7B,bfp4,1,180,"eager, --kernels",836ea8b,4544.80,8.48,10.89,10.83,37.30,3.465,greedy-32 31+1/32 (min layer PCC 0.999975),see model card,2026-12-15

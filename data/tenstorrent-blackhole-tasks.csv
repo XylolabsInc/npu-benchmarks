@@ -7,6 +7,8 @@ asr,whisper-large-v3-turbo,bfp4-packed,traced --kernels,rtf,0.0200,,,,41.7,2026-
 asr,whisper-large-v3-turbo,bfp8-packed,traced --kernels,rtf,0.0209,,,,43.7,2026-12-13,0.620 s warm (95 tokens); exact token IDs across 2 windows
 asr,whisper-large-v3,bfp4-packed,traced --kernels,rtf,0.0757,,,,44.0,2026-12-13,2.243 s warm (94 tokens); exact token IDs across 2 windows
 asr,whisper-large-v3,bfp8-packed,traced --kernels,rtf,0.0723,,,,42.8,2026-12-13,2.143 s warm (94 tokens); exact token IDs across 2 windows
+asr,parakeet-tdt-0.6b-v3,fp32-rne9,1-chip steady state,rtf,0.0099,wer_pct,2.00,10.9,44.9,2026-12-15,"40 LibriSpeech test-clean clips (362.0 s); pass 2 warm cached (pass 1 cold-compile 1.0797)"
+asr,granite-speech-4.1-2b,bfp8,1-chip steady state,rtf,0.0708,wer_pct,1.69,10.5,45.4,2026-12-15,"40 LibriSpeech test-clean clips (362.0 s); pass 2 warm cached (pass 1 0.0741)"
 tts,Qwen3-TTS-12Hz-0.6B-Base,bfp4,eager baseline,warm_rtf,2.3170,first_audio_s,10.51,0.87,,2026-12-12,"4 English sentences (18.16 s audio, first-run RTF of 2.4513)"
 tts,Qwen3-TTS-12Hz-0.6B-Base,bfp8,eager baseline,warm_rtf,1.9650,first_audio_s,8.08,0.82,,2026-12-12,"4 English sentences (16.48 s audio, first-run RTF of 9.9090)"
 tts,Qwen3-TTS-12Hz-0.6B-CustomVoice,bfp4,eager baseline,warm_rtf,2.1847,first_audio_s,13.48,1.72,,2026-12-12,"4 English sentences (24.72 s audio, first-run RTF of 7.6096)"
