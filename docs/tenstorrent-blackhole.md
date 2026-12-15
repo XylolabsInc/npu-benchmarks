@@ -140,6 +140,7 @@ Recorded on 2026-12-11 and 2026-12-12 with stock `tensix-runner` (default exact 
 
 | Model | Variant | Chips | Mode | Commit | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Power-run tg512 (tok/s) | Chip power (W) | Chip energy (J/token) | Greedy-32 | KL vs Q4_K_M | Date |
 | --- | --- | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |
+| gemma-4-E2B-it | `bfp4-mlp-packed` | 1 | traced | `5fd3503` | 7,725 | 43.7 | 42.5 | 43.18 | 45.9 | 1.063 | 32/32 | see model card | 2026-12-15 |
 
 `*` Unbatched MoE prefill fallback path (`33` tokens per second) before batched MoE prefill kernel support (compare `1,719` to `2,454` with batched MoE prefill enabled). `gemma-4-12B-it-qat-q4_0-unquantized` (`70287df`) power-run `tg512` logs were overwritten by subsequent `-packed` runs and appear as `-`.
 
@@ -165,15 +166,24 @@ Recorded on 2026-12-11 and 2026-12-12 with stock `tensix-runner` (default exact 
 
 `flung-8b` is a block-diffusion decoder (`block 128/128 pass`), not plain autoregressive decode; its throughput is not directly comparable to autoregressive token-by-token rows.
 
-## Experimental four-chip MoE runs (100B to 320B parameters)
+## Experimental four-chip runs (100B to 320B parameters)
 
-Experimental runs on 4 x Blackhole p300c (`TP4+EP4` over `1x4 FABRIC_1D_RING`, stock 125 W per-chip TDP limit, batch 1, traced plain decode, all layers resident on device). Layer and logits PCC relative to PyTorch FP32 references are recorded; full-model KL and answer evaluations have not yet been run. Format abbreviations (`BFP4_R`, `INT4-b32 PLE`, `MCKP_2.60`) are defined in [methodology.md](methodology.md#glossary).
+Experimental runs on 4 x Blackhole p300c (`TP4+EP4` or `TP4` over `1x4 FABRIC_1D_RING`, stock 125 W per-chip TDP limit, batch 1, traced plain decode, all layers resident on device). Wave 1 (2026-12-13) records layer and logits PCC against PyTorch FP32 references; Wave 2 (2026-12-14/15) records 32/32 eager-to-traced parity and 8/8 multi-domain prompt checks. Full-model KL evaluations have not yet been run. Format abbreviations (`BFP4_R`, `INT4-b32 PLE`, `MCKP_2.60`) are defined in [methodology.md](methodology.md#glossary).
 
-| Model | Format | DRAM / chip (GiB) | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Chip power (W) | Chip energy (J/token) | Parity vs FP32 | Date |
+| Model | Format | DRAM / chip (GiB) | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Chip power (W) | Chip energy (J/token) | Parity | Date |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
 | Ling-3.2-air (100B+, 42L) | `EP4 BFP4_R + BFP8 KDA/FlashMLA` | 17.50 | 578.46 | 86.45 | 84.52 | 189.6 | 2.19 | L41 PCC 0.990802; logits PCC 0.979565 (top-1 match, 5/5 overlap) | 2026-12-13 |
 | Qwen3.8-Flash-Next (185B, 48L) | `EP4 BFP4_R + INT4-b32 PLE + BFP8 GDN/Attn` | 25.39 | 444.76 | 61.34 | 60.07 | 196.4 | 3.20 | L47 PCC 0.999005; logits PCC 0.993489 (top-1 match, 5/5 exact) | 2026-12-13 |
+| Qwen3.5-122B-A10B (122B, 48L) | `EP4 BFP4_R (36 GDN + 12 FullAttn)` | 17.12 | 457.86 | 34.89 | 34.66 | 172.7 | 4.95 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
+| Solar-Open-100B (100B, 48L) | `EP4 BFP4_R` | 14.68 | 419.29 | 32.35 | 31.12 | 177.0 | 5.47 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
+| GLM-4.5-Air (106B, 46L) | `EP4 BFP4_R` | 15.29 | 464.80 | 31.84 | 30.36 | 174.8 | 5.49 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
 | GLM-5.3-Flash (320B, 45L) | `EP4 MCKP_2.60 + BFP8 KDA/FlashMLA` | 28.19 | 220.23 | 27.18 | 26.64 | 196.4 | 7.22 | L44 PCC 0.992492; logits PCC 0.994958 (top-1 match, 5/5 overlap) | 2026-12-13 |
+| Step-3.7-Flash (196B, 45L) | `EP4 MCKP 3.25` | 20.00 | 280.87 | 18.72 | 18.71 | 171.6 | 9.16 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
+| Solar-Open2-250B (250B, 48L) | `EP4 MCKP 3.10 (36 KDA + 12 NoPE GQA)` | 24.50 | 221.35 | 17.00 | 16.94 | 173.0 | 10.17 | eager==traced 32/32; 8/8 prompt checks | 2026-12-15 |
+| NVIDIA-Nemotron-3-Super-120B-A12B (120B, 88L) | `EP4 BFP4_R (40 Mamba-2 + 40 LatentMoE + 8 GQA)` | 17.70 | 328.51 | 14.65 | 14.57 | 175.4 | 11.98 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
+| NVIDIA-Nemotron-3.5-Super-VL-120B-A12B (120B, 88L) | `EP4 BFP4_R (40 Mamba-2 + 40 LatentMoE + 8 GQA, text path)` | 17.70 | 325.02 | 14.62 | 14.58 | 170.1 | 11.63 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
+| Qwen3-235B-A22B-Instruct-2507 (235B, 94L) | `EP4 MCKP 3.25` | 24.11 | 140.80 | 10.96 | 10.65 | 168.4 | 15.36 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
+| Devstral-2-123B-Instruct-2512 (123B, 88L) | `TP4 BFP4 (dense)` | 17.61 | 288.30 | 8.92 | 8.69 | 220.9 | 24.75 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
 
 ## Speech recognition (Whisper ASR)
 
