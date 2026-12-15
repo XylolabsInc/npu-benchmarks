@@ -43,7 +43,7 @@ Exact software build tags and commits recorded per run appear in the CSV `runtim
 | --- | --- | --- | --- |
 | Tenstorrent Blackhole | 4 x Blackhole p300c (2 dual-chip boards, 11 x 10 Tensix cores/chip, 2 x 400G links/ring edge) | 32 GB GDDR6/chip (128 GB total, ~512 GB per second/chip) | x86-64 Linux (32 threads, 249 GiB RAM, Ubuntu 24.04.5 LTS, kernel `7.0.0-44-generic`), TT-KMD 2.12.0, firmware 19.15.0, TT-NN 0.83.0, SFPI 7.96.0, `tensix-runner` (`70287df` to `cc93a672`), `tensix-kernels` (`d402c27` / `50fa054`) |
 | QCS6490 DragonWing (Radxa Dragon Q6A) | Hexagon HTP v68 NPU (12 TOPS), 4 x Cortex-A78 (2.4 to 2.71 GHz) + 4 x Cortex-A55 (1.96 GHz) | 12 GB RAM, 128 GB UFS | Radxa OS R2 (Ubuntu 24.04.4 LTS, kernel `6.18.2-3-qcom`), `onnxruntime` 1.27.0 + `onnxruntime-qnn` 2.9.0 (QNN 2.53.0, custom ports) and 2.6.0 (QAIRT 2.50.40, AI Hub speech ref), `sherpa-onnx` 1.13.8, `llama.cpp` `b9acf13`, `11fe021`, and `b13171` |
-| DEEPX DX-M1 | M.2 2280 NPU (25 TOPS INT8, 3 cores at 1,000 MHz, PCIe Gen3 x4) | 3.92 GiB LPDDR5 | x86-64 Linux (`7.0.0-48-generic`), `dx-open-runtime` on `dxm1-open 3.0.0` (`exec_abi=3`), firmware v2.7.6, vendor DX-RT v3.5.1 (LFM3 reference; v3.5.0 for earlier openpilot catalog), `dx-com` 2.5.1 (`opt_level=0` for LFM3, `opt_level=1` for openpilot) |
+| DEEPX DX-M1 | M.2 2280 NPU (25 TOPS INT8, 3 cores at 1,000 MHz, PCIe Gen3 x4) | 3.92 GiB LPDDR5 | AMD Ryzen 5 9600X (6C/12T), MSI MPG B850I EDGE TI WIFI, 64 GB DDR5-4800, Ubuntu 26.04.1 LTS (`7.0.0-48-generic`), `dx-open-runtime` on `dxm1-open 3.0.0` to `3.2.2` (`exec_abi=3`), firmware v2.7.6, cool-start thermal gate (`<= 70 C` start, `< 85 C` & `1,000 MHz` end), vendor DX-RT v3.5.1 reference, `dx-com` 2.5.1 |
 | NVIDIA H200 | 1 x NVIDIA H200 SXM GPU | 141 GB HBM3e | Linux x86-64, CUDA 12.8, `llama.cpp` `b12360` (`2d8a325`) and `cd959ba` |
 | NVIDIA DGX Spark | 1 x or 2 x NVIDIA GB10 Grace Blackwell Superchip | 128 GB unified LPDDR5X per node | Linux ARM64, `vLLM` 0.32.0, `SGLang` 0.5.22, `llama.cpp` `b11960` (`8642541b2`, CUDA 13.4) |
 | Apple M5 Max / M4 | Apple Silicon integrated GPU (Metal) | Unified memory | macOS, `llama.cpp` `llama-bench` `0.9.0` (`cd959bae9`) and `a105b1924` Metal, `mlx-lm` `0.32.3.dev27` (`PR #2140`), `MLX` `0.32.5`, `mlx-audio` `0.6.5` / `0.6.7`, `whisper.cpp` Metal |
@@ -77,11 +77,13 @@ Active decoder weight bytes come from published safetensors headers and GGUF siz
 
 ## Glossary
 
-- **`Greedy-32` (`a+b/32`)**: 32-step teacher-forced greedy next-token parity on device relative to a CPU FP32 reference built from the same quantized weights. `a` is the count of exact top-1 matches; `b` is the count of BF16 near-ties where the top two reference logits lie within one BF16 step (`ULP`).
-- **`KL vs Q4_K_M` (`at least as good` / `trails`)**: Summary of full-model KL divergence relative to BF16 compared with GGUF Q4_K_M on the same evaluation corpus (`at least as good` means KL <= Q4_K_M; `trails` means higher KL than Q4_K_M).
-- **`BFP4` / `BFP8` / `BFP4_R`**: Native Tenstorrent Tensix block floating-point weight formats sharing one 8-bit exponent per 16 elements (4-bit or 8-bit mantissa+sign); `BFP4_R` adds row-wise rescaling for MoE expert matrices.
-- **`GPTQ+CD`**: Hessian-informed block weight quantization refined with coordinate descent over the native `bfloat4_b` grid.
-- **`Spec-CD`**: Data-free spectral coordinate-descent weight quantization (no calibration corpus).
-- **`MCKP_2.60`**: Multiple-choice knapsack mixed-precision expert allocation averaging 2.60 bits per weight across MoE layers.
-- **`INT4-b32 PLE`**: 4-bit symmetric per-32-element block quantization applied to per-layer embedding (`PLE`) tables.
-- **95% Wilson CI & McNemar exact `p`**: Wilson score binomial 95% confidence interval for episode success rates, paired with the two-sided exact McNemar test on discordant episode outcomes relative to BF16.
+| Term | Meaning |
+| --- | --- |
+| `Greedy-32` (`a+b/32`) | 32-step teacher-forced greedy next-token parity on device relative to a CPU FP32 reference built from the same quantized weights (`a` exact top-1 matches; `b` BF16 near-ties within one BF16 ULP). |
+| `KL vs Q4_K_M` (`at least as good` / `trails`) | Full-model KL divergence relative to BF16 compared with GGUF Q4_K_M on the same evaluation corpus (`at least as good`: KL <= Q4_K_M; `trails`: higher KL than Q4_K_M). |
+| `BFP4` / `BFP8` / `BFP4_R` | Native Tenstorrent Tensix block floating-point weight formats sharing one 8-bit exponent per 16 elements (4-bit or 8-bit mantissa+sign); `BFP4_R` adds row-wise rescaling for MoE expert matrices. |
+| `GPTQ+CD` | Hessian-informed block weight quantization refined with coordinate descent over the native `bfloat4_b` grid. |
+| `Spec-CD` | Data-free spectral coordinate-descent weight quantization (no calibration corpus). |
+| `MCKP_2.60` | Multiple-choice knapsack mixed-precision expert allocation averaging 2.60 bits per weight across MoE layers. |
+| `INT4-b32 PLE` | 4-bit symmetric per-32-element block quantization applied to per-layer embedding (`PLE`) tables. |
+| 95% Wilson CI & McNemar exact `p` | Wilson score binomial 95% confidence interval for episode success rates, paired with the two-sided exact McNemar test on discordant episode outcomes relative to BF16. |
