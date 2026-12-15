@@ -89,6 +89,7 @@ Recorded on 2026-12-13 to 2026-12-15 on one Blackhole p300c chip (exact mode, pl
 | gpt-oss-20b | `bfp4-packed` | 180 | `ee757d8` | - | 127.61 | 115.05 | 126.56 | 64.65 | 0.511 | eager==traced 32/32 |
 | MiniCPM5-2B | `bfp8` | 180 | `fc5416c` | 7,245.7 | 124.49 | 104.76 | 132.57 | 66.80 | 0.504 | greedy-32 32/32 |
 | Phi-4-mini-reasoning | `bfp4-packed` | 180 | `d4a3e84` | 5,876.4 | 117.64 | - | 118.11 | 77.20 | 0.653 | greedy-32 32/32 |
+| Phi-4-mini-instruct | `bfp4-packed` | 180 | `ce67aea` | 5,399.7 | 114.34 | 95.85 | 120.48 | 75.60 | 0.629 | greedy-32 32/32 |
 | Qwen3-4B | `bfp4-packed` | 180 | `ce67aea` | 4,849.5 | 113.82 | 88.57 | 124.41 | 74.80 | 0.601 | greedy-32 31+1/32 |
 | Llama-3.2-3B-Instruct | `bfp8-packed` | 180 | `ce67aea` | 5,845.9 | 103.03 | 91.61 | 114.56 | 76.20 | 0.665 | greedy-32 32/32 |
 | Qwen3-4B-Instruct-2507 | `bfp4-packed` | 180 | `ce67aea` | 3,109.3 | 102.76 | 81.80 | 113.96 | 73.50 | 0.645 | greedy-32 32/32 |
@@ -111,7 +112,9 @@ Recorded on 2026-12-13 to 2026-12-15 on one Blackhole p300c chip (exact mode, pl
 | Ornith-1.5-35B-A3B | `text-bfp4-packed` | 180 | `ce67aea` | 1,926.8 | 73.79 | 71.62 | 80.12 | 63.70 | 0.796 | eager==traced 32/32 |
 | gemma-4-E2B-it | `bfp8-packed` | 180 | `fc5416c` | 4,527.3 | 73.05 | 71.25 | 92.22 | 55.00 | 0.597 | greedy-32 32/32 |
 | gemma-4-E2B | `bfp8-packed` | 125 | `5fd3503+kernels` | 4,289.1 | 71.71 | 70.10 | 71.52 | 55.10 | 0.770 | eager==traced 32/32 |
+| Qwen3.5-4B-Base | `bfp4-packed` | 180 | `ce67aea` | 1,666.3 | 70.47 | 87.13 | 95.10 | 72.50 | 0.764 | greedy-32 32/32 |
 | flung-8b | `bfp4` | 180 | `fc5416c` | 138.3 | 69.28 | 118.26 | 147.59 | 71.70 | 0.490 | flung-block 128/128 |
+| Qwen3.5-4B-Base | `bfp8-packed` | 180 | `ce67aea` | 3,022.3 | 69.03 | 67.80 | 69.34 | 73.20 | 1.056 | greedy-32 31+1/32 |
 | Qwen3-8B | `bfp4-packed` | 180 | `d4a3e84` | 3,863.7 | 68.86 | 60.61 | 72.91 | 80.80 | 1.109 | greedy-32 32/32 |
 | Nanbeige4.3-3B | `bfp4-packed` | 180 | `1b16043` | 3,297.3 | 67.05 | 56.71 | 70.47 | 78.10 | 1.108 | greedy-32 32/32 |
 | Qwen3-VL-8B-Instruct | `bfp4-packed` | 180 | `fc5416c` | 3,904.4 | 62.69 | 56.01 | 65.91 | 82.70 | 1.254 | greedy-32 31+1/32 |
