@@ -14,40 +14,40 @@ Measurements on DEEPX DX-M1 M.2 2280 cards (PCIe Gen3 x4, 3 NPU cores, 3.92 GiB 
 
 All linear projections and vocabulary LM-head shards stay resident in DX-M1 LPDDR5 (`NPU 1 / CPU 0`), while embedding lookup, RMSNorm, short-convolution or DeltaNet state, RoPE, cached FP32 attention, and greedy sampling run on the host with zero `libdxrt.so` linkage. Standard 128-in / 128-out runs report the median of 10 greedy runs on `S = 16` batched prefill (`dx_open_llm` Rust v3 or `dx_open_vlm` C++20); earlier `3.0.0` baseline runs (`SmolLM2-135M-Instruct`, `LFM3-1.7B`) report token-by-token decode vs stock vendor DX-RT.
 
-| Model | Driver | Graphs | Resident LPDDR5 | TTFT (ms) | Decode (ms per token) | Decode (tokens per second) | NPU FW (ms) | FP32 / `Q4_K_M` parity |
+| Model | Driver | Graphs | Resident LPDDR5 | Decode (tokens/s) | Decode (ms) | TTFT (ms) | NPU FW (ms) | FP32 / `Q4_K_M` parity |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| [SmolLM2-135M-Instruct](https://huggingface.co/Xylolabs/SmolLM2-135M-Instruct-DX-M1) | `3.0.0` | 126 | 131.8 MiB | - | 15.701 | 63.69 | 4.641 | `1.77x` DX-RT (`max_abs_diff = 0`); FP32 cos `0.995979` (`46/49` top-1) |
-| [Qwen/Qwen2.5-0.5B-Instruct](https://huggingface.co/Xylolabs/Qwen2.5-0.5B-Instruct-DX-M1) | `3.2.2` | 211 | 0.80 GiB (`0.46` dec) | 155.22 | 19.502 | 51.28 | 17.174 | Wiki KL `0.02094` (`0.49x` `Q4_K_M`), Chat `0.05716` (`0.19x`), `19/33` AC (BF16 `18/33`) |
-| [Qwen/Qwen3-0.6B](https://huggingface.co/Xylolabs/Qwen3-0.6B-DX-M1) | `3.2.2` | 243 | 0.97 GiB (`0.56` dec) | 308.55 | 23.661 | 42.26 | 20.443 | Wiki KL `0.01591` (`0.13x` `Q4_K_M`), Chat `0.04170` (`0.15x`), `21/33` AC (BF16 `21/33`) |
-| [Qwen/Qwen3.5-0.8B](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-DX-M1) | `3.1.0` | 224 | 1.18 GiB (`0.71` dec) | 518.6 | 30.49 | 32.79 | 30.72 | Wiki KL `0.00984` (`0.32x` `Q4_K_M`), Chat `0.00814` (`0.18x`), `21/33` AC (BF16 `22/33`) |
-| [openbmb/MiniCPM5-1B](https://huggingface.co/Xylolabs/MiniCPM5-1B-DX-M1) | `3.2.2` | 208 | 1.46 GiB (`0.82` dec) | 224.39 | 30.887 | 32.38 | 31.994 | Wiki KL `0.05396` (`0.54x` `Q4_K_M`), Chat `0.05835` (`0.26x`), `22/33` AC (BF16 `20/33`) |
-| [LiquidAI/LFM2.5-1.2B-Instruct](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-DX-M1) (`k=8`) | `3.2.2` | 136 | 2.06 GiB (`1.10` dec) | 428.83 | 35.472 | 28.19 | 34.887 | Wiki KL `0.01501` (`0.18x` `Q4_K_M`), Chat `0.05048` (`0.37x`), `23/33` AC (BF16 `23/33`) |
-| [LiquidAI/LFM2.5-1.2B-Thinking](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-DX-M1) (`k=8`) | `3.2.2` | 136 | 2.06 GiB (`1.10` dec) | 451.67 | 38.198 | 26.18 | 38.381 | Wiki KL `0.02003` (`0.15x` `Q4_K_M`), Chat `0.02484` (`0.32x`), `22/33` AC (BF16 `21/33`) |
-| [meta-llama/Llama-3.2-1B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-DX-M1) | `3.2.2` | 144 | 2.07 GiB (`1.16` dec) | 266.33 | 40.277 | 24.83 | 46.062 | Wiki KL `0.04779` (`1.22x` `Q4_K_M`), Chat `0.12428` (`0.45x`), `23/33` AC (BF16 `23/33`) |
-| [Qwen/Qwen2.5-1.5B-Instruct](https://huggingface.co/Xylolabs/Qwen2.5-1.5B-Instruct-DX-M1) | `3.2.2` | 243 | 2.67 GiB (`1.45` dec) | 422.58 | 52.890 | 18.91 | 53.892 | Wiki KL `0.05340` (`1.04x` `Q4_K_M`), Chat `0.29001` (`0.51x`), `25/33` AC (BF16 `24/33`) |
-| [Qwen/Qwen3-1.7B](https://huggingface.co/Xylolabs/Qwen3-1.7B-DX-M1) (`k=8`) | `3.2.2` | 243 | 2.93 GiB (`1.61` dec) | 638.12 | 53.555 | 18.67 | 55.680 | Wiki KL `0.01008` (`0.088x` `Q4_K_M`), Chat `0.00884` (`0.049x`), `29/33` AC (BF16 `29/33`) |
-| [LiquidAI/LFM3-1.7B](https://huggingface.co/Xylolabs/LFM3-1.7B-DX-M1) (trace / greedy) | `3.0.0` | 114 | 1.62 GiB | - | 56.279 | 17.77 | 54.05 | `1.43x` DX-RT (`max_abs_diff = 0`); FP32 cos `0.996870` (`278/302` top-1) |
-| [Qwen/Qwen3.5-2B](https://huggingface.co/Xylolabs/Qwen3.5-2B-DX-M1) | `3.1.0` | 224 | 3.05 GiB (`1.77` dec) | 800.7 | 60.79 | 16.45 | 71.38 | Wiki KL `0.01288` (`0.61x` `Q4_K_M`), Chat `0.00892` (`0.52x`), `20/33` AC (BF16 `21/33`) |
-| [openbmb/MiniCPM5-2B](https://huggingface.co/Xylolabs/MiniCPM5-2B-DX-M1) (`k=8`, bank-swap) | `3.2.2` | 352 | 2.11 GiB dec | 875.89 | 71.123 | 14.06 | 68.535 | Wiki KL `0.03931` (`0.60x` `Q4_K_M`), Chat `0.01302` (`0.072x`), `25/33` AC (BF16 `25/33`) |
-| [LiquidAI/LFM2.5-2.6B](https://huggingface.co/Xylolabs/LFM2.5-2.6B-DX-M1) (`k=8`, bank-swap) | `3.2.2` | 256 | 2.52 GiB dec | 1,005.3 | 86.787 | 11.52 | 87.947 | Wiki KL `0.14360` (`0.99x` `Q4_K_M`), Chat `0.01559` (`0.17x`), `21/33` AC (BF16 `22/33`) |
-| [meta-llama/Llama-3.2-3B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-DX-M1) (`k=8`, bank-swap) | `3.2.2` | 240 | 3.00 GiB dec | 1,080.78 | 99.493 | 10.05 | 106.038 | Wiki KL `0.03548` (`1.47x` `Q4_K_M`), Chat `0.01206` (`0.14x`), `24/33` AC (BF16 `24/33`) |
-| [Qwen/Qwen3-4B](https://huggingface.co/Xylolabs/Qwen3-4B-DX-M1) (`k=8`, bank-swap) | `3.2.2` | 307 | 3.76 GiB dec | 1,434.44 | 125.900 | 7.94 | 128.988 | Wiki KL `0.00959` (`0.119x` `Q4_K_M`), Chat `0.01233` (`0.142x`), `29/33` AC (BF16 `29/33`) |
-| [Nanbeige/Nanbeige4.3-3B](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-DX-M1) (22Lx2 Looped) | `3.0.0` | 109 | 3.42 GiB | - | 233.487 | 4.28 | 224.440 | Wiki KL `0.01291` (`0.191x` `Q4_K_M`), Chat `0.00674` (`0.141x`), `31/33` AC (`Q4_K_M` `30/33`) |
+| [SmolLM2-135M-Instruct](https://huggingface.co/Xylolabs/SmolLM2-135M-Instruct-DX-M1) | `3.0.0` | 126 | 131.8 MiB | 63.69 | 15.701 | - | 4.641 | `1.77x` DX-RT (`max_abs_diff = 0`); FP32 cos `0.995979` (`46/49` top-1) |
+| [Qwen/Qwen2.5-0.5B-Instruct](https://huggingface.co/Xylolabs/Qwen2.5-0.5B-Instruct-DX-M1) | `3.2.2` | 211 | 0.80 GiB (`0.46` dec) | 51.28 | 19.502 | 155.22 | 17.174 | Wiki KL `0.02094` (`0.49x` `Q4_K_M`), Chat `0.05716` (`0.19x`), `19/33` AC (BF16 `18/33`) |
+| [Qwen/Qwen3-0.6B](https://huggingface.co/Xylolabs/Qwen3-0.6B-DX-M1) | `3.2.2` | 243 | 0.97 GiB (`0.56` dec) | 42.26 | 23.661 | 308.55 | 20.443 | Wiki KL `0.01591` (`0.13x` `Q4_K_M`), Chat `0.04170` (`0.15x`), `21/33` AC (BF16 `21/33`) |
+| [Qwen/Qwen3.5-0.8B](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-DX-M1) | `3.1.0` | 224 | 1.18 GiB (`0.71` dec) | 32.79 | 30.49 | 518.6 | 30.72 | Wiki KL `0.00984` (`0.32x` `Q4_K_M`), Chat `0.00814` (`0.18x`), `21/33` AC (BF16 `22/33`) |
+| [openbmb/MiniCPM5-1B](https://huggingface.co/Xylolabs/MiniCPM5-1B-DX-M1) | `3.2.2` | 208 | 1.46 GiB (`0.82` dec) | 32.38 | 30.887 | 224.39 | 31.994 | Wiki KL `0.05396` (`0.54x` `Q4_K_M`), Chat `0.05835` (`0.26x`), `22/33` AC (BF16 `20/33`) |
+| [LiquidAI/LFM2.5-1.2B-Instruct](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-DX-M1) (`k=8`) | `3.2.2` | 136 | 2.06 GiB (`1.10` dec) | 28.19 | 35.472 | 428.83 | 34.887 | Wiki KL `0.01501` (`0.18x` `Q4_K_M`), Chat `0.05048` (`0.37x`), `23/33` AC (BF16 `23/33`) |
+| [LiquidAI/LFM2.5-1.2B-Thinking](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-DX-M1) (`k=8`) | `3.2.2` | 136 | 2.06 GiB (`1.10` dec) | 26.18 | 38.198 | 451.67 | 38.381 | Wiki KL `0.02003` (`0.15x` `Q4_K_M`), Chat `0.02484` (`0.32x`), `22/33` AC (BF16 `21/33`) |
+| [meta-llama/Llama-3.2-1B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-DX-M1) | `3.2.2` | 144 | 2.07 GiB (`1.16` dec) | 24.83 | 40.277 | 266.33 | 46.062 | Wiki KL `0.04779` (`1.22x` `Q4_K_M`), Chat `0.12428` (`0.45x`), `23/33` AC (BF16 `23/33`) |
+| [Qwen/Qwen2.5-1.5B-Instruct](https://huggingface.co/Xylolabs/Qwen2.5-1.5B-Instruct-DX-M1) | `3.2.2` | 243 | 2.67 GiB (`1.45` dec) | 18.91 | 52.890 | 422.58 | 53.892 | Wiki KL `0.05340` (`1.04x` `Q4_K_M`), Chat `0.29001` (`0.51x`), `25/33` AC (BF16 `24/33`) |
+| [Qwen/Qwen3-1.7B](https://huggingface.co/Xylolabs/Qwen3-1.7B-DX-M1) (`k=8`) | `3.2.2` | 243 | 2.93 GiB (`1.61` dec) | 18.67 | 53.555 | 638.12 | 55.680 | Wiki KL `0.01008` (`0.088x` `Q4_K_M`), Chat `0.00884` (`0.049x`), `29/33` AC (BF16 `29/33`) |
+| [LiquidAI/LFM3-1.7B](https://huggingface.co/Xylolabs/LFM3-1.7B-DX-M1) (trace / greedy) | `3.0.0` | 114 | 1.62 GiB | 17.77 | 56.279 | - | 54.05 | `1.43x` DX-RT (`max_abs_diff = 0`); FP32 cos `0.996870` (`278/302` top-1) |
+| [Qwen/Qwen3.5-2B](https://huggingface.co/Xylolabs/Qwen3.5-2B-DX-M1) | `3.1.0` | 224 | 3.05 GiB (`1.77` dec) | 16.45 | 60.79 | 800.7 | 71.38 | Wiki KL `0.01288` (`0.61x` `Q4_K_M`), Chat `0.00892` (`0.52x`), `20/33` AC (BF16 `21/33`) |
+| [openbmb/MiniCPM5-2B](https://huggingface.co/Xylolabs/MiniCPM5-2B-DX-M1) (`k=8`, bank-swap) | `3.2.2` | 352 | 2.11 GiB dec | 14.06 | 71.123 | 875.89 | 68.535 | Wiki KL `0.03931` (`0.60x` `Q4_K_M`), Chat `0.01302` (`0.072x`), `25/33` AC (BF16 `25/33`) |
+| [LiquidAI/LFM2.5-2.6B](https://huggingface.co/Xylolabs/LFM2.5-2.6B-DX-M1) (`k=8`, bank-swap) | `3.2.2` | 256 | 2.52 GiB dec | 11.52 | 86.787 | 1,005.3 | 87.947 | Wiki KL `0.14360` (`0.99x` `Q4_K_M`), Chat `0.01559` (`0.17x`), `21/33` AC (BF16 `22/33`) |
+| [meta-llama/Llama-3.2-3B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-DX-M1) (`k=8`, bank-swap) | `3.2.2` | 240 | 3.00 GiB dec | 10.05 | 99.493 | 1,080.78 | 106.038 | Wiki KL `0.03548` (`1.47x` `Q4_K_M`), Chat `0.01206` (`0.14x`), `24/33` AC (BF16 `24/33`) |
+| [Qwen/Qwen3-4B](https://huggingface.co/Xylolabs/Qwen3-4B-DX-M1) (`k=8`, bank-swap) | `3.2.2` | 307 | 3.76 GiB dec | 7.94 | 125.900 | 1,434.44 | 128.988 | Wiki KL `0.00959` (`0.119x` `Q4_K_M`), Chat `0.01233` (`0.142x`), `29/33` AC (BF16 `29/33`) |
+| [Nanbeige/Nanbeige4.3-3B](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-DX-M1) (22Lx2 Looped) | `3.0.0` | 109 | 3.42 GiB | 4.28 | 233.487 | - | 224.440 | Wiki KL `0.01291` (`0.191x` `Q4_K_M`), Chat `0.00674` (`0.141x`), `31/33` AC (`Q4_K_M` `30/33`) |
 
-`MiniCPM5-2B`, `LFM2.5-2.6B`, `Llama-3.2-3B-Instruct`, and `Qwen3-4B` exceed 3.92 GiB when decode and `S = 16` prefill banks are loaded together, so `dx_open_llm` runs batched prefill with the prefill bank resident and swaps in the decode bank after the first token (`1.96` to `3.23 s`). On `Qwen2.5-0.5B-Instruct` and `Qwen3-0.6B`, `dxm1-open 3.2.2` speeds up decode from `48.54` to `51.28` and from `39.44` to `42.26` tokens per second over `3.1.0` (`36.36` on `3.0.0`, `1.55x` stock DX-RT). On `LFM3-1.7B` against stock vendor `DX-RT 3.5.1` (`80.341` ms per token, `12.45` tokens per second, load `2.73 s`), `dxm1-open 3.0.0` reaches `1.43x` decode speed (`17.75` greedy / `17.77` trace), loads in `1.01 s`, and sustains `14.61` tokens per second at `ctx = 1280` (`cos 0.997446`, `15/16` top-1). Earlier driver rows are preserved in [deepx-dx-m1-open-runtime.csv](../data/deepx-dx-m1-open-runtime.csv).
+`MiniCPM5-2B`, `LFM2.5-2.6B`, `Llama-3.2-3B-Instruct`, and `Qwen3-4B` exceed 3.92 GiB when decode and `S = 16` prefill banks are loaded together, so `dx_open_llm` runs batched prefill with the prefill bank resident and swaps in the decode bank after the first token (`1.96` to `3.23 s`). On `Qwen2.5-0.5B-Instruct` and `Qwen3-0.6B`, `dxm1-open 3.2.2` speeds up decode from `48.54` to `51.28` and from `39.44` to `42.26` tokens per second over `3.1.0` (`36.36` on `3.0.0`, `1.55x` stock DX-RT). On `LFM3-1.7B` against stock vendor `DX-RT 3.5.1` (`12.45` tokens per second, `80.341` ms, load `2.73 s`), `dxm1-open 3.0.0` reaches `1.43x` decode speed (`17.75` greedy / `17.77` trace), loads in `1.01 s`, and sustains `14.61` tokens per second at `ctx = 1280` (`cos 0.997446`, `15/16` top-1). Earlier driver rows are preserved in [deepx-dx-m1-open-runtime.csv](../data/deepx-dx-m1-open-runtime.csv).
 
 ## Multimodal VLM and omni models (4 families, decoders and towers)
 
 Every dense projection of the VLM/omni text decoders, vision towers, and audio encoders executes on DX-M1 (`NPU 1 / CPU 0`), with norms, RoPE, attention, and pooling on the host.
 
-| Workload | Driver | Graphs | Resident LPDDR5 | Median latency / throughput | NPU FW (ms) | FP32 / `Q4_K_M` parity |
+| Workload | Driver | Graphs | Resident LPDDR5 | Throughput / median latency | NPU FW (ms) | FP32 / `Q4_K_M` parity |
 | --- | --- | ---: | ---: | --- | ---: | --- |
-| [google/gemma-4-E2B-it](https://huggingface.co/Xylolabs/Gemma-4-E2B-DX-M1) (Text decoder, 128 in / 128 out) | `dxm1-open 3.1.0` | 334 | 2.68 GiB (`2.14` dec) | TTFT `483.2` ms (`1.55x` DEEPX v0.4.3), `83.20` ms per token (`12.02` decode-only; `11.93` w/ prefill) | 79.71 / tok | Wiki KL `0.07926` (`0.50x` `Q4_K_M`), Chat `0.03073` (`0.24x`), `30/33` AC (BF16 `30/33`) |
-| [Qwen/Qwen3-VL-2B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-2B-DX-M1) (Text decoder `k=8`, 128 in / 128 out) | `dxm1-open 3.1.0` | 256 | 2.94 GiB | TTFT `882.0` ms, `60.66` ms per token (`16.49` tokens per second; decode-only `16.63`) | 58.05 / tok | Wiki KL `0.00699` (`0.11x` `Q4_K_M`), Chat `0.01441` (`0.11x`), `29/33` AC (BF16 `30/33`) |
+| [google/gemma-4-E2B-it](https://huggingface.co/Xylolabs/Gemma-4-E2B-DX-M1) (Text decoder, 128 in / 128 out) | `dxm1-open 3.1.0` | 334 | 2.68 GiB (`2.14` dec) | `12.02` decode-only / `11.93` w/ prefill tokens per second (`83.20` ms), TTFT `483.2` ms (`1.55x` DEEPX v0.4.3) | 79.71 / tok | Wiki KL `0.07926` (`0.50x` `Q4_K_M`), Chat `0.03073` (`0.24x`), `30/33` AC (BF16 `30/33`) |
+| [Qwen/Qwen3-VL-2B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-2B-DX-M1) (Text decoder `k=8`, 128 in / 128 out) | `dxm1-open 3.1.0` | 256 | 2.94 GiB | `16.49` tokens per second (`16.63` decode-only, `60.66` ms), TTFT `882.0` ms | 58.05 / tok | Wiki KL `0.00699` (`0.11x` `Q4_K_M`), Chat `0.01441` (`0.11x`), `29/33` AC (BF16 `30/33`) |
 | [Qwen/Qwen3-VL-2B-Instruct Vision](https://huggingface.co/Xylolabs/Qwen3-VL-2B-Vision-DX-M1) (`448x448` -> `196` tokens + 3 DeepStack) | `dxm1-open 3.1.0` | 105 | 389.6 MiB | `2,242.0` ms median (`1,363` to `1,540` ms quiet host; `1,336` calls) | 205.0 | `0.9939` mean cosine vs FP64 (8 COCO images); caption KL `0.0091` (`96.4%` top-1) |
-| [LiquidAI/LFM3-VL-2B](https://huggingface.co/Xylolabs/LFM3-VL-2B-DX-M1) (Text decoder, 128 in / 128 out) | `dxm1-open 3.1.0` | 114 | 1.62 GiB | `58.41` ms per token (`17.12` tokens per second) | 59.52 / tok | Wiki KL `0.03462` (`0.36x` `Q4_K_M`), Chat `0.01324` (`0.22x`), `26/33` AC (BF16 `26/33`) |
+| [LiquidAI/LFM3-VL-2B](https://huggingface.co/Xylolabs/LFM3-VL-2B-DX-M1) (Text decoder, 128 in / 128 out) | `dxm1-open 3.1.0` | 114 | 1.62 GiB | `17.12` tokens per second (`58.41` ms) | 59.52 / tok | Wiki KL `0.03462` (`0.36x` `Q4_K_M`), Chat `0.01324` (`0.22x`), `26/33` AC (BF16 `26/33`) |
 | [LiquidAI/LFM3-VL-2B Vision + Projector](https://huggingface.co/Xylolabs/LFM3-VL-2B-Vision-DX-M1) (`384x384` -> `144` tokens) | `dxm1-open 3.0.0` | 59 | 182.7 MiB | `879.238` ms | 186.726 | `0.996611` mean cosine (4 COCO images, 576 tokens) |
-| [kakaocorp/kanana-2-o-1.3b](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-DX-M1) (Text decoder, 128 in / 128 out) | Stock `2.7.0` | 272 | 2.27 GiB (`1.21` dec) | TTFT `840.68` ms, `52.303` ms per token (`19.12` tokens per second) | 37.319 / tok | Wiki KL `0.00564` (`0.122x` `Q4_K_M`), Chat `0.00551` (`0.074x`), `28/33` AC (BF16 `28/33`) |
+| [kakaocorp/kanana-2-o-1.3b](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-DX-M1) (Text decoder, 128 in / 128 out) | Stock `2.7.0` | 272 | 2.27 GiB (`1.21` dec) | `19.12` tokens per second (`52.303` ms), TTFT `840.68` ms | 37.319 / tok | Wiki KL `0.00564` (`0.122x` `Q4_K_M`), Chat `0.00551` (`0.074x`), `28/33` AC (BF16 `28/33`) |
 | [kakaocorp/kanana-2-o-1.3b Vision](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-DX-M1) (`384x384` -> `144` tokens) | Stock `2.7.0` | 75 | 102.2 MiB | `1,221.33` ms | 121.54 | `0.989223` mean cosine (4 COCO images); E2E silicon caption matches FP32 |
 | [kakaocorp/kanana-2-o-1.3b Audio](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-DX-M1) (11.065 s -> `139` tokens) | Stock `2.7.0` | 84 | 109.6 MiB | `1,755.15` ms (real-time factor `0.159`) | 34.591 | `0.999251` mean cosine (`0.997831` min); E2E silicon transcript `0.00%` WER |
 
@@ -74,21 +74,21 @@ Earlier `dxm1-open 3.1.0` speech rows are retained in [deepx-dx-m1-open-runtime.
 
 ## Text embeddings
 
-| Model | Driver | Graphs | Resident LPDDR5 | 128-token latency (ms) | Throughput (tokens per second) | NPU FW (ms) | Parity vs PyTorch FP32 |
+| Model | Driver | Graphs | Resident LPDDR5 | Throughput (tokens/s) | 128-token latency (ms) | NPU FW (ms) | Parity vs PyTorch FP32 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| [Qwen/Qwen3-Embedding-0.6B](https://huggingface.co/Xylolabs/Qwen3-Embedding-0.6B-DX-M1) | Stock `2.7.0` | 112 | 424.7 MiB | 427.441 | 299.5 | 100.839 | `0.996603` mean cosine (`0.995427` min), `8/8` EN/KO/code top-1 retrieval |
+| [Qwen/Qwen3-Embedding-0.6B](https://huggingface.co/Xylolabs/Qwen3-Embedding-0.6B-DX-M1) | Stock `2.7.0` | 112 | 424.7 MiB | 299.5 | 427.441 | 100.839 | `0.996603` mean cosine (`0.995427` min), `8/8` EN/KO/code top-1 retrieval |
 
 ## Vision and openpilot replay (`dxm1-open 3.0.0`)
 
 Single-stream C++20 timings on `dxm1-open 3.0.0` repeat frame zero 100 times after 10 warmups (packing, DMA transfers, NPU execution, and unpacking; excludes file I/O and load). All 145 distinct replay frames produced byte-identical FP32 outputs (`max_abs_diff = 0.000000`) relative to vendor DX-RT.
 
-| Workload | Open runtime (ms) | Open runtime (FPS) | NPU FW (ms) | Speedup vs stock DX-RT Python | Replay frames |
+| Workload | Open runtime (FPS) | Open runtime (ms) | NPU FW (ms) | Speedup vs stock DX-RT Python | Replay frames |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [ResNet-50](https://huggingface.co/Xylolabs/ResNet-50-DX-M1) | 2.155 | 464.04 | 1.998 | 1.12x | 40 |
-| [MobileNetV2](https://huggingface.co/Xylolabs/MobileNetV2-DX-M1) | 0.810 | 1,234.32 | 0.656 | 1.25x | 40 |
-| [YOLO11n](https://huggingface.co/Xylolabs/YOLO11n-DX-M1) | 10.413 | 96.03 | 6.985 | 1.30x | 5 |
-| [Springbock driving](https://huggingface.co/Xylolabs/openpilot-DX-M1) | 10.456 | 95.64 | 6.985 | 1.20x | 30 |
-| [Super Leicht 2 driver monitoring](https://huggingface.co/Xylolabs/openpilot-DX-M1) | 10.157 | 98.46 | 1.314 | 1.24x | 30 |
+| [ResNet-50](https://huggingface.co/Xylolabs/ResNet-50-DX-M1) | 464.04 | 2.155 | 1.998 | 1.12x | 40 |
+| [MobileNetV2](https://huggingface.co/Xylolabs/MobileNetV2-DX-M1) | 1,234.32 | 0.810 | 0.656 | 1.25x | 40 |
+| [YOLO11n](https://huggingface.co/Xylolabs/YOLO11n-DX-M1) | 96.03 | 10.413 | 6.985 | 1.30x | 5 |
+| [Springbock driving](https://huggingface.co/Xylolabs/openpilot-DX-M1) | 95.64 | 10.456 | 6.985 | 1.20x | 30 |
+| [Super Leicht 2 driver monitoring](https://huggingface.co/Xylolabs/openpilot-DX-M1) | 98.46 | 10.157 | 1.314 | 1.24x | 30 |
 
 ## openpilot codename catalog
 
