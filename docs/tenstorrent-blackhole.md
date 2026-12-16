@@ -30,6 +30,7 @@ Chip Vcore power is sampled at 4 Hz from TT-KMD `hwmon` `power1_input` summed ac
 | Qwen3-8B | `bfp4-packed` | 180 | `c8ea506` | 7,859.3 | 86.46 | 93.51 | 98.67 | 207.8 | 2.106 | eager==traced 32/32 | 2026-12-13 |
 | Qwen4-35B-A3B | `bfp4` | 180 | `cc93a672` | 1,851.8 | 75.38 | - | 75.42 | 178.3 | 2.364 | d1536: 74.93 | 2026-12-13 |
 | Qwen3-14B | `bfp4-packed` | 180 | `c8ea506` | 4,923.5 | 74.51 | 70.45 | 63.82 | 212.6 | 3.331 | eager==traced 32/32 | 2026-12-13 |
+| Qwen4-35B-A3B | `bfp4-packed` | 180 | `f80b900` | 1,801.8 | 70.86 | - | 78.29 | 188.2 | 2.403 | eager==traced 32/32 | 2026-12-17 |
 | gemma-4-12B-it-qat-q4_0-unquantized | `bfp4-gateup-packed` | 180 | `f80b900` | 4,541.0 | 69.97 | 67.28 | 78.55 | 245.7 | 3.128 | greedy-32 31+1/32, min layer PCC 0.999985 | 2026-12-17 |
 | clef-2 | `bfp4-packed` | 180 | `ce67aea` | 1,356.9 | 67.54 | - | 78.40 | 189.4 | 2.416 | eager==traced 32/32 (d1536: 68.55) | 2026-12-15 |
 | phi-4 | `bfp4-packed` | 180 | `c8ea506` | 4,381.8 | 65.25 | 54.18 | 64.36 | 234.2 | 3.639 | eager==traced 32/32 | 2026-12-13 |
@@ -83,6 +84,7 @@ Recorded across two Blackhole p300c chips on one dual-chip board (`180 W` per-ch
 | Qwen3.5-9B | `bfp4-packed` | 180 | 2,917.2 | 83.41 | 81.93 | 91.82 | 131.50 | 1.433 | greedy-32 32/32 (min layer PCC 0.999993) |
 | Qwen4-35B-A3B | `bfp4` | 180 | 1,519.0 | 80.29 | - | - | - | - | eager==traced 32/32 (d1536: 80.22) |
 | Llama-3.1-8B-Instruct | `bfp8-packed` | 180 | 3,847.9 | 77.30 | 66.96 | 88.10 | 150.60 | 1.710 | greedy-32 32/32 (min layer PCC 0.999986) |
+| Qwen4-35B-A3B | `bfp4-packed` | 180 | 538.2 | 61.23 | - | 77.81 | 99.50 | 1.279 | eager==traced 32/32 |
 | Qwen3-14B | `bfp4-packed` | 180 | 2,189.4 | 58.86 | 59.51 | 72.72 | 149.60 | 2.059 | greedy-32 32/32 (min layer PCC 0.999993) |
 | gemma-4-12B-it | `bfp4-packed` | 180 | 2,969.1 | 58.04 | 53.08 | 60.34 | 116.67 | 1.934 | eager==traced 32/32 |
 | gemma-4-12B-it-qat-q4_0-unquantized | `bfp4-gateup-packed` | 180 | 3,101.0 | 57.60 | 54.45 | 62.17 | 142.30 | 2.290 | greedy-32 31+1/32 (min layer PCC 0.999984) |
