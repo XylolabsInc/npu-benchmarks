@@ -13,7 +13,7 @@ Data: [qualcomm-qcs6490.csv](../data/qualcomm-qcs6490.csv).
 
 ## Hexagon HTP v68 NPU (Xylolabs custom ports)
 
-Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime 1.27.0`, `onnxruntime-qnn 2.9.0` [QNN `2.53.0`], `burst`, `disable_cpu_ep_fallback=1`, 2026-12-13 to 2026-12-17). All 207 published Qualcomm Hexagon NPU builds are indexed in the [QC NPU collection](https://huggingface.co/collections/Xylolabs/qc-npu-6b20b3ad5ccd0c43fe27dd87).
+Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime 1.27.0`, `onnxruntime-qnn 2.9.0` [QNN `2.53.0`], `burst`, `disable_cpu_ep_fallback=1`, 2026-12-13 to 2026-12-17). All 222 published Qualcomm Hexagon NPU builds are indexed in the [QC NPU collection](https://huggingface.co/collections/Xylolabs/qc-npu-6b20b3ad5ccd0c43fe27dd87).
 
 ### Full-model LLMs (`ctx_len=1024`, `pp128 / tg32 d0`)
 
@@ -75,6 +75,8 @@ Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime
 | [`LiquidAI/LFM2-350M-Extract`](https://huggingface.co/Xylolabs/LFM2-350M-Extract-QC) (16L ShortConv+GQA) | `W8A16 + UINT8 KV + W8 head` (`358.3 MB` AR1+head / `291.9 MB` AR64) | 1.32 | 855.58 | 33.79 | 29.6 | 124 | 49.2 | Clean JSON & KV extraction on silicon |
 | [`LiquidAI/LFM2-350M-ENJP-MT`](https://huggingface.co/Xylolabs/LFM2-350M-ENJP-MT-QC) (16L ShortConv+GQA) | `W8A16 + UINT8 KV + W8 head` (`358.3 MB` AR1+head / `291.9 MB` AR64) | 1.38 | 891.71 | 32.66 | 30.6 | 125 | 48.9 | Exact bidirectional EN/JA translation on silicon |
 | [`LiquidAI/LFM3-1.7B-Base`](https://huggingface.co/Xylolabs/LFM3-1.7B-Base-QC) (24L ShortConv+GQA) | `W4A16 + W8 attn gates + UINT8 KV + W8 head` (`1.01 GB` AR1+head / `747.4 MB` AR64) | 3.02 | 259.66 | 11.56 | 86.5 | 241 | 49.2 | 3/3 exact top-1 vs BF16 |
+| [`ibm-granite/granite-3.1-2b-base`](https://huggingface.co/Xylolabs/granite-3.1-2b-base-QC) (40L GQA) | `W4A16 + L2/L3/L8/L36..L39-W8 + UINT8 KV + W8 head` (`1.39 GB` AR1+head / `1.30 GB` AR64) | phased | 126.49 | 8.85 | 113.0 | 142 | 51.2 | 3/3 top-1 vs BF16 (`0.9964`/`0.9936`/`0.9878`); exact EN/math(`391`)/KO |
+| [`ibm-granite/granite-3.0-2b-instruct`](https://huggingface.co/Xylolabs/granite-3.0-2b-instruct-QC) (40L GQA) | `W4A16 + L2/L3/L8/L38/L39-W8 + UINT8 KV + W8 head` (`1.37 GB` AR1+head / `1.28 GB` AR64) | phased | 126.55 | 8.50 | 117.7 | 141 | 50.4 | 3/3 top-1 vs BF16 (`0.9879`/`0.9822`/`0.9857`); exact EN/math(`391`)/KO |
 
 ### Edge vision, depth, and autonomous driving (100% HTP v68, 2026-12-14 to 2026-12-17)
 
@@ -172,6 +174,19 @@ Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime
 | [`facebook/convnext-large-384`](https://huggingface.co/Xylolabs/convnext-large-384-QC) (`384x384`) | `W8A16` per-channel (`255.42 MB`) | 181.838 | 5.50 FPS | 0.999044 | 15/16 top-1 | 93.1 | 53.9 |
 | [`google/siglip-base-patch16-512`](https://huggingface.co/Xylolabs/siglip-base-patch16-512-QC) (Vision `512x512`) | `W8A16` per-channel (`152.4 MB`) | 469.62 | 2.1 FPS | 0.9973 | Live sigmoid 95.5% vs 0.0% | 113.0 | 48.8 |
 | [`facebook/convnextv2-tiny-22k-384`](https://huggingface.co/Xylolabs/convnextv2-tiny-22k-384-QC) (`384x384`) | `W8A16` per-channel (`43.88 MB`) | 77.815 | 12.85 FPS | 0.996167 | 15/16 top-1 | 93.7 | 50.8 |
+| [`torchvision SqueezeNet-1.1`](https://huggingface.co/Xylolabs/SqueezeNet-1.1-QC) (`224x224`) | `W8A8` / `W8A16` (`1.44` / `1.44 MB`) | 0.597 / 0.768 | 1,674.58 / 1,302.10 FPS | 0.999810 / 0.999901 | 15/16 / 16/16 top-1 | 76.5 | 46.9 / 46.5 |
+| [`torchvision ShuffleNetV2-x0.5`](https://huggingface.co/Xylolabs/ShuffleNetV2-x0.5-QC) (`224x224`) | `W8A8` / `W8A16` (`1.80` / `1.81 MB`) | 0.663 / 1.081 | 1,507.18 / 924.96 FPS | 0.985679 / 0.993742 | 15/16 / 15/16 top-1 | 76.1 | 46.1 / 45.3 |
+| [`torchvision RegNetX-400MF`](https://huggingface.co/Xylolabs/regnet-x-004-QC) (`224x224`) | `W8A8` / `W8A16` (`6.95` / `6.98 MB`) | 0.881 / 1.279 | 1,134.90 / 782.01 FPS | 0.984899 / 0.993697 | 15/16 / 16/16 top-1 | 76.6 | 46.1 / 46.5 |
+| [`torchvision RegNetX-800MF`](https://huggingface.co/Xylolabs/regnet-x-008-QC) (`224x224`) | `W8A8` / `W8A16` (`8.48` / `8.49 MB`) | 0.918 / 1.789 | 1,089.77 / 559.06 FPS | 0.986145 / 0.996077 | 14/16 / 15/16 top-1 | 77.2 | 47.7 / 48.0 |
+| [`torchvision MNASNet-1.0`](https://huggingface.co/Xylolabs/MNASNet-1.0-QC) (`224x224`) | `W8A8` / `W8A16` (`9.47` / `9.47 MB`) | 1.046 / 1.537 | 955.97 / 650.65 FPS | 0.988635 / 0.997420 | 15/16 / 15/16 top-1 | 76.6 | 46.5 / 48.0 |
+| [`torchvision MNASNet-0.5`](https://huggingface.co/Xylolabs/MNASNet-0.5-QC) (`224x224`) | `W8A16` per-channel (`4.73 MB`) | 1.137 | 879.38 FPS | 0.992659 | 14/16 top-1 | 76.4 | 46.1 |
+| [`torchvision RegNetX-1.6GF`](https://huggingface.co/Xylolabs/regnet-x-016-QC) (`224x224`) | `W8A8` / `W8A16` (`11.31` / `11.32 MB`) | 1.250 / 2.654 | 800.08 / 376.73 FPS | 0.980542 / 0.994948 | 14/16 / 15/16 top-1 | 76.7 | 49.2 / 49.6 |
+| [`torchvision ShuffleNetV2-x1.0`](https://huggingface.co/Xylolabs/ShuffleNetV2-x1.0-QC) (`224x224`) | `W8A8` / `W8A16` (`3.25` / `3.25 MB`) | 1.287 / 1.956 | 776.95 / 511.34 FPS | 0.989931 / 0.995382 | 12/16 / 12/16 top-1 | 76.7 | 46.1 / 46.1 |
+| [`torchvision ShuffleNetV2-x1.5`](https://huggingface.co/Xylolabs/ShuffleNetV2-x1.5-QC) (`224x224`) | `W8A8` / `W8A16` (`4.73` / `4.75 MB`) | 1.421 / 2.220 | 703.50 / 450.44 FPS | 0.979935 / 0.992702 | 11/16 / 13/16 top-1 | 76.6 | 47.7 / 46.5 |
+| [`torchvision ShuffleNetV2-x2.0`](https://huggingface.co/Xylolabs/ShuffleNetV2-x2.0-QC) (`224x224`) | `W8A8` / `W8A16` (`9.16` / `9.27 MB`) | 2.184 / 4.023 | 457.97 / 248.55 FPS | 0.975538 / 0.994256 | 14/16 / 14/16 top-1 | 76.7 | 46.5 / 46.5 |
+| [`torchvision RegNetX-3.2GF`](https://huggingface.co/Xylolabs/regnet-x-032-QC) (`224x224`) | `W8A8` / `W8A16` (`20.85` / `20.86 MB`) | 2.286 / 3.298 | 437.52 / 303.21 FPS | 0.987690 / 0.995819 | 15/16 / 16/16 top-1 | 76.6 | 50.4 / 53.5 |
+| [`torchvision EfficientNetV2-S`](https://huggingface.co/Xylolabs/efficientnet-v2-s-QC) (`384x384`) | `W8A16` per-channel (`32.58 MB`) | 14.853 | 67.32 FPS | 0.998648 | 15/16 top-1 | 94.3 | 56.6 |
+| [`torchvision EfficientNetV2-M`](https://huggingface.co/Xylolabs/efficientnet-v2-m-QC) (`480x480`) | `W8A16` per-channel (`79.38 MB`) | 40.681 | 24.58 FPS | 0.994498 | 16/16 top-1 | 108.9 | 57.4 |
 
 ### Text embeddings, reranking, and multimodal text encoders (100% HTP v68, 2026-12-15 to 2026-12-17)
 
