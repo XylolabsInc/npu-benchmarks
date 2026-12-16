@@ -10,7 +10,7 @@
 <p align="center"><b>Measured speed and power of on-device AI on NPUs</b></p>
 
 <p align="center">
-  <img alt="Tenstorrent Blackhole: 393 rows" src="https://img.shields.io/badge/Tenstorrent%20Blackhole-393%20rows-41B9B9">
+  <img alt="Tenstorrent Blackhole: 399 rows" src="https://img.shields.io/badge/Tenstorrent%20Blackhole-399%20rows-41B9B9">
   <img alt="DEEPX DX-M1: 105 rows" src="https://img.shields.io/badge/DEEPX%20DX--M1-105%20rows-41B9B9">
   <img alt="Mobilint MLA100: 1,818 rows" src="https://img.shields.io/badge/Mobilint%20MLA100-1%2C818%20rows-41B9B9">
   <img alt="QCS6490 DragonWing: 180 rows" src="https://img.shields.io/badge/QCS6490%20DragonWing-180%20rows-41B9B9">
@@ -29,7 +29,7 @@ On-device AI benchmarks collected by Xylolabs on Tenstorrent Blackhole, DEEPX DX
 
 | Platform | Accelerator | Dataset | Docs | Data |
 | --- | --- | --- | --- | --- |
-| Tenstorrent Blackhole | 4 x Blackhole p300c (128 GB GDDR6) | 332 LLM/VLM rows (30 TP4, 13 TP2 `--kernels`, 162 1c `--kernels`, 115 1c/2c, 12 100B-320B) + 61 task rows | [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md) | [llm.csv](data/tenstorrent-blackhole-llm.csv), [tasks.csv](data/tenstorrent-blackhole-tasks.csv) |
+| Tenstorrent Blackhole | 4 x Blackhole p300c (128 GB GDDR6) | 333 LLM/VLM rows (30 TP4, 13 TP2 `--kernels`, 163 1c `--kernels`, 115 1c/2c, 12 100B-320B) + 66 task rows | [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md) | [llm.csv](data/tenstorrent-blackhole-llm.csv), [tasks.csv](data/tenstorrent-blackhole-tasks.csv) |
 | DEEPX DX-M1 | DEEPX DX-M1 (4 GB, PCIe 3.0 x4, 8 GT/s, fw 2.7.6, `dxm1-open 3.2.2`; AMD Ryzen 5 9600X / AMD B850 / 64 GB DDR5-5200 / PCIe 5.0 x4 NVMe) | 89 open-runtime rows (17 `dxcc` Beat-DEEPX INT8 LLMs/VLMs, 6 live silicon encoders, 5 E2E multimodal pipelines, 17 `dx-com` baseline LLMs, 12 ASR incl. 11/11 Whisper + SenseVoice, 1 embedding, 3 vision, 2 openpilot; 40 HF repos) + 16 openpilot catalog rows | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [open-runtime.csv](data/deepx-dx-m1-open-runtime.csv), [deepx-dx-m1.csv](data/deepx-dx-m1.csv) |
 | Mobilint MLA100 (ARIES) | PCIe 4.0 x8 (16 GT/s) NPU (8 local + 2 global cores, 16 GiB LPDDR4X, fw `1.2.8`; Ryzen 5 9600X / AMD B850 / 64 GB DDR5-5200 / PCIe 5.0 x4 NVMe) | 39 open-stack rows (`aries-open-runtime` + `mxcc` `skt/A.X-3.1-Light`, 16 bit-exact vision rows) + 1,779 official `qbruntime 1.6.0` `fw 1.2.8` rows across 392 models (51 LLM/VLM/ASR + 341 vision/TTS with card W and J/tok) | [mobilint-mla100.md](docs/mobilint-mla100.md) | [mobilint-mla100.csv](data/mobilint-mla100.csv), [official.csv](data/mobilint-mla100-official.csv) |
 | Qualcomm (QCS6490 DragonWing) | Hexagon HTP v68 NPU + Kryo CPU | 180 rows (123 HF `-QC` repos: 100% HTP v68 LLMs/VLMs incl. Phi-4-mini, Falcon3 1B/3B, LFM2/2.5/3, Gemma-4-E2B, Qwen3-VL Instruct/Thinking, Whisper & Distil-Whisper EN/multi, SenseVoice, Qwen3-ASR, EfficientNet B0-B5, ResNet 18-152, ConvNeXt/Swin/DeiT/ViT, DINOv2 + reg, Depth-Anything-V2, SigLIP2, BGE/E5/GTE/MiniLM/MS-MARCO/Arctic, openpilot, CPU baselines) | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490.csv](data/qualcomm-qcs6490.csv) |
@@ -108,7 +108,7 @@ Physical hardware results (batch 1, MTP off). Blackhole chip power (`hwmon`) and
 | Blackhole p300c (1c `--kernels`) | Qwen3-8B | `bfp4-packed` | 180 | tg128 d0 (tok/s) | 63.14 | 82.2 W (1.218 J/token) | tg512 (67.52) | 2026-12-13 |
 | Blackhole p300c (4c TP4) | Qwen3.8-27B | `bfp4-packed` | 180 | tg128 d0 (tok/s) | 51.56 | 231.6 W (4.781 J/token) | tg256 (48.45) | 2026-12-13 |
 | Blackhole p300c (4c TP4) | gemma-4-31B | `bfp4` (ring) | 180 | tg256 (tok/s) | 37.86 | 256.5 W (6.773 J/token) | tg256 (37.86) | 2026-12-13 |
-| Blackhole p300c (1c `--kernels`) | Whisper-tiny / base / small / turbo | `bfp8-packed` / `bfp4-packed` | 180 / 125 | ASR RTF (30 s warm) | 0.0078 / 0.0112 / 0.0239 / 0.0200 | 38.0-41.9 W | warm traced | 2026-12-16 |
+| Blackhole p300c (1c `--kernels`) | Whisper-tiny / base / small / medium / turbo | `bfp8-packed` / `bfp4-packed` | 180 / 125 | ASR RTF (30 s warm) | 0.0078 / 0.0112 / 0.0239 / 0.0468 / 0.0200 | 38.0-44.0 W | warm traced | 2026-12-16 |
 | Blackhole p300c (1c `--kernels`) | Qwen3-TTS-12Hz-0.6B-CustomVoice | `bfp4` | 125 | Warm TTS RTF | 0.312 | 47.2 W | warm traced | 2026-12-13 |
 | DEEPX DX-M1 (`dxm1-open 3.0.0`) | [SmolLM2-135M-Instruct](https://huggingface.co/Xylolabs/SmolLM2-135M-Instruct-DEEPX) | INT8 DXNN v9 (126 graphs, 100% NPU) | - | Decode greedy (tokens/s) | 63.69 | 131.8 MiB LPDDR5, 1.77x stock DX-RT (bit-exact) | - | 2026-12-14 |
 | DEEPX DX-M1 (`dxcc` + `dxm1-open 3.2.2`) | [Qwen/Qwen2.5-0.5B-Instruct](https://huggingface.co/Xylolabs/Qwen2.5-0.5B-Instruct-DEEPX) | INT8 DXNN v9 (`S=128` fused prefill) | - | Decode (tokens/s) / TTFT (ms) | 61.75 / 144.0 | TPOT 16.194 ms, NPU FW 19.525 ms, Wiki KL `0.0160` (beats DEEPX 58.30 / 148.0 ms) | - | 2026-12-16 |

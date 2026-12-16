@@ -60,3 +60,8 @@ asr,whisper-small,bfp8-packed,traced --kernels,rtf,0.0239,,,,41.9,2026-12-16,0.7
 asr,whisper-small,bfp8-packed,traced --kernels (40-clip),rtf,0.0377,wer_pct,2.54,576.41,41.9,2026-12-16,40 LibriSpeech test-clean clips (362.0 s); 13.63 s wall; traced_exact=True
 vision,openpilot-driver-monitoring,bf16x2,eager 1-in-flight,fps,20.70,median_ms,43.51,0.04,36.7,2026-12-16,"Super Leicht (v0.11.2, 377-op Python eager bf16x2); 60 warm frames; 12/12 oracle frames min PCC 0.99999963"
 vision,openpilot-driving,bf16x2,eager 1-in-flight,fps,17.08,median_ms,59.04,0.22,37.3,2026-12-16,v0.11.2 recurrent driving policy (377-op Python eager bf16x2); 40 warm frames; 12/12 oracle frames min PCC 0.99999994
+asr,whisper-medium,bfp8-packed,traced --kernels,rtf,0.0468,,,,44.0,2026-12-16,1.403 s warm (94 tokens); traced_exact=True
+asr,whisper-medium,bfp8-packed,traced --kernels (40-clip),rtf,0.0707,wer_pct,1.80,1250.4,44.0,2026-12-16,40 LibriSpeech test-clean clips (362.0 s); 25.59 s wall; traced_exact=True
+vision,ResNet-50,bfp8/bf16 (LoFi),traced 1-in-flight,fps,302.87,median_ms,3.16,,39.8,2026-12-16,"224x224 batch 1 E2E (H2D+trace+D2H, 200 iters, mean 3.30 ms); PCC 0.994020, top-1 exact vs FP32; on-device traced sync 512.47 FPS"
+vision,ResNet-50,bfp8/bf16 (HiFi2 fp32_acc),traced 1-in-flight,fps,298.67,median_ms,3.19,,38.0,2026-12-16,"224x224 batch 1 E2E (H2D+trace+D2H, 100 iters, mean 3.35 ms); PCC 0.998666, top-1 exact vs FP32"
+vision,MobileNetV2,bf16 (HiFi2 fp32_acc),traced 1-in-flight,fps,348.74,median_ms,2.86,,40.6,2026-12-16,"224x224 batch 1 E2E (H2D+trace+D2H, 100 iters, mean 2.87 ms); PCC 0.998509, top-1 exact vs FP32; on-device traced sync 604.21 FPS"

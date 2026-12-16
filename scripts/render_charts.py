@@ -1836,6 +1836,7 @@ def render_chart_10_npu_only_vision_speech_by_model(
                 ("mla", mla_1inf_fps("MobileNet_V2.tv2_in1k")),
                 ("dx", dx_fps("MobileNetV2")),
                 ("qc", qc_vision_fps("MobileNetV2 (224x224)", "W8A8")),
+                ("bh", bh_vision_fps("MobileNetV2")),
             ],
         ),
         (
@@ -1844,6 +1845,7 @@ def render_chart_10_npu_only_vision_speech_by_model(
                 ("mla", mla_1inf_fps("ResNet50.tv1_in1k")),
                 ("dx", dx_fps("ResNet-50")),
                 ("qc", qc_vision_fps("ResNet-50 (224x224)", "W8A8")),
+                ("bh", bh_vision_fps("ResNet-50")),
             ],
         ),
         (
@@ -1971,6 +1973,14 @@ def render_chart_10_npu_only_vision_speech_by_model(
             ],
         ),
         (
+            "Whisper-medium",
+            [
+                ("bh", bh_asr_rtf("whisper-medium")),
+                ("dx", dx_asr_rtf("openai/whisper-medium")),
+                ("qc", qc_asr_rtf("openai/whisper-medium")),
+            ],
+        ),
+        (
             "Qwen3-ASR-0.6B",
             [
                 ("dx", dx_asr_rtf("Qwen/Qwen3-ASR-0.6B")),
@@ -2054,7 +2064,7 @@ def render_chart_10_npu_only_vision_speech_by_model(
     fig.text(
         0.5,
         0.010,
-        "Vision: synchronous 1-in-flight batch-1 FPS (*Blackhole openpilot uses v0.11.2 Python eager bf16x2 vs W8A8/INT8 on QCS6490/DX-M1; MLA100 queued single reaches 10,254 / 1,991 / 1,793 FPS). ASR clip lengths: Blackhole 30 s warm traced; DX-M1 11.065 s; QCS6490 30 s / 10.4 s / 10 s.",
+        "Vision: synchronous 1-in-flight batch-1 FPS (Blackhole MobileNetV2/ResNet-50 traced E2E H2D+exec+D2H; on-device sync 604/512 FPS; *openpilot v0.11.2 eager bf16x2). ASR: Blackhole 30 s warm traced; DX-M1 11.065 s; QCS6490 30 s / 10.4 s / 10 s.",
         ha="center",
         fontsize=7.5,
         color=t["muted"],

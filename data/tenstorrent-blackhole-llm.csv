@@ -331,3 +331,4 @@ tp4-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.6-27B,bfp4
 1c-kernels,Qwen2.5,Qwen2.5-0.5B-Instruct,bfp4-packed,1,180,"traced, --kernels",b4c11bd,9772.15,178.47,151.67,222.43,49.6,0.223,"greedy-32 32/32, min layer PCC 0.999908",see model card,2026-12-16
 1c-kernels,Llama 3.1 and Llama 3.2,Llama-3.2-1B-Instruct,bfp4-packed,1,180,"traced, --kernels",b4c11bd,11894.71,292.88,244.07,251.41,59.2,0.240,"greedy-32 32/32, min layer PCC 0.999989",see model card,2026-12-16
 1c-kernels,Qwen 3 VL,Qwen3-VL-2B-Instruct,bfp4-packed,1,180,"traced, --kernels",b4c11bd,6802.95,161.43,122.22,162.21,65.4,0.404,"greedy-32 32/32, min layer PCC 0.999990",see model card,2026-12-16
+1c-kernels,Llama 3.1 and Llama 3.2,Llama-3.2-1B-Instruct,bfp8-packed,1,180,"traced, --kernels",b4c11bd,6992.04,217.48,166.83,202.42,56.6,0.280,"greedy-32 32/32, min layer PCC 0.999990",see model card,2026-12-16
