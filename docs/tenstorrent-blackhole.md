@@ -13,17 +13,19 @@ Machine-readable data: [tenstorrent-blackhole-llm.csv](../data/tenstorrent-black
 
 ## Four-chip tensor-parallel LLM results (`--chips 4 --kernels`)
 
-Recorded on 2026-12-13 across four Blackhole p300c chips over a 1 x 4 `FABRIC_1D_RING` mesh (2 active 400G links per edge) using `tensix-runner` (`c8ea506` / `cc93a672`) and `tensix-kernels` (`d402c27` / `50fa054`), traced plain decode, batch 1, mean of 3 runs.
-Chip Vcore power is sampled at 4 Hz from TT-KMD `hwmon` `power1_input` summed across four chips over sustained decode windows (`tg256`, 768 tokens). Per-chip TDP limit is 180 W (`1,350 MHz`) except the two stock 125 W `gemma-4-31B` runs.
+Recorded across four Blackhole p300c chips over a 1 x 4 `FABRIC_1D_RING` mesh (2 active 400G links per edge) using `tensix-runner` and `tensix-kernels`, traced plain decode, batch 1, mean of 3 runs.
+Chip Vcore power is sampled at 4 Hz from TT-KMD `hwmon` `power1_input` summed across four chips over sustained decode windows (`tg256` / `tg512`). Per-chip TDP limit is 180 W (`1,350 MHz`) except the two stock 125 W `gemma-4-31B` runs.
 
-| Model | Variant | TDP / chip (W) | Commit | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Sustained tg256 (tok/s) | Chip power (W) | Chip energy (J/token) | Parity | Date |
+| Model | Variant | TDP / chip (W) | Commit | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Sustained tg (tok/s) | Chip power (W) | Chip energy (J/token) | Parity | Date |
 | --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
 | gpt-oss-20b | `bfp8-packed` | 180 | `cc93a672` | 996.6 | 180.24 | 164.77 | 177.84 | 197.8 | 1.112 | eager==traced 32/32 | 2026-12-13 |
 | gpt-oss-20b | `bfp4-packed` | 180 | `c8ea506` | 670.5 | 171.65 | 162.62 | 176.43 | 187.9 | 1.065 | eager==traced 32/32 | 2026-12-13 |
 | Nemotron-3-Nano-30B-A3B | `bfp4` | 180 | `cc93a672` | 501.1 | 127.17 | 127.11 | - | 177.8 | 1.398 | eager==traced 32/32 (grouped pp512: 1036.5) | 2026-12-13 |
 | Qwen3.5-9B | `bfp4-packed` | 180 | `c8ea506` | 5,667.3 | 124.11 | 120.57 | 118.53 | 202.3 | 1.707 | eager==traced 32/32 | 2026-12-13 |
 | Mistral-7B-Instruct-v0.3 | `bfp4-packed` | 180 | `c8ea506` | 8,030.0 | 124.11 | 119.51 | 126.84 | 208.0 | 1.640 | eager==traced 32/32 | 2026-12-13 |
+| Llama-3.1-8B-Instruct | `bfp4-packed` | 180 | `f80b900` | 8,335.4 | 114.31 | 102.41 | 121.75 | 245.8 | 2.019 | greedy-32 32/32, min layer PCC 0.999983 | 2026-12-17 |
 | Llama-3.1-8B | `bfp8-packed` | 180 | `c8ea506` | 7,014.8 | 105.97 | 91.01 | 104.39 | 224.1 | 2.147 | eager==traced 32/32 | 2026-12-13 |
+| Nanbeige4.3-3B | `bfp4-packed` | 180 | `f80b900` | 6,373.2 | 104.87 | 89.29 | 114.97 | 229.0 | 1.992 | greedy-32 30+2/32, min layer PCC 0.999987 | 2026-12-17 |
 | Qwen3.6-35B-A3B | `bfp4-packed` | 180 | `cc93a672` | 2,947.4 | 97.86 | 96.02 | 97.67 | 167.2 | 1.712 | eager==traced 32/32 | 2026-12-13 |
 | Qwen3-8B | `bfp4-packed` | 180 | `c8ea506` | 7,859.3 | 86.46 | 93.51 | 98.67 | 207.8 | 2.106 | eager==traced 32/32 | 2026-12-13 |
 | Qwen4-35B-A3B | `bfp4` | 180 | `cc93a672` | 1,851.8 | 75.38 | - | 75.42 | 178.3 | 2.364 | d1536: 74.93 | 2026-12-13 |
@@ -35,13 +37,15 @@ Chip Vcore power is sampled at 4 Hz from TT-KMD `hwmon` `power1_input` summed ac
 | Qwen3.5-27B | `bfp4-packed` | 180 | `cc93a672` | 2,158.0 | 51.32 | 50.77 | 51.38 | 234.4 | 4.563 | eager==traced 32/32 | 2026-12-13 |
 | medgemma-2-26B-A4B-it | `bfp4` | 180 | `cc93a672` | 1,102.0 | - | 44.85 | 45.86 | 167.2 | 3.645 | eager==traced 32/32 | 2026-12-13 |
 | medgemma-2-26B-A4B-it | `bfp8` | 180 | `cc93a672` | 912.0 | 45.82 | 44.55 | - | 173.5 | 3.798 | eager==traced 32/32 | 2026-12-13 |
+| Qwen3.6-27B | `bfp4-packed` | 180 | `fd4b99b` | 1,221.1 | 45.28 | 43.72 | 49.86 | 262.1 | 5.257 | greedy-32 32/32, min layer PCC 0.999976 | 2026-12-16 |
 | Qwen3-32B | `bfp4` | 180 | `c8ea506` | 2,462.2 | 45.27 | 43.62 | 45.30 | 244.7 | 5.402 | eager==traced 32/32 | 2026-12-13 |
 | Qwen3.8-27B | `bfp8-packed` | 180 | `cc93a672` | 2,054.6 | 38.72 | 38.07 | 38.53 | 252.9 | 6.564 | eager==traced 32/32 | 2026-12-13 |
-| ETA0-27B | `bfp8-packed` | 180 | `2f1c8f9` | 2,019.2 | 38.15 | 37.76 | 38.92 | 271.3 | 6.972 | greedy-32 32/32 | 2026-12-15 |
+| ETA0-27B | `bfp8-packed` | 180 | `2f1c8f9` | 2,019.2 | 38.15 | 37.76 | 38.92 | 271.3 | 6.972 | greedy-32 32/32 (min layer PCC 0.999992) | 2026-12-15 |
 | gemma-4-31B | `bfp4 (ring)` | 180 | `cc93a672` | 987.6 | - | 36.28 | 37.86 | 256.5 | 6.773 | eager==traced 32/32 | 2026-12-13 |
 | gemma-4-12B-it | `bfp8` | 180 | `cc93a672` | 3,996.4 | 37.61 | 36.12 | 37.15 | 205.7 | 5.537 | eager==traced 32/32 | 2026-12-13 |
 | gemma-4-31B | `bfp4` | 125 | `c8ea506` | 1,517.9 | 35.65 | 32.02 | 35.37 | 248.0 | 7.010 | eager==traced 32/32 | 2026-12-13 |
 | gemma-4-31B-it-qat-q4_0-unquantized | `bfp4-gateup-packed` | 180 | `fd4b99b` | 977.5 | 34.10 | 35.08 | 40.03 | 274.3 | 6.853 | greedy-32 32/32 | 2026-12-16 |
+| gemma-4-31B | `bfp8-packed` | 180 | `fd4b99b` | 741.9 | 30.13 | 28.30 | 34.78 | 278.9 | 8.019 | greedy-32 31+1/32, min layer PCC 0.999992 | 2026-12-16 |
 | gemma-4-31B | `bfp8` | 125 | `c8ea506` | 1,537.4 | 29.99 | 27.39 | 29.71 | 249.0 | 8.380 | eager==traced 32/32 | 2026-12-13 |
 | gemma-4-31B-it-qat-q4_0-unquantized | `bfp8-packed` | 180 | `fd4b99b` | 598.2 | 28.90 | 28.18 | 34.59 | 273.9 | 7.920 | greedy-32 32/32 | 2026-12-16 |
 
