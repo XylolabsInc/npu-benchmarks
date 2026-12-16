@@ -83,6 +83,8 @@ Recorded across two Blackhole p300c chips on one dual-chip board (`180 W` per-ch
 
 | Model | Variant | TDP / chip (W) | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Power-run tg512 (tok/s) | Chip power (W) | Chip energy (J/token) | Parity |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Llama-3.2-1B-Instruct | `bfp4-packed` | 180 | 19,007.1 | 382.47 | 325.38 | 427.12 | 111.90 | 0.262 | greedy-32 32/32 (min layer PCC 0.999986) |
+| Llama-3.2-3B-Instruct | `bfp4-packed` | 180 | 11,122.4 | 201.32 | 166.23 | 221.31 | 128.60 | 0.581 | greedy-32 31+1/32 (min layer PCC 0.999985) |
 | Nemotron-3-Nano-30B-A3B | `bfp4` | 180 | - | 185.60 | 182.76 | 185.36 | 111.06 | 0.599 | eager==traced 32/32 |
 | gpt-oss-20b | `bfp4-packed` | 180 | 1,146.4 | 183.63 | 162.62 | 186.39 | 117.70 | 0.631 | eager==traced 32/32 |
 | Phi-4-mini-instruct | `bfp4-packed` | 180 | 7,505.5 | 148.35 | 121.82 | 154.63 | 123.00 | 0.796 | greedy-32 32/32 (min layer PCC 0.999988) |
@@ -112,6 +114,8 @@ Recorded across two Blackhole p300c chips on one dual-chip board (`180 W` per-ch
 | medgemma-2-E4B-it | `bfp4-packed` | 180 | 4,287.6 | 77.84 | 75.98 | 88.93 | 111.90 | 1.258 | greedy-32 32/32 (min layer PCC 0.999968) |
 | Ornith-1.5-9B | `bfp4-packed` | 180 | 2,920.0 | 77.74 | 77.68 | 88.70 | 131.70 | 1.485 | greedy-32 30+2/32 (min layer PCC 0.999993) |
 | Llama-3.1-8B-Instruct | `bfp8-packed` | 180 | 3,847.9 | 77.30 | 66.96 | 88.10 | 150.60 | 1.710 | greedy-32 32/32 (min layer PCC 0.999986) |
+| gemma-4-E4B | `bfp4-packed` | 180 | 3,448.8 | 74.98 | 71.49 | 87.91 | 106.60 | 1.212 | greedy-32 32/32 (min layer PCC 0.999975) |
+| gemma-4-12B | `bfp4-packed` | 180 | 3,402.1 | 69.77 | 65.35 | 75.61 | 145.00 | 1.917 | greedy-32 32/32 (min layer PCC 0.999988) |
 | Phi-4-reasoning-plus | `bfp4-packed` | 180 | 3,514.1 | 68.55 | 61.74 | 71.73 | 167.20 | 2.331 | greedy-32 32/32 (min layer PCC 0.999993) |
 | gemma-4-E4B-it | `bfp4-packed` | 180 | 2,526.6 | 66.64 | 65.79 | 84.38 | 104.60 | 1.240 | greedy-32 32/32 (min layer PCC 0.999980) |
 | Phi-4-reasoning | `bfp4-packed` | 180 | 3,425.9 | 65.48 | 58.80 | 70.28 | 165.20 | 2.351 | greedy-32 32/32 (min layer PCC 0.999992) |
