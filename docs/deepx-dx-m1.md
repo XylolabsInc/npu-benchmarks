@@ -12,7 +12,7 @@ Measurements on DEEPX DX-M1 (4 GB, PCIe 3.0 x4, 8 GT/s, fw 2.7.6, `dxm1-open` `3
 
 ## Open compiler (`dxcc`) INT8 LLM and VLM scoreboard (17 models, `dxm1-open 3.2.2`)
 
-Clean-room `dxcc` graphs (native FP32 K-split, SRAM residual+RMSNorm fusion, `S = 16` to `128` fused FFN prefill, `conv-mega`, `lfm-chain` multi-layer super-graphs, `gemma4-mega`, and `mega`) running on `dx-open-runtime` (`FAST_CAPS_V2` 4 MiB coherent window, `SpinKvPool`, and `zoo_llm_mega`) outperform the published DEEPX v0.4.3 alpha reference on both TTFT and decode throughput across all 17 INT8 models (128-in / 128-out greedy, median of 10 cool-board trials starting at `<= 70 C` and 1,000 MHz). `Qwen3-4B` INT8 (`3.76 GiB` bank-swapped in the baseline table below) exceeds the 3.50 GiB single-bank device limit where DEEPX ran 6-bit weights.
+Open-source `dxcc` graphs (native FP32 K-split, SRAM residual+RMSNorm fusion, `S = 16` to `128` fused FFN prefill, `conv-mega`, `lfm-chain` multi-layer super-graphs, `gemma4-mega`, and `mega`) running on `dx-open-runtime` (`FAST_CAPS_V2` 4 MiB coherent window, `SpinKvPool`, and `zoo_llm_mega`) outperform the published DEEPX v0.4.3 alpha reference on both TTFT and decode throughput across all 17 INT8 models (128-in / 128-out greedy, median of 10 cool-board trials starting at `<= 70 C` and 1,000 MHz). `Qwen3-4B` INT8 (`3.76 GiB` bank-swapped in the baseline table below) exceeds the 3.50 GiB single-bank device limit where DEEPX ran 6-bit weights.
 
 | Model | Type | Decode (tokens/s) | TPOT (ms) | TTFT (ms) | NPU FW (ms) | DEEPX v0.4.3 TPS / TTFT (ms) | WikiText-2 KL |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
