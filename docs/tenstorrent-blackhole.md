@@ -30,6 +30,7 @@ Chip Vcore power is sampled at 4 Hz from TT-KMD `hwmon` `power1_input` summed ac
 | Qwen3-8B | `bfp4-packed` | 180 | `c8ea506` | 7,859.3 | 86.46 | 93.51 | 98.67 | 207.8 | 2.106 | eager==traced 32/32 | 2026-12-13 |
 | Qwen4-35B-A3B | `bfp4` | 180 | `cc93a672` | 1,851.8 | 75.38 | - | 75.42 | 178.3 | 2.364 | d1536: 74.93 | 2026-12-13 |
 | Qwen3-14B | `bfp4-packed` | 180 | `c8ea506` | 4,923.5 | 74.51 | 70.45 | 63.82 | 212.6 | 3.331 | eager==traced 32/32 | 2026-12-13 |
+| gemma-4-12B-it-qat-q4_0-unquantized | `bfp4-gateup-packed` | 180 | `f80b900` | 4,541.0 | 69.97 | 67.28 | 78.55 | 245.7 | 3.128 | greedy-32 31+1/32, min layer PCC 0.999985 | 2026-12-17 |
 | clef-2 | `bfp4-packed` | 180 | `ce67aea` | 1,356.9 | 67.54 | - | 78.40 | 189.4 | 2.416 | eager==traced 32/32 (d1536: 68.55) | 2026-12-15 |
 | phi-4 | `bfp4-packed` | 180 | `c8ea506` | 4,381.8 | 65.25 | 54.18 | 64.36 | 234.2 | 3.639 | eager==traced 32/32 | 2026-12-13 |
 | GLM-4.7-Flash | `bfp4` | 180 | `cc93a672` | 616.4 | 56.52 | 46.78 | - | 164.3 | 2.926 | traced | 2026-12-13 |
