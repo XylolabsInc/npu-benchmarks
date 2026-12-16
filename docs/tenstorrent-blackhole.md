@@ -60,7 +60,7 @@ Recorded on 2026-12-13 with stock `tensix-runner` (`b14ffb5`, `--chips 4 --trace
 
 ## Two-chip tensor-parallel custom-kernel results (`--chips 2 --kernels`)
 
-Recorded on 2026-12-13 across two Blackhole p300c chips on one dual-chip board (`180 W` per-chip TDP limit, `tensix-kernels@50fa054`, `tensix-runner@ee757d8`, exact mode, traced plain decode, batch 1, MTP off). `Chip energy (J/token)` comes from the sustained `tg512` power window (`1,536` tokens).
+Recorded across two Blackhole p300c chips on one dual-chip board (`180 W` per-chip TDP limit, `tensix-kernels`, `tensix-runner`, exact mode, traced plain decode, batch 1, MTP off). `Chip energy (J/token)` comes from the sustained `tg512` power window (`1,536` tokens).
 
 | Model | Variant | TDP / chip (W) | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Power-run tg512 (tok/s) | Chip power (W) | Chip energy (J/token) | Parity |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -68,13 +68,24 @@ Recorded on 2026-12-13 across two Blackhole p300c chips on one dual-chip board (
 | gpt-oss-20b | `bfp4-packed` | 180 | 1,146.4 | 183.63 | 162.62 | 186.39 | 117.70 | 0.631 | eager==traced 32/32 |
 | medgemma-2-26B-A4B-it | `bfp4` | 180 | 2,935.6 | 113.92 | 108.83 | 114.85 | 100.67 | 0.877 | eager==traced 32/32 |
 | NVIDIA-Nemotron-3.5-Lightning-30B-A3B | `bfp4-packed` | 180 | 1,022.4 | 110.59 | 110.94 | 116.21 | 113.50 | 0.977 | greedy-32 30+2/32 |
+| Qwen3-8B | `bfp4-packed` | 180 | 5,553.6 | 109.79 | 94.84 | 116.87 | 147.90 | 1.266 | greedy-32 32/32 (min layer PCC 0.999991) |
 | gemma-4-26B-A4B | `bfp4-packed` | 180 | 3,099.0 | 103.71 | 98.58 | 122.14 | 112.50 | 0.921 | greedy-32 32/32 |
+| Nanbeige4.3-3B | `bfp4-packed` | 180 | 3,933.6 | 86.81 | 70.47 | 104.20 | 140.50 | 1.349 | greedy-32 31+1/32 (min layer PCC 0.999988) |
+| Nanbeige4.3-3B | `bfp8-packed` | 180 | 4,716.5 | 85.16 | 73.12 | 88.48 | 140.40 | 1.588 | greedy-32 32/32 (min layer PCC 0.999988) |
+| Llama-3.1-8B-Instruct | `bfp4-packed` | 180 | 3,630.2 | 83.80 | 80.26 | 104.43 | 148.30 | 1.420 | greedy-32 31+1/32 (min layer PCC 0.999984) |
+| Qwen3.5-9B | `bfp4-packed` | 180 | 2,917.2 | 83.41 | 81.93 | 91.82 | 131.50 | 1.433 | greedy-32 32/32 (min layer PCC 0.999993) |
 | Qwen4-35B-A3B | `bfp4` | 180 | 1,519.0 | 80.29 | - | - | - | - | eager==traced 32/32 (d1536: 80.22) |
+| Llama-3.1-8B-Instruct | `bfp8-packed` | 180 | 3,847.9 | 77.30 | 66.96 | 88.10 | 150.60 | 1.710 | greedy-32 32/32 (min layer PCC 0.999986) |
+| Qwen3-14B | `bfp4-packed` | 180 | 2,189.4 | 58.86 | 59.51 | 72.72 | 149.60 | 2.059 | greedy-32 32/32 (min layer PCC 0.999993) |
 | gemma-4-12B-it | `bfp4-packed` | 180 | 2,969.1 | 58.04 | 53.08 | 60.34 | 116.67 | 1.934 | eager==traced 32/32 |
+| gemma-4-12B-it-qat-q4_0-unquantized | `bfp4-gateup-packed` | 180 | 3,101.0 | 57.60 | 54.45 | 62.17 | 142.30 | 2.290 | greedy-32 31+1/32 (min layer PCC 0.999984) |
+| Qwen3-32B | `bfp4-packed` | 180 | 1,866.6 | 37.23 | 33.82 | 38.66 | 163.30 | 4.224 | greedy-32 30+2/32 (min layer PCC 0.999946) |
+| Qwen3.8-27B | `bfp4-packed` | 180 | 1,600.9 | 31.92 | 31.42 | 33.60 | 142.90 | 4.251 | greedy-32 32/32 (min layer PCC 0.999978) |
 | Qwen3.6-27B | `bfp4-packed` | 180 | 1,166.7 | 31.32 | 30.68 | 33.15 | 143.00 | 4.314 | greedy-32 31+1/32 |
+| Qwen3.5-27B | `bfp4-packed` | 180 | 1,472.4 | 30.60 | 30.05 | 33.08 | 142.20 | 4.299 | greedy-32 32/32 (min layer PCC 0.999988) |
 | gemma-4-31B | `bfp4-packed` | 180 | 1,321.1 | 30.07 | 28.04 | 31.08 | 157.10 | 5.055 | greedy-32 31+1/32 |
 | gemma-4-31B-it-qat-q4_0-unquantized | `bfp4-gateup-packed` | 180 | 1,217.0 | 26.92 | 25.46 | 27.73 | 157.90 | 5.693 | greedy-32 32/32 |
-| ETA0-27B | `bfp8-packed` | 180 | 1,351.0 | 23.06 | 22.79 | 23.98 | 142.80 | 5.957 | greedy-32 32/32 |
+| ETA0-27B | `bfp8-packed` | 180 | 1,351.0 | 23.06 | 22.79 | 23.98 | 142.80 | 5.957 | greedy-32 32/32 (min layer PCC 0.999993) |
 | gemma-4-31B-it-qat-q4_0-unquantized | `bfp8-packed` | 180 | 1,107.2 | 22.92 | 21.92 | 23.52 | 153.20 | 6.513 | greedy-32 32/32 |
 | gemma-4-31B | `bfp8-packed` | 180 | 679.2 | 22.39 | 21.36 | 23.27 | 152.60 | 6.559 | greedy-32 32/32 |
 
