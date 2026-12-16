@@ -85,6 +85,7 @@ Recorded across two Blackhole p300c chips on one dual-chip board (`180 W` per-ch
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | Nemotron-3-Nano-30B-A3B | `bfp4` | 180 | - | 185.60 | 182.76 | 185.36 | 111.06 | 0.599 | eager==traced 32/32 |
 | gpt-oss-20b | `bfp4-packed` | 180 | 1,146.4 | 183.63 | 162.62 | 186.39 | 117.70 | 0.631 | eager==traced 32/32 |
+| Phi-4-mini-instruct | `bfp4-packed` | 180 | 7,505.5 | 148.35 | 121.82 | 154.63 | 123.00 | 0.796 | greedy-32 32/32 (min layer PCC 0.999988) |
 | Qwen3-4B | `bfp4-packed` | 180 | 4,805.8 | 134.35 | 118.56 | 163.65 | 120.20 | 0.735 | greedy-32 31+1/32 (min layer PCC 0.999991) |
 | Mistral-7B-v0.3 | `bfp4-packed` | 180 | 5,715.8 | 125.72 | 107.63 | 133.35 | 151.30 | 1.135 | greedy-32 32/32 (min layer PCC 0.999990) |
 | Mistral-7B-Instruct-v0.3 | `bfp4-packed` | 180 | 5,706.7 | 125.54 | 108.36 | 133.62 | 149.30 | 1.118 | greedy-32 32/32 (min layer PCC 0.999991) |
@@ -102,12 +103,14 @@ Recorded across two Blackhole p300c chips on one dual-chip board (`180 W` per-ch
 | Nanbeige4.3-3B | `bfp8-packed` | 180 | 4,716.5 | 85.16 | 73.12 | 88.48 | 140.40 | 1.588 | greedy-32 32/32 (min layer PCC 0.999988) |
 | Llama-3.1-8B-Instruct | `bfp4-packed` | 180 | 3,630.2 | 83.80 | 80.26 | 104.43 | 148.30 | 1.420 | greedy-32 31+1/32 (min layer PCC 0.999984) |
 | Qwen3.5-9B | `bfp4-packed` | 180 | 2,917.2 | 83.41 | 81.93 | 91.82 | 131.50 | 1.433 | greedy-32 32/32 (min layer PCC 0.999993) |
+| clairic-flash | `bfp4-packed` | 180 | 4,267.8 | 81.02 | 79.52 | 86.69 | 136.50 | 1.575 | greedy-32 32/32 (min layer PCC 0.999994) |
 | Qwen4-35B-A3B | `bfp4` | 180 | 1,519.0 | 80.29 | - | - | - | - | eager==traced 32/32 (d1536: 80.22) |
 | medgemma-2-E4B-it | `bfp4-packed` | 180 | 4,287.6 | 77.84 | 75.98 | 88.93 | 111.90 | 1.258 | greedy-32 32/32 (min layer PCC 0.999968) |
 | Ornith-1.5-9B | `bfp4-packed` | 180 | 2,920.0 | 77.74 | 77.68 | 88.70 | 131.70 | 1.485 | greedy-32 30+2/32 (min layer PCC 0.999993) |
 | Llama-3.1-8B-Instruct | `bfp8-packed` | 180 | 3,847.9 | 77.30 | 66.96 | 88.10 | 150.60 | 1.710 | greedy-32 32/32 (min layer PCC 0.999986) |
 | Phi-4-reasoning-plus | `bfp4-packed` | 180 | 3,514.1 | 68.55 | 61.74 | 71.73 | 167.20 | 2.331 | greedy-32 32/32 (min layer PCC 0.999993) |
 | gemma-4-E4B-it | `bfp4-packed` | 180 | 2,526.6 | 66.64 | 65.79 | 84.38 | 104.60 | 1.240 | greedy-32 32/32 (min layer PCC 0.999980) |
+| Phi-4-reasoning | `bfp4-packed` | 180 | 3,425.9 | 65.48 | 58.80 | 70.28 | 165.20 | 2.351 | greedy-32 32/32 (min layer PCC 0.999992) |
 | phi-4 | `bfp4-packed` | 180 | 3,433.6 | 61.64 | 58.84 | 67.15 | 159.20 | 2.371 | greedy-32 31+1/32 (min layer PCC 0.999992) |
 | Qwen4-35B-A3B | `bfp4-packed` | 180 | 538.2 | 61.23 | - | 77.81 | 99.50 | 1.279 | eager==traced 32/32 |
 | Qwen3-14B | `bfp4-packed` | 180 | 2,189.4 | 58.86 | 59.51 | 72.72 | 149.60 | 2.059 | greedy-32 32/32 (min layer PCC 0.999993) |
