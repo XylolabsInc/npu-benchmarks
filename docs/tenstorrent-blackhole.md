@@ -70,6 +70,8 @@ Recorded across two Blackhole p300c chips on one dual-chip board (`180 W` per-ch
 | NVIDIA-Nemotron-3.5-Lightning-30B-A3B | `bfp4-packed` | 180 | 1,022.4 | 110.59 | 110.94 | 116.21 | 113.50 | 0.977 | greedy-32 30+2/32 |
 | Qwen3-8B | `bfp4-packed` | 180 | 5,553.6 | 109.79 | 94.84 | 116.87 | 147.90 | 1.266 | greedy-32 32/32 (min layer PCC 0.999991) |
 | gemma-4-26B-A4B | `bfp4-packed` | 180 | 3,099.0 | 103.71 | 98.58 | 122.14 | 112.50 | 0.921 | greedy-32 32/32 |
+| Qwen3.6-35B-A3B | `bfp4-packed` | 180 | 2,521.3 | 97.85 | 95.80 | 108.28 | 103.10 | 0.952 | eager==traced 32/32 |
+| gemma-4-26B-A4B-it | `bfp4-packed` | 180 | 2,611.2 | 92.74 | 87.29 | 115.86 | 109.80 | 0.948 | eager==traced 32/32 (min layer PCC 0.999534) |
 | Nanbeige4.3-3B | `bfp4-packed` | 180 | 3,933.6 | 86.81 | 70.47 | 104.20 | 140.50 | 1.349 | greedy-32 31+1/32 (min layer PCC 0.999988) |
 | Nanbeige4.3-3B | `bfp8-packed` | 180 | 4,716.5 | 85.16 | 73.12 | 88.48 | 140.40 | 1.588 | greedy-32 32/32 (min layer PCC 0.999988) |
 | Llama-3.1-8B-Instruct | `bfp4-packed` | 180 | 3,630.2 | 83.80 | 80.26 | 104.43 | 148.30 | 1.420 | greedy-32 31+1/32 (min layer PCC 0.999984) |
