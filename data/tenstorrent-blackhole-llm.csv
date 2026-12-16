@@ -54,6 +54,11 @@ tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-27B,bfp4
 tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.6-35B-A3B,bfp4-packed,2,180,"traced, --kernels",f80b900,2521.26,97.85,95.80,108.28,103.10,0.952,eager==traced 32/32,see model card,2026-12-16
 tp2-kernels,Gemma 4 and MedGemma 2,gemma-4-26B-A4B-it,bfp4-packed,2,180,"traced, --kernels",f80b900,2611.18,92.74,87.29,115.86,109.80,0.948,eager==traced 32/32 (min layer PCC 0.999534),see model card,2026-12-16
 tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen4-35B-A3B,bfp4-packed,2,180,"traced, --kernels",f80b900,538.18,61.23,,77.81,99.50,1.279,eager==traced 32/32,see model card,2026-12-17
+tp2-kernels,Other LLMs and VLMs,Mistral-7B-Instruct-v0.3,bfp4-packed,2,180,"traced, --kernels",f80b900,5706.69,125.54,108.36,133.62,149.30,1.118,greedy-32 32/32 (min layer PCC 0.999991),see model card,2026-12-17
+tp2-kernels,Qwen3,Qwen3-4B,bfp4-packed,2,180,"traced, --kernels",f80b900,4805.81,134.35,118.56,163.65,120.20,0.735,greedy-32 31+1/32 (min layer PCC 0.999991),see model card,2026-12-17
+tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-4B,bfp4-packed,2,180,"traced, --kernels",f80b900,5591.09,118.94,116.12,131.61,119.40,0.907,greedy-32 32/32 (min layer PCC 0.999982),see model card,2026-12-17
+tp2-kernels,Gemma 4 and MedGemma 2,gemma-4-E4B-it,bfp4-packed,2,180,"traced, --kernels",f80b900,2526.55,66.64,65.79,84.38,104.60,1.240,greedy-32 32/32 (min layer PCC 0.999980),see model card,2026-12-17
+tp2-kernels,Gemma 4 and MedGemma 2,medgemma-2-E4B-it,bfp4-packed,2,180,"traced, --kernels",f80b900,4287.56,77.84,75.98,88.93,111.90,1.258,greedy-32 32/32 (min layer PCC 0.999968),see model card,2026-12-17
 1c-kernels,Qwen3,Qwen3-0.6B,bfp4-packed,1,180,"traced, --kernels",d4a3e84,6950.64,250.23,192.24,308.01,54.10,0.176,greedy-32 32/32,see model card,2026-12-15
 1c-kernels,Other LLMs and VLMs,Nemotron-3-Nano-30B-A3B,bfp4,1,180,"traced, --kernels",ee757d8,,132.84,130.04,134.55,61.80,0.459,eager==traced 32/32,see model card,2026-12-13
 1c-kernels,Other LLMs and VLMs,gpt-oss-20b,bfp4-packed,1,180,"traced, --kernels",ee757d8,,127.61,115.05,126.56,64.65,0.511,eager==traced 32/32,see model card,2026-12-13
