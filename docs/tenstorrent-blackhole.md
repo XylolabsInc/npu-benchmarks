@@ -50,6 +50,7 @@ Chip Vcore power is sampled at 4 Hz from TT-KMD `hwmon` `power1_input` summed ac
 | Nanbeige4.3-33B | `bfp4-packed` | 180 | `f80b900` | 627.0 | 46.05 | 42.48 | 48.29 | 285.8 | 5.918 | greedy-32 30+2/32, min layer PCC 0.999993 | 2026-12-17 |
 | medgemma-2-26B-A4B-it | `bfp4` | 180 | `cc93a672` | 1,102.0 | - | 44.85 | 45.86 | 167.2 | 3.645 | eager==traced 32/32 | 2026-12-13 |
 | medgemma-2-26B-A4B-it | `bfp8` | 180 | `cc93a672` | 912.0 | 45.82 | 44.55 | - | 173.5 | 3.798 | eager==traced 32/32 | 2026-12-13 |
+| AREX-2 | `bfp4-packed` | 180 | `f80b900` | 1,785.2 | 45.73 | 45.41 | 52.70 | 264.6 | 5.020 | greedy-32 32/32, min layer PCC 0.999972 | 2026-12-17 |
 | Qwen3.6-27B | `bfp4-packed` | 180 | `fd4b99b` | 1,221.1 | 45.28 | 43.72 | 49.86 | 262.1 | 5.257 | greedy-32 32/32, min layer PCC 0.999976 | 2026-12-16 |
 | Qwen3-32B | `bfp4` | 180 | `c8ea506` | 2,462.2 | 45.27 | 43.62 | 45.30 | 244.7 | 5.402 | eager==traced 32/32 | 2026-12-13 |
 | Qwen3.8-27B | `bfp8-packed` | 180 | `cc93a672` | 2,054.6 | 38.72 | 38.07 | 38.53 | 252.9 | 6.564 | eager==traced 32/32 | 2026-12-13 |
