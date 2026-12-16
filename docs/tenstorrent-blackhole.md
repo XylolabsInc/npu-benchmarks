@@ -20,6 +20,7 @@ Chip Vcore power is sampled at 4 Hz from TT-KMD `hwmon` `power1_input` summed ac
 | --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
 | gpt-oss-20b | `bfp8-packed` | 180 | `cc93a672` | 996.6 | 180.24 | 164.77 | 177.84 | 197.8 | 1.112 | eager==traced 32/32 | 2026-12-13 |
 | gpt-oss-20b | `bfp4-packed` | 180 | `c8ea506` | 670.5 | 171.65 | 162.62 | 176.43 | 187.9 | 1.065 | eager==traced 32/32 | 2026-12-13 |
+| Qwen3-4B | `bfp4-packed` | 180 | `f80b900` | 7,816.1 | 146.50 | 124.83 | 160.19 | 199.4 | 1.245 | greedy-32 31+1/32, min layer PCC 0.999991 | 2026-12-17 |
 | Nemotron-3-Nano-30B-A3B | `bfp4` | 180 | `cc93a672` | 501.1 | 127.17 | 127.11 | - | 177.8 | 1.398 | eager==traced 32/32 (grouped pp512: 1036.5) | 2026-12-13 |
 | Qwen3.5-9B | `bfp4-packed` | 180 | `c8ea506` | 5,667.3 | 124.11 | 120.57 | 118.53 | 202.3 | 1.707 | eager==traced 32/32 | 2026-12-13 |
 | Mistral-7B-Instruct-v0.3 | `bfp4-packed` | 180 | `c8ea506` | 8,030.0 | 124.11 | 119.51 | 126.84 | 208.0 | 1.640 | eager==traced 32/32 | 2026-12-13 |
@@ -94,6 +95,7 @@ Recorded across two Blackhole p300c chips on one dual-chip board (`180 W` per-ch
 | Qwen3-14B | `bfp4-packed` | 180 | 2,189.4 | 58.86 | 59.51 | 72.72 | 149.60 | 2.059 | greedy-32 32/32 (min layer PCC 0.999993) |
 | gemma-4-12B-it | `bfp4-packed` | 180 | 2,969.1 | 58.04 | 53.08 | 60.34 | 116.67 | 1.934 | eager==traced 32/32 |
 | gemma-4-12B-it-qat-q4_0-unquantized | `bfp4-gateup-packed` | 180 | 3,101.0 | 57.60 | 54.45 | 62.17 | 142.30 | 2.290 | greedy-32 31+1/32 (min layer PCC 0.999984) |
+| Nanbeige4.3-33B | `bfp4-packed` | 180 | 702.2 | 37.48 | 34.59 | 38.51 | 167.50 | 4.350 | greedy-32 31+1/32 (min layer PCC 0.999987) |
 | Qwen3-32B | `bfp4-packed` | 180 | 1,866.6 | 37.23 | 33.82 | 38.66 | 163.30 | 4.224 | greedy-32 30+2/32 (min layer PCC 0.999946) |
 | Qwen3.8-27B | `bfp4-packed` | 180 | 1,600.9 | 31.92 | 31.42 | 33.60 | 142.90 | 4.251 | greedy-32 32/32 (min layer PCC 0.999978) |
 | Qwen3.6-27B | `bfp4-packed` | 180 | 1,166.7 | 31.32 | 30.68 | 33.15 | 143.00 | 4.314 | greedy-32 31+1/32 |
