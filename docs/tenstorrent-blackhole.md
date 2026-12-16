@@ -41,7 +41,9 @@ Chip Vcore power is sampled at 4 Hz from TT-KMD `hwmon` `power1_input` summed ac
 | gemma-4-31B | `bfp4 (ring)` | 180 | `cc93a672` | 987.6 | - | 36.28 | 37.86 | 256.5 | 6.773 | eager==traced 32/32 | 2026-12-13 |
 | gemma-4-12B-it | `bfp8` | 180 | `cc93a672` | 3,996.4 | 37.61 | 36.12 | 37.15 | 205.7 | 5.537 | eager==traced 32/32 | 2026-12-13 |
 | gemma-4-31B | `bfp4` | 125 | `c8ea506` | 1,517.9 | 35.65 | 32.02 | 35.37 | 248.0 | 7.010 | eager==traced 32/32 | 2026-12-13 |
+| gemma-4-31B-it-qat-q4_0-unquantized | `bfp4-gateup-packed` | 180 | `fd4b99b` | 977.5 | 34.10 | 35.08 | 40.03 | 274.3 | 6.853 | greedy-32 32/32 | 2026-12-16 |
 | gemma-4-31B | `bfp8` | 125 | `c8ea506` | 1,537.4 | 29.99 | 27.39 | 29.71 | 249.0 | 8.380 | eager==traced 32/32 | 2026-12-13 |
+| gemma-4-31B-it-qat-q4_0-unquantized | `bfp8-packed` | 180 | `fd4b99b` | 598.2 | 28.90 | 28.18 | 34.59 | 273.9 | 7.920 | greedy-32 32/32 | 2026-12-16 |
 
 - `Qwen3.5-9B` (`bfp4-packed`) and `Mistral-7B-Instruct-v0.3` (`bfp4-packed`) independently averaged `124.11` at `tg128 d0` (`124.14, 123.94, 124.24` vs `124.82, 121.84, 125.66`) while diverging at `d4096` (`120.57` vs `119.51`) and `tg256` (`118.53` vs `126.84`).
 - `Qwen3-8B` (`bfp4-packed`) ramped across `d0` repeats (`81.06, 88.40, 89.91`, mean `86.46`), reaching `93.51` at `d4096` and `98.67` over `tg256`.

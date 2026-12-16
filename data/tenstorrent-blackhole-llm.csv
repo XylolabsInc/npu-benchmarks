@@ -23,6 +23,8 @@ tp4-kernels,Gemma 4 / MedGemma 2,gemma-4-31B,bfp4 (ring),4,180,"traced, --kernel
 tp4-kernels,Gemma 4 / MedGemma 2,gemma-4-12B-it,bfp8,4,180,"traced, --kernels",cc93a672,3996.4,37.61,36.12,37.15,205.7,5.537,eager==traced 32/32,see model card,2026-12-13
 tp4-kernels,Gemma 4 and MedGemma 2,gemma-4-31B,bfp4,4,125,"traced, TP4, --kernels, FABRIC_1D_RING",c8ea506,1517.89,35.65,32.02,35.37,247.98,7.010,eager==traced 32/32,see model card,2026-12-13
 tp4-kernels,Gemma 4 and MedGemma 2,gemma-4-31B,bfp8,4,125,"traced, TP4, --kernels, FABRIC_1D_RING",c8ea506,1537.38,29.99,27.39,29.71,249.00,8.380,eager==traced 32/32,see model card,2026-12-13
+tp4-kernels,Gemma 4 and MedGemma 2,gemma-4-31B-it-qat-q4_0-unquantized,bfp4-gateup-packed,4,180,"traced, --kernels",fd4b99b,977.50,34.10,35.08,40.03,274.3,6.853,greedy-32 32/32,see model card,2026-12-16
+tp4-kernels,Gemma 4 and MedGemma 2,gemma-4-31B-it-qat-q4_0-unquantized,bfp8-packed,4,180,"traced, --kernels",fd4b99b,598.22,28.90,28.18,34.59,273.9,7.920,greedy-32 32/32,see model card,2026-12-16
 tp4-stock,Gemma 4 and MedGemma 2,gemma-4-31B,bfp4,4,125,"traced, TP4",b14ffb5,1398.69,15.86,14.80,15.77,220.2,13.963,32/32 (min layer PCC 0.999990),at least as good (KL),2026-12-13
 tp4-stock,Gemma 4 and MedGemma 2,gemma-4-31B,bfp8,4,125,"traced, TP4",b14ffb5,1391.05,15.58,14.57,15.53,226.1,14.558,31+1/32 (min layer PCC 0.999991),at least as good (KL),2026-12-13
 tp2-kernels,Other,Nemotron-3-Nano-30B-A3B,bfp4,2,180,"traced, --kernels",ee757d8,,185.60,182.76,185.36,111.06,0.599,eager==traced 32/32,see model card,2026-12-13
