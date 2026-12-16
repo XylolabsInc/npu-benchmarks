@@ -108,9 +108,11 @@ Recorded across two Blackhole p300c chips on one dual-chip board (`180 W` per-ch
 | Nanbeige4.3-33B | `bfp4-packed` | 180 | 702.2 | 37.48 | 34.59 | 38.51 | 167.50 | 4.350 | greedy-32 31+1/32 (min layer PCC 0.999987) |
 | Qwen3-32B | `bfp4-packed` | 180 | 1,866.6 | 37.23 | 33.82 | 38.66 | 163.30 | 4.224 | greedy-32 30+2/32 (min layer PCC 0.999946) |
 | Qwen3.8-27B | `bfp4-packed` | 180 | 1,600.9 | 31.92 | 31.42 | 33.60 | 142.90 | 4.251 | greedy-32 32/32 (min layer PCC 0.999978) |
+| AREX-2 | `bfp4-packed` | 180 | 1,599.8 | 31.85 | 31.36 | 33.58 | 143.40 | 4.270 | greedy-32 32/32 (min layer PCC 0.999986) |
 | Qwen3.6-27B | `bfp4-packed` | 180 | 1,166.7 | 31.32 | 30.68 | 33.15 | 143.00 | 4.314 | greedy-32 31+1/32 |
 | Qwen3.5-27B | `bfp4-packed` | 180 | 1,472.4 | 30.60 | 30.05 | 33.08 | 142.20 | 4.299 | greedy-32 32/32 (min layer PCC 0.999988) |
 | gemma-4-31B | `bfp4-packed` | 180 | 1,321.1 | 30.07 | 28.04 | 31.08 | 157.10 | 5.055 | greedy-32 31+1/32 |
+| gemma-4-31B-it | `bfp4-mlp-packed` | 180 | 1,321.1 | 30.01 | 28.28 | 31.10 | 157.90 | 5.078 | greedy-32 32/32 (min layer PCC 0.999985) |
 | gemma-4-31B-it-qat-q4_0-unquantized | `bfp4-gateup-packed` | 180 | 1,217.0 | 26.92 | 25.46 | 27.73 | 157.90 | 5.693 | greedy-32 32/32 |
 | ETA0-27B | `bfp8-packed` | 180 | 1,351.0 | 23.06 | 22.79 | 23.98 | 142.80 | 5.957 | greedy-32 32/32 (min layer PCC 0.999993) |
 | gemma-4-31B-it-qat-q4_0-unquantized | `bfp8-packed` | 180 | 1,107.2 | 22.92 | 21.92 | 23.52 | 153.20 | 6.513 | greedy-32 32/32 |
