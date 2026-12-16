@@ -1547,7 +1547,7 @@ def render_chart_8_npu_only_llm_by_model(
 ) -> None:
     t = theme(dark)
     fig, (ax1, ax2) = plt.subplots(
-        1, 2, figsize=(16.2, 9.2), gridspec_kw={"width_ratios": [1.18, 1.0]}
+        1, 2, figsize=(16.2, 10.6), gridspec_kw={"width_ratios": [1.18, 1.0]}
     )
     fig.patch.set_facecolor(t["bg"])
 
@@ -1584,18 +1584,21 @@ def render_chart_8_npu_only_llm_by_model(
             out.append((label, entries))
         return out
 
-    # Panel A: 11 models with 3-way & 4-way NPU overlaps (0.5B-4B class)
+    # Panel A: 14 models with 3-way & 4-way NPU overlaps (0.135B-4B class)
     specs_a = [
-        ("Llama-3.2-1B-Instruct", "Llama-3.2-1B-Instruct", ("mobilint/Llama-3.2-1B-Instruct-aries-rb", "Llama-3.2-1B-Instruct-aries-rb"), ("meta-llama/Llama-3.2-1B-Instruct",), ("meta-llama/Llama-3.2-1B-Instruct",)),
+        ("SmolLM2-135M-Instruct", "SmolLM2-135M-Instruct", (), ("SmolLM2-135M-Instruct",), ("HuggingFaceTB/SmolLM2-135M-Instruct",)),
         ("MiniCPM5-1B", "MiniCPM5-1B", (), ("openbmb/MiniCPM5-1B",), ("openbmb/MiniCPM5-1B",)),
+        ("Llama-3.2-1B-Instruct", "Llama-3.2-1B-Instruct", ("mobilint/Llama-3.2-1B-Instruct-aries-rb", "Llama-3.2-1B-Instruct-aries-rb"), ("meta-llama/Llama-3.2-1B-Instruct",), ("meta-llama/Llama-3.2-1B-Instruct",)),
         ("Qwen3-0.6B", "Qwen3-0.6B", ("mobilint/Qwen3-0.6B-aries-rb", "Qwen3-0.6B-aries-rb"), ("Qwen/Qwen3-0.6B",), ()),
         ("Qwen2.5-0.5B-Instruct", "Qwen2.5-0.5B-Instruct", ("mobilint/Qwen2.5-0.5B-Instruct-aries-rb", "Qwen2.5-0.5B-Instruct-aries-rb"), ("Qwen/Qwen2.5-0.5B-Instruct",), ("Qwen/Qwen2.5-0.5B-Instruct",)),
         ("Qwen3-1.7B", "Qwen3-1.7B", ("mobilint/Qwen3-1.7B-aries-rb", "Qwen3-1.7B-aries-rb"), ("Qwen/Qwen3-1.7B",), ("Qwen/Qwen3-1.7B",)),
         ("Qwen3-VL-2B-Instruct", "Qwen3-VL-2B-Instruct", ("mobilint/Qwen3-VL-2B-Instruct", "Qwen3-VL-2B-Instruct"), ("Qwen/Qwen3-VL-2B-Instruct",), ("Qwen/Qwen3-VL-2B-Instruct",)),
         ("Llama-3.2-3B-Instruct", "Llama-3.2-3B-Instruct", ("Llama-3.2-3B-Instruct-aries-rb",), ("meta-llama/Llama-3.2-3B-Instruct",), ("meta-llama/Llama-3.2-3B-Instruct",)),
         ("MiniCPM5-2B", "MiniCPM5-2B", (), ("openbmb/MiniCPM5-2B",), ("openbmb/MiniCPM5-2B",)),
+        ("Qwen2.5-1.5B-Instruct", "Qwen2.5-1.5B-Instruct", ("Qwen2.5-1.5B-Instruct-aries-rb",), ("Qwen/Qwen2.5-1.5B-Instruct",), ()),
         ("Qwen3-4B", "Qwen3-4B", ("Qwen3-4B-aries-rb",), ("Qwen/Qwen3-4B",), ()),
         ("Gemma-4-E2B-it", "gemma-4-E2B-it", (), ("google/gemma-4-E2B-it",), ("google/gemma-4-E2B-it",)),
+        ("Qwen2.5-3B-Instruct", "Qwen2.5-3B-Instruct", ("Qwen2.5-3B-Instruct-aries-rb",), (), ("Qwen/Qwen2.5-3B-Instruct",)),
         ("Nanbeige4.3-3B (44L)", "Nanbeige4.3-3B", (), ("Nanbeige/Nanbeige4.3-3B (22Lx2 Looped)",), ("Nanbeige/Nanbeige4.3-3B",)),
     ]
 
@@ -1613,9 +1616,9 @@ def render_chart_8_npu_only_llm_by_model(
     rows_a = build_rows(specs_a)
     rows_b = build_rows(specs_b)
 
-    _draw_grouped_hbar(ax1, t, rows_a, cmap, xlim=345, label_pad=3.2, bar_span=0.80, fontsize=7.5, ylabel_size=8.6)
+    _draw_grouped_hbar(ax1, t, rows_a, cmap, xlim=355, label_pad=3.2, bar_span=0.80, fontsize=7.3, ylabel_size=8.4)
     ax1.set_xlabel("Decode throughput (tokens/s, batch 1, MTP off)")
-    ax1.set_title("A. 3-Way & 4-Way NPU Overlaps (0.5B–4B Class)", fontsize=10.8, fontweight="bold", pad=10)
+    ax1.set_title("A. 3-Way & 4-Way NPU Overlaps (0.135B–4B Class)", fontsize=10.8, fontweight="bold", pad=10)
 
     _draw_grouped_hbar(ax2, t, rows_b, cmap, xlim=265, label_pad=3.0, bar_span=0.68, fontsize=8.0, ylabel_size=8.8)
     ax2.set_xlabel("Decode throughput (tokens/s, batch 1, MTP off)")
@@ -2064,7 +2067,7 @@ def render_chart_10_npu_only_vision_speech_by_model(
     fig.text(
         0.5,
         0.010,
-        "Vision: synchronous 1-in-flight batch-1 FPS (Blackhole MobileNetV2/ResNet-50 traced E2E H2D+exec+D2H; on-device sync 604/512 FPS; *openpilot v0.11.2 eager bf16x2). ASR: Blackhole 30 s warm traced; DX-M1 11.065 s; QCS6490 30 s / 10.4 s / 10 s.",
+        "Vision: synchronous 1-in-flight batch-1 FPS (Blackhole MobileNetV2/ResNet-50 traced E2E H2D+exec+D2H; on-device sync 614/519 FPS; *openpilot v0.11.2 eager bf16x2). ASR: Blackhole 30 s warm traced; DX-M1 11.065 s; QCS6490 30 s / 10.4 s / 10 s.",
         ha="center",
         fontsize=7.5,
         color=t["muted"],

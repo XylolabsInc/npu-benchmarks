@@ -19,16 +19,19 @@ Measurement conditions: Blackhole p300c reports single-chip traced `--kernels` `
 
 | Model | Overlap | Blackhole p300c (1c) | Mobilint MLA100 (b1) | DEEPX DX-M1 | QCS6490 DragonWing (HTP) |
 | --- | :---: | ---: | ---: | ---: | ---: |
-| Llama-3.2-1B-Instruct | 4 NPUs | 292.9 | 72.2 | 31.1 | 14.5 |
-| Qwen2.5-0.5B-Instruct | 4 NPUs | 187.7 | 137.8 | 61.8 | 25.5 |
+| Llama-3.2-1B-Instruct | 4 NPUs | 279.5 | 72.2 | 31.1 | 14.5 |
+| Qwen2.5-0.5B-Instruct | 4 NPUs | 238.6 | 137.8 | 61.8 | 25.5 |
 | Qwen3-1.7B | 4 NPUs | 178.0 | 47.5 | 22.1 | 7.0 |
-| Qwen3-VL-2B-Instruct | 4 NPUs | 161.4 | 22.1 | 21.9 | 7.2 |
+| Qwen3-VL-2B-Instruct | 4 NPUs | 165.9 | 22.1 | 21.9 | 7.2 |
 | Llama-3.2-3B-Instruct | 4 NPUs | 155.0 | 29.0 | 12.6 | 5.7 |
+| SmolLM2-135M-Instruct | 3 NPUs | 301.4 | - | 63.7 | 57.4 |
 | MiniCPM5-1B | 3 NPUs | 280.2 | - | 38.5 | 22.0 |
 | Qwen3-0.6B | 3 NPUs | 250.2 | 70.2 | 46.4 | - |
 | MiniCPM5-2B | 3 NPUs | 151.5 | - | 16.6 | 10.5 |
+| Qwen2.5-1.5B-Instruct | 3 NPUs | 135.8 | 52.9 | 24.2 | - |
 | Qwen3-4B | 3 NPUs | 113.8 | 22.6 | 7.9 | - |
 | Gemma-4-E2B-it | 3 NPUs | 90.0 | - | 15.8 | 7.5 |
+| Qwen2.5-3B-Instruct | 3 NPUs | 88.2 | 29.5 | - | 8.3 |
 | Nanbeige4.3-3B (44L) | 3 NPUs | 67.0 | - | 4.3 | 2.8 |
 | Qwen3.5-0.8B | 2 NPUs | 225.6 | - | 43.6 | - |
 | Qwen3.5-2B | 2 NPUs | 158.6 | - | 20.3 | - |
@@ -82,12 +85,12 @@ Linear-scale comparison across the three edge NPUs (`Mobilint MLA100` 16 GiB LPD
 
 ### Vision and openpilot (synchronous 1-in-flight, batch 1, FPS)
 
-Mobilint MLA100 uses `global8 1-in-flight` (`1000 / latency_ms`) for strict single-stream latency parity with DEEPX DX-M1 (`dxm1-open 3.0.0`, INT8) and QCS6490 DragonWing (`HTP v68 W8A8`); queued multi-core `single` throughput on MLA100 reaches `10,253.9` (`MobileNetV2`), `1,990.5` (`ResNet-50`), and `1,792.7` (`YOLO11n`) FPS. Blackhole `MobileNetV2` (`bf16`, `PCC 0.9985`) and `ResNet-50` (`bfp8/bf16 LoFi`, `PCC 0.9940`, top-1 exact) report full synchronous batch-1 E2E (`H2D + trace + D2H`, `39.8-40.6 W`; on-device traced sync reaches `604.2` and `512.5` FPS). Blackhole `openpilot` runs the `v0.11.2` `bf16x2` 377-op Python eager interpreter (`min PCC 0.9999996` / `0.9999999` vs FP32, host-dispatch-bound at `36.7-37.3 W`), whereas DEEPX DX-M1 and QCS6490 run INT8 / W8A8 compiled `Super Leicht 2` and `Springbock` checkpoints.
+Mobilint MLA100 uses `global8 1-in-flight` (`1000 / latency_ms`) for strict single-stream latency parity with DEEPX DX-M1 (`dxm1-open 3.0.0`, INT8) and QCS6490 DragonWing (`HTP v68 W8A8`); queued multi-core `single` throughput on MLA100 reaches `10,253.9` (`MobileNetV2`), `1,990.5` (`ResNet-50`), and `1,792.7` (`YOLO11n`) FPS. Blackhole `MobileNetV2` (`bf16`, `PCC 0.9985`) and `ResNet-50` (`bfp8/bf16 LoFi`, `PCC 0.9940`, top-1 exact) report full synchronous batch-1 E2E (`H2D + trace + D2H`, `39.8-40.1 W`; on-device traced sync reaches `614.2` and `518.6` FPS). Blackhole `openpilot` runs the `v0.11.2` `bf16x2` 377-op Python eager interpreter (`min PCC 0.9999996` / `0.9999999` vs FP32, host-dispatch-bound at `36.7-37.3 W`), whereas DEEPX DX-M1 and QCS6490 run INT8 / W8A8 compiled `Super Leicht 2` and `Springbock` checkpoints.
 
 | Model | Input | Blackhole p300c (1c) | Mobilint MLA100 (1-in-flight) | DEEPX DX-M1 | QCS6490 DragonWing (HTP W8A8) |
 | --- | --- | ---: | ---: | ---: | ---: |
-| MobileNetV2 | 224x224 | 348.7 | 2,549.6 | 1,234.3 | 678.3 |
-| ResNet-50 | 224x224 | 302.9 | 845.2 | 464.0 | 346.7 |
+| MobileNetV2 | 224x224 | 344.5 | 2,549.6 | 1,234.3 | 678.3 |
+| ResNet-50 | 224x224 | 315.1 | 845.2 | 464.0 | 346.7 |
 | YOLO11n | 640x640 | - | 737.7 | 96.0 | 68.7 |
 | openpilot Super Leicht 2* | Driver monitoring | 20.7 | - | 98.5 | 288.0 |
 | openpilot Springbock* | Driving policy | 17.1 | - | 95.6 | 157.5 |
