@@ -1584,7 +1584,7 @@ def render_chart_8_npu_only_llm_by_model(
             out.append((label, entries))
         return out
 
-    # Panel A: 14 models with 3-way & 4-way NPU overlaps (0.135B-4B class)
+    # Panel A: 15 models with 3-way & 4-way NPU overlaps (0.135B-4B class)
     specs_a = [
         ("SmolLM2-135M-Instruct", "SmolLM2-135M-Instruct", (), ("SmolLM2-135M-Instruct",), ("HuggingFaceTB/SmolLM2-135M-Instruct",)),
         ("MiniCPM5-1B", "MiniCPM5-1B", (), ("openbmb/MiniCPM5-1B",), ("openbmb/MiniCPM5-1B",)),
@@ -1598,6 +1598,7 @@ def render_chart_8_npu_only_llm_by_model(
         ("Qwen2.5-1.5B-Instruct", "Qwen2.5-1.5B-Instruct", ("Qwen2.5-1.5B-Instruct-aries-rb",), ("Qwen/Qwen2.5-1.5B-Instruct",), ()),
         ("Qwen3-4B", "Qwen3-4B", ("Qwen3-4B-aries-rb",), ("Qwen/Qwen3-4B",), ()),
         ("Gemma-4-E2B-it", "gemma-4-E2B-it", (), ("google/gemma-4-E2B-it",), ("google/gemma-4-E2B-it",)),
+        ("LFM3-1.7B", "LFM3-1.7B", (), ("LiquidAI/LFM3-1.7B",), ("LiquidAI/LFM3-1.7B",)),
         ("Qwen2.5-3B-Instruct", "Qwen2.5-3B-Instruct", ("Qwen2.5-3B-Instruct-aries-rb",), (), ("Qwen/Qwen2.5-3B-Instruct",)),
         ("Nanbeige4.3-3B (44L)", "Nanbeige4.3-3B", (), ("Nanbeige/Nanbeige4.3-3B (22Lx2 Looped)",), ("Nanbeige/Nanbeige4.3-3B",)),
     ]
@@ -1651,7 +1652,7 @@ def render_chart_8_npu_only_llm_by_model(
     fig.text(
         0.5,
         0.010,
-        "Source: Xylolabs data/*.csv (100% dedicated NPU rows; GPUs & CPU-only rows excluded). Blackhole: 1-chip tg128 d0 (TP4 reaches 86.5 on Qwen3-8B, 106.0 on Llama-3.1-8B). MLA100: best batch-1 of aries-open & qbruntime 1.6.0. QCS6490: HTP v68 tg32.",
+        "Source: Xylolabs data/*.csv (100% dedicated NPU rows; GPUs & CPU-only rows excluded). Blackhole: 1-chip tg128 d0 (TP2 reaches 109.8 on Qwen3-8B, TP4 reaches 106.0 on Llama-3.1-8B). MLA100: best batch-1 of aries-open & qbruntime 1.6.0. QCS6490: HTP v68 tg32.",
         ha="center",
         fontsize=7.7,
         color=t["muted"],
@@ -1855,6 +1856,7 @@ def render_chart_10_npu_only_vision_speech_by_model(
             "YOLO11n\n(640x640)",
             [
                 ("mla", mla_1inf_fps("YOLO11n")),
+                ("bh", bh_vision_fps("YOLO11n")),
                 ("dx", dx_fps("YOLO11n")),
                 ("qc", qc_vision_fps("YOLO11n (640x640)", "W8A8")),
             ],
@@ -2067,7 +2069,7 @@ def render_chart_10_npu_only_vision_speech_by_model(
     fig.text(
         0.5,
         0.010,
-        "Vision: synchronous 1-in-flight batch-1 FPS (Blackhole MobileNetV2/ResNet-50 traced E2E H2D+exec+D2H; on-device sync 614/519 FPS; *openpilot v0.11.2 eager bf16x2). ASR: Blackhole 30 s warm traced; DX-M1 11.065 s; QCS6490 30 s / 10.4 s / 10 s.",
+        "Vision: synchronous 1-in-flight batch-1 FPS (Blackhole MobileNetV2/ResNet-50/YOLO11n traced E2E H2D+exec+D2H; on-device sync 614/519/206 FPS; *openpilot v0.11.2 eager bf16x2). ASR: Blackhole 30 s warm traced; DX-M1 11.065 s; QCS6490 30 s / 10.4 s / 10 s.",
         ha="center",
         fontsize=7.5,
         color=t["muted"],
