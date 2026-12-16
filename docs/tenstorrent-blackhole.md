@@ -92,6 +92,7 @@ Recorded across two Blackhole p300c chips on one dual-chip board (`180 W` per-ch
 | Qwen3-4B | `bfp4-packed` | 180 | 4,805.8 | 134.35 | 118.56 | 163.65 | 120.20 | 0.735 | greedy-32 31+1/32 (min layer PCC 0.999991) |
 | Mistral-7B-v0.3 | `bfp4-packed` | 180 | 5,715.8 | 125.72 | 107.63 | 133.35 | 151.30 | 1.135 | greedy-32 32/32 (min layer PCC 0.999990) |
 | Mistral-7B-Instruct-v0.3 | `bfp4-packed` | 180 | 5,706.7 | 125.54 | 108.36 | 133.62 | 149.30 | 1.118 | greedy-32 32/32 (min layer PCC 0.999991) |
+| Phi-4-mini-reasoning | `bfp4-packed` | 180 | 2,732.2 | 123.62 | - | 177.48 | 130.70 | 0.736 | eager==traced 32/32 (min layer PCC 0.999986) |
 | Qwen3.5-4B | `bfp4-packed` | 180 | 5,591.1 | 118.94 | 116.12 | 131.61 | 119.40 | 0.907 | greedy-32 32/32 (min layer PCC 0.999982) |
 | medgemma-2-26B-A4B-it | `bfp4` | 180 | 2,935.6 | 113.92 | 108.83 | 114.85 | 100.67 | 0.877 | eager==traced 32/32 |
 | NVIDIA-Nemotron-3.5-Lightning-30B-A3B | `bfp4-packed` | 180 | 1,022.4 | 110.59 | 110.94 | 116.21 | 113.50 | 0.977 | greedy-32 30+2/32 |
@@ -106,6 +107,7 @@ Recorded across two Blackhole p300c chips on one dual-chip board (`180 W` per-ch
 | Qwen3.5-9B-Base | `bfp4-packed` | 180 | 4,510.7 | 87.98 | 86.00 | 94.57 | 134.40 | 1.421 | greedy-32 32/32 (min layer PCC 0.999993) |
 | Sico-GUI-9B | `bfp4_obs_v2-packed` | 180 | 4,504.3 | 87.80 | 85.89 | 94.37 | 131.40 | 1.392 | greedy-32 31+1/32 (min layer PCC 0.999991) |
 | Nanbeige4.3-3B | `bfp4-packed` | 180 | 3,933.6 | 86.81 | 70.47 | 104.20 | 140.50 | 1.349 | greedy-32 31+1/32 (min layer PCC 0.999988) |
+| Surogate3.7-35B-A3B | `bfp4-packed` | 180 | 2,460.8 | 86.60 | 85.11 | 95.89 | 102.90 | 1.073 | eager==traced 32/32 |
 | Nanbeige4.3-3B | `bfp8-packed` | 180 | 4,716.5 | 85.16 | 73.12 | 88.48 | 140.40 | 1.588 | greedy-32 32/32 (min layer PCC 0.999988) |
 | Llama-3.1-8B-Instruct | `bfp4-packed` | 180 | 3,630.2 | 83.80 | 80.26 | 104.43 | 148.30 | 1.420 | greedy-32 31+1/32 (min layer PCC 0.999984) |
 | Qwen3.5-9B | `bfp4-packed` | 180 | 2,917.2 | 83.41 | 81.93 | 91.82 | 131.50 | 1.433 | greedy-32 32/32 (min layer PCC 0.999993) |
