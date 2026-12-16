@@ -13,7 +13,7 @@ Data: [qualcomm-qcs6490.csv](../data/qualcomm-qcs6490.csv).
 
 ## Hexagon HTP v68 NPU (Xylolabs custom ports)
 
-Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime 1.27.0`, `onnxruntime-qnn 2.9.0` [QNN `2.53.0`], `burst`, `disable_cpu_ep_fallback=1`, 2026-12-13 to 2026-12-16). All 188 published Qualcomm Hexagon NPU builds are indexed in the [QC NPU collection](https://huggingface.co/collections/Xylolabs/qc-npu-6b204e97003ec15a80ed765a).
+Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime 1.27.0`, `onnxruntime-qnn 2.9.0` [QNN `2.53.0`], `burst`, `disable_cpu_ep_fallback=1`, 2026-12-13 to 2026-12-17). All 207 published Qualcomm Hexagon NPU builds are indexed in the [QC NPU collection](https://huggingface.co/collections/Xylolabs/qc-npu-6b204e97003ec15a80ed765a).
 
 ### Full-model LLMs (`ctx_len=1024`, `pp128 / tg32 d0`)
 
@@ -62,8 +62,21 @@ Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime
 | [`LiquidAI/LFM2-1.2B-Extract`](https://huggingface.co/Xylolabs/LFM2-1.2B-Extract-QC) (16L ShortConv+GQA) | `W4A16 + W8 attn gates + UINT8 KV + W8 head` (`658 MB` AR1+head / `526 MB` AR64) | 1.52 | 440.52 | 19.84 | 50.4 | 126 | 50.0 | Logit cos `0.9063` EN / `0.9583` KO vs BF16; exact EN/KO |
 | [`LiquidAI/LFM2-1.2B-Tool`](https://huggingface.co/Xylolabs/LFM2-1.2B-Tool-QC) (16L ShortConv+GQA) | `W4A16 + W8 attn gates + UINT8 KV + W8 head` (`658 MB` AR1+head / `526 MB` AR64) | 1.55 | 466.04 | 19.51 | 51.3 | 128 | 51.5 | 3/3 top-1 vs BF16; exact EN/math/KO |
 | [`LiquidAI/LFM2-1.2B-RAG`](https://huggingface.co/Xylolabs/LFM2-1.2B-RAG-QC) (16L ShortConv+GQA) | `W4A16 + W8 attn gates + UINT8 KV + W8 head` (`658 MB` AR1+head / `526 MB` AR64) | 1.53 | 468.22 | 18.77 | 53.3 | 124 | 50.4 | 3/3 top-1 vs BF16; exact EN/math/KO |
+| [`ibm-granite/granite-3.1-2b-instruct`](https://huggingface.co/Xylolabs/granite-3.1-2b-instruct-QC) (40L GQA) | `W4A16 + UINT8 KV + W8 head` (`1.38 GB` AR1+head / `1.29 GB` AR64) | phased | 125.78 | 8.76 | 114.1 | 142 | 50.8 | 3/3 exact live EN/math(`391`)/KO outputs on silicon |
+| [`ibm-granite/granite-3.3-2b-base`](https://huggingface.co/Xylolabs/granite-3.3-2b-base-QC) (40L GQA) | `W4A16 + UINT8 KV + W8 head` (`1.38 GB` AR1+head / `1.29 GB` AR64) | phased | 126.08 | 8.11 | 123.4 | 141 | 50.8 | 3/3 top-1 vs BF16 (`0.9923`/`0.9935`/`0.9762`) |
+| [`LiquidAI/LFM2.5-230M`](https://huggingface.co/Xylolabs/LFM2.5-230M-QC) (14L ShortConv+GQA) | `W8A16 + UINT8 KV + W8 head` (`232.6 MB` AR1+head / `166.0 MB` AR64) | 1.01 | 993.72 | 43.39 | 23.0 | 124 | 49.3 | 3/3 top-1 vs BF16; exact EN/math(`391`)/KO |
+| [`LiquidAI/LFM2.5-350M`](https://huggingface.co/Xylolabs/LFM2.5-350M-QC) (16L ShortConv+GQA) | `W8A16 + UINT8 KV + W8 head` (`358.3 MB` AR1+head / `291.9 MB` AR64) | 1.30 | 899.86 | 31.03 | 32.2 | 124 | 48.9 | 3/3 top-1 vs BF16; exact EN/math(`391`)/KO |
+| [`HuggingFaceTB/SmolVLM2-256M-Video-Instruct`](https://huggingface.co/Xylolabs/SmolVLM2-256M-Video-Instruct-QC) (Vision `512x512` + 30L Text) | `Vision W8A16` (`149.9 MB`) + `W8A16 + UINT8 KV` (`138.1 MB` AR1+head) | 1.33 | 511.28 | 48.14 | 20.8 | 116 | 52.0 | Vision `471.6 ms` (`0.9953` cos); exact text & live VQA |
+| [`HuggingFaceTB/SmolVLM2-500M-Video-Instruct`](https://huggingface.co/Xylolabs/SmolVLM2-500M-Video-Instruct-QC) (Vision `512x512` + 32L Text) | `Vision W8A16` (`154.7 MB`) + `W8A16 + UINT8 KV` (`366.9 MB` AR1+head) | 2.10 | 362.53 | 27.84 | 35.9 | 119 | 48.1 | Vision `469.9 ms` (`0.9928` cos); exact text & live VQA |
+| [`LiquidAI/LFM2.5-VL-450M`](https://huggingface.co/Xylolabs/LFM2.5-VL-450M-QC) (Vision `512x512` + 16L Text) | `Vision W8A16` (`162.0 MB`) + `W8A16 + UINT8 KV` (`358.3 MB` AR1+head) | 1.77 | 891.11 | 33.57 | 29.8 | 119 | 48.9 | Vision `478.0 ms` (`0.9655` cos); exact text & live VQA |
+| [`LiquidAI/LFM2.5-VL-1.6B`](https://huggingface.co/Xylolabs/LFM2.5-VL-1.6B-QC) (Vision `384x384` + 16L Text) | `Vision W8A16` (`596.6 MB`) + `W4A16 + UINT8 KV` (`658.2 MB` AR1+head) | phased | 121.32 | 20.70 | 48.3 | 121 | 47.7 | Vision `761.9 ms` (`0.9537` cos); 4/4 exact VQA + EN/math/KO |
+| [`LiquidAI/LFM2.5-VL-3B`](https://huggingface.co/Xylolabs/LFM2.5-VL-3B-QC) (Vision `384x384` + 30L Text) | `Vision W8A16` (`601.7 MB`) + `W4A16 + UINT8 KV` (`1.49 GB` AR1+head) | phased | 61.14 | 9.66 | 103.6 | 226 | 48.0 | Vision `776.7 ms` (`0.9724` cos); 4/4 exact VQA + EN/math/KO |
+| [`LiquidAI/LFM2-350M-Math`](https://huggingface.co/Xylolabs/LFM2-350M-Math-QC) (16L ShortConv+GQA) | `W8A16 + UINT8 KV + W8 head` (`358.3 MB` AR1+head / `291.9 MB` AR64) | 1.37 | 888.40 | 28.94 | 34.6 | 124 | 47.3 | 3/3 top-1 vs BF16 (`0.9877`/`0.9912`/`0.8994`) |
+| [`LiquidAI/LFM2-350M-Extract`](https://huggingface.co/Xylolabs/LFM2-350M-Extract-QC) (16L ShortConv+GQA) | `W8A16 + UINT8 KV + W8 head` (`358.3 MB` AR1+head / `291.9 MB` AR64) | 1.32 | 855.58 | 33.79 | 29.6 | 124 | 49.2 | Clean JSON & KV extraction on silicon |
+| [`LiquidAI/LFM2-350M-ENJP-MT`](https://huggingface.co/Xylolabs/LFM2-350M-ENJP-MT-QC) (16L ShortConv+GQA) | `W8A16 + UINT8 KV + W8 head` (`358.3 MB` AR1+head / `291.9 MB` AR64) | 1.38 | 891.71 | 32.66 | 30.6 | 125 | 48.9 | Exact bidirectional EN/JA translation on silicon |
+| [`LiquidAI/LFM3-1.7B-Base`](https://huggingface.co/Xylolabs/LFM3-1.7B-Base-QC) (24L ShortConv+GQA) | `W4A16 + W8 attn gates + UINT8 KV + W8 head` (`1.01 GB` AR1+head / `747.4 MB` AR64) | 3.02 | 259.66 | 11.56 | 86.5 | 241 | 49.2 | 3/3 exact top-1 vs BF16 |
 
-### Edge vision, depth, and autonomous driving (100% HTP v68, 2026-12-14 to 2026-12-16)
+### Edge vision, depth, and autonomous driving (100% HTP v68, 2026-12-14 to 2026-12-17)
 
 | Model | Precision / Artifact | Median latency (ms) | Throughput | Cosine vs FP32 | Parity | RSS (MB) | Temp (C) |
 | --- | --- | ---: | ---: | ---: | --- | ---: | ---: |
@@ -158,8 +171,9 @@ Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime
 | [`google/siglip-base-patch16-256`](https://huggingface.co/Xylolabs/siglip-base-patch16-256-QC) (Vision `256x256`) | `W8A16` per-channel (`135.9 MB`) | 71.51 | 14.0 FPS | 0.9962 | Live sigmoid 70.2% vs 0.0% | 107.0 | 48.8 |
 | [`facebook/convnext-large-384`](https://huggingface.co/Xylolabs/convnext-large-384-QC) (`384x384`) | `W8A16` per-channel (`255.42 MB`) | 181.838 | 5.50 FPS | 0.999044 | 15/16 top-1 | 93.1 | 53.9 |
 | [`google/siglip-base-patch16-512`](https://huggingface.co/Xylolabs/siglip-base-patch16-512-QC) (Vision `512x512`) | `W8A16` per-channel (`152.4 MB`) | 469.62 | 2.1 FPS | 0.9973 | Live sigmoid 95.5% vs 0.0% | 113.0 | 48.8 |
+| [`facebook/convnextv2-tiny-22k-384`](https://huggingface.co/Xylolabs/convnextv2-tiny-22k-384-QC) (`384x384`) | `W8A16` per-channel (`43.88 MB`) | 77.815 | 12.85 FPS | 0.996167 | 15/16 top-1 | 93.7 | 50.8 |
 
-### Text embeddings, reranking, and multimodal text encoders (100% HTP v68, 2026-12-15 to 2026-12-16)
+### Text embeddings, reranking, and multimodal text encoders (100% HTP v68, 2026-12-15 to 2026-12-17)
 
 | Model | Precision / Artifact | Median latency (ms) | Throughput | Parity | RSS (MB) | Temp (C) |
 | --- | --- | ---: | ---: | --- | ---: | ---: |
@@ -230,6 +244,11 @@ Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime
 | [`sentence-transformers/all-roberta-large-v1`](https://huggingface.co/Xylolabs/all-roberta-large-v1-QC) (24L, `seq=256`) | `W8A16` (`372.8 MB`, 2 shards) | 228.8 | 4.37 emb/s | 0.9921 cos vs FP32; EN `0.7094/0.0933` | 105 | 53.9 |
 | [`google/siglip-base-patch16-256`](https://huggingface.co/Xylolabs/siglip-base-patch16-256-QC) (Text `64` tok) | `W8A16` (`97.1 MB`) | 18.3 | 54.6 QPS | 0.9981 cos vs FP32 | 107 | 48.8 |
 | [`google/siglip-base-patch16-512`](https://huggingface.co/Xylolabs/siglip-base-patch16-512-QC) (Text `64` tok) | `W8A16` (`97.1 MB`) | 18.4 | 54.4 QPS | 0.9973 cos vs FP32 | 113 | 48.8 |
+| [`ibm-granite/granite-embedding-30m-english`](https://huggingface.co/Xylolabs/granite-embedding-30m-english-QC) (6L, `seq=256`) | `W8A16` (`20.5 MB`) | 21.0 | 47.62 emb/s | 0.9120 cos vs FP32; EN `0.8910/0.5339` | 116 | 46.9 |
+| [`ibm-granite/granite-embedding-107m-multilingual`](https://huggingface.co/Xylolabs/granite-embedding-107m-multilingual-QC) (6L, `seq=256`) | `W8A16` (`20.5 MB`) | 21.5 | 46.59 emb/s | 0.9656 cos vs FP32; EN `0.9304/0.4730`, KO `0.9200/0.4863` | 372 | 47.7 |
+| [`sentence-transformers/paraphrase-MiniLM-L12-v2`](https://huggingface.co/Xylolabs/paraphrase-MiniLM-L12-v2-QC) (12L, `seq=256`) | `W8A16` (`40.9 MB`) | 38.7 | 25.82 emb/s | 0.9372 cos vs FP32; EN `0.7513/0.0444` | 83 | 46.5 |
+| [`ibm-granite/granite-embedding-278m-multilingual`](https://huggingface.co/Xylolabs/granite-embedding-278m-multilingual-QC) (12L, `seq=256`) | `W8A16` (`126.9 MB`, 2 shards) | 71.8 | 13.93 emb/s | 0.9213 cos vs FP32; EN `0.9023/0.4980`, KO `0.8703/0.4852` | 360 | 47.7 |
+| [`ibm-granite/granite-embedding-125m-english`](https://huggingface.co/Xylolabs/granite-embedding-125m-english-QC) (12L, `seq=256`) | `W8A16` (`126.9 MB`, 2 shards) | 72.1 | 13.86 emb/s | 0.9454 cos vs FP32; EN `0.9369/0.6855` | 105 | 47.7 |
 
 ### Speech recognition and multimodal towers (100% HTP v68)
 
