@@ -81,6 +81,7 @@ Recorded on 2026-12-13 to 2026-12-15 on one Blackhole p300c chip (exact mode, pl
 | Qwen3.5-0.8B | `bfp4-packed` | 180 | `ce67aea` | 6,981.1 | 225.63 | 185.49 | 252.74 | 47.50 | 0.188 | greedy-32 32/32 |
 | flung-8b | `bfp8` | 180 | `fc5416c` | 90.7 | 202.95 | 177.18 | 216.45 | 64.70 | 0.299 | flung-block 128/128 |
 | Qwen3-1.7B | `bfp4-packed` | 180 | `ce67aea` | 10,049.5 | 178.04 | 140.94 | 197.30 | 68.30 | 0.346 | greedy-32 32/32 |
+| Sico-GUI-2B | `bfp4` | 180 | `ce67aea` | 5,928.4 | 164.61 | 158.74 | 185.06 | 65.80 | 0.356 | greedy-32 32/32 |
 | Qwen3.5-2B | `bfp4-packed` | 180 | `ce67aea` | 5,418.0 | 158.64 | 159.07 | 183.68 | 59.30 | 0.323 | greedy-32 32/32 |
 | Qwen3-1.7B | `bfp8-packed` | 180 | `ce67aea` | 6,411.9 | 158.44 | 131.13 | 172.67 | 69.60 | 0.403 | greedy-32 31+1/32 |
 | Llama-3.2-3B-Instruct | `bfp4-packed` | 180 | `ce67aea` | 6,999.1 | 155.03 | 122.79 | 157.14 | 77.50 | 0.493 | greedy-32 31+1/32 |
@@ -96,14 +97,17 @@ Recorded on 2026-12-13 to 2026-12-15 on one Blackhole p300c chip (exact mode, pl
 | Qwen3-4B | `bfp4-packed` | 180 | `ce67aea` | 4,849.5 | 113.82 | 88.57 | 124.41 | 74.80 | 0.601 | greedy-32 31+1/32 |
 | Llama-3.2-3B-Instruct | `bfp8-packed` | 180 | `ce67aea` | 5,845.9 | 103.03 | 91.61 | 114.56 | 76.20 | 0.665 | greedy-32 32/32 |
 | Qwen3-4B-Instruct-2507 | `bfp4-packed` | 180 | `ce67aea` | 3,109.3 | 102.76 | 81.80 | 113.96 | 73.50 | 0.645 | greedy-32 32/32 |
+| Sico-GUI-2B | `bfp8` | 180 | `ce67aea` | 6,493.2 | 102.71 | 101.59 | 110.24 | 63.00 | 0.571 | greedy-32 32/32 |
 | Qwen3-VL-4B-Instruct | `bfp4-packed` | 180 | `fc5416c` | 5,264.8 | 98.00 | 81.92 | 98.45 | 75.30 | 0.765 | greedy-32 32/32 |
 | NVIDIA-Nemotron-3.5-Lightning-30B-A3B | `bfp4-packed` | 180 | `ce67aea` | 854.9 | 91.09 | 89.80 | 97.74 | 67.40 | 0.690 | greedy-32 31+1/32 |
 | gpt-oss-20b | `bfp8-packed` | 180 | `ce67aea` | 687.0 | 91.05 | 90.63 | 86.61 | 70.50 | 0.814 | greedy-32 31+1/32 |
 | gemma-4-E2B-it-qat | `bfp4-mlp-packed` | 180 | `ce67aea` | 3,984.3 | 90.61 | 89.79 | 105.68 | 53.00 | 0.502 | greedy-32 32/32 |
 | Llama-3.2-3B | `bfp8-packed` | 180 | `ce67aea` | 3,437.3 | 90.25 | 81.56 | 112.12 | 74.70 | 0.667 | greedy-32 32/32 |
 | gemma-4-E2B-it | `bfp4-mlp-packed` | 180 | `836ea8b` | 4,676.4 | 89.95 | 91.79 | 99.00 | 51.00 | 0.516 | greedy-32 32/32 |
+| Sico-GUI-4B | `bfp4` | 180 | `ce67aea` | 3,790.5 | 89.78 | 86.37 | 98.97 | 64.90 | 0.655 | greedy-32 32/32 |
 | gemma-4-26B-A4B | `bfp4-packed` | 180 | `ce67aea` | 2,519.7 | 89.28 | 80.54 | 101.85 | 62.40 | 0.612 | greedy-32 32/32 |
 | gemma-4-26B-A4B-it | `bfp4-packed` | 180 | `fc5416c` | 2,675.6 | 88.67 | 79.07 | 98.52 | 65.20 | 0.662 | greedy-32 29+1/32 |
+| Hy-MT3-1.8B | `bfp4` | 180 | `ce67aea` | 4,187.1 | 87.65 | 77.18 | 93.98 | 50.90 | 0.542 | greedy-32 32/32 |
 | Qwen3.5-4B | `bfp4-packed` | 180 | `ce67aea` | 3,759.6 | 87.10 | 83.13 | 92.52 | 69.60 | 0.752 | greedy-32 32/32 |
 | gemma-4-E2B | `bfp4-packed` | 180 | `fc5416c` | 3,572.0 | 86.74 | 88.40 | 107.48 | 60.80 | 0.566 | greedy-32 32/32 |
 | gemma-4-E2B | `bfp8-packed` | 180 | `fc5416c` | 5,122.0 | 85.16 | 82.19 | 99.97 | 55.60 | 0.556 | greedy-32 32/32 |
@@ -117,6 +121,7 @@ Recorded on 2026-12-13 to 2026-12-15 on one Blackhole p300c chip (exact mode, pl
 | Qwen3.6-35B-A3B | `bfp4-packed` | 180 | `836ea8b` | 1,958.0 | 80.31 | 81.43 | 90.53 | 54.80 | 0.606 | eager==traced 32/32 |
 | gemma-4-E2B | `bfp4-packed` | 125 | `5fd3503+kernels` | 3,679.8 | 80.28 | 80.42 | 81.65 | 46.33 | 0.567 | greedy-32 32/32 |
 | gemma-4-E2B-it-qat | `bfp8-packed` | 180 | `ce67aea` | 4,523.0 | 79.37 | 83.24 | 98.59 | 63.80 | 0.647 | greedy-32 32/32 |
+| Hy-MT3-1.8B | `bfp8` | 180 | `ce67aea` | 3,888.0 | 79.18 | 70.46 | 83.13 | 52.40 | 0.630 | greedy-32 32/32 |
 | Qwen3-4B-Thinking-2507 | `bfp8-packed` | 180 | `ce67aea` | 4,269.6 | 78.79 | 69.69 | 83.33 | 71.00 | 0.853 | greedy-32 31+1/32 |
 | Qwen3-4B | `bfp8-packed` | 180 | `ce67aea` | 3,850.0 | 78.58 | 71.77 | 82.94 | 69.60 | 0.841 | greedy-32 32/32 |
 | InternVL3.5-8B | `text-bfp4-packed` | 180 | `ce67aea` | 4,176.8 | 77.74 | 67.74 | 83.25 | 83.00 | 0.997 | greedy-32 32/32 |
@@ -148,6 +153,7 @@ Recorded on 2026-12-13 to 2026-12-15 on one Blackhole p300c chip (exact mode, pl
 | gemma-4-E4B-it | `bfp4-packed` | 180 | `fc5416c` | 1,605.4 | 57.03 | 59.19 | 72.56 | 65.80 | 0.907 | greedy-32 32/32 |
 | Llama-3.1-8B | `bfp4-packed` | 125 | `5fd3503+kernels` | 1,545.5 | 56.96 | 52.74 | 58.02 | 74.22 | 1.279 | eager==traced 32/32 |
 | Qwen3.5-9B-Base | `bfp4-packed` | 180 | `ce67aea` | 2,772.2 | 56.03 | 56.25 | 63.78 | 70.60 | 1.108 | greedy-32 32/32 |
+| clairic-flash | `bfp4-packed` | 180 | `ce67aea` | 2,929.3 | 55.49 | 54.59 | 56.56 | 76.90 | 1.359 | greedy-32 32/32 |
 | gemma-4-E4B | `bfp8-packed` | 180 | `fc5416c` | 3,174.2 | 54.84 | 54.40 | 59.08 | 64.40 | 1.091 | greedy-32 32/32 |
 | gemma-4-E4B-it | `bfp8-packed` | 180 | `fc5416c` | 3,088.8 | 54.67 | 54.12 | 61.17 | 61.60 | 1.006 | greedy-32 32/32 |
 | medgemma-2-E4B-it | `bfp8` | 180 | `fc5416c` | 2,822.1 | 54.57 | 53.91 | 62.92 | 60.40 | 0.960 | greedy-32 32/32 |
@@ -163,9 +169,11 @@ Recorded on 2026-12-13 to 2026-12-15 on one Blackhole p300c chip (exact mode, pl
 | Cosmos3-Nano | `text-bfp8-packed` | 180 | `ce67aea` | 3,492.8 | 51.16 | 44.94 | 53.98 | 80.10 | 1.483 | greedy-32 31+1/32 |
 | medgemma-2-E4B-it | `bfp8-packed` | 180 | `ce67aea` | 3,128.9 | 50.86 | 49.62 | 62.26 | 69.00 | 1.108 | greedy-32 32/32 |
 | Qwen3-8B-Base | `bfp8-packed` | 180 | `ce67aea` | 3,303.1 | 50.73 | 45.23 | 53.71 | 87.40 | 1.628 | greedy-32 32/32 |
+| Sico-GUI-4B | `bfp8` | 180 | `ce67aea` | 2,969.2 | 49.71 | 48.81 | 51.47 | 60.20 | 1.169 | greedy-32 32/32 |
 | Llama-3.1-8B-Instruct | `bfp8-packed` | 180 | `d4a3e84` | 3,152.7 | 49.35 | 49.31 | 56.59 | 88.70 | 1.568 | greedy-32 32/32 |
 | gemma-4-12B | `bfp4-packed` | 180 | `ce67aea` | 2,475.9 | 46.30 | 42.04 | 48.56 | 81.90 | 1.687 | greedy-32 32/32 |
 | gemma-4-12B-it | `bfp4-packed` | 180 | `ee757d8` | 2,188.7 | 45.53 | 44.23 | 46.67 | 74.06 | 1.587 | eager==traced 32/32 |
+| clairic-flash | `bfp8-packed` | 180 | `ce67aea` | 2,786.3 | 45.31 | 44.41 | 45.61 | 74.60 | 1.637 | greedy-32 32/32 |
 | Qwen2.5-7B-Instruct | `bfp8-packed` | 180 | `ce67aea` | 3,901.0 | 44.58 | 41.66 | 44.11 | 68.00 | 1.542 | greedy-32 32/32 |
 | Mistral-7B-Instruct-v0.3 | `bfp8-packed` | 180 | `ce67aea` | 2,160.4 | 43.47 | 38.73 | 53.81 | 86.30 | 1.605 | greedy-32 32/32 |
 | Qwen2.5-7B | `bfp8-packed` | 180 | `ce67aea` | 3,811.7 | 43.33 | 41.24 | 44.02 | 74.20 | 1.686 | greedy-32 32/32 |
@@ -177,6 +185,7 @@ Recorded on 2026-12-13 to 2026-12-15 on one Blackhole p300c chip (exact mode, pl
 | gemma-4-12B-it-qat | `bfp4-gateup-packed` | 180 | `fc5416c` | 2,172.9 | 38.85 | 36.67 | 39.93 | 81.60 | 2.045 | greedy-32 30+2/32 |
 | Phi-4-reasoning | `bfp4-packed` | 180 | `ce67aea` | 1,587.1 | 38.85 | 35.96 | 41.60 | 91.20 | 2.194 | greedy-32 32/32 |
 | Qwen3.5-9B | `bfp4-packed` | 125 | `5fd3503+kernels` | - | 37.48 | 37.24 | 37.66 | 62.01 | 1.646 | eager==traced 32/32 |
+| Hy-MT3-7B | `bfp4-packed` | 180 | `ce67aea` | 1,767.6 | 35.89 | 33.39 | 37.50 | 59.80 | 1.594 | greedy-32 32/32 |
 | gemma-4-12B-it-qat | `bfp8-packed` | 180 | `fc5416c` | 2,016.1 | 32.48 | 30.99 | 33.08 | 82.50 | 2.493 | greedy-32 32/32 |
 | gemma-4-12B-it | `bfp8-packed` | 180 | `fc5416c` | 2,158.8 | 31.86 | 29.73 | 33.23 | 76.40 | 2.299 | greedy-32 32/32 |
 | gemma-4-12B | `bfp8-packed` | 180 | `ce67aea` | 1,764.6 | 31.26 | 30.39 | 32.80 | 82.10 | 2.504 | greedy-32 32/32 |
@@ -184,6 +193,7 @@ Recorded on 2026-12-13 to 2026-12-15 on one Blackhole p300c chip (exact mode, pl
 | phi-4 | `bfp8-packed` | 180 | `ce67aea` | 1,917.0 | 30.12 | 27.82 | 29.52 | 88.80 | 3.007 | greedy-32 32/32 |
 | Sico-GUI-9B | `bfp8-packed` | 180 | `ce67aea` | 2,175.2 | 28.51 | 27.80 | 28.89 | 67.30 | 2.328 | greedy-32 32/32 |
 | Qwen2.5-14B-Instruct | `bfp4-packed` | 180 | `ce67aea` | 2,176.3 | 28.08 | 25.81 | 27.89 | 78.30 | 2.809 | greedy-32 32/32 |
+| Hy-MT3-7B | `bfp8-packed` | 180 | `ce67aea` | 1,622.6 | 28.07 | 25.88 | 28.47 | 53.20 | 1.868 | greedy-32 32/32 |
 | gemma-4-12B-it-qat | `bfp4-gateup-packed` | 125 | `5fd3503+kernels` | 2,154.0 | 27.63 | 27.08 | 28.10 | 65.47 | 2.346 | eager==traced 32/32 |
 | Qwen2.5-14B | `bfp4-packed` | 180 | `ce67aea` | 2,151.1 | 27.59 | 26.11 | 28.23 | 75.40 | 2.669 | greedy-32 32/32 |
 | Sico-GUI-9B | `bfp4-packed` | 180 | `ce67aea` | 1,266.8 | 27.24 | 26.97 | 31.04 | 61.30 | 1.975 | greedy-32 31+1/32 |
@@ -202,6 +212,8 @@ Recorded on 2026-12-13 to 2026-12-15 on one Blackhole p300c chip (exact mode, pl
 | Arete-27B | `bfp4-packed` | 180 | `ce67aea` | 1,019.0 | 21.09 | 20.58 | 21.91 | 84.90 | 3.877 | greedy-32 32/32 |
 | clef | `bfp4-packed` | 180 | `ce67aea` | 972.4 | 18.39 | 18.03 | 18.86 | 77.60 | 4.116 | greedy-32 32/32 |
 | gemma-4-31B-it | `bfp4-mlp-packed` | 180 | `ce67aea` | 872.9 | 18.12 | 16.80 | 17.92 | 81.40 | 4.541 | greedy-32 32/32 |
+| DaisyRose-27B | `bfp4-packed` | 180 | `ce67aea` | 973.3 | 18.08 | 17.47 | 18.88 | 83.70 | 4.431 | greedy-32 32/32 |
+| clairic | `bfp4-packed` | 180 | `ce67aea` | 967.2 | 17.91 | 17.64 | 18.75 | 77.50 | 4.132 | greedy-32 32/32 |
 | Sophon-Realtime-32B-Flash | `bfp4d-packed` | 180 | `ce67aea` | 950.7 | 17.31 | 16.28 | 17.47 | 88.90 | 5.086 | greedy-32 32/32 |
 | gemma-4-31B | `bfp4` | 125 | `5fd3503+kernels` | 882.7 | 14.26 | 13.83 | 14.55 | 75.64 | 5.199 | greedy-32 32/32 |
 | GLM-4.6V-Flash | `bfp4-mix-packed` (eager) | 180 | `c9dc18b` | 3,933.7 | 11.57 | 11.58 | 12.79 | 50.00 | 3.931 | greedy-32 32/32 |
