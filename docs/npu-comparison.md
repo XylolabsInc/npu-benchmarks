@@ -9,7 +9,7 @@ Machine-readable CSVs: [tenstorrent-blackhole-llm.csv](../data/tenstorrent-black
 
 ## All 4 Dedicated NPUs: LLM and VLM Decode by Model
 
-Measurement conditions: Blackhole p300c reports single-chip traced `--kernels` `tg128 @ d0` (four-chip TP4 reaches `86.5` on `Qwen3-8B` and `106.0` on `Llama-3.1-8B-Instruct`); DEEPX DX-M1 reports `dxcc` / `dxm1-open` INT8 decode; QCS6490 DragonWing reports Hexagon HTP v68 `tg32` (`W4A16` / `W8A16`, `disable_cpu_ep_fallback=1`). `LFM3-1.7B` currently runs eager-only `bfp8` on Blackhole 1c (`10.50` tok/s) and is grouped with the edge NPUs below until traced kernels land.
+Measurement conditions: Blackhole p300c reports single-chip traced `--kernels` `tg128 @ d0` (two-chip TP2 reaches `109.8` on `Qwen3-8B` and `83.8` on `Llama-3.1-8B-Instruct`; four-chip TP4 reaches `106.0` on `Llama-3.1-8B-Instruct`); DEEPX DX-M1 reports `dxcc` / `dxm1-open` INT8 decode; QCS6490 DragonWing reports Hexagon HTP v68 `tg32` (`W4A16` / `W8A16`, `disable_cpu_ep_fallback=1`).
 
 | Model | Overlap | Blackhole p300c (1c) | Mobilint MLA100 (b1) | DEEPX DX-M1 | QCS6490 DragonWing (HTP) |
 | --- | :---: | ---: | ---: | ---: | ---: |
@@ -25,6 +25,7 @@ Measurement conditions: Blackhole p300c reports single-chip traced `--kernels` `
 | Qwen2.5-1.5B-Instruct | 2 NPUs | 135.8 | - | 24.2 | - |
 | Qwen3-4B | 2 NPUs | 113.8 | - | 7.9 | - |
 | Gemma-4-E2B-it | 3 NPUs | 90.0 | - | 15.8 | 7.5 |
+| LFM3-1.7B | 3 NPUs | 88.6 | - | 22.3 | 10.5 |
 | Qwen2.5-3B-Instruct | 2 NPUs | 88.2 | - | - | 8.3 |
 | Nanbeige4.3-3B (44L) | 3 NPUs | 67.0 | - | 4.3 | 2.8 |
 | Qwen3.5-0.8B | 2 NPUs | 225.6 | - | 43.6 | - |
@@ -67,13 +68,13 @@ Linear-scale comparison across the three edge NPUs (`Mobilint MLA100` 16 GiB LPD
 
 ### Vision and openpilot (synchronous 1-in-flight, batch 1, FPS)
 
-Blackhole `MobileNetV2` (`bf16`, `PCC 0.9985`) and `ResNet-50` (`bfp8/bf16 LoFi`, `PCC 0.9940`, top-1 exact) report full synchronous batch-1 E2E (`H2D + trace + D2H`, `39.8-40.1 W`; on-device traced sync reaches `614.2` and `518.6` FPS). Blackhole `openpilot` runs the `v0.11.2` `bf16x2` 377-op Python eager interpreter (`min PCC 0.9999996` / `0.9999999` vs FP32, host-dispatch-bound at `36.7-37.3 W`), whereas DEEPX DX-M1 and QCS6490 run INT8 / W8A8 compiled `Super Leicht 2` and `Springbock` checkpoints.
+Blackhole `MobileNetV2` (`bf16`, `PCC 0.9985`), `ResNet-50` (`bfp8/bf16 LoFi`, `PCC 0.9940`, top-1 exact), and `YOLO11n` (`640x640`, `bf16 HiFi2`, `min PCC 0.9998` across all three detection heads) report full synchronous batch-1 E2E (`H2D + trace + D2H`, `39.8-47.1 W`; on-device traced sync reaches `614.2`, `518.6`, and `205.9` FPS). Blackhole `openpilot` runs the `v0.11.2` `bf16x2` 377-op Python eager interpreter (`min PCC 0.9999996` / `0.9999999` vs FP32, host-dispatch-bound at `36.7-37.3 W`), whereas DEEPX DX-M1 and QCS6490 run INT8 / W8A8 compiled `Super Leicht 2` and `Springbock` checkpoints.
 
 | Model | Input | Blackhole p300c (1c) | Mobilint MLA100 (1-in-flight) | DEEPX DX-M1 | QCS6490 DragonWing (HTP W8A8) |
 | --- | --- | ---: | ---: | ---: | ---: |
 | MobileNetV2 | 224x224 | 344.5 | - | 1,234.3 | 678.3 |
 | ResNet-50 | 224x224 | 315.1 | - | 464.0 | 346.7 |
-| YOLO11n | 640x640 | - | - | 96.0 | 68.7 |
+| YOLO11n | 640x640 | 165.4 | - | 96.0 | 68.7 |
 | openpilot Super Leicht 2* | Driver monitoring | 20.7 | - | 98.5 | 288.0 |
 | openpilot Springbock* | Driving policy | 17.1 | - | 95.6 | 157.5 |
 
