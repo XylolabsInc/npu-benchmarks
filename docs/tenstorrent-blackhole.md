@@ -68,6 +68,7 @@ Recorded on 2026-12-13 across two Blackhole p300c chips on one dual-chip board (
 | Qwen4-35B-A3B | `bfp4` | 180 | 1,519.0 | 80.29 | - | - | - | - | eager==traced 32/32 (d1536: 80.22) |
 | gemma-4-12B-it | `bfp4-packed` | 180 | 2,969.1 | 58.04 | 53.08 | 60.34 | 116.67 | 1.934 | eager==traced 32/32 |
 | ETA0-27B | `bfp8-packed` | 180 | 1,351.0 | 23.06 | 22.79 | 23.98 | 142.80 | 5.957 | greedy-32 32/32 |
+| gemma-4-31B | `bfp8-packed` | 180 | 679.2 | 22.39 | 21.36 | 23.27 | 152.60 | 6.559 | greedy-32 32/32 |
 
 ## Single-chip custom-kernel LLM and MoE results (`--kernels`)
 
@@ -223,11 +224,13 @@ Recorded on 2026-12-13 to 2026-12-15 on one Blackhole p300c chip (exact mode, pl
 | DaisyRose-27B | `bfp4-packed` | 180 | `ce67aea` | 973.3 | 18.08 | 17.47 | 18.88 | 83.70 | 4.431 | greedy-32 32/32 |
 | clairic | `bfp4-packed` | 180 | `ce67aea` | 967.2 | 17.91 | 17.64 | 18.75 | 77.50 | 4.132 | greedy-32 32/32 |
 | Sophon-Realtime-32B-Flash | `bfp4d-packed` | 180 | `ce67aea` | 950.7 | 17.31 | 16.28 | 17.47 | 88.90 | 5.086 | greedy-32 32/32 |
+| gemma-4-31B | `bfp4-packed` | 180 | `ce67aea` | 696.5 | 17.27 | 16.22 | 18.23 | 83.60 | 4.585 | greedy-32 32/32 |
 | gemma-4-31B | `bfp4` | 125 | `5fd3503+kernels` | 882.7 | 14.26 | 13.83 | 14.55 | 75.64 | 5.199 | greedy-32 32/32 |
 | GLM-4.6V-Flash | `bfp4-mix-packed` (eager) | 180 | `c9dc18b` | 3,933.7 | 11.57 | 11.58 | 12.79 | 50.00 | 3.931 | greedy-32 32/32 |
 | MiniCPM5-15B-A2.5B | `bfp8` | 180 | `d4a3e84` | 132.9 | 11.44 | 11.56 | 11.84 | 39.90 | 3.368 | greedy-32 31+1/32 |
 | LFM3-Omni-2B | `bfp8` (eager) | 180 | `836ea8b` | 6,000.5 | 11.17 | 12.03 | 12.95 | 36.70 | 2.861 | greedy-32 31+1/32 |
 | LFM3-1.7B | `bfp8` (eager) | 180 | `836ea8b` | 3,380.2 | 10.50 | 8.97 | 10.38 | 37.70 | 3.641 | greedy-32 32/32 |
+| GLM-4.7-Flash | `bfp4-packed` (eager) | 180 | `ce67aea` | 352.7 | 8.53 | 7.22 | 10.12 | 39.30 | 3.885 | layer 0/23/46 PCC 0.999957 |
 | LFM3-1.7B | `bfp4` (eager) | 180 | `836ea8b` | 4,544.8 | 8.48 | 10.89 | 10.83 | 37.30 | 3.465 | greedy-32 31+1/32 |
 | GigaChat4-37B-A4B | `bfp4-experts-gptq` (eager) | 180 | `ce67aea` | 101.5 | 3.78 | 2.86 | 4.81 | 37.40 | 7.881 | eager |
 
