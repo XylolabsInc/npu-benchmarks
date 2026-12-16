@@ -23,9 +23,13 @@ Chip Vcore power is sampled at 4 Hz from TT-KMD `hwmon` `power1_input` summed ac
 | Qwen3.5-4B | `bfp4-packed` | 180 | `f80b900` | 5,188.8 | 160.00 | 156.02 | 178.04 | 207.0 | 1.163 | greedy-32 32/32, min layer PCC 0.999966 | 2026-12-17 |
 | Qwen3-4B | `bfp4-packed` | 180 | `f80b900` | 7,816.1 | 146.50 | 124.83 | 160.19 | 199.4 | 1.245 | greedy-32 31+1/32, min layer PCC 0.999991 | 2026-12-17 |
 | Nemotron-3-Nano-30B-A3B | `bfp4` | 180 | `cc93a672` | 501.1 | 127.17 | 127.11 | - | 177.8 | 1.398 | eager==traced 32/32 (grouped pp512: 1036.5) | 2026-12-13 |
+| Mistral-7B-v0.3 | `bfp4-packed` | 180 | `f80b900` | 8,946.9 | 125.83 | 111.72 | 134.58 | 227.7 | 1.692 | greedy-32 32/32, min layer PCC 0.999991 | 2026-12-17 |
 | Qwen3.5-9B | `bfp4-packed` | 180 | `c8ea506` | 5,667.3 | 124.11 | 120.57 | 118.53 | 202.3 | 1.707 | eager==traced 32/32 | 2026-12-13 |
 | Mistral-7B-Instruct-v0.3 | `bfp4-packed` | 180 | `c8ea506` | 8,030.0 | 124.11 | 119.51 | 126.84 | 208.0 | 1.640 | eager==traced 32/32 | 2026-12-13 |
+| Ornith-1.5-9B | `bfp4-packed` | 180 | `f80b900` | 5,554.3 | 119.62 | 118.19 | 130.67 | 236.2 | 1.807 | greedy-32 31+1/32, min layer PCC 0.999974 | 2026-12-17 |
+| clef-flash | `bfp4-packed` | 180 | `f80b900` | 5,112.7 | 118.95 | 109.09 | 131.99 | 236.9 | 1.794 | greedy-32 31+1/32, min layer PCC 0.999951 | 2026-12-17 |
 | Llama-3.1-8B-Instruct | `bfp4-packed` | 180 | `f80b900` | 8,335.4 | 114.31 | 102.41 | 121.75 | 245.8 | 2.019 | greedy-32 32/32, min layer PCC 0.999983 | 2026-12-17 |
+| Sico-GUI-9B | `bfp4_obs_v2-packed` | 180 | `f80b900` | 3,049.6 | 112.81 | 107.92 | 129.95 | 233.3 | 1.796 | greedy-32 32/32, min layer PCC 0.999992 | 2026-12-17 |
 | Llama-3.1-8B | `bfp8-packed` | 180 | `c8ea506` | 7,014.8 | 105.97 | 91.01 | 104.39 | 224.1 | 2.147 | eager==traced 32/32 | 2026-12-13 |
 | Nanbeige4.3-3B | `bfp4-packed` | 180 | `f80b900` | 6,373.2 | 104.87 | 89.29 | 114.97 | 229.0 | 1.992 | greedy-32 30+2/32, min layer PCC 0.999987 | 2026-12-17 |
 | Qwen3.6-35B-A3B | `bfp4-packed` | 180 | `cc93a672` | 2,947.4 | 97.86 | 96.02 | 97.67 | 167.2 | 1.712 | eager==traced 32/32 | 2026-12-13 |
