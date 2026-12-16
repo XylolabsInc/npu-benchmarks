@@ -32,6 +32,10 @@ tp2-kernels,Qwen3.5 / 3.6 / 3.8 / 4,Qwen4-35B-A3B,bfp4,2,180,"traced, --kernels"
 tp2-kernels,Gemma 4 / MedGemma 2,gemma-4-12B-it,bfp4-packed,2,180,"traced, --kernels",ee757d8,2969.1,58.04,53.08,60.34,116.67,1.934,eager==traced 32/32,see model card,2026-12-13
 tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",ETA0-27B,bfp8-packed,2,180,"traced, --kernels",fc5416c,1350.98,23.06,22.79,23.98,142.80,5.957,greedy-32 32/32 (min layer PCC 0.999993),see model card,2026-12-15
 tp2-kernels,Gemma 4 and MedGemma 2,gemma-4-31B,bfp8-packed,2,180,"traced, --kernels",fd4b99b,679.21,22.39,21.36,23.27,152.60,6.559,greedy-32 32/32,see model card,2026-12-16
+tp2-kernels,Gemma 4 and MedGemma 2,gemma-4-31B,bfp4-packed,2,180,"traced, --kernels",fd4b99b,1321.09,30.07,28.04,31.08,157.10,5.055,greedy-32 31+1/32,see model card,2026-12-16
+tp2-kernels,Gemma 4 and MedGemma 2,gemma-4-31B-it-qat-q4_0-unquantized,bfp4-gateup-packed,2,180,"traced, --kernels",fd4b99b,1216.98,26.92,25.46,27.73,157.90,5.693,greedy-32 32/32,see model card,2026-12-16
+tp2-kernels,Gemma 4 and MedGemma 2,gemma-4-31B-it-qat-q4_0-unquantized,bfp8-packed,2,180,"traced, --kernels",fd4b99b,1107.19,22.92,21.92,23.52,153.20,6.513,greedy-32 32/32,see model card,2026-12-16
+tp2-kernels,Nemotron,NVIDIA-Nemotron-3.5-Lightning-30B-A3B,bfp4-packed,2,180,"traced, --kernels",fd4b99b,1022.35,110.59,110.94,116.21,113.50,0.977,greedy-32 30+2/32,see model card,2026-12-16
 1c-kernels,Qwen3,Qwen3-0.6B,bfp4-packed,1,180,"traced, --kernels",d4a3e84,6950.64,250.23,192.24,308.01,54.10,0.176,greedy-32 32/32,see model card,2026-12-15
 1c-kernels,Other LLMs and VLMs,Nemotron-3-Nano-30B-A3B,bfp4,1,180,"traced, --kernels",ee757d8,,132.84,130.04,134.55,61.80,0.459,eager==traced 32/32,see model card,2026-12-13
 1c-kernels,Other LLMs and VLMs,gpt-oss-20b,bfp4-packed,1,180,"traced, --kernels",ee757d8,,127.61,115.05,126.56,64.65,0.511,eager==traced 32/32,see model card,2026-12-13
