@@ -31,6 +31,7 @@ Chip Vcore power is sampled at 4 Hz from TT-KMD `hwmon` `power1_input` summed ac
 | Qwen3.6-35B-A3B | `bfp4-packed` | 180 | `cc93a672` | 2,947.4 | 97.86 | 96.02 | 97.67 | 167.2 | 1.712 | eager==traced 32/32 | 2026-12-13 |
 | Qwen3-8B | `bfp4-packed` | 180 | `c8ea506` | 7,859.3 | 86.46 | 93.51 | 98.67 | 207.8 | 2.106 | eager==traced 32/32 | 2026-12-13 |
 | gemma-4-E4B-it | `bfp4-packed` | 180 | `f80b900` | 3,868.7 | 76.58 | 74.81 | 89.26 | 192.4 | 2.156 | greedy-32 32/32, min layer PCC 0.999980 | 2026-12-17 |
+| medgemma-2-E4B-it | `bfp4-packed` | 180 | `f80b900` | 3,912.4 | 76.20 | 74.17 | 88.77 | 190.2 | 2.143 | eager==traced 32/32, min layer PCC 0.999970 | 2026-12-17 |
 | Qwen4-35B-A3B | `bfp4` | 180 | `cc93a672` | 1,851.8 | 75.38 | - | 75.42 | 178.3 | 2.364 | d1536: 74.93 | 2026-12-13 |
 | Qwen3-14B | `bfp4-packed` | 180 | `c8ea506` | 4,923.5 | 74.51 | 70.45 | 63.82 | 212.6 | 3.331 | eager==traced 32/32 | 2026-12-13 |
 | Qwen4-35B-A3B | `bfp4-packed` | 180 | `f80b900` | 1,801.8 | 70.86 | - | 78.29 | 188.2 | 2.403 | eager==traced 32/32 | 2026-12-17 |
@@ -40,6 +41,7 @@ Chip Vcore power is sampled at 4 Hz from TT-KMD `hwmon` `power1_input` summed ac
 | GLM-4.7-Flash | `bfp4` | 180 | `cc93a672` | 616.4 | 56.52 | 46.78 | - | 164.3 | 2.926 | traced | 2026-12-13 |
 | Qwen3.8-27B | `bfp4-packed` | 180 | `c8ea506` | 2,231.0 | 51.56 | 48.89 | 48.45 | 231.6 | 4.781 | eager==traced 32/32 | 2026-12-13 |
 | Qwen3.5-27B | `bfp4-packed` | 180 | `cc93a672` | 2,158.0 | 51.32 | 50.77 | 51.38 | 234.4 | 4.563 | eager==traced 32/32 | 2026-12-13 |
+| Nanbeige4.3-33B | `bfp4-packed` | 180 | `f80b900` | 627.0 | 46.05 | 42.48 | 48.29 | 285.8 | 5.918 | greedy-32 30+2/32, min layer PCC 0.999993 | 2026-12-17 |
 | medgemma-2-26B-A4B-it | `bfp4` | 180 | `cc93a672` | 1,102.0 | - | 44.85 | 45.86 | 167.2 | 3.645 | eager==traced 32/32 | 2026-12-13 |
 | medgemma-2-26B-A4B-it | `bfp8` | 180 | `cc93a672` | 912.0 | 45.82 | 44.55 | - | 173.5 | 3.798 | eager==traced 32/32 | 2026-12-13 |
 | Qwen3.6-27B | `bfp4-packed` | 180 | `fd4b99b` | 1,221.1 | 45.28 | 43.72 | 49.86 | 262.1 | 5.257 | greedy-32 32/32, min layer PCC 0.999976 | 2026-12-16 |
