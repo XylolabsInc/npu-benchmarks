@@ -398,3 +398,4 @@ tp2-kernels,Gemma 4 and MedGemma 2,gemma-4-E4B,bfp4-packed,2,180,"traced, --kern
 tp2-kernels,Gemma 4,gemma-4-12B,bfp4-packed,2,180,"traced, --kernels",f80b900,3402.06,69.77,65.35,75.61,145.00,1.917,greedy-32 32/32 (min layer PCC 0.999988),see model card,2026-12-17
 tp2-kernels,Other LLMs and VLMs,Phi-4-mini-reasoning,bfp4-packed,2,180,"traced, --kernels",f80b900,2732.23,123.62,,177.48,130.70,0.736,eager==traced 32/32 (min layer PCC 0.999986),see model card,2026-12-17
 tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Surogate3.7-35B-A3B,bfp4-packed,2,180,"traced, --kernels",f80b900,2460.84,86.60,85.11,95.89,102.90,1.073,eager==traced 32/32,see model card,2026-12-17
+tp2-kernels,Qwen3,Sophon-Realtime-32B-Flash,bfp4d-packed,2,180,"traced, --kernels",f80b900,1636.42,28.94,26.67,29.94,165.90,5.542,greedy-32 32/32 (min layer PCC 0.999978),see model card,2026-12-17

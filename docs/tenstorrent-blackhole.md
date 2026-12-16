@@ -134,6 +134,7 @@ Recorded across two Blackhole p300c chips on one dual-chip board (`180 W` per-ch
 | Qwen3.5-27B | `bfp4-packed` | 180 | 1,472.4 | 30.60 | 30.05 | 33.08 | 142.20 | 4.299 | greedy-32 32/32 (min layer PCC 0.999988) |
 | gemma-4-31B | `bfp4-packed` | 180 | 1,321.1 | 30.07 | 28.04 | 31.08 | 157.10 | 5.055 | greedy-32 31+1/32 |
 | gemma-4-31B-it | `bfp4-mlp-packed` | 180 | 1,321.1 | 30.01 | 28.28 | 31.10 | 157.90 | 5.078 | greedy-32 32/32 (min layer PCC 0.999985) |
+| Sophon-Realtime-32B-Flash | `bfp4d-packed` | 180 | 1,636.4 | 28.94 | 26.67 | 29.94 | 165.90 | 5.542 | greedy-32 32/32 (min layer PCC 0.999978) |
 | gemma-4-31B-it-qat-q4_0-unquantized | `bfp4-gateup-packed` | 180 | 1,217.0 | 26.92 | 25.46 | 27.73 | 157.90 | 5.693 | greedy-32 32/32 |
 | ETA0-27B | `bfp8-packed` | 180 | 1,351.0 | 23.06 | 22.79 | 23.98 | 142.80 | 5.957 | greedy-32 32/32 (min layer PCC 0.999993) |
 | gemma-4-31B-it-qat-q4_0-unquantized | `bfp8-packed` | 180 | 1,107.2 | 22.92 | 21.92 | 23.52 | 153.20 | 6.513 | greedy-32 32/32 |
