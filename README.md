@@ -10,7 +10,7 @@
 <p align="center"><b>Measured speed and power of on-device AI on NPUs</b></p>
 
 <p align="center">
-  <img alt="Tenstorrent Blackhole: 375 rows" src="https://img.shields.io/badge/Tenstorrent%20Blackhole-375%20rows-41B9B9">
+  <img alt="Tenstorrent Blackhole: 377 rows" src="https://img.shields.io/badge/Tenstorrent%20Blackhole-377%20rows-41B9B9">
   <img alt="DEEPX DX-M1: 105 rows" src="https://img.shields.io/badge/DEEPX%20DX--M1-105%20rows-41B9B9">
   <img alt="Mobilint MLA100: 1,818 rows" src="https://img.shields.io/badge/Mobilint%20MLA100-1%2C818%20rows-41B9B9">
   <img alt="QCS6490 DragonWing: 111 rows" src="https://img.shields.io/badge/QCS6490%20DragonWing-111%20rows-41B9B9">
@@ -29,7 +29,7 @@ On-device AI benchmarks collected by Xylolabs on Tenstorrent Blackhole, DEEPX DX
 
 | Platform | Accelerator | Dataset | Docs | Data |
 | --- | --- | --- | --- | --- |
-| Tenstorrent Blackhole | 4 x Blackhole p300c (128 GB GDDR6) | 322 LLM/VLM rows (26 TP4, 11 TP2 `--kernels`, 158 1c `--kernels`, 115 1c/2c, 12 100B-320B) + 53 task rows | [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md) | [llm.csv](data/tenstorrent-blackhole-llm.csv), [tasks.csv](data/tenstorrent-blackhole-tasks.csv) |
+| Tenstorrent Blackhole | 4 x Blackhole p300c (128 GB GDDR6) | 324 LLM/VLM rows (26 TP4, 13 TP2 `--kernels`, 158 1c `--kernels`, 115 1c/2c, 12 100B-320B) + 53 task rows | [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md) | [llm.csv](data/tenstorrent-blackhole-llm.csv), [tasks.csv](data/tenstorrent-blackhole-tasks.csv) |
 | DEEPX DX-M1 | DEEPX DX-M1 (4 GB, PCIe 3.0 x4, 8 GT/s, fw 2.7.6, `dxm1-open 3.2.2`; AMD Ryzen 5 9600X / AMD B850 / 64 GB DDR5-5200 / PCIe 5.0 x4 NVMe) | 89 open-runtime rows (17 `dxcc` Beat-DEEPX INT8 LLMs/VLMs, 6 live silicon encoders, 5 E2E multimodal pipelines, 17 `dx-com` baseline LLMs, 12 ASR incl. 11/11 Whisper + SenseVoice, 1 embedding, 3 vision, 2 openpilot; 40 HF repos) + 16 openpilot catalog rows | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [open-runtime.csv](data/deepx-dx-m1-open-runtime.csv), [deepx-dx-m1.csv](data/deepx-dx-m1.csv) |
 | Qualcomm (QCS6490 DragonWing) | Hexagon HTP v68 NPU + Kryo CPU | 111 rows (62 HF `-QC` repos: 100% HTP v68 LLMs, Gemma-4-E2B, Qwen3-VL, Whisper tiny to large-v3, SenseVoice, Qwen3-ASR 0.6B/1.7B, DINOv2 S/B/L, Depth-Anything-V2 S/B/L, SigLIP2, BGE/E5/MiniLM/Arctic embeddings & rerankers, openpilot, edge vision, CPU LLM/ASR/TTS, Pi 5) | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490.csv](data/qualcomm-qcs6490.csv) |
 | Cross-hardware baselines | NVIDIA H200, GB10, Apple Silicon, Mobilint MLA100, Arc B390, Snapdragon, Pi 5 | LLM rows + speech tables | [cross-hardware.md](docs/cross-hardware.md) | [cross-hardware-llm.csv](data/cross-hardware-llm.csv) |
