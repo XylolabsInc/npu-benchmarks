@@ -5,6 +5,12 @@ Measurements on DEEPX DX-M1 (4 GB, PCIe 3.0 x4, 8 GT/s, fw 2.7.6, `dxm1-open` `3
 [DEEPX NPU HF collection (40 repos)](https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5) · [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime) · [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver) · [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler) · [dx-openpilot](https://github.com/XylolabsInc/dx-openpilot) · [Open-runtime CSV](../data/deepx-dx-m1-open-runtime.csv) · [openpilot catalog CSV](../data/deepx-dx-m1.csv)
 
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/dx-m1-runtime-comparison-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../assets/charts/dx-m1-runtime-comparison-light.png">
+  <img alt="DEEPX DX-M1 open runtime vs vendor DX-RT comparison" src="../assets/charts/dx-m1-runtime-comparison-light.png" width="100%">
+</picture>
+
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/edge-npu-summary-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="../assets/charts/edge-npu-summary-light.png">
   <img alt="Edge NPU benchmarks for DEEPX DX-M1 and QCS6490 DragonWing" src="../assets/charts/edge-npu-summary-light.png" width="100%">

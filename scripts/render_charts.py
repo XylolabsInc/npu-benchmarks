@@ -100,6 +100,7 @@ def theme(dark: bool) -> dict[str, str]:
             "dxm1": "#FF7B72",
             "qcs": "#FFA657",
             "snap": "#79C0FF",
+            "mla100": "#818CF8",
             "vendor": "#6E7681",
         }
     return {
@@ -121,6 +122,7 @@ def theme(dark: bool) -> dict[str, str]:
         "dxm1": "#CF222E",
         "qcs": "#BC4C00",
         "snap": "#218BFF",
+        "mla100": "#4338CA",
         "vendor": "#8C959F",
     }
 
@@ -225,7 +227,7 @@ def render_chart_1_cross_hardware(
 ) -> None:
     t = theme(dark)
     fig, (ax1, ax2) = plt.subplots(
-        1, 2, figsize=(15.5, 7.6), gridspec_kw={"width_ratios": [1.22, 1.0]}
+        1, 2, figsize=(15.5, 8.2), gridspec_kw={"width_ratios": [1.22, 1.0]}
     )
     fig.patch.set_facecolor(t["bg"])
 
@@ -268,6 +270,7 @@ def render_chart_1_cross_hardware(
         ),
         ("DGX Spark GB10", t["gb10"], lambda m: get_best_ch(ch, m, "NVIDIA GB10")),
         ("Apple M4 (GGUF Q4)", t["m4"], lambda m: get_best_ch(ch, m, "Apple M4")),
+        ("Mobilint MLA100 (fw 1.2.8)", t["mla100"], lambda m: get_best_ch(ch, m, "Mobilint MLA100 (ARIES, fw 1.2.8)")),
     ]
 
     style_axes(ax1, t, "x")
@@ -275,7 +278,7 @@ def render_chart_1_cross_hardware(
     for i, m in enumerate(models_a):
         pts = [(lbl, col, fn(m)) for lbl, col, fn in series_a if fn(m) is not None]
         n = len(pts)
-        h = 0.76 / max(n, 1)
+        h = 0.80 / max(n, 1)
         offsets = np.linspace(-(n - 1) / 2 * h, (n - 1) / 2 * h, n)
         for (lbl, col, val), off in zip(pts, offsets):
             ax1.barh(i + off, val, height=h * 0.88, color=col, edgecolor="none", zorder=3)
@@ -333,6 +336,7 @@ def render_chart_1_cross_hardware(
                 ("Apple M5 Max (MLX 4-bit)", t["m5"], get_best_ch(ch, "Qwen3-4B", "Apple M5 Max", "MLX 4-bit")),
                 ("Blackhole 1c", t["bh1"], get_best_ch(ch, "Qwen3-4B", "Blackhole p300c (1 chip)")),
                 ("Apple M4 (GGUF Q4)", t["m4"], get_best_ch(ch, "Qwen3-4B", "Apple M4")),
+                ("Mobilint MLA100 (fw 1.2.8)", t["mla100"], get_best_ch(ch, "Qwen3-4B", "Mobilint MLA100 (ARIES, fw 1.2.8)")),
                 ("Snapdragon 8 Elite Gen 5", t["snap"], get_best_ch(ch, "Qwen3-4B", "Snapdragon 8 Elite Gen 5 (SM8850)")),
                 ("DEEPX DX-M1 (open runtime)", t["dxm1"], dx_q3_4b),
             ],
@@ -362,6 +366,7 @@ def render_chart_1_cross_hardware(
             "Qwen3-0.6B",
             [
                 ("Blackhole 1c (--kernels)", t["bh1"], bh_q3_06b),
+                ("Mobilint MLA100 (fw 1.2.8)", t["mla100"], get_best_ch(ch, "Qwen3-0.6B", "Mobilint MLA100 (ARIES, fw 1.2.8)")),
                 ("DEEPX DX-M1 (open runtime)", t["dxm1"], dx_q3_06b),
             ],
         ),
@@ -417,6 +422,7 @@ def render_chart_1_cross_hardware(
         ("Blackhole 1c", t["bh1"]),
         ("Apple M4", t["m4"]),
         ("Apple iPad M5", t["b390"]),
+        ("Mobilint MLA100 (fw 1.2.8)", t["mla100"]),
         ("Snapdragon 8 Elite Gen 5", t["snap"]),
         ("DEEPX DX-M1 (open runtime)", t["dxm1"]),
         ("DEEPX DX-M1 (Vendor DX-RT)", t["vendor"]),
@@ -445,7 +451,7 @@ def render_chart_1_cross_hardware(
     fig.text(
         0.5,
         0.012,
-        "Source: Xylolabs npu-benchmarks (data/cross-hardware-llm.csv, tenstorrent-blackhole-llm.csv, deepx-dx-m1-open-runtime.csv, qualcomm-qcs6490.csv).",
+        "Source: Xylolabs npu-benchmarks (data/cross-hardware-llm.csv, tenstorrent-blackhole-llm.csv, mobilint-mla100-official.csv, deepx-dx-m1-open-runtime.csv, qualcomm-qcs6490.csv).",
         ha="center",
         fontsize=8.2,
         color=t["muted"],
@@ -965,6 +971,475 @@ def render_chart_4_edge_npus(
     plt.close(fig)
 
 
+def render_chart_5_dx_m1_runtime_comparison(
+    dx: list[dict[str, str]],
+    dark: bool,
+) -> None:
+    import re
+
+    t = theme(dark)
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(15.8, 7.2), gridspec_kw={"width_ratios": [1.08, 1.0]}
+    )
+    fig.patch.set_facecolor(t["bg"])
+
+    # Panel A: Same-DXNN bit-exact runtime speedup vs vendor DX-RT (+ LFM3-1.7B dxcc & Gemma-4-E2B TTFT)
+    lfm3_open = get_dx_llm(dx, "LiquidAI/LFM3-1.7B", driver_substr="3.0.0")
+    lfm3_vendor = get_dx_llm(dx, "LiquidAI/LFM3-1.7B", vendor=True)
+    lfm3_dxcc = get_dx_llm(dx, "LiquidAI/LFM3-1.7B", driver_substr="3.2.2")
+    smol_open = get_dx_llm(dx, "SmolLM2-135M-Instruct", driver_substr="3.0.0")
+    q3_06b_open = get_dx_llm(dx, "Qwen3-0.6B", driver_substr="3.0.0")
+    g4_row = next(
+        r for r in dx
+        if r["model"] == "google/gemma-4-E2B-it" and "3.1.0" in r["driver_stack"]
+    )
+    m_g4 = re.search(r"TTFT ([\d.]+) ms \(([\d.]+)x DEEPX v0\.4\.3 ([\d.]+) ms\)", g4_row["conditions"])
+    assert m_g4 is not None
+    g4_ttft_open, g4_ttft_spd, g4_ttft_ref = float(m_g4.group(1)), float(m_g4.group(2)), float(m_g4.group(3))
+
+    yolo_fps, yolo_spd = get_dx_vision(dx, "YOLO11n")
+    mob_fps, mob_spd = get_dx_vision(dx, "MobileNetV2")
+    sl2_fps, sl2_spd = get_dx_vision(dx, "commaai/openpilot Super Leicht 2")
+    spr_fps, spr_spd = get_dx_vision(dx, "commaai/openpilot Springbock")
+    rn50_fps, rn50_spd = get_dx_vision(dx, "ResNet-50")
+
+    panel_a = [
+        ("LFM3-1.7B (dxcc + open RT)", lfm3_dxcc / lfm3_vendor, f"{lfm3_dxcc / lfm3_vendor:.2f}x  ({lfm3_dxcc:.2f} vs {lfm3_vendor:.2f} tok/s)", t["qcs"]),
+        ("SmolLM2-135M (same DXNN)", 1.77, f"1.77x  ({smol_open:.2f} tok/s)", t["dxm1"]),
+        ("Qwen3-0.6B (same DXNN)", 1.55, f"1.55x  ({q3_06b_open:.2f} tok/s)", t["dxm1"]),
+        ("Gemma-4-E2B (TTFT vs v0.4.3)", g4_ttft_spd, f"{g4_ttft_spd:.2f}x  ({g4_ttft_open:.0f} vs {g4_ttft_ref:.0f} ms)", t["gb10"]),
+        ("LFM3-1.7B (same DXNN)", lfm3_open / lfm3_vendor, f"{lfm3_open / lfm3_vendor:.2f}x  ({lfm3_open:.2f} vs {lfm3_vendor:.2f} tok/s)", t["dxm1"]),
+        ("YOLO11n (same DXNN)", yolo_spd, f"{yolo_spd:.2f}x  ({yolo_fps:.1f} FPS)", t["bh4"]),
+        ("MobileNetV2 (same DXNN)", mob_spd, f"{mob_spd:.2f}x  ({mob_fps:,.1f} FPS)", t["bh4"]),
+        ("openpilot Super Leicht 2", sl2_spd, f"{sl2_spd:.2f}x  ({sl2_fps:.1f} FPS)", t["bh4"]),
+        ("openpilot Springbock", spr_spd, f"{spr_spd:.2f}x  ({spr_fps:.1f} FPS)", t["bh4"]),
+        ("ResNet-50 (same DXNN)", rn50_spd, f"{rn50_spd:.2f}x  ({rn50_fps:.1f} FPS)", t["bh4"]),
+    ]
+
+    style_axes(ax1, t, "x")
+    y1 = np.arange(len(panel_a))
+    for i, (lbl, spd, note, col) in enumerate(panel_a):
+        ax1.barh(i, spd, height=0.64, color=col, edgecolor="none", zorder=3)
+        ax1.text(spd + 0.035, i, note, va="center", ha="left", fontsize=7.9, color=t["fg"])
+    ax1.axvline(1.0, color=t["muted"], linestyle="--", linewidth=1.1, zorder=2)
+    ax1.set_yticks(y1)
+    ax1.set_yticklabels([x[0] for x in panel_a], fontweight="bold", fontsize=8.4)
+    ax1.invert_yaxis()
+    ax1.set_xlim(0, 2.88)
+    ax1.set_xlabel("Speedup over Vendor DX-RT / DEEPX v0.4.3 (higher is better)")
+    ax1.set_title("A. LLM, Vision & openpilot: Speedup vs Vendor Stack", fontsize=10.8, fontweight="bold", pad=10)
+    h1 = [
+        plt.Rectangle((0, 0), 1, 1, color=t["dxm1"], label="Same-DXNN LLM (bit-exact)"),
+        plt.Rectangle((0, 0), 1, 1, color=t["bh4"], label="Same-DXNN Vision / openpilot (bit-exact)"),
+        plt.Rectangle((0, 0), 1, 1, color=t["qcs"], label="dxcc + open runtime (compiler + RT)"),
+        plt.Rectangle((0, 0), 1, 1, color=t["gb10"], label="Same-compiler TTFT vs v0.4.3"),
+    ]
+    ax1.legend(
+        handles=h1,
+        loc="upper center",
+        bbox_to_anchor=(0.48, -0.125),
+        ncol=2,
+        frameon=True,
+        facecolor=t["bg"],
+        edgecolor=t["spine"],
+        fontsize=7.6,
+        labelcolor=t["fg"],
+    )
+
+    # Panel B: 11 Speech Recognition models (dxm1-open 3.2.2 vs DEEPX v0.4.3 on 11.065 s clip)
+    asr_rows = []
+    for r in dx:
+        if r["category"] == "asr-end-to-end" and "3.2.2" in r["driver_stack"]:
+            m = re.search(r"([\d.]+)x DEEPX v0\.4\.3 \(([\d.]+) s\)", r["conditions"])
+            if m:
+                spd = float(m.group(1))
+                ref_s = float(m.group(2))
+                open_s = float(r["wall_ms"]) / 1000.0
+                short = r["model"].split("/")[-1]
+                asr_rows.append((short, spd, open_s, ref_s))
+    asr_rows.sort(key=lambda x: -x[1])
+    assert len(asr_rows) == 11, f"Expected 11 speech rows, got {len(asr_rows)}"
+
+    style_axes(ax2, t, "x")
+    y2 = np.arange(len(asr_rows))
+    for i, (short, spd, open_s, ref_s) in enumerate(asr_rows):
+        col = t["bh1"] if "SenseVoice" in short else t["m5"]
+        ax2.barh(i, spd, height=0.64, color=col, edgecolor="none", zorder=3)
+        ax2.text(
+            spd + 0.022,
+            i,
+            f"{spd:.2f}x  ({open_s:.2f} vs {ref_s:.2f} s)",
+            va="center",
+            ha="left",
+            fontsize=7.9,
+            color=t["fg"],
+        )
+    ax2.axvline(1.0, color=t["muted"], linestyle="--", linewidth=1.1, zorder=2)
+    ax2.set_yticks(y2)
+    ax2.set_yticklabels([x[0] for x in asr_rows], fontweight="bold", fontsize=8.4)
+    ax2.invert_yaxis()
+    ax2.set_xlim(0, 1.72)
+    ax2.set_xlabel("Speedup over Official DEEPX v0.4.3 (11.065 s clip, higher is better)")
+    ax2.set_title("B. Speech (11 Models): dx-open-runtime vs DEEPX v0.4.3", fontsize=10.5, fontweight="bold", pad=10)
+    h2 = [
+        plt.Rectangle((0, 0), 1, 1, color=t["m5"], label="OpenAI Whisper (10 models, exact FP32 tokens)"),
+        plt.Rectangle((0, 0), 1, 1, color=t["bh1"], label="SenseVoiceSmall (exact FP32 tokens)"),
+        plt.Line2D([0], [0], color=t["muted"], linestyle="--", linewidth=1.1, label="DEEPX v0.4.3 baseline (1.00x)"),
+    ]
+    ax2.legend(
+        handles=h2,
+        loc="upper center",
+        bbox_to_anchor=(0.48, -0.125),
+        ncol=1,
+        frameon=True,
+        facecolor=t["bg"],
+        edgecolor=t["spine"],
+        fontsize=7.6,
+        labelcolor=t["fg"],
+    )
+
+    fig.suptitle(
+        "DEEPX DX-M1: Open Runtime vs Vendor DX-RT",
+        fontsize=13.5,
+        fontweight="bold",
+        color=t["fg"],
+        y=0.975,
+    )
+    fig.text(
+        0.5,
+        0.010,
+        "Source: Xylolabs data/deepx-dx-m1-open-runtime.csv (DEEPX DX-M1 PCIe 3.0 x4, fw 2.7.6, zero libdxrt.so; Ryzen 5 9600X / 64 GB DDR5-5200 / Ubuntu 26.04.1 LTS). Same-DXNN pairs: max_abs_diff = 0.",
+        ha="center",
+        fontsize=7.9,
+        color=t["muted"],
+    )
+    plt.tight_layout(rect=[0, 0.045, 1, 0.942])
+    suffix = "dark" if dark else "light"
+    fig.savefig(OUT / f"dx-m1-runtime-comparison-{suffix}.png", dpi=220, facecolor=t["bg"])
+    plt.close(fig)
+
+
+def render_chart_6_mla100_runtime_comparison(
+    mla_open: list[dict[str, str]],
+    mla_off: list[dict[str, str]],
+    dark: bool,
+) -> None:
+    t = theme(dark)
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(16.0, 7.6), gridspec_kw={"width_ratios": [1.18, 1.0]}
+    )
+    fig.patch.set_facecolor(t["bg"])
+
+    # Panel A: 16/16 bit-exact ImageNet vision throughput (% of official qbruntime 1.6.0)
+    vis_models = [
+        ("mobilint/AlexNet", "AlexNet"),
+        ("mobilint/ResNet50.tv1_in1k", "ResNet-50"),
+        ("mobilint/EfficientNet_B0", "EfficientNet-B0"),
+        ("mobilint/MobileNet_V2.tv2_in1k", "MobileNetV2"),
+    ]
+    modes = [
+        ("single", "single", t["bh4"]),
+        ("multi", "multi", t["m5"]),
+        ("global4", "global4", t["bh1"]),
+        ("global8", "global8", t["mla100"]),
+    ]
+
+    style_axes(ax1, t, "x")
+    y_a = np.arange(len(vis_models))
+    h = 0.19
+    offsets = np.linspace(-1.5 * h, 1.5 * h, 4)
+    for i, (src_m, _) in enumerate(vis_models):
+        for (mode_key, _, col), off in zip(modes, offsets):
+            row = next(r for r in mla_open if r["model"] == src_m and r["mode"] == mode_key)
+            op_fps = float(row["open_fps"])
+            of_fps = float(row["official_fps"])
+            pct = 100.0 * op_fps / of_fps
+            ax1.barh(i + off, pct, height=h * 0.86, color=col, edgecolor="none", zorder=3)
+            ax1.text(
+                max(pct, 100.0) + 1.8,
+                i + off,
+                f"{pct:.1f}%  ({op_fps:,.0f} / {of_fps:,.0f} FPS)",
+                va="center",
+                ha="left",
+                fontsize=7.5,
+                color=t["fg"],
+            )
+    ax1.axvline(100.0, color=t["muted"], linestyle="--", linewidth=1.1, zorder=2)
+    ax1.set_yticks(y_a)
+    ax1.set_yticklabels([lbl for _, lbl in vis_models], fontweight="bold", fontsize=8.8)
+    ax1.invert_yaxis()
+    ax1.set_xlim(0, 162)
+    ax1.set_xticks([0, 25, 50, 75, 100])
+    ax1.xaxis.set_major_formatter(ticker.PercentFormatter(decimals=0))
+    ax1.set_xlabel("aries-open-runtime throughput (% of official qbruntime 1.6.0, 200/200 bit-exact)")
+    ax1.set_title("A. Vision Parity & Throughput (16/16 Bit-Exact, fw 1.2.8)", fontsize=10.8, fontweight="bold", pad=10)
+    h1 = [plt.Rectangle((0, 0), 1, 1, color=col, label=lbl) for _, lbl, col in modes]
+    h1.append(plt.Line2D([0], [0], color=t["muted"], linestyle="--", linewidth=1.1, label="qbruntime 1.6.0 (100%)"))
+    ax1.legend(
+        handles=h1,
+        loc="upper center",
+        bbox_to_anchor=(0.48, -0.115),
+        ncol=3,
+        frameon=True,
+        facecolor=t["bg"],
+        edgecolor=t["spine"],
+        fontsize=7.6,
+        labelcolor=t["fg"],
+    )
+
+    # Panel B: 7 paired LLM & VLM models (aries-open-runtime vs official qbruntime 1.6.0, batch 1 global8)
+    llm_pairs_spec = [
+        ("mobilint/Qwen2.5-0.5B-Instruct-aries-rb", "Qwen2.5-0.5B-Instruct-aries-rb", "Qwen2.5-0.5B"),
+        ("mobilint/Llama-3.2-1B-Instruct-aries-rb", "Llama-3.2-1B-Instruct-aries-rb", "Llama-3.2-1B"),
+        ("mobilint/Qwen3-0.6B-aries-rb", "Qwen3-0.6B-aries-rb", "Qwen3-0.6B"),
+        ("mobilint/Qwen3-1.7B-aries-rb", "Qwen3-1.7B-aries-rb", "Qwen3-1.7B"),
+        ("mobilint/Qwen3-VL-2B-Instruct", "Qwen3-VL-2B-Instruct", "Qwen3-VL-2B (VLM)"),
+        ("mobilint/Qwen2-VL-2B-Instruct", "Qwen2-VL-2B-Instruct", "Qwen2-VL-2B (VLM)"),
+        ("mobilint/Llama-3.1-8B-Instruct-aries-rb", "Llama-3.1-8B-Instruct-aries-rb", "Llama-3.1-8B"),
+    ]
+    pairs = []
+    for open_m, off_m, lbl in llm_pairs_spec:
+        r_op = next(r for r in mla_open if r["model"] == open_m and r["mode"] == "global8")
+        r_of = next(
+            r for r in mla_off
+            if r["model"] == off_m and r["batch"] == "1" and "prefill 128 / decode 128" in r["input_spec"]
+        )
+        pairs.append((lbl, float(r_op["decode_tok_s"]), float(r_of["decode_tok_s"])))
+
+    style_axes(ax2, t, "x")
+    y_b = np.arange(len(pairs))
+    bh = 0.35
+    for i, (lbl, op_v, of_v) in enumerate(pairs):
+        ratio = op_v / of_v
+        ax2.barh(i - bh / 2, op_v, height=bh * 0.88, color=t["bh1"], edgecolor="none", zorder=3)
+        ax2.barh(i + bh / 2, of_v, height=bh * 0.88, color=t["vendor"], edgecolor="none", zorder=3)
+        ax2.text(op_v + 2.2, i - bh / 2, f"{op_v:.2f}  ({ratio:.2f}x)", va="center", ha="left", fontsize=7.8, color=t["fg"])
+        ax2.text(of_v + 2.2, i + bh / 2, f"{of_v:.2f}", va="center", ha="left", fontsize=7.8, color=t["muted"])
+    ax2.set_yticks(y_b)
+    ax2.set_yticklabels([p[0] for p in pairs], fontweight="bold", fontsize=8.6)
+    ax2.invert_yaxis()
+    ax2.set_xlim(0, 178)
+    ax2.set_xlabel("Decode throughput (tokens/s, batch 1, global8, MTP off)")
+    ax2.set_title("B. LLM & VLM Decode: aries-open-runtime vs qbruntime 1.6.0", fontsize=10.8, fontweight="bold", pad=10)
+    h2 = [
+        plt.Rectangle((0, 0), 1, 1, color=t["bh1"], label="aries-open-runtime (pure Rust, short greedy prompt)"),
+        plt.Rectangle((0, 0), 1, 1, color=t["vendor"], label="Official qbruntime 1.6.0 (prefill 128 / decode 128)"),
+    ]
+    ax2.legend(
+        handles=h2,
+        loc="upper center",
+        bbox_to_anchor=(0.48, -0.115),
+        ncol=1,
+        frameon=True,
+        facecolor=t["bg"],
+        edgecolor=t["spine"],
+        fontsize=7.6,
+        labelcolor=t["fg"],
+    )
+
+    fig.suptitle(
+        "Mobilint MLA100 (ARIES): aries-open-runtime vs Official qbruntime 1.6.0",
+        fontsize=13.5,
+        fontweight="bold",
+        color=t["fg"],
+        y=0.975,
+    )
+    fig.text(
+        0.5,
+        0.010,
+        "Source: data/mobilint-mla100.csv & mobilint-mla100-official.csv (Mobilint MLA100 PCIe 4.0 x8, fw 1.2.8, identical public mobilint/* MXQs). Open LLM/VLM: 5-6 -> 24 tok greedy; Official: pp128 / tg128.",
+        ha="center",
+        fontsize=7.8,
+        color=t["muted"],
+    )
+    plt.tight_layout(rect=[0, 0.048, 1, 0.942])
+    suffix = "dark" if dark else "light"
+    fig.savefig(OUT / f"mla100-runtime-comparison-{suffix}.png", dpi=220, facecolor=t["bg"])
+    plt.close(fig)
+
+
+def render_chart_7_mla100_catalog_energy(
+    mla_open: list[dict[str, str]],
+    mla_off: list[dict[str, str]],
+    dark: bool,
+) -> None:
+    t = theme(dark)
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(15.8, 7.0), gridspec_kw={"width_ratios": [1.14, 1.0]}
+    )
+    fig.patch.set_facecolor(t["bg"])
+
+    # Panel A: MLA100 fw 1.2.8 LLM & VLM throughput across 0.5B-10.7B (batch 1 vs batch 8/16 + mxcc A.X-3.1-Light)
+    def off_tg(model: str, batch: str) -> float | None:
+        for r in mla_off:
+            if r["model"] == model and r["batch"] == batch and "prefill 128 / decode 128" in r["input_spec"]:
+                return float(r["decode_tok_s"])
+        return None
+
+    ax31_w4 = float(next(r["decode_tok_s"] for r in mla_open if "A.X-3.1-Light (W4A8 + W8 head, 4-core" in r["model"] and "KO)" in r["model"]))
+    ax31_w8 = float(next(r["decode_tok_s"] for r in mla_open if "A.X-3.1-Light (W8A8, 8-core" in r["model"] and "EN)" in r["model"]))
+
+    cat_models = [
+        ("Qwen2.5-0.5B", off_tg("Qwen2.5-0.5B-Instruct-aries-rb", "1"), off_tg("Qwen2.5-0.5B-Instruct-Batch16-aries-rb", "16"), "b16"),
+        ("Llama-3.2-1B", off_tg("Llama-3.2-1B-Instruct-aries-rb", "1"), off_tg("Llama-3.2-1B-Instruct-Batch16-aries-rb", "16"), "b16"),
+        ("Qwen3-1.7B", off_tg("Qwen3-1.7B-aries-rb", "1"), off_tg("Qwen3-1.7B-Batch16-aries-rb", "16"), "b16"),
+        ("kanana-1.5-2.1b", off_tg("kanana-1.5-2.1b-instruct-2505-aries-rb", "1"), off_tg("kanana-1.5-2.1b-instruct-2505-Batch16-aries-rb", "16"), "b16"),
+        ("Qwen3-VL-2B", off_tg("Qwen3-VL-2B-Instruct", "1"), off_tg("Qwen3-VL-2B-Instruct-Batch16-aries-rb", "16"), "b16"),
+        ("Qwen3-4B", off_tg("Qwen3-4B-aries-rb", "1"), off_tg("Qwen3-4B-Batch16-aries-rb", "16"), "b16"),
+        ("A.X-4.0-Light", off_tg("A.X-4.0-Light-aries-rb", "1"), off_tg("A.X-4.0-Light-Batch16-aries-rb", "16"), "b16"),
+        ("A.X-3.1-Light (mxcc W4)", ax31_w4, None, "mxcc"),
+        ("Llama-3.1-8B", off_tg("Llama-3.1-8B-Instruct-aries-rb", "1"), off_tg("Llama-3.1-8B-Instruct-Batch16-aries-rb", "16"), "b16"),
+        ("Qwen3-8B", off_tg("Qwen3-8B-aries-rb", "1"), off_tg("Qwen3-8B-Batch16-aries-rb", "16"), "b16"),
+        ("SOLAR-10.7B", off_tg("SOLAR-10.7B-Instruct-v1.0-aries-rb", "1"), off_tg("SOLAR-10.7B-Instruct-v1.0-Batch8-aries-rb", "8"), "b8"),
+        ("A.X-3.1-Light (mxcc W8)", ax31_w8, None, "mxcc"),
+    ]
+
+    style_axes(ax1, t, "x")
+    y1 = np.arange(len(cat_models))
+    bh = 0.36
+    for i, (lbl, b1, bmb, tag) in enumerate(cat_models):
+        if tag == "mxcc":
+            assert b1 is not None
+            ax1.barh(i, b1, height=0.52, color=t["bh4"], edgecolor="none", zorder=3)
+            ax1.text(b1 * 1.07, i, f"{b1:.2f} (open mxcc b1)", va="center", ha="left", fontsize=7.6, color=t["fg"])
+        else:
+            assert b1 is not None and bmb is not None
+            ax1.barh(i - bh / 2, b1, height=bh * 0.88, color=t["mla100"], edgecolor="none", zorder=3)
+            ax1.barh(i + bh / 2, bmb, height=bh * 0.88, color=t["m5"], edgecolor="none", zorder=3)
+            ax1.text(b1 * 1.07, i - bh / 2, f"{b1:.1f}", va="center", ha="left", fontsize=7.4, color=t["fg"])
+            ax1.text(bmb * 1.07, i + bh / 2, f"{bmb:.1f} ({tag})", va="center", ha="left", fontsize=7.4, color=t["fg"])
+    ax1.set_xscale("log")
+    ax1.set_xlim(5, 2200)
+    ax1.xaxis.set_major_formatter(ticker.ScalarFormatter())
+    ax1.set_xticks([10, 20, 50, 100, 200, 500, 1000])
+    ax1.set_yticks(y1)
+    ax1.set_yticklabels([x[0] for x in cat_models], fontweight="bold", fontsize=8.3)
+    ax1.invert_yaxis()
+    ax1.set_xlabel("Aggregate decode throughput (tokens/s, log scale, pp128 / tg128)")
+    ax1.set_title("A. LLM & VLM Decode Scaling: Batch 1 vs Batch 8/16 (fw 1.2.8)", fontsize=10.8, fontweight="bold", pad=10)
+    h1 = [
+        plt.Rectangle((0, 0), 1, 1, color=t["mla100"], label="Official qbruntime 1.6.0 (batch 1)"),
+        plt.Rectangle((0, 0), 1, 1, color=t["m5"], label="Official qbruntime 1.6.0 (batch 8 / 16)"),
+        plt.Rectangle((0, 0), 1, 1, color=t["bh4"], label="Open mxcc compiler + driver (batch 1)"),
+    ]
+    ax1.legend(
+        handles=h1,
+        loc="lower right",
+        frameon=True,
+        facecolor=t["bg"],
+        edgecolor=t["spine"],
+        fontsize=7.5,
+        labelcolor=t["fg"],
+    )
+
+    # Panel B: Speed vs Total Card Energy (J/tok, hwmon) across official fw 1.2.8 LLMs/VLMs
+    style_axes(ax2, t, "both")
+    pts_b1: list[tuple[str, float, float]] = []
+    pts_mb: list[tuple[str, float, float]] = []
+    pt_map: dict[tuple[str, str], tuple[float, float]] = {}
+    for r in mla_off:
+        if r["category"] not in ("llm-decode", "vlm-decode"):
+            continue
+        if "prefill 128 / decode 128" not in r["input_spec"] or "EAGLE3" in r["model"]:
+            continue
+        if not r["decode_tok_s"] or not r["energy_j_per_tok"]:
+            continue
+        tg = float(r["decode_tok_s"])
+        ej = float(r["energy_j_per_tok"])
+        pt_map[(r["model"], r["batch"])] = (tg, ej)
+        if r["batch"] == "1":
+            pts_b1.append((r["model"], ej, tg))
+        else:
+            pts_mb.append((r["model"], ej, tg))
+
+    ax2.scatter(
+        [p[1] for p in pts_b1],
+        [p[2] for p in pts_b1],
+        s=52,
+        color=t["mla100"],
+        marker="o",
+        alpha=0.9,
+        edgecolors=t["bg"],
+        linewidths=0.6,
+        label="Batch 1 (pp128 / tg128, 20-25 W)",
+        zorder=4,
+    )
+    ax2.scatter(
+        [p[1] for p in pts_mb],
+        [p[2] for p in pts_mb],
+        s=56,
+        color=t["m5"],
+        marker="^",
+        alpha=0.9,
+        edgecolors=t["bg"],
+        linewidths=0.6,
+        label="Batch 8 / 16 (pp128 / tg128, 21-25 W)",
+        zorder=4,
+    )
+
+    callouts = [
+        ("Qwen2.5-0.5B-Instruct-Batch16-aries-rb", "16", "Qwen2.5-0.5B (b16)\n774 tok/s · 0.027 J", (16, 2)),
+        ("Llama-3.2-1B-Instruct-Batch16-aries-rb", "16", "Llama-3.2-1B (b16)\n462 · 0.050 J", (20, -4)),
+        ("Qwen3-1.7B-Batch16-aries-rb", "16", "Qwen3-1.7B (b16)\n252 · 0.089 J", (16, 12)),
+        ("A.X-4.0-Light-Batch16-aries-rb", "16", "A.X-4.0-Light (b16)\n107 · 0.226 J", (16, 14)),
+        ("Qwen2.5-0.5B-Instruct-aries-rb", "1", "Qwen2.5-0.5B (b1)\n130 · 0.169 J", (-102, -16)),
+        ("Qwen3-1.7B-aries-rb", "1", "Qwen3-1.7B (b1)\n47.1 · 0.50 J", (-98, -14)),
+        ("Llama-3.1-8B-Instruct-aries-rb", "1", "Llama-3.1-8B (b1)\n13.9 · 1.79 J", (-98, -16)),
+        ("SOLAR-10.7B-Instruct-v1.0-aries-rb", "1", "SOLAR-10.7B (b1)\n9.6 · 2.56 J", (-98, -24)),
+    ]
+    for model, batch, text, off in callouts:
+        if (model, batch) in pt_map:
+            tg, ej = pt_map[(model, batch)]
+            ax2.annotate(
+                text,
+                xy=(ej, tg),
+                xytext=off,
+                textcoords="offset points",
+                fontsize=7.3,
+                color=t["fg"],
+                arrowprops={"arrowstyle": "-", "color": t["muted"], "lw": 0.7},
+                zorder=5,
+            )
+
+    ax2.set_xscale("log")
+    ax2.set_yscale("log")
+    ax2.set_xlim(0.018, 9.5)
+    ax2.set_ylim(2.5, 1300)
+    ax2.xaxis.set_major_formatter(ticker.FuncFormatter(lambda x, _: f"{x:g}"))
+    ax2.yaxis.set_major_formatter(ticker.FuncFormatter(lambda y, _: f"{y:g}"))
+    ax2.set_xlabel("Total card energy per token (J/token, lower is better, log scale)")
+    ax2.set_ylabel("Aggregate decode throughput (tokens/s, higher is better, log scale)")
+    ax2.set_title("B. Throughput vs Total Card Energy (hwmon, 20-25 W)", fontsize=10.8, fontweight="bold", pad=10)
+    ax2.legend(
+        loc="lower left",
+        frameon=True,
+        facecolor=t["bg"],
+        edgecolor=t["spine"],
+        fontsize=7.8,
+        labelcolor=t["fg"],
+    )
+
+    fig.suptitle(
+        "Mobilint MLA100 (ARIES, fw 1.2.8): LLM & VLM Throughput and Card Energy",
+        fontsize=13.5,
+        fontweight="bold",
+        color=t["fg"],
+        y=0.975,
+    )
+    fig.text(
+        0.5,
+        0.012,
+        "Source: Xylolabs data/mobilint-mla100-official.csv & mobilint-mla100.csv (Mobilint MLA100 PCIe 4.0 x8, fw 1.2.8, qbruntime 1.6.0 & mxcc v4; card total power from driver hwmon).",
+        ha="center",
+        fontsize=8.0,
+        color=t["muted"],
+    )
+    plt.tight_layout(rect=[0, 0.032, 1, 0.945])
+    suffix = "dark" if dark else "light"
+    fig.savefig(OUT / f"mobilint-mla100-summary-{suffix}.png", dpi=220, facecolor=t["bg"])
+    plt.close(fig)
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     plt.rcParams["font.sans-serif"] = ["DejaVu Sans", "Helvetica", "Arial", "sans-serif"]
@@ -974,12 +1449,17 @@ def main() -> None:
     tt = load_csv("tenstorrent-blackhole-llm.csv")
     dx = load_csv("deepx-dx-m1-open-runtime.csv")
     qc = load_csv("qualcomm-qcs6490.csv")
+    mla_open = load_csv("mobilint-mla100.csv")
+    mla_off = load_csv("mobilint-mla100-official.csv")
 
     for dark in (False, True):
         render_chart_1_cross_hardware(ch, tt, dx, qc, dark)
         render_chart_2_bandwidth_efficiency(ch, dx, qc, dark)
         render_chart_3_blackhole_scaling_energy(tt, dark)
         render_chart_4_edge_npus(dx, qc, dark)
+        render_chart_5_dx_m1_runtime_comparison(dx, dark)
+        render_chart_6_mla100_runtime_comparison(mla_open, mla_off, dark)
+        render_chart_7_mla100_catalog_energy(mla_open, mla_off, dark)
 
     written = sorted(OUT.glob("*.png"))
     print(f"Rendered {len(written)} charts into {OUT}:")

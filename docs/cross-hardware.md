@@ -1,7 +1,7 @@
 # Cross-Hardware Comparison
 
-Side-by-side results collected directly by Xylolabs across Tenstorrent Blackhole, NVIDIA H200, NVIDIA DGX Spark GB10, Apple Silicon (M5 Max, M4, iPad M5/M4), Intel Arc B390, Qualcomm Snapdragon 8 Elite Gen 5, QCS6490 DragonWing, and Raspberry Pi 5.
-Third-party and vendor claims are excluded; every cell comes from in-house hardware runs at batch size 1 with plain autoregressive decode (multi-token prediction off), except where a non-autoregressive block decoder is separated below.
+Side-by-side results collected directly by Xylolabs across Tenstorrent Blackhole, Mobilint MLA100 (ARIES), DEEPX DX-M1, NVIDIA H200, NVIDIA DGX Spark GB10, Apple Silicon (M5 Max, M4, iPad M5/M4), Intel Arc B390, Qualcomm Snapdragon 8 Elite Gen 5, QCS6490 DragonWing, and Raspberry Pi 5.
+Third-party and vendor claims are excluded; every cell below comes from in-house hardware runs at batch size 1 with plain autoregressive decode (multi-token prediction off), except where a non-autoregressive block decoder is separated below. `cross-hardware-llm.csv` also retains Mobilint MLA100 batch-8 and batch-16 rows tagged explicitly in `accelerator` and `test_coord` (kept separate from the batch-1 tables and Chart 1).
 
 Machine-readable data: [cross-hardware-llm.csv](../data/cross-hardware-llm.csv). Chart generator: [render_charts.py](../scripts/render_charts.py).
 

@@ -2,7 +2,19 @@
 
 Measurements on a Mobilint MLA100 card (PCIe 4.0 x8 at 16 GT/s, ARIES NPU, 2 clusters / 8 local cores + 2 global cores, 16 GiB LPDDR4X across 4 x 4 GiB banks, 1,250 MHz NPU / 1,000 MHz NoC active clocks, firmware `1.2.8`; host: AMD Ryzen 5 9600X 6C/12T, AMD B850, 64 GB [2x32 GB] DDR5-5200, 2 TB NVMe SSD PCIe 5.0 x4 at 32 GT/s, Ubuntu 26.04.1 LTS / Linux `7.0.0-48-generic`, IOMMU `DMA`) using our open Linux kernel driver ([aries-open-driver](https://github.com/XylolabsInc/aries-open-driver), `1.15.0`, commit `a1bfa28`), pure-Rust runtime ([aries-open-runtime](https://github.com/XylolabsInc/aries-open-runtime), commits `215992d` / `514ed02` / `5f6424e`), and open-source compiler ([aries-open-compiler](https://github.com/XylolabsInc/aries-open-compiler), `mxcc` v4).
 
-[aries-open-suite](https://github.com/XylolabsInc/aries-open-suite) · [aries-open-driver](https://github.com/XylolabsInc/aries-open-driver) · [aries-open-runtime](https://github.com/XylolabsInc/aries-open-runtime) · [aries-open-compiler](https://github.com/XylolabsInc/aries-open-compiler) · [A.X-3.1-Light-Mobilint-MLA100](https://huggingface.co/Xylolabs/A.X-3.1-Light-Mobilint-MLA100) · [MLA100 CSV](../data/mobilint-mla100.csv)
+[aries-open-suite](https://github.com/XylolabsInc/aries-open-suite) · [aries-open-driver](https://github.com/XylolabsInc/aries-open-driver) · [aries-open-runtime](https://github.com/XylolabsInc/aries-open-runtime) · [aries-open-compiler](https://github.com/XylolabsInc/aries-open-compiler) · [A.X-3.1-Light-Mobilint-MLA100](https://huggingface.co/Xylolabs/A.X-3.1-Light-Mobilint-MLA100) · [Open-stack CSV](../data/mobilint-mla100.csv) · [Official fw 1.2.8 CSV](../data/mobilint-mla100-official.csv)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/mla100-runtime-comparison-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../assets/charts/mla100-runtime-comparison-light.png">
+  <img alt="Mobilint MLA100 aries-open-runtime vs official qbruntime 1.6.0 comparison" src="../assets/charts/mla100-runtime-comparison-light.png" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/mobilint-mla100-summary-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../assets/charts/mobilint-mla100-summary-light.png">
+  <img alt="Mobilint MLA100 LLM and VLM throughput scaling and card energy" src="../assets/charts/mobilint-mla100-summary-light.png" width="100%">
+</picture>
 
 ## `mxcc`-compiled LLM (`skt/A.X-3.1-Light`, `aries-open-compiler`)
 
@@ -59,6 +71,69 @@ Quiet-host parity and throughput across four ImageNet classification MXQs (`224x
 | `ResNet50.tv1_in1k` | `multi` | 742.1 | 750.1 | 2.66 | 200/200 exact (`0.0`, Top-1 `73.5%`) | 25.63 |
 | `ResNet50.tv1_in1k` | `global4` | 1,356.9 | 1,389.3 | 1.28 | 200/200 exact (`0.0`, Top-1 `73.5%`) | 25.15 |
 | `ResNet50.tv1_in1k` | `global8` | 862.0 | 889.4 | 1.19 | 200/200 exact (`0.0`, Top-1 `73.5%`) | 22.04 |
+
+## Official runtime LLM, VLM, and ASR catalog (`qbruntime 1.6.0`, `fw 1.2.8`)
+
+Official `qbruntime 1.6.0` (`transformers-mblt`, `fw 1.2.8`) runs across public `mobilint/*` bundles with driver `hwmon` total card power sampled at 2 Hz. Batch-1 and multi-batch (`batch 8` or `batch 16`) highlights at `prefill 128 / decode 128` alongside 30 s Whisper ASR; full `1,024` / `2,048` / `4,096` context rows (`114` runs across `51` models) are in [mobilint-mla100-official.csv](../data/mobilint-mla100-official.csv).
+
+| Model | Batch | Prefill (tok/s) | Decode (tok/s) | TTFT (ms) | Vision (ms @224) | Card power (W) | Energy (J/tok) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `Qwen2.5-0.5B-Instruct` | 1 / 16 | 7,496.1 / 22,660.4 | 129.52 / 773.50 | 17.1 / 90.4 | - | 21.94 / 20.92 | 0.169 / 0.027 |
+| `Qwen3-0.6B` | 1 | 4,160.0 | 65.77 | 30.8 | - | 22.94 | 0.349 |
+| `Llama-3.2-1B-Instruct` | 1 / 16 | 4,168.2 / 8,765.6 | 69.47 / 461.68 | 30.7 / 233.6 | - | 23.50 / 23.21 | 0.338 / 0.050 |
+| `Qwen2.5-1.5B-Instruct` | 1 / 16 | 3,282.4 / 3,879.0 | 52.90 / 328.53 | 39.0 / 528.0 | - | 23.33 / 22.22 | 0.442 / 0.067 |
+| `Qwen3-1.7B` | 1 / 16 | 2,885.6 / 2,399.8 | 47.06 / 251.66 | 44.4 / 853.4 | - | 23.53 / 22.37 | 0.500 / 0.089 |
+| `kanana-1.5-2.1b-instruct` | 1 / 16 | 2,382.2 / 1,804.1 | 40.27 / 204.14 | 53.7 / 1,135.2 | - | 23.60 / 22.66 | 0.586 / 0.111 |
+| `Llama-3.2-3B-Instruct` | 1 / 16 | 1,538.2 / 1,477.6 | 28.97 / 160.39 | 83.2 / 1,386.0 | - | 24.19 / 23.37 | 0.835 / 0.146 |
+| `Qwen2.5-3B-Instruct` | 1 / 16 | 1,828.7 / 1,921.5 | 29.50 / 190.70 | 70.0 / 1,065.8 | - | 23.97 / 23.16 | 0.813 / 0.120 |
+| `Qwen3-4B` | 1 / 16 | 1,153.2 / 1,080.7 | 22.57 / 117.24 | 111.0 / 1,895.1 | - | 24.08 / 23.25 | 1.067 / 0.198 |
+| `A.X-4.0-Light` | 1 / 16 | 805.8 / 903.7 | 15.16 / 106.55 | 158.8 / 2,266.2 | - | 24.80 / 24.26 | 1.634 / 0.226 |
+| `Qwen2.5-7B-Instruct` | 1 / 16 | 796.7 / 902.7 | 14.77 / 104.76 | 160.7 / 2,268.9 | - | 24.80 / 24.21 | 1.679 / 0.229 |
+| `Tri-7B` | 1 / 8 | 734.1 / 599.2 | 13.43 / 56.18 | 174.4 / 1,708.8 | - | 24.64 / 23.74 | 1.833 / 0.423 |
+| `Llama-3.1-8B-Instruct` | 1 / 16 | 721.8 / 755.7 | 13.91 / 85.71 | 177.3 / 2,709.9 | - | 24.86 / 24.25 | 1.788 / 0.282 |
+| `Qwen3-8B` | 1 / 16 | 701.7 / 746.3 | 13.53 / 79.92 | 182.4 / 2,744.1 | - | 24.73 / 24.13 | 1.828 / 0.301 |
+| `DeepSeek-R1-0528-Qwen3-8B` | 1 / 16 | 703.6 / 745.1 | 13.53 / 80.40 | 181.9 / 2,748.5 | - | 24.61 / 24.18 | 1.819 / 0.300 |
+| `SOLAR-10.7B-Instruct-v1.0` | 1 / 8 | 496.4 / 511.4 | 9.61 / 42.92 | 257.9 / 2,002.2 | - | 24.65 / 24.23 | 2.564 / 0.562 |
+| `Qwen2-VL-2B-Instruct` (VLM) | 1 | 907.9 | 19.91 | 141.0 | 98.5 | 21.19 | 1.065 |
+| `Qwen3-VL-2B-Instruct` (VLM) | 1 / 16 | 1,340.7 / 4,230.7 | 22.14 / 236.06 | 97.3 / 484.1 | 36.6 / 42.3 | 19.91 / 22.56 | 0.897 / 0.094 |
+| `Qwen3-VL-4B-Instruct` (VLM) | 1 / 16 | 685.7 / 1,778.0 | 10.53 / 118.47 | 186.7 / 1,151.9 | 36.4 / 43.0 | 20.22 / 23.64 | 1.917 / 0.197 |
+| `Qwen3-VL-8B-Instruct` (VLM) | 1 / 16 | 400.0 / 1,040.4 | 6.92 / 79.71 | 321.1 / 1,968.4 | 56.8 / 75.3 | 20.83 / 24.14 | 3.009 / 0.300 |
+| `whisper-large-v3-turbo` (ASR, 30 s) | 1 | - | 86.78 | 951.3 | - | 23.00 | - |
+| `whisper-medium` / `whisper-small` (ASR, 30 s) | 1 | - | 26.51 / 69.15 | 489.0 / 179.7 | - | 21.67 / 19.84 | - |
+
+## Official vision, detection, pose, segmentation, ReID, and TTS catalog (`341` models, `fw 1.2.8`)
+
+[mobilint-mla100-official.csv](../data/mobilint-mla100-official.csv) records `1,665` deduplicated `fw 1.2.8` runs across `341` non-LLM models under `qbruntime 1.6.0` (`193` classification, `96` detection, `26` segmentation, `12` ReID, `10` pose, and `4` TTS encoder/decoder graphs), with measured card power (`hwmon`) and subset accuracy (`ImageNet val 5,000` at 5/class and `COCO val2017` first 500 images).
+
+| Model | Category | Input | Peak FPS (mode) | `global8` FPS | Card power (W, peak mode) | Subset accuracy |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| `ShuffleNet_V2_X1_0` | Classification | `224x224` | 12,466.0 (`single`) | 4,440.2 | 24.75 | ImageNet-5k Top-1 `69.40%`, Top-5 `88.42%` |
+| `MobileNet_V2.tv2_in1k` | Classification | `224x224` | 10,253.9 (`single`) | 3,059.8 | 25.89 | 200-img parity Top-1 `70.0%` |
+| `ResNet50.tv2_in1k` | Classification | `224x224` | 2,013.2 (`single`) | 905.1 | 27.44 | ImageNet-5k Top-1 `80.74%`, Top-5 `95.50%` |
+| `ConvNeXt_Base` | Classification | `224x224` | 330.3 (`single`) | 161.8 | 29.74 | - |
+| `ViT_Base_Patch16_224` | Classification | `224x224` | 109.0 (`global4`) | 81.3 | 24.32 | ImageNet-5k Top-1 `85.52%`, Top-5 `97.68%` |
+| `DeiT3_Large_Patch16_384` | Classification | `384x384` | 18.6 (`global4`) | 16.3 | 26.67 | ImageNet-5k Top-1 `86.40%`, Top-5 `97.70%` |
+| `YOLOv8n` | Detection | `640x640` | 1,888.5 (`single`) | 1,376.9 | 26.60 | COCO-500 mAP50-95 `39.84%`, mAP50 `55.48%` |
+| `YOLO11n` | Detection | `640x640` | 1,792.7 (`single`) | 1,144.8 | 25.70 | COCO-500 mAP50-95 `41.79%`, mAP50 `57.42%` |
+| `YOLO11s` | Detection | `640x640` | 954.7 (`single`) | 641.1 | 27.45 | COCO-500 mAP50-95 `49.99%`, mAP50 `66.64%` |
+| `YOLOv8s-seg` | Segmentation | `640x640` | 780.6 (`single`) | 577.6 | 28.85 | COCO-500 mAP50-95 `40.47%`, mAP50 `61.93%` |
+| `YOLO11n-pose` | Pose | `640x640` | 1,645.0 (`single`) | 980.4 | 26.52 | COCO-500 mAP50-95 `49.48%`, mAP50 `80.60%` |
+| `CLIP_ReID_RN50_Market1501` | ReID | - | 808.9 (`single`) | 320.6 | 25.30 | - |
+| `MeloTTS-English-v3` (enc / dec) | TTS | - | 2,938.2 / 66.9 (`single`) | - | 25.09 / 26.64 | - |
+| `MeloTTS-Korean` (enc / dec) | TTS | - | 3,304.2 / 45.6 (`single`) | - | 26.22 / 26.43 | - |
+
+## Output quality vs `llama.cpp Q4_K_M` (FP32 KL divergence and 33-item check)
+
+Four official `mobilint/*` bundles running on MLA100 (`qbruntime 1.6.0`, `transformers-mblt 0.8.0`, `fw 1.2.8`) were scored against identical FP32 next-token references across 8 chat prompts and 8 x 511 WikiText-2 rows alongside stock `llama.cpp Q4_K_M` (no imatrix) on NVIDIA H200. Device KL averages `KL(FP32 || device)` over the top-2048 reference tokens per row (`0.990` to `0.996` mean probability mass) plus one tail bucket; `Q4_K_M` uses full-vocabulary KL. The 33-item prompt set compares each quantized output against the model's own BF16 run.
+
+| Model (`mobilint/*` bundle) | WikiText KL (MLA100 / `Q4_K_M`, ratio) | Chat KL (MLA100 / `Q4_K_M`, ratio) | WikiText PPL (MLA100 / `Q4_K_M` / FP32) | 33-item check (MLA100 vs `Q4_K_M`) |
+| --- | --- | --- | --- | --- |
+| `Qwen3-1.7B-aries-rb` | 0.219 / 0.115 (`1.9x`) | 0.110 / 0.180 (`0.61x`) | 25.83 / 25.67 / 22.87 | `28/33` (2 below BF16) vs `28/33` (0 below BF16) |
+| `Qwen3-VL-2B-Instruct` (text `W4V8`) | 0.159 / 0.061 (`2.6x`) | 0.383 / 0.136 (`2.8x`) | 20.17 / 18.18 / 16.83 | `26/33` (3 below BF16) vs `29/33` (0 below BF16) |
+| `Qwen3-8B-aries-rb` | 0.145 / 0.047 (`3.1x`) | 0.144 / 0.056 (`2.6x`) | 15.31 / 14.22 / 13.90 | `30/33` (1 below BF16) vs `31/33` (0 below BF16) |
+| `Llama-3.1-8B-Instruct-aries-rb` | 0.111 / 0.024 (`4.7x`) | 0.170 / 0.206 (`0.82x`) | 12.67 / 11.61 / 11.30 | `26/33` (1 below BF16) vs `30/33` (0 below BF16) |
+
+Across these four bundles, WikiText-2 KL stays `1.9x` to `4.7x` above `llama.cpp Q4_K_M` while WikiText-2 perplexity remains within `1%` to `10%` of `Q4_K_M`. Chat-row KL is lower than `Q4_K_M` on `Qwen3-1.7B` (`0.61x`) and `Llama-3.1-8B-Instruct` (`0.82x`), and higher on `Qwen3-VL-2B` (`2.8x`) and `Qwen3-8B` (`2.6x`). On the 33-item check, both 8B bundles stay within 1 item of BF16, while the 1.7B and 2B bundles drop 2 to 3 items relative to BF16.
 
 ## Trademarks
 

@@ -12,9 +12,9 @@
 <p align="center">
   <img alt="Tenstorrent Blackhole: 375 rows" src="https://img.shields.io/badge/Tenstorrent%20Blackhole-375%20rows-41B9B9">
   <img alt="DEEPX DX-M1: 105 rows" src="https://img.shields.io/badge/DEEPX%20DX--M1-105%20rows-41B9B9">
-  <img alt="Mobilint MLA100: 39 rows" src="https://img.shields.io/badge/Mobilint%20MLA100-39%20rows-41B9B9">
+  <img alt="Mobilint MLA100: 1,818 rows" src="https://img.shields.io/badge/Mobilint%20MLA100-1%2C818%20rows-41B9B9">
   <img alt="QCS6490 DragonWing: 111 rows" src="https://img.shields.io/badge/QCS6490%20DragonWing-111%20rows-41B9B9">
-  <img alt="Cross-hardware baselines: 182 rows" src="https://img.shields.io/badge/cross--hardware%20baselines-182%20rows-41B9B9">
+  <img alt="Cross-hardware baselines: 224 rows" src="https://img.shields.io/badge/cross--hardware%20baselines-224%20rows-41B9B9">
   <br>
   <img alt="Decode: batch 1, MTP off" src="https://img.shields.io/badge/decode-batch%201%2C%20MTP%20off-555555">
   <img alt="Data: CSV" src="https://img.shields.io/badge/data-CSV-555555">
@@ -31,9 +31,9 @@ On-device AI benchmarks collected by Xylolabs on Tenstorrent Blackhole, DEEPX DX
 | --- | --- | --- | --- | --- |
 | Tenstorrent Blackhole | 4 x Blackhole p300c (128 GB GDDR6) | 322 LLM/VLM rows (26 TP4, 11 TP2 `--kernels`, 158 1c `--kernels`, 115 1c/2c, 12 100B-320B) + 53 task rows | [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md) | [llm.csv](data/tenstorrent-blackhole-llm.csv), [tasks.csv](data/tenstorrent-blackhole-tasks.csv) |
 | DEEPX DX-M1 | DEEPX DX-M1 (4 GB, PCIe 3.0 x4, 8 GT/s, fw 2.7.6, `dxm1-open 3.2.2`; AMD Ryzen 5 9600X / AMD B850 / 64 GB DDR5-5200 / PCIe 5.0 x4 NVMe) | 89 open-runtime rows (17 `dxcc` Beat-DEEPX INT8 LLMs/VLMs, 6 live silicon encoders, 5 E2E multimodal pipelines, 17 `dx-com` baseline LLMs, 12 ASR incl. 11/11 Whisper + SenseVoice, 1 embedding, 3 vision, 2 openpilot; 40 HF repos) + 16 openpilot catalog rows | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [open-runtime.csv](data/deepx-dx-m1-open-runtime.csv), [deepx-dx-m1.csv](data/deepx-dx-m1.csv) |
-| Mobilint MLA100 (ARIES) | PCIe 4.0 x8 (16 GT/s) NPU (8 local + 2 global cores, 16 GiB LPDDR4X, fw `1.2.8`; Ryzen 5 9600X / AMD B850 / 64 GB DDR5-5200 / PCIe 5.0 x4 NVMe) | 39 open-stack rows (5 pure-Rust LLMs, Qwen2-VL-2B & Qwen3-VL-2B E2E VLMs, Qwen3-ASR-1.7B EN/KO E2E ASR, `mxcc`-compiled 2/4/8-core fused W4A8 & W8A8 `skt/A.X-3.1-Light`, 16 bit-exact ImageNet vision rows) | [mobilint-mla100.md](docs/mobilint-mla100.md) | [mobilint-mla100.csv](data/mobilint-mla100.csv) |
+| Mobilint MLA100 (ARIES) | PCIe 4.0 x8 (16 GT/s) NPU (8 local + 2 global cores, 16 GiB LPDDR4X, fw `1.2.8`; Ryzen 5 9600X / AMD B850 / 64 GB DDR5-5200 / PCIe 5.0 x4 NVMe) | 39 open-stack rows (`aries-open-runtime` + `mxcc` `skt/A.X-3.1-Light`, 16 bit-exact vision rows) + 1,779 official `qbruntime 1.6.0` `fw 1.2.8` rows across 392 models (51 LLM/VLM/ASR + 341 vision/TTS with card W and J/tok) | [mobilint-mla100.md](docs/mobilint-mla100.md) | [mobilint-mla100.csv](data/mobilint-mla100.csv), [official.csv](data/mobilint-mla100-official.csv) |
 | Qualcomm (QCS6490 DragonWing) | Hexagon HTP v68 NPU + Kryo CPU | 111 rows (62 HF `-QC` repos: 100% HTP v68 LLMs, Gemma-4-E2B, Qwen3-VL, Whisper tiny to large-v3, SenseVoice, Qwen3-ASR 0.6B/1.7B, DINOv2 S/B/L, Depth-Anything-V2 S/B/L, SigLIP2, BGE/E5/MiniLM/Arctic embeddings & rerankers, openpilot, edge vision, CPU LLM/ASR/TTS, Pi 5) | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490.csv](data/qualcomm-qcs6490.csv) |
-| Cross-hardware baselines | NVIDIA H200, GB10, Apple Silicon, Arc B390, Snapdragon, Pi 5 | 182 LLM rows + speech tables | [cross-hardware.md](docs/cross-hardware.md) | [cross-hardware-llm.csv](data/cross-hardware-llm.csv) |
+| Cross-hardware baselines | NVIDIA H200, GB10, Apple Silicon, Mobilint MLA100, Arc B390, Snapdragon, Pi 5 | 224 LLM rows + speech tables | [cross-hardware.md](docs/cross-hardware.md) | [cross-hardware-llm.csv](data/cross-hardware-llm.csv) |
 
 ## Charts
 
@@ -51,7 +51,19 @@ Rendered directly from `data/*.csv` via [scripts/render_charts.py](scripts/rende
   <img alt="Batch-1 decode memory bandwidth efficiency as percentage of theoretical peak" src="assets/charts/memory-bandwidth-efficiency-light.png" width="100%">
 </picture>
 
-Additional platform charts are in [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md), [deepx-dx-m1.md](docs/deepx-dx-m1.md), and [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md); full Mobilint MLA100 tables are in [mobilint-mla100.md](docs/mobilint-mla100.md).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/charts/dx-m1-runtime-comparison-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/charts/dx-m1-runtime-comparison-light.png">
+  <img alt="DEEPX DX-M1 open runtime vs vendor DX-RT comparison" src="assets/charts/dx-m1-runtime-comparison-light.png" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/charts/mla100-runtime-comparison-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/charts/mla100-runtime-comparison-light.png">
+  <img alt="Mobilint MLA100 aries-open-runtime vs official qbruntime 1.6.0 comparison" src="assets/charts/mla100-runtime-comparison-light.png" width="100%">
+</picture>
+
+Additional platform charts are in [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md), [deepx-dx-m1.md](docs/deepx-dx-m1.md), [mobilint-mla100.md](docs/mobilint-mla100.md), and [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md).
 
 ## Headline measurements
 
