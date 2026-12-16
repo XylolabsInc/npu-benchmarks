@@ -98,6 +98,7 @@ Recorded across two Blackhole p300c chips on one dual-chip board (`180 W` per-ch
 | medgemma-2-E4B-it | `bfp4-packed` | 180 | 4,287.6 | 77.84 | 75.98 | 88.93 | 111.90 | 1.258 | greedy-32 32/32 (min layer PCC 0.999968) |
 | Ornith-1.5-9B | `bfp4-packed` | 180 | 2,920.0 | 77.74 | 77.68 | 88.70 | 131.70 | 1.485 | greedy-32 30+2/32 (min layer PCC 0.999993) |
 | Llama-3.1-8B-Instruct | `bfp8-packed` | 180 | 3,847.9 | 77.30 | 66.96 | 88.10 | 150.60 | 1.710 | greedy-32 32/32 (min layer PCC 0.999986) |
+| Phi-4-reasoning-plus | `bfp4-packed` | 180 | 3,514.1 | 68.55 | 61.74 | 71.73 | 167.20 | 2.331 | greedy-32 32/32 (min layer PCC 0.999993) |
 | gemma-4-E4B-it | `bfp4-packed` | 180 | 2,526.6 | 66.64 | 65.79 | 84.38 | 104.60 | 1.240 | greedy-32 32/32 (min layer PCC 0.999980) |
 | phi-4 | `bfp4-packed` | 180 | 3,433.6 | 61.64 | 58.84 | 67.15 | 159.20 | 2.371 | greedy-32 31+1/32 (min layer PCC 0.999992) |
 | Qwen4-35B-A3B | `bfp4-packed` | 180 | 538.2 | 61.23 | - | 77.81 | 99.50 | 1.279 | eager==traced 32/32 |
