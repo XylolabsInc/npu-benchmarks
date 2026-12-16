@@ -183,3 +183,6 @@ gpt-oss-20b,Tenstorrent Blackhole,"Blackhole p300c (2 chips TP2, --kernels)",NPU
 Nemotron-3-Nano-30B-A3B,Tenstorrent Blackhole,"Blackhole p300c (2 chips TP2, --kernels)",NPU,bfp4,"tensix-runner + tensix-kernels (ee757d8 / 50fa054, traced)",tg128 d0,,185.60,185.36,111.06,0.599,chip_vcore_hwmon_4hz,2026-12-13
 A.X-3.1-Light,Mobilint MLA100,"Mobilint MLA100 (ARIES, aries-open)",NPU,W4A8 + W8 head (mxcc 4-core),aries-open-compiler mxcc v4 (AVX-512),chat KO / tg16 d0,,14.70,,,,not_measured,2026-12-16
 A.X-3.1-Light,Mobilint MLA100,"Mobilint MLA100 (ARIES, aries-open)",NPU,W8A8 (mxcc 8-core),aries-open-compiler mxcc v4 (AVX-512),chat EN / tg9 d0,,8.37,,,,not_measured,2026-12-16
+Qwen2.5-0.5B-Instruct,Tenstorrent Blackhole,"Blackhole p300c (1 chip, --kernels)",NPU,bfp8-packed,"tensix-runner (b4c11bd, traced, --kernels)",pp512 / tg128 d0,7660.67,187.72,189.00,49.4,0.265,chip_vcore_hwmon_4hz,2026-12-16
+Llama-3.2-1B-Instruct,Tenstorrent Blackhole,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,"tensix-runner (b4c11bd, traced, --kernels)",pp512 / tg128 d0,11894.71,292.88,251.41,59.2,0.240,chip_vcore_hwmon_4hz,2026-12-16
+Qwen3-VL-2B-Instruct,Tenstorrent Blackhole,"Blackhole p300c (1 chip, --kernels)",NPU,bfp4-packed,"tensix-runner (b4c11bd, traced, --kernels)",pp512 / tg128 d0,6802.95,161.43,162.21,65.4,0.404,chip_vcore_hwmon_4hz,2026-12-16
