@@ -42,6 +42,10 @@ tp2-kernels,Gemma 4 and MedGemma 2,gemma-4-26B-A4B,bfp4-packed,2,180,"traced, --
 tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.6-27B,bfp4-packed,2,180,"traced, --kernels",fd4b99b,1166.74,31.32,30.68,33.15,143.00,4.314,greedy-32 31+1/32,see model card,2026-12-16
 tp2-kernels,Qwen3,Qwen3-8B,bfp4-packed,2,180,"traced, --kernels",b4c11bd,5553.62,109.79,94.84,116.87,147.90,1.266,greedy-32 32/32 (min layer PCC 0.999991),see model card,2026-12-16
 tp2-kernels,Llama,Llama-3.1-8B-Instruct,bfp4-packed,2,180,"traced, --kernels",b4c11bd,3630.18,83.80,80.26,104.43,148.30,1.420,greedy-32 31+1/32 (min layer PCC 0.999984),see model card,2026-12-16
+tp2-kernels,Llama,Llama-3.1-8B-Instruct,bfp8-packed,2,180,"traced, --kernels",f80b900,3847.86,77.30,66.96,88.10,150.60,1.710,greedy-32 32/32 (min layer PCC 0.999986),see model card,2026-12-16
+tp2-kernels,Other LLMs and VLMs,Nanbeige4.3-3B,bfp4-packed,2,180,"traced, --kernels",f80b900,3933.56,86.81,70.47,104.20,140.50,1.349,greedy-32 31+1/32 (min layer PCC 0.999988),see model card,2026-12-16
+tp2-kernels,Other LLMs and VLMs,Nanbeige4.3-3B,bfp8-packed,2,180,"traced, --kernels",f80b900,4716.50,85.16,73.12,88.48,140.40,1.588,greedy-32 32/32 (min layer PCC 0.999988),see model card,2026-12-16
+tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-9B,bfp4-packed,2,180,"traced, --kernels",f80b900,2917.20,83.41,81.93,91.82,131.50,1.433,greedy-32 32/32 (min layer PCC 0.999993),see model card,2026-12-16
 1c-kernels,Qwen3,Qwen3-0.6B,bfp4-packed,1,180,"traced, --kernels",d4a3e84,6950.64,250.23,192.24,308.01,54.10,0.176,greedy-32 32/32,see model card,2026-12-15
 1c-kernels,Other LLMs and VLMs,Nemotron-3-Nano-30B-A3B,bfp4,1,180,"traced, --kernels",ee757d8,,132.84,130.04,134.55,61.80,0.459,eager==traced 32/32,see model card,2026-12-13
 1c-kernels,Other LLMs and VLMs,gpt-oss-20b,bfp4-packed,1,180,"traced, --kernels",ee757d8,,127.61,115.05,126.56,64.65,0.511,eager==traced 32/32,see model card,2026-12-13
