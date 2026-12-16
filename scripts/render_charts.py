@@ -1440,6 +1440,617 @@ def render_chart_7_mla100_catalog_energy(
     plt.close(fig)
 
 
+def _get_bh_1c_decode(tt: list[dict[str, str]], model: str) -> float | None:
+    traced = [
+        float(r["tg128_d0_tok_s"])
+        for r in tt
+        if r["model"].lower() == model.lower()
+        and int(r["chips"]) == 1
+        and r["tg128_d0_tok_s"]
+        and "traced" in r["mode"]
+    ]
+    if traced:
+        return max(traced)
+    eager = [
+        float(r["tg128_d0_tok_s"])
+        for r in tt
+        if r["model"].lower() == model.lower() and int(r["chips"]) == 1 and r["tg128_d0_tok_s"]
+    ]
+    return max(eager) if eager else None
+
+
+def _get_mla_b1_decode(
+    mla_open: list[dict[str, str]], mla_off: list[dict[str, str]], names: tuple[str, ...]
+) -> float | None:
+    vals: list[float] = []
+    for r in mla_open:
+        if r["model"] in names and r["decode_tok_s"]:
+            vals.append(float(r["decode_tok_s"]))
+    for r in mla_off:
+        if (
+            r["model"] in names
+            and r["batch"] == "1"
+            and r["decode_tok_s"]
+            and ("prefill 128 / decode 128" in r["input_spec"] or r["category"] == "asr-decode")
+        ):
+            vals.append(float(r["decode_tok_s"]))
+    return max(vals) if vals else None
+
+
+def _get_dx_npu_decode(dx: list[dict[str, str]], names: tuple[str, ...]) -> float | None:
+    vals = [
+        float(r["decode_tok_s"])
+        for r in dx
+        if r["model"] in names
+        and r["decode_tok_s"]
+        and "Vendor" not in r["runtime_stack"]
+        and r["category"] in ("llm-decode", "vlm-decoder", "asr-end-to-end")
+    ]
+    return max(vals) if vals else None
+
+
+def _get_qc_htp_decode(qc: list[dict[str, str]], prefixes: tuple[str, ...]) -> float | None:
+    vals = [
+        float(r["decode_tok_s"])
+        for r in qc
+        if ("HTP" in r["target"] or "NPU" in r["target"])
+        and r["decode_tok_s"]
+        and any(r["model"].startswith(p) for p in prefixes)
+    ]
+    return max(vals) if vals else None
+
+
+def _draw_grouped_hbar(
+    ax: plt.Axes,
+    t: dict[str, str],
+    rows: list[tuple[str, list[tuple[str, float]]]],
+    color_map: dict[str, str],
+    xlim: float,
+    label_pad: float,
+    bar_span: float = 0.78,
+    fontsize: float = 7.7,
+    ylabel_size: float = 8.7,
+) -> None:
+    style_axes(ax, t, "x")
+    y_pos = np.arange(len(rows))
+    for i, (_, entries) in enumerate(rows):
+        n = len(entries)
+        h = bar_span / max(n, 1)
+        offsets = np.linspace(-(n - 1) / 2 * h, (n - 1) / 2 * h, n)
+        for (key, val), off in zip(entries, offsets):
+            ax.barh(i + off, val, height=h * 0.86, color=color_map[key], edgecolor="none", zorder=3)
+            ax.text(
+                val + label_pad,
+                i + off,
+                f"{val:.1f}",
+                va="center",
+                ha="left",
+                fontsize=fontsize,
+                color=t["fg"],
+            )
+        if i < len(rows) - 1:
+            ax.axhline(i + 0.5, color=t["grid"], linestyle="-", linewidth=0.65, alpha=0.6, zorder=1)
+    ax.set_yticks(y_pos)
+    ax.set_yticklabels([r[0] for r in rows], fontweight="bold", fontsize=ylabel_size)
+    ax.set_ylim(-0.55, len(rows) - 0.45)
+    ax.invert_yaxis()
+    ax.set_xlim(0, xlim)
+
+
+def render_chart_8_npu_only_llm_by_model(
+    tt: list[dict[str, str]],
+    mla_open: list[dict[str, str]],
+    mla_off: list[dict[str, str]],
+    dx: list[dict[str, str]],
+    qc: list[dict[str, str]],
+    dark: bool,
+) -> None:
+    t = theme(dark)
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(16.2, 9.2), gridspec_kw={"width_ratios": [1.18, 1.0]}
+    )
+    fig.patch.set_facecolor(t["bg"])
+
+    cmap = {
+        "bh": t["bh1"],
+        "mla": t["mla100"],
+        "dx": t["dxm1"],
+        "qc": t["qcs"],
+    }
+
+    def build_rows(
+        specs: list[tuple[str, str | None, tuple[str, ...], tuple[str, ...], tuple[str, ...]]],
+    ) -> list[tuple[str, list[tuple[str, float]]]]:
+        out: list[tuple[str, list[tuple[str, float]]]] = []
+        for label, bh_m, mla_m, dx_m, qc_m in specs:
+            entries: list[tuple[str, float]] = []
+            if bh_m:
+                v = _get_bh_1c_decode(tt, bh_m)
+                if v is not None:
+                    entries.append(("bh", v))
+            if mla_m:
+                v = _get_mla_b1_decode(mla_open, mla_off, mla_m)
+                if v is not None:
+                    entries.append(("mla", v))
+            if dx_m:
+                v = _get_dx_npu_decode(dx, dx_m)
+                if v is not None:
+                    entries.append(("dx", v))
+            if qc_m:
+                v = _get_qc_htp_decode(qc, qc_m)
+                if v is not None:
+                    entries.append(("qc", v))
+            assert len(entries) >= 2, f"Expected >=2 NPU entries for {label}, got {entries}"
+            out.append((label, entries))
+        return out
+
+    # Panel A: 11 models with 3-way & 4-way NPU overlaps (0.5B-4B class)
+    specs_a = [
+        ("MiniCPM5-1B", "MiniCPM5-1B", (), ("openbmb/MiniCPM5-1B",), ("openbmb/MiniCPM5-1B",)),
+        ("Qwen3-0.6B", "Qwen3-0.6B", ("mobilint/Qwen3-0.6B-aries-rb", "Qwen3-0.6B-aries-rb"), ("Qwen/Qwen3-0.6B",), ()),
+        ("Qwen3-1.7B", "Qwen3-1.7B", ("mobilint/Qwen3-1.7B-aries-rb", "Qwen3-1.7B-aries-rb"), ("Qwen/Qwen3-1.7B",), ("Qwen/Qwen3-1.7B",)),
+        ("Llama-3.2-3B-Instruct", "Llama-3.2-3B-Instruct", ("Llama-3.2-3B-Instruct-aries-rb",), ("meta-llama/Llama-3.2-3B-Instruct",), ("meta-llama/Llama-3.2-3B-Instruct",)),
+        ("MiniCPM5-2B", "MiniCPM5-2B", (), ("openbmb/MiniCPM5-2B",), ("openbmb/MiniCPM5-2B",)),
+        ("Qwen2.5-0.5B-Instruct", None, ("mobilint/Qwen2.5-0.5B-Instruct-aries-rb", "Qwen2.5-0.5B-Instruct-aries-rb"), ("Qwen/Qwen2.5-0.5B-Instruct",), ("Qwen/Qwen2.5-0.5B-Instruct",)),
+        ("Qwen3-4B", "Qwen3-4B", ("Qwen3-4B-aries-rb",), ("Qwen/Qwen3-4B",), ()),
+        ("Gemma-4-E2B-it", "gemma-4-E2B-it", (), ("google/gemma-4-E2B-it",), ("google/gemma-4-E2B-it",)),
+        ("Llama-3.2-1B-Instruct", None, ("mobilint/Llama-3.2-1B-Instruct-aries-rb", "Llama-3.2-1B-Instruct-aries-rb"), ("meta-llama/Llama-3.2-1B-Instruct",), ("meta-llama/Llama-3.2-1B-Instruct",)),
+        ("Nanbeige4.3-3B (44L)", "Nanbeige4.3-3B", (), ("Nanbeige/Nanbeige4.3-3B (22Lx2 Looped)",), ("Nanbeige/Nanbeige4.3-3B",)),
+        ("Qwen3-VL-2B-Instruct", None, ("mobilint/Qwen3-VL-2B-Instruct", "Qwen3-VL-2B-Instruct"), ("Qwen/Qwen3-VL-2B-Instruct",), ("Qwen/Qwen3-VL-2B-Instruct",)),
+    ]
+
+    # Panel B: 7 models with 2-way NPU overlaps (Qwen3.5, VLM 4B-8B, 7B-8B class)
+    specs_b = [
+        ("Qwen3.5-0.8B", "Qwen3.5-0.8B", (), ("Qwen/Qwen3.5-0.8B",), ()),
+        ("Qwen3.5-2B", "Qwen3.5-2B", (), ("Qwen/Qwen3.5-2B",), ()),
+        ("Qwen3-VL-4B-Instruct", "Qwen3-VL-4B-Instruct", ("Qwen3-VL-4B-Instruct",), (), ()),
+        ("Qwen3-8B", "Qwen3-8B", ("Qwen3-8B-aries-rb",), (), ()),
+        ("Qwen3-VL-8B-Instruct", "Qwen3-VL-8B-Instruct", ("Qwen3-VL-8B-Instruct",), (), ()),
+        ("Llama-3.1-8B-Instruct", "Llama-3.1-8B-Instruct", ("mobilint/Llama-3.1-8B-Instruct-aries-rb", "Llama-3.1-8B-Instruct-aries-rb"), (), ()),
+        ("Qwen2.5-7B-Instruct", "Qwen2.5-7B-Instruct", ("Qwen2.5-7B-Instruct-aries-rb",), (), ()),
+    ]
+
+    rows_a = build_rows(specs_a)
+    rows_b = build_rows(specs_b)
+
+    _draw_grouped_hbar(ax1, t, rows_a, cmap, xlim=328, label_pad=3.2, bar_span=0.80, fontsize=7.5, ylabel_size=8.6)
+    ax1.set_xlabel("Decode throughput (tokens/s, batch 1, MTP off)")
+    ax1.set_title("A. 3-Way & 4-Way NPU Overlaps (0.5B–4B Class)", fontsize=10.8, fontweight="bold", pad=10)
+
+    _draw_grouped_hbar(ax2, t, rows_b, cmap, xlim=265, label_pad=3.0, bar_span=0.68, fontsize=8.0, ylabel_size=8.8)
+    ax2.set_xlabel("Decode throughput (tokens/s, batch 1, MTP off)")
+    ax2.set_title("B. Qwen3.5, VLM 4B–8B & 7B–8B Overlaps (2-Way NPU)", fontsize=10.8, fontweight="bold", pad=10)
+
+    handles = [
+        plt.Rectangle((0, 0), 1, 1, color=t["bh1"], label="Tenstorrent Blackhole p300c (1 chip, traced --kernels)"),
+        plt.Rectangle((0, 0), 1, 1, color=t["mla100"], label="Mobilint MLA100 (ARIES, fw 1.2.8, batch 1)"),
+        plt.Rectangle((0, 0), 1, 1, color=t["dxm1"], label="DEEPX DX-M1 (dxm1-open / dxcc INT8)"),
+        plt.Rectangle((0, 0), 1, 1, color=t["qcs"], label="QCS6490 DragonWing (Hexagon HTP v68 NPU)"),
+    ]
+    fig.suptitle(
+        "NPU-Only LLM & VLM Decode by Model — All 4 Dedicated NPUs (Batch 1, MTP Off)",
+        fontsize=13.5,
+        fontweight="bold",
+        color=t["fg"],
+        y=0.978,
+    )
+    fig.legend(
+        handles=handles,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.942),
+        ncol=2,
+        frameon=True,
+        facecolor=t["panel"],
+        edgecolor=t["spine"],
+        fontsize=8.3,
+        labelcolor=t["fg"],
+    )
+    fig.text(
+        0.5,
+        0.010,
+        "Source: Xylolabs data/*.csv (100% dedicated NPU rows; GPUs & CPU-only rows excluded). Blackhole: 1-chip tg128 d0 (TP4 reaches 86.5 on Qwen3-8B, 106.0 on Llama-3.1-8B). MLA100: best batch-1 of aries-open & qbruntime 1.6.0. QCS6490: HTP v68 tg32.",
+        ha="center",
+        fontsize=7.7,
+        color=t["muted"],
+    )
+    plt.tight_layout(rect=[0, 0.032, 1, 0.898])
+    suffix = "dark" if dark else "light"
+    fig.savefig(OUT / f"npu-only-llm-by-model-{suffix}.png", dpi=220, facecolor=t["bg"])
+    plt.close(fig)
+
+
+def render_chart_9_npu_only_edge_llm_by_model(
+    mla_open: list[dict[str, str]],
+    mla_off: list[dict[str, str]],
+    dx: list[dict[str, str]],
+    qc: list[dict[str, str]],
+    dark: bool,
+) -> None:
+    t = theme(dark)
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(16.2, 9.4), gridspec_kw={"width_ratios": [1.05, 1.0]}
+    )
+    fig.patch.set_facecolor(t["bg"])
+
+    cmap = {
+        "mla": t["mla100"],
+        "dx": t["dxm1"],
+        "qc": t["qcs"],
+    }
+
+    def build_edge(
+        specs: list[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]]],
+    ) -> list[tuple[str, list[tuple[str, float]]]]:
+        out: list[tuple[str, list[tuple[str, float]]]] = []
+        for label, mla_m, dx_m, qc_m in specs:
+            entries: list[tuple[str, float]] = []
+            if mla_m:
+                v = _get_mla_b1_decode(mla_open, mla_off, mla_m)
+                if v is not None:
+                    entries.append(("mla", v))
+            if dx_m:
+                v = _get_dx_npu_decode(dx, dx_m)
+                if v is not None:
+                    entries.append(("dx", v))
+            if qc_m:
+                v = _get_qc_htp_decode(qc, qc_m)
+                if v is not None:
+                    entries.append(("qc", v))
+            assert len(entries) >= 2, f"Expected >=2 edge NPU entries for {label}, got {entries}"
+            out.append((label, entries))
+        return out
+
+    # Panel A: Fast sub-2B edge models (0-160 linear)
+    specs_a = [
+        ("Qwen2.5-0.5B-Instruct", ("mobilint/Qwen2.5-0.5B-Instruct-aries-rb", "Qwen2.5-0.5B-Instruct-aries-rb"), ("Qwen/Qwen2.5-0.5B-Instruct",), ("Qwen/Qwen2.5-0.5B-Instruct",)),
+        ("Llama-3.2-1B-Instruct", ("mobilint/Llama-3.2-1B-Instruct-aries-rb", "Llama-3.2-1B-Instruct-aries-rb"), ("meta-llama/Llama-3.2-1B-Instruct",), ("meta-llama/Llama-3.2-1B-Instruct",)),
+        ("Qwen3-0.6B", ("mobilint/Qwen3-0.6B-aries-rb", "Qwen3-0.6B-aries-rb"), ("Qwen/Qwen3-0.6B",), ()),
+        ("SmolLM2-135M-Instruct", (), ("SmolLM2-135M-Instruct",), ("HuggingFaceTB/SmolLM2-135M-Instruct",)),
+        ("Qwen2.5-1.5B-Instruct", ("Qwen2.5-1.5B-Instruct-aries-rb",), ("Qwen/Qwen2.5-1.5B-Instruct",), ()),
+        ("Qwen3-1.7B", ("mobilint/Qwen3-1.7B-aries-rb", "Qwen3-1.7B-aries-rb"), ("Qwen/Qwen3-1.7B",), ("Qwen/Qwen3-1.7B",)),
+        ("MiniCPM5-1B", (), ("openbmb/MiniCPM5-1B",), ("openbmb/MiniCPM5-1B",)),
+        ("Qwen3-ASR-0.6B (Dec)", (), ("Qwen/Qwen3-ASR-0.6B",), ("Qwen/Qwen3-ASR-0.6B",)),
+        ("LFM2.5-1.2B-Instruct", (), ("LiquidAI/LFM2.5-1.2B-Instruct",), ("LiquidAI/LFM2.5-1.2B-Instruct",)),
+        ("LFM2.5-1.2B-Thinking", (), ("LiquidAI/LFM2.5-1.2B-Thinking",), ("LiquidAI/LFM2.5-1.2B-Thinking",)),
+    ]
+
+    # Panel B: 1.3B-4B, VLM & ASR-1.7B models (0-36 linear)
+    specs_b = [
+        ("Qwen2.5-3B-Instruct", ("Qwen2.5-3B-Instruct-aries-rb",), (), ("Qwen/Qwen2.5-3B-Instruct",)),
+        ("Llama-3.2-3B-Instruct", ("Llama-3.2-3B-Instruct-aries-rb",), ("meta-llama/Llama-3.2-3B-Instruct",), ("meta-llama/Llama-3.2-3B-Instruct",)),
+        ("Qwen3-4B", ("Qwen3-4B-aries-rb",), ("Qwen/Qwen3-4B",), ()),
+        ("LFM3-1.7B", (), ("LiquidAI/LFM3-1.7B",), ("LiquidAI/LFM3-1.7B",)),
+        ("Qwen3-VL-2B-Instruct", ("mobilint/Qwen3-VL-2B-Instruct", "Qwen3-VL-2B-Instruct"), ("Qwen/Qwen3-VL-2B-Instruct",), ("Qwen/Qwen3-VL-2B-Instruct",)),
+        ("Kanana-2-o-1.3B", (), ("kakaocorp/kanana-2-o-1.3b",), ("kakaocorp/kanana-2-o-1.3b",)),
+        ("Qwen3-ASR-1.7B (Dec)", ("mobilint/Qwen3-ASR-1.7B (EN)",), (), ("Qwen/Qwen3-ASR-1.7B",)),
+        ("MiniCPM5-2B", (), ("openbmb/MiniCPM5-2B",), ("openbmb/MiniCPM5-2B",)),
+        ("Gemma-4-E2B-it", (), ("google/gemma-4-E2B-it",), ("google/gemma-4-E2B-it",)),
+        ("LFM2.5-2.6B", (), ("LiquidAI/LFM2.5-2.6B",), ("LiquidAI/LFM2.5-2.6B",)),
+        ("Nanbeige4.3-3B (44L)", (), ("Nanbeige/Nanbeige4.3-3B (22Lx2 Looped)",), ("Nanbeige/Nanbeige4.3-3B",)),
+    ]
+
+    rows_a = build_edge(specs_a)
+    rows_b = build_edge(specs_b)
+
+    _draw_grouped_hbar(ax1, t, rows_a, cmap, xlim=160, label_pad=2.0, bar_span=0.76, fontsize=7.9, ylabel_size=8.6)
+    ax1.set_xlabel("Decode throughput (tokens/s, batch 1, linear scale)")
+    ax1.set_title("A. Fast Sub-2B Edge Models (0.1B–1.7B)", fontsize=10.8, fontweight="bold", pad=10)
+
+    _draw_grouped_hbar(ax2, t, rows_b, cmap, xlim=35.5, label_pad=0.45, bar_span=0.78, fontsize=7.8, ylabel_size=8.6)
+    ax2.set_xlabel("Decode throughput (tokens/s, batch 1, linear scale)")
+    ax2.set_title("B. 1.3B–4B, VLM & ASR-1.7B Models (Zoomed Scale)", fontsize=10.8, fontweight="bold", pad=10)
+
+    handles = [
+        plt.Rectangle((0, 0), 1, 1, color=t["mla100"], label="Mobilint MLA100 (ARIES, 16 GiB LPDDR4X, fw 1.2.8, batch 1)"),
+        plt.Rectangle((0, 0), 1, 1, color=t["dxm1"], label="DEEPX DX-M1 (4 GiB LPDDR5, dxm1-open / dxcc INT8)"),
+        plt.Rectangle((0, 0), 1, 1, color=t["qcs"], label="QCS6490 DragonWing (Hexagon HTP v68 NPU, W4A16/W8A16)"),
+    ]
+    fig.suptitle(
+        "Edge NPU-Only Decode by Model: Mobilint MLA100 vs DEEPX DX-M1 vs QCS6490 DragonWing",
+        fontsize=13.2,
+        fontweight="bold",
+        color=t["fg"],
+        y=0.978,
+    )
+    fig.legend(
+        handles=handles,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.942),
+        ncol=3,
+        frameon=True,
+        facecolor=t["panel"],
+        edgecolor=t["spine"],
+        fontsize=7.9,
+        labelcolor=t["fg"],
+    )
+    fig.text(
+        0.5,
+        0.010,
+        "Source: Xylolabs data/mobilint-mla100*.csv, deepx-dx-m1-open-runtime.csv, qualcomm-qcs6490.csv (21 shared edge models; batch 1, MTP off, Kryo CPU rows excluded). Split linear scales keep both fast sub-2B and 1.3B–4B rows legible.",
+        ha="center",
+        fontsize=7.7,
+        color=t["muted"],
+    )
+    plt.tight_layout(rect=[0, 0.032, 1, 0.912])
+    suffix = "dark" if dark else "light"
+    fig.savefig(OUT / f"npu-only-edge-llm-by-model-{suffix}.png", dpi=220, facecolor=t["bg"])
+    plt.close(fig)
+
+
+def render_chart_10_npu_only_vision_speech_by_model(
+    tt_tasks: list[dict[str, str]],
+    mla_off: list[dict[str, str]],
+    dx: list[dict[str, str]],
+    qc: list[dict[str, str]],
+    dark: bool,
+) -> None:
+    import re
+
+    t = theme(dark)
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(16.0, 7.8), gridspec_kw={"width_ratios": [1.0, 1.08]}
+    )
+    fig.patch.set_facecolor(t["bg"])
+
+    cmap = {
+        "bh": t["bh1"],
+        "mla": t["mla100"],
+        "dx": t["dxm1"],
+        "qc": t["qcs"],
+    }
+
+    def mla_1inf_fps(model: str) -> float:
+        r = next(x for x in mla_off if x["model"] == model and x["mode"] == "global8 1-in-flight" and x["fps"])
+        return float(r["fps"])
+
+    def dx_fps(model: str) -> float:
+        r = next(x for x in dx if x["model"] == model and x["single_fps"] and "Vendor" not in x["runtime_stack"])
+        return float(r["single_fps"])
+
+    def qc_vision_fps(model: str, prec_substr: str = "W8A8") -> float:
+        r = next(
+            x
+            for x in qc
+            if x["model"] == model
+            and ("HTP" in x["target"] or "NPU" in x["target"])
+            and prec_substr in x["precision"]
+            and x["latency_ms"]
+        )
+        m = re.search(r"(\d+(?:\.\d+)?)\s+FPS", r["conditions"])
+        return float(m.group(1)) if m else 1000.0 / float(r["latency_ms"])
+
+    # Panel A: Strictly comparable single-stream (1-in-flight, batch 1) Vision & openpilot FPS
+    vis_rows: list[tuple[str, list[tuple[str, float]]]] = [
+        (
+            "MobileNetV2\n(224x224)",
+            [
+                ("mla", mla_1inf_fps("MobileNet_V2.tv2_in1k")),
+                ("dx", dx_fps("MobileNetV2")),
+                ("qc", qc_vision_fps("MobileNetV2 (224x224)", "W8A8")),
+            ],
+        ),
+        (
+            "ResNet-50\n(224x224)",
+            [
+                ("mla", mla_1inf_fps("ResNet50.tv1_in1k")),
+                ("dx", dx_fps("ResNet-50")),
+                ("qc", qc_vision_fps("ResNet-50 (224x224)", "W8A8")),
+            ],
+        ),
+        (
+            "YOLO11n\n(640x640)",
+            [
+                ("mla", mla_1inf_fps("YOLO11n")),
+                ("dx", dx_fps("YOLO11n")),
+                ("qc", qc_vision_fps("YOLO11n (640x640)", "W8A8")),
+            ],
+        ),
+        (
+            "openpilot\nSuper Leicht 2",
+            [
+                ("qc", qc_vision_fps("commaai/openpilot Super Leicht 2 (Driver monitoring)", "W8A8")),
+                ("dx", dx_fps("commaai/openpilot Super Leicht 2")),
+            ],
+        ),
+        (
+            "openpilot\nSpringbock",
+            [
+                ("qc", qc_vision_fps("commaai/openpilot Springbock (Driving)", "W8A8")),
+                ("dx", dx_fps("commaai/openpilot Springbock")),
+            ],
+        ),
+    ]
+
+    style_axes(ax1, t, "x")
+    y_a = np.arange(len(vis_rows))
+    for i, (_, entries) in enumerate(vis_rows):
+        n = len(entries)
+        h = 0.72 / n
+        offsets = np.linspace(-(n - 1) / 2 * h, (n - 1) / 2 * h, n)
+        for (key, val), off in zip(entries, offsets):
+            ax1.barh(i + off, val, height=h * 0.85, color=cmap[key], edgecolor="none", zorder=3)
+            ax1.text(
+                val * 1.07,
+                i + off,
+                f"{val:,.1f} FPS",
+                va="center",
+                ha="left",
+                fontsize=7.9,
+                color=t["fg"],
+            )
+        if i < len(vis_rows) - 1:
+            ax1.axhline(i + 0.5, color=t["grid"], linestyle="-", linewidth=0.65, alpha=0.6, zorder=1)
+    ax1.set_xscale("log")
+    ax1.set_xlim(35, 8500)
+    ax1.set_xticks([50, 100, 250, 500, 1000, 2500, 5000])
+    ax1.xaxis.set_major_formatter(ticker.FuncFormatter(lambda x, _: f"{int(x):,}"))
+    ax1.set_yticks(y_a)
+    ax1.set_yticklabels([r[0] for r in vis_rows], fontweight="bold", fontsize=8.6)
+    ax1.set_ylim(-0.55, len(vis_rows) - 0.45)
+    ax1.invert_yaxis()
+    ax1.set_xlabel("Single-stream synchronous throughput (FPS, log scale, higher is better)")
+    ax1.set_title("A. Vision & openpilot Single-Stream FPS (1-in-Flight, Batch 1)", fontsize=10.6, fontweight="bold", pad=10)
+
+    # Panel B: Speech Recognition (ASR) E2E Real-Time Factor (RTF, lower is better)
+    def bh_asr_rtf(model: str) -> float:
+        vals = [
+            float(r["primary_value"])
+            for r in tt_tasks
+            if r["task"] == "asr" and r["model"].lower() == model.lower() and r["primary_metric"] == "rtf"
+        ]
+        return min(vals)
+
+    def dx_asr_rtf(model: str) -> float:
+        vals = []
+        for r in dx:
+            if r["category"] == "asr-end-to-end" and r["model"] == model and "Vendor" not in r["runtime_stack"]:
+                m_e2e = re.search(r"E2E real-time factor (\d+\.\d+)", r["conditions"])
+                if m_e2e:
+                    vals.append(float(m_e2e.group(1)))
+                    continue
+                matches = re.findall(r"real-time factor (\d+\.\d+)", r["conditions"])
+                if matches:
+                    vals.append(float(matches[-1]))
+                elif r["wall_ms"]:
+                    vals.append(float(r["wall_ms"]) / 11065.0)
+        return min(vals)
+
+    def qc_asr_rtf(exact_prefix: str) -> float:
+        vals = [
+            float(r["rtf"])
+            for r in qc
+            if r["category"] in ("npu-custom-asr", "npu-custom")
+            and ("HTP" in r["target"] or "NPU" in r["target"])
+            and r["model"].startswith(exact_prefix)
+            and r["rtf"]
+        ]
+        assert vals, f"Missing QCS6490 ASR row for {exact_prefix}"
+        return min(vals)
+
+    asr_rows: list[tuple[str, list[tuple[str, float]]]] = [
+        (
+            "SenseVoiceSmall\n(CTC)",
+            [
+                ("qc", qc_asr_rtf("FunAudioLLM/SenseVoiceSmall (")),
+                ("dx", dx_asr_rtf("FunAudioLLM/SenseVoiceSmall")),
+            ],
+        ),
+        (
+            "Whisper-tiny",
+            [
+                ("dx", dx_asr_rtf("openai/whisper-tiny")),
+                ("qc", qc_asr_rtf("openai/whisper-tiny (")),
+            ],
+        ),
+        (
+            "Whisper-base",
+            [
+                ("dx", dx_asr_rtf("openai/whisper-base")),
+                ("qc", qc_asr_rtf("openai/whisper-base (")),
+            ],
+        ),
+        (
+            "Whisper-small",
+            [
+                ("dx", dx_asr_rtf("openai/whisper-small")),
+                ("qc", qc_asr_rtf("openai/whisper-small (")),
+            ],
+        ),
+        (
+            "Qwen3-ASR-0.6B",
+            [
+                ("dx", dx_asr_rtf("Qwen/Qwen3-ASR-0.6B")),
+                ("qc", qc_asr_rtf("Qwen/Qwen3-ASR-0.6B (")),
+            ],
+        ),
+        (
+            "Whisper-\nlarge-v3-turbo",
+            [
+                ("bh", bh_asr_rtf("whisper-large-v3-turbo")),
+                ("qc", qc_asr_rtf("openai/whisper-large-v3-turbo (")),
+                ("dx", dx_asr_rtf("openai/whisper-large-v3-turbo")),
+            ],
+        ),
+        (
+            "Whisper-large-v3",
+            [
+                ("bh", bh_asr_rtf("whisper-large-v3")),
+                ("dx", dx_asr_rtf("openai/whisper-large-v3")),
+                ("qc", qc_asr_rtf("openai/whisper-large-v3 (")),
+            ],
+        ),
+    ]
+
+    style_axes(ax2, t, "x")
+    y_b = np.arange(len(asr_rows))
+    for i, (_, entries) in enumerate(asr_rows):
+        n = len(entries)
+        h = 0.74 / n
+        offsets = np.linspace(-(n - 1) / 2 * h, (n - 1) / 2 * h, n)
+        for (key, val), off in zip(entries, offsets):
+            ax2.barh(i + off, val, height=h * 0.85, color=cmap[key], edgecolor="none", zorder=3)
+            ax2.text(
+                val * 1.08,
+                i + off,
+                f"{val:.4f}" if val < 0.1 else f"{val:.3f}",
+                va="center",
+                ha="left",
+                fontsize=7.8,
+                color=t["fg"],
+            )
+        if i < len(asr_rows) - 1:
+            ax2.axhline(i + 0.5, color=t["grid"], linestyle="-", linewidth=0.65, alpha=0.6, zorder=1)
+    ax2.axvline(1.0, color=t["muted"], linestyle="--", linewidth=1.0, zorder=2)
+    ax2.text(0.92, -0.35, "1.0x real-time", ha="right", va="top", fontsize=7.6, color=t["muted"])
+    ax2.set_xscale("log")
+    ax2.set_xlim(0.008, 1.35)
+    ax2.set_xticks([0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0])
+    ax2.xaxis.set_major_formatter(ticker.FuncFormatter(lambda x, _: f"{x:g}"))
+    ax2.set_yticks(y_b)
+    ax2.set_yticklabels([r[0] for r in asr_rows], fontweight="bold", fontsize=8.5)
+    ax2.set_ylim(-0.55, len(asr_rows) - 0.45)
+    ax2.invert_yaxis()
+    ax2.set_xlabel("End-to-end Real-Time Factor (RTF, log scale, lower is better)")
+    ax2.set_title("B. Speech Recognition (ASR) End-to-End RTF (Lower Is Better)", fontsize=10.6, fontweight="bold", pad=10)
+
+    handles = [
+        plt.Rectangle((0, 0), 1, 1, color=t["bh1"], label="Tenstorrent Blackhole p300c (1c traced --kernels)"),
+        plt.Rectangle((0, 0), 1, 1, color=t["mla100"], label="Mobilint MLA100 (global8 1-in-flight, fw 1.2.8)"),
+        plt.Rectangle((0, 0), 1, 1, color=t["dxm1"], label="DEEPX DX-M1 (dxm1-open 3.0.0 / 3.2.2 INT8)"),
+        plt.Rectangle((0, 0), 1, 1, color=t["qcs"], label="QCS6490 DragonWing (HTP v68 W8A8 Vision / W8A16 ASR)"),
+    ]
+    fig.suptitle(
+        "NPU-Only Vision, Driving & Speech Benchmarks by Model",
+        fontsize=13.5,
+        fontweight="bold",
+        color=t["fg"],
+        y=0.978,
+    )
+    fig.legend(
+        handles=handles,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.940),
+        ncol=2,
+        frameon=True,
+        facecolor=t["panel"],
+        edgecolor=t["spine"],
+        fontsize=8.2,
+        labelcolor=t["fg"],
+    )
+    fig.text(
+        0.5,
+        0.010,
+        "Vision: strictly synchronous 1-in-flight batch-1 FPS (MLA100 multi-core queued single reaches 10,254 / 1,991 / 1,793 FPS). ASR clip lengths differ by suite: Blackhole 2x30 s warm; DX-M1 11.065 s LibriSpeech (30 s padded enc); QCS6490 30 s Whisper / 10.4 s SenseVoice / 10 s Qwen3-ASR.",
+        ha="center",
+        fontsize=7.5,
+        color=t["muted"],
+    )
+    plt.tight_layout(rect=[0, 0.034, 1, 0.892])
+    suffix = "dark" if dark else "light"
+    fig.savefig(OUT / f"npu-only-vision-speech-by-model-{suffix}.png", dpi=220, facecolor=t["bg"])
+    plt.close(fig)
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     plt.rcParams["font.sans-serif"] = ["DejaVu Sans", "Helvetica", "Arial", "sans-serif"]
@@ -1447,6 +2058,7 @@ def main() -> None:
 
     ch = load_csv("cross-hardware-llm.csv")
     tt = load_csv("tenstorrent-blackhole-llm.csv")
+    tt_tasks = load_csv("tenstorrent-blackhole-tasks.csv")
     dx = load_csv("deepx-dx-m1-open-runtime.csv")
     qc = load_csv("qualcomm-qcs6490.csv")
     mla_open = load_csv("mobilint-mla100.csv")
@@ -1460,6 +2072,9 @@ def main() -> None:
         render_chart_5_dx_m1_runtime_comparison(dx, dark)
         render_chart_6_mla100_runtime_comparison(mla_open, mla_off, dark)
         render_chart_7_mla100_catalog_energy(mla_open, mla_off, dark)
+        render_chart_8_npu_only_llm_by_model(tt, mla_open, mla_off, dx, qc, dark)
+        render_chart_9_npu_only_edge_llm_by_model(mla_open, mla_off, dx, qc, dark)
+        render_chart_10_npu_only_vision_speech_by_model(tt_tasks, mla_off, dx, qc, dark)
 
     written = sorted(OUT.glob("*.png"))
     print(f"Rendered {len(written)} charts into {OUT}:")

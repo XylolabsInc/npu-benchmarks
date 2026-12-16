@@ -33,7 +33,7 @@ On-device AI benchmarks collected by Xylolabs on Tenstorrent Blackhole, DEEPX DX
 | DEEPX DX-M1 | DEEPX DX-M1 (4 GB, PCIe 3.0 x4, 8 GT/s, fw 2.7.6, `dxm1-open 3.2.2`; AMD Ryzen 5 9600X / AMD B850 / 64 GB DDR5-5200 / PCIe 5.0 x4 NVMe) | 89 open-runtime rows (17 `dxcc` Beat-DEEPX INT8 LLMs/VLMs, 6 live silicon encoders, 5 E2E multimodal pipelines, 17 `dx-com` baseline LLMs, 12 ASR incl. 11/11 Whisper + SenseVoice, 1 embedding, 3 vision, 2 openpilot; 40 HF repos) + 16 openpilot catalog rows | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [open-runtime.csv](data/deepx-dx-m1-open-runtime.csv), [deepx-dx-m1.csv](data/deepx-dx-m1.csv) |
 | Mobilint MLA100 (ARIES) | PCIe 4.0 x8 (16 GT/s) NPU (8 local + 2 global cores, 16 GiB LPDDR4X, fw `1.2.8`; Ryzen 5 9600X / AMD B850 / 64 GB DDR5-5200 / PCIe 5.0 x4 NVMe) | 39 open-stack rows (`aries-open-runtime` + `mxcc` `skt/A.X-3.1-Light`, 16 bit-exact vision rows) + 1,779 official `qbruntime 1.6.0` `fw 1.2.8` rows across 392 models (51 LLM/VLM/ASR + 341 vision/TTS with card W and J/tok) | [mobilint-mla100.md](docs/mobilint-mla100.md) | [mobilint-mla100.csv](data/mobilint-mla100.csv), [official.csv](data/mobilint-mla100-official.csv) |
 | Qualcomm (QCS6490 DragonWing) | Hexagon HTP v68 NPU + Kryo CPU | 111 rows (62 HF `-QC` repos: 100% HTP v68 LLMs, Gemma-4-E2B, Qwen3-VL, Whisper tiny to large-v3, SenseVoice, Qwen3-ASR 0.6B/1.7B, DINOv2 S/B/L, Depth-Anything-V2 S/B/L, SigLIP2, BGE/E5/MiniLM/Arctic embeddings & rerankers, openpilot, edge vision, CPU LLM/ASR/TTS, Pi 5) | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490.csv](data/qualcomm-qcs6490.csv) |
-| Cross-hardware baselines | NVIDIA H200, GB10, Apple Silicon, Mobilint MLA100, Arc B390, Snapdragon, Pi 5 | 224 LLM rows + speech tables | [cross-hardware.md](docs/cross-hardware.md) | [cross-hardware-llm.csv](data/cross-hardware-llm.csv) |
+| Cross-hardware baselines | NVIDIA H200, GB10, Apple Silicon, Mobilint MLA100, Arc B390, Snapdragon, Pi 5 | 224 LLM rows + speech tables | [cross-hardware.md](docs/cross-hardware.md), [npu-comparison.md](docs/npu-comparison.md) | [cross-hardware-llm.csv](data/cross-hardware-llm.csv) |
 
 ## Charts
 
@@ -43,6 +43,24 @@ Rendered directly from `data/*.csv` via [scripts/render_charts.py](scripts/rende
   <source media="(prefers-color-scheme: dark)" srcset="assets/charts/cross-hardware-same-model-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="assets/charts/cross-hardware-same-model-light.png">
   <img alt="Same-model LLM decode throughput across hardware" src="assets/charts/cross-hardware-same-model-light.png" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/charts/npu-only-llm-by-model-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/charts/npu-only-llm-by-model-light.png">
+  <img alt="NPU-only LLM and VLM decode throughput by model across all four dedicated NPUs" src="assets/charts/npu-only-llm-by-model-light.png" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/charts/npu-only-edge-llm-by-model-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/charts/npu-only-edge-llm-by-model-light.png">
+  <img alt="Edge NPU-only LLM, VLM, and ASR decode throughput by model" src="assets/charts/npu-only-edge-llm-by-model-light.png" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/charts/npu-only-vision-speech-by-model-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/charts/npu-only-vision-speech-by-model-light.png">
+  <img alt="NPU-only vision, driving, and speech recognition benchmarks by model" src="assets/charts/npu-only-vision-speech-by-model-light.png" width="100%">
 </picture>
 
 <picture>
@@ -63,7 +81,7 @@ Rendered directly from `data/*.csv` via [scripts/render_charts.py](scripts/rende
   <img alt="Mobilint MLA100 aries-open-runtime vs official qbruntime 1.6.0 comparison" src="assets/charts/mla100-runtime-comparison-light.png" width="100%">
 </picture>
 
-Additional platform charts are in [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md), [deepx-dx-m1.md](docs/deepx-dx-m1.md), [mobilint-mla100.md](docs/mobilint-mla100.md), and [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md).
+Additional platform and NPU-only tables are in [npu-comparison.md](docs/npu-comparison.md), [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md), [deepx-dx-m1.md](docs/deepx-dx-m1.md), [mobilint-mla100.md](docs/mobilint-mla100.md), and [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md).
 
 ## Headline measurements
 

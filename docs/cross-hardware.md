@@ -3,12 +3,30 @@
 Side-by-side results collected directly by Xylolabs across Tenstorrent Blackhole, Mobilint MLA100 (ARIES), DEEPX DX-M1, NVIDIA H200, NVIDIA DGX Spark GB10, Apple Silicon (M5 Max, M4, iPad M5/M4), Intel Arc B390, Qualcomm Snapdragon 8 Elite Gen 5, QCS6490 DragonWing, and Raspberry Pi 5.
 Third-party and vendor claims are excluded; every cell below comes from in-house hardware runs at batch size 1 with plain autoregressive decode (multi-token prediction off), except where a non-autoregressive block decoder is separated below. `cross-hardware-llm.csv` also retains Mobilint MLA100 batch-8 and batch-16 rows tagged explicitly in `accelerator` and `test_coord` (kept separate from the batch-1 tables and Chart 1).
 
-Machine-readable data: [cross-hardware-llm.csv](../data/cross-hardware-llm.csv). Chart generator: [render_charts.py](../scripts/render_charts.py).
+Machine-readable data: [cross-hardware-llm.csv](../data/cross-hardware-llm.csv). NPU-only model-by-model tables: [npu-comparison.md](npu-comparison.md). Chart generator: [render_charts.py](../scripts/render_charts.py).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/cross-hardware-same-model-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="../assets/charts/cross-hardware-same-model-light.png">
   <img alt="Same-model LLM decode throughput across hardware" src="../assets/charts/cross-hardware-same-model-light.png" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/npu-only-llm-by-model-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../assets/charts/npu-only-llm-by-model-light.png">
+  <img alt="NPU-only LLM and VLM decode throughput by model across all four dedicated NPUs" src="../assets/charts/npu-only-llm-by-model-light.png" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/npu-only-edge-llm-by-model-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../assets/charts/npu-only-edge-llm-by-model-light.png">
+  <img alt="Edge NPU-only LLM, VLM, and ASR decode throughput by model" src="../assets/charts/npu-only-edge-llm-by-model-light.png" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/npu-only-vision-speech-by-model-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../assets/charts/npu-only-vision-speech-by-model-light.png">
+  <img alt="NPU-only vision, driving, and speech recognition benchmarks by model" src="../assets/charts/npu-only-vision-speech-by-model-light.png" width="100%">
 </picture>
 
 <picture>
