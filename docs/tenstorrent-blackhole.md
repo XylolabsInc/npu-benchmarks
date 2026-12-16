@@ -34,6 +34,8 @@ Chip Vcore power is sampled at 4 Hz from TT-KMD `hwmon` `power1_input` summed ac
 | Nanbeige4.3-3B | `bfp4-packed` | 180 | `f80b900` | 6,373.2 | 104.87 | 89.29 | 114.97 | 229.0 | 1.992 | greedy-32 30+2/32, min layer PCC 0.999987 | 2026-12-17 |
 | Qwen3.6-35B-A3B | `bfp4-packed` | 180 | `cc93a672` | 2,947.4 | 97.86 | 96.02 | 97.67 | 167.2 | 1.712 | eager==traced 32/32 | 2026-12-13 |
 | Qwen3-8B | `bfp4-packed` | 180 | `c8ea506` | 7,859.3 | 86.46 | 93.51 | 98.67 | 207.8 | 2.106 | eager==traced 32/32 | 2026-12-13 |
+| Phi-4-reasoning-plus | `bfp4-packed` | 180 | `f80b900` | 4,210.7 | 79.44 | 65.80 | 84.38 | 263.4 | 3.122 | greedy-32 32/32, min layer PCC 0.999993 | 2026-12-17 |
+| gemma-4-12B-it | `bfp4-packed` | 180 | `f80b900` | 4,864.2 | 77.15 | 73.56 | 83.91 | 233.0 | 2.777 | greedy-32 32/32, min layer PCC 0.999984 | 2026-12-17 |
 | gemma-4-E4B-it | `bfp4-packed` | 180 | `f80b900` | 3,868.7 | 76.58 | 74.81 | 89.26 | 192.4 | 2.156 | greedy-32 32/32, min layer PCC 0.999980 | 2026-12-17 |
 | medgemma-2-E4B-it | `bfp4-packed` | 180 | `f80b900` | 3,912.4 | 76.20 | 74.17 | 88.77 | 190.2 | 2.143 | eager==traced 32/32, min layer PCC 0.999970 | 2026-12-17 |
 | Qwen4-35B-A3B | `bfp4` | 180 | `cc93a672` | 1,851.8 | 75.38 | - | 75.42 | 178.3 | 2.364 | d1536: 74.93 | 2026-12-13 |
