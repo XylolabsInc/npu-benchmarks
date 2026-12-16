@@ -101,6 +101,8 @@ Official `qbruntime 1.6.0` (`transformers-mblt`, `fw 1.2.8`) runs across public 
 | `whisper-large-v3-turbo` (ASR, 30 s) | 1 | - | 86.78 | 951.3 | - | 23.00 | - |
 | `whisper-medium` / `whisper-small` (ASR, 30 s) | 1 | - | 26.51 / 69.15 | 489.0 / 179.7 | - | 21.67 / 19.84 | - |
 
+These are single runs. Re-measuring 12 of the bundles on the next day (`fw 1.2.8`) gave decode for 3B+ models and prefill and TTFT at 1024+ tokens within about 1.3%, 128-token prefill and TTFT within about ±20%, and decode for models under 2B within about ±5%.
+
 ## Official vision, detection, pose, segmentation, ReID, and TTS catalog (`341` models, `fw 1.2.8`)
 
 [mobilint-mla100-official.csv](../data/mobilint-mla100-official.csv) records `1,665` deduplicated `fw 1.2.8` runs across `341` non-LLM models under `qbruntime 1.6.0` (`193` classification, `96` detection, `26` segmentation, `12` ReID, `10` pose, and `4` TTS encoder/decoder graphs), with measured card power (`hwmon`) and subset accuracy (`ImageNet val 5,000` at 5/class and `COCO val2017` first 500 images).
