@@ -19,17 +19,17 @@ Measurement conditions: Blackhole p300c reports single-chip traced `--kernels` `
 
 | Model | Overlap | Blackhole p300c (1c) | Mobilint MLA100 (b1) | DEEPX DX-M1 | QCS6490 DragonWing (HTP) |
 | --- | :---: | ---: | ---: | ---: | ---: |
+| Llama-3.2-1B-Instruct | 4 NPUs | 292.9 | 72.2 | 31.1 | 14.5 |
+| Qwen2.5-0.5B-Instruct | 4 NPUs | 187.7 | 137.8 | 61.8 | 25.5 |
 | Qwen3-1.7B | 4 NPUs | 178.0 | 47.5 | 22.1 | 7.0 |
+| Qwen3-VL-2B-Instruct | 4 NPUs | 161.4 | 22.1 | 21.9 | 7.2 |
 | Llama-3.2-3B-Instruct | 4 NPUs | 155.0 | 29.0 | 12.6 | 5.7 |
 | MiniCPM5-1B | 3 NPUs | 280.2 | - | 38.5 | 22.0 |
 | Qwen3-0.6B | 3 NPUs | 250.2 | 70.2 | 46.4 | - |
 | MiniCPM5-2B | 3 NPUs | 151.5 | - | 16.6 | 10.5 |
-| Qwen2.5-0.5B-Instruct | 3 NPUs | - | 137.8 | 61.8 | 25.5 |
 | Qwen3-4B | 3 NPUs | 113.8 | 22.6 | 7.9 | - |
 | Gemma-4-E2B-it | 3 NPUs | 90.0 | - | 15.8 | 7.5 |
-| Llama-3.2-1B-Instruct | 3 NPUs | - | 72.2 | 31.1 | 14.5 |
 | Nanbeige4.3-3B (44L) | 3 NPUs | 67.0 | - | 4.3 | 2.8 |
-| Qwen3-VL-2B-Instruct | 3 NPUs | - | 22.1 | 21.9 | 7.2 |
 | Qwen3.5-0.8B | 2 NPUs | 225.6 | - | 43.6 | - |
 | Qwen3.5-2B | 2 NPUs | 158.6 | - | 20.3 | - |
 | Qwen3-VL-4B-Instruct | 2 NPUs | 98.0 | 10.5 | - | - |
@@ -82,26 +82,26 @@ Linear-scale comparison across the three edge NPUs (`Mobilint MLA100` 16 GiB LPD
 
 ### Vision and openpilot (synchronous 1-in-flight, batch 1, FPS)
 
-Mobilint MLA100 uses `global8 1-in-flight` (`1000 / latency_ms`) for strict single-stream latency parity with DEEPX DX-M1 (`dxm1-open 3.0.0`, INT8) and QCS6490 DragonWing (`HTP v68 W8A8`); queued multi-core `single` throughput on MLA100 reaches `10,253.9` (`MobileNetV2`), `1,990.5` (`ResNet-50`), and `1,792.7` (`YOLO11n`) FPS.
+Mobilint MLA100 uses `global8 1-in-flight` (`1000 / latency_ms`) for strict single-stream latency parity with DEEPX DX-M1 (`dxm1-open 3.0.0`, INT8) and QCS6490 DragonWing (`HTP v68 W8A8`); queued multi-core `single` throughput on MLA100 reaches `10,253.9` (`MobileNetV2`), `1,990.5` (`ResNet-50`), and `1,792.7` (`YOLO11n`) FPS. Blackhole `openpilot` runs the `v0.11.2` `bf16x2` 377-op Python eager interpreter (`min PCC 0.9999996` / `0.9999999` vs FP32, host-dispatch-bound at `36.7-37.3 W`), whereas DEEPX DX-M1 and QCS6490 run INT8 / W8A8 compiled `Super Leicht 2` and `Springbock` checkpoints.
 
-| Model | Input | Mobilint MLA100 (1-in-flight) | DEEPX DX-M1 | QCS6490 DragonWing (HTP W8A8) |
-| --- | --- | ---: | ---: | ---: |
-| MobileNetV2 | 224x224 | 2,549.6 | 1,234.3 | 678.3 |
-| ResNet-50 | 224x224 | 845.2 | 464.0 | 346.7 |
-| YOLO11n | 640x640 | 737.7 | 96.0 | 68.7 |
-| openpilot Super Leicht 2 | Driver monitoring | - | 98.5 | 288.0 |
-| openpilot Springbock | Driving policy | - | 95.6 | 157.5 |
+| Model | Input | Blackhole p300c (1c) | Mobilint MLA100 (1-in-flight) | DEEPX DX-M1 | QCS6490 DragonWing (HTP W8A8) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| MobileNetV2 | 224x224 | - | 2,549.6 | 1,234.3 | 678.3 |
+| ResNet-50 | 224x224 | - | 845.2 | 464.0 | 346.7 |
+| YOLO11n | 640x640 | - | 737.7 | 96.0 | 68.7 |
+| openpilot Super Leicht 2* | Driver monitoring | 20.7 | - | 98.5 | 288.0 |
+| openpilot Springbock* | Driving policy | 17.1 | - | 95.6 | 157.5 |
 
 ### Speech recognition (end-to-end RTF, lower is better)
 
-Audio clip durations differ by evaluation suite and must be read with the clip lengths noted: Blackhole p300c uses 2 warm 30 s windows (`traced --kernels`; 40-clip LibriSpeech eager reaches `0.0239` on `large-v3-turbo` and `0.0779` on `large-v3`), DEEPX DX-M1 uses an 11.065 s LibriSpeech clip (with full 30 s padded Whisper mel windows), and QCS6490 DragonWing uses 30 s Whisper windows, 10.44 s SenseVoice, and 10 s Qwen3-ASR clips. On Mobilint MLA100 (`qbruntime 1.6.0`, 30 s window / fixed 128-token decode), Whisper encoder TTFT and decode throughput are `179.7 ms` / `69.15` tokens per second (`whisper-small`), `489.0 ms` / `26.51` tokens per second (`whisper-medium`), and `951.3 ms` / `86.78` tokens per second (`whisper-large-v3-turbo`).
+Audio clip durations differ by evaluation suite and must be read with the clip lengths noted: Blackhole p300c uses warm 30 s windows (`traced --kernels`; full 40-clip LibriSpeech `test-clean` `traced --kernels` reaches `0.0136` / `5.50%` WER on `tiny`, `0.0182` / `3.70%` WER on `base`, and `0.0377` / `2.54%` WER on `small`, while eager reaches `0.0239` on `large-v3-turbo` and `0.0779` on `large-v3`), DEEPX DX-M1 uses an 11.065 s LibriSpeech clip (with full 30 s padded Whisper mel windows), and QCS6490 DragonWing uses 30 s Whisper windows, 10.44 s SenseVoice, and 10 s Qwen3-ASR clips. On Mobilint MLA100 (`qbruntime 1.6.0`, 30 s window / fixed 128-token decode), Whisper encoder TTFT and decode throughput are `179.7 ms` / `69.15` tokens per second (`whisper-small`), `489.0 ms` / `26.51` tokens per second (`whisper-medium`), and `951.3 ms` / `86.78` tokens per second (`whisper-large-v3-turbo`).
 
 | Model | Blackhole p300c (1c) | DEEPX DX-M1 (3.2.2) | QCS6490 DragonWing (HTP W8A16) |
 | --- | ---: | ---: | ---: |
 | SenseVoiceSmall (CTC) | - | 0.0144 | 0.0134 |
-| Whisper-tiny | - | 0.0175 | 0.0222 |
-| Whisper-base | - | 0.0325 | 0.0416 |
-| Whisper-small | - | 0.0923 | 0.116 |
+| Whisper-tiny | 0.0078 | 0.0175 | 0.0222 |
+| Whisper-base | 0.0112 | 0.0325 | 0.0416 |
+| Whisper-small | 0.0239 | 0.0923 | 0.116 |
 | Qwen3-ASR-0.6B | - | 0.171 | 0.258 |
 | Whisper-large-v3-turbo | 0.0200 | 0.264 | 0.246 |
 | Whisper-large-v3 | 0.0723 | 0.407 | 0.580 |

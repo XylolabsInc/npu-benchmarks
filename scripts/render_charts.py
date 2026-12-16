@@ -1586,17 +1586,17 @@ def render_chart_8_npu_only_llm_by_model(
 
     # Panel A: 11 models with 3-way & 4-way NPU overlaps (0.5B-4B class)
     specs_a = [
+        ("Llama-3.2-1B-Instruct", "Llama-3.2-1B-Instruct", ("mobilint/Llama-3.2-1B-Instruct-aries-rb", "Llama-3.2-1B-Instruct-aries-rb"), ("meta-llama/Llama-3.2-1B-Instruct",), ("meta-llama/Llama-3.2-1B-Instruct",)),
         ("MiniCPM5-1B", "MiniCPM5-1B", (), ("openbmb/MiniCPM5-1B",), ("openbmb/MiniCPM5-1B",)),
         ("Qwen3-0.6B", "Qwen3-0.6B", ("mobilint/Qwen3-0.6B-aries-rb", "Qwen3-0.6B-aries-rb"), ("Qwen/Qwen3-0.6B",), ()),
+        ("Qwen2.5-0.5B-Instruct", "Qwen2.5-0.5B-Instruct", ("mobilint/Qwen2.5-0.5B-Instruct-aries-rb", "Qwen2.5-0.5B-Instruct-aries-rb"), ("Qwen/Qwen2.5-0.5B-Instruct",), ("Qwen/Qwen2.5-0.5B-Instruct",)),
         ("Qwen3-1.7B", "Qwen3-1.7B", ("mobilint/Qwen3-1.7B-aries-rb", "Qwen3-1.7B-aries-rb"), ("Qwen/Qwen3-1.7B",), ("Qwen/Qwen3-1.7B",)),
+        ("Qwen3-VL-2B-Instruct", "Qwen3-VL-2B-Instruct", ("mobilint/Qwen3-VL-2B-Instruct", "Qwen3-VL-2B-Instruct"), ("Qwen/Qwen3-VL-2B-Instruct",), ("Qwen/Qwen3-VL-2B-Instruct",)),
         ("Llama-3.2-3B-Instruct", "Llama-3.2-3B-Instruct", ("Llama-3.2-3B-Instruct-aries-rb",), ("meta-llama/Llama-3.2-3B-Instruct",), ("meta-llama/Llama-3.2-3B-Instruct",)),
         ("MiniCPM5-2B", "MiniCPM5-2B", (), ("openbmb/MiniCPM5-2B",), ("openbmb/MiniCPM5-2B",)),
-        ("Qwen2.5-0.5B-Instruct", None, ("mobilint/Qwen2.5-0.5B-Instruct-aries-rb", "Qwen2.5-0.5B-Instruct-aries-rb"), ("Qwen/Qwen2.5-0.5B-Instruct",), ("Qwen/Qwen2.5-0.5B-Instruct",)),
         ("Qwen3-4B", "Qwen3-4B", ("Qwen3-4B-aries-rb",), ("Qwen/Qwen3-4B",), ()),
         ("Gemma-4-E2B-it", "gemma-4-E2B-it", (), ("google/gemma-4-E2B-it",), ("google/gemma-4-E2B-it",)),
-        ("Llama-3.2-1B-Instruct", None, ("mobilint/Llama-3.2-1B-Instruct-aries-rb", "Llama-3.2-1B-Instruct-aries-rb"), ("meta-llama/Llama-3.2-1B-Instruct",), ("meta-llama/Llama-3.2-1B-Instruct",)),
         ("Nanbeige4.3-3B (44L)", "Nanbeige4.3-3B", (), ("Nanbeige/Nanbeige4.3-3B (22Lx2 Looped)",), ("Nanbeige/Nanbeige4.3-3B",)),
-        ("Qwen3-VL-2B-Instruct", None, ("mobilint/Qwen3-VL-2B-Instruct", "Qwen3-VL-2B-Instruct"), ("Qwen/Qwen3-VL-2B-Instruct",), ("Qwen/Qwen3-VL-2B-Instruct",)),
     ]
 
     # Panel B: 7 models with 2-way NPU overlaps (Qwen3.5, VLM 4B-8B, 7B-8B class)
@@ -1613,7 +1613,7 @@ def render_chart_8_npu_only_llm_by_model(
     rows_a = build_rows(specs_a)
     rows_b = build_rows(specs_b)
 
-    _draw_grouped_hbar(ax1, t, rows_a, cmap, xlim=328, label_pad=3.2, bar_span=0.80, fontsize=7.5, ylabel_size=8.6)
+    _draw_grouped_hbar(ax1, t, rows_a, cmap, xlim=345, label_pad=3.2, bar_span=0.80, fontsize=7.5, ylabel_size=8.6)
     ax1.set_xlabel("Decode throughput (tokens/s, batch 1, MTP off)")
     ax1.set_title("A. 3-Way & 4-Way NPU Overlaps (0.5B–4B Class)", fontsize=10.8, fontweight="bold", pad=10)
 
@@ -1799,6 +1799,15 @@ def render_chart_10_npu_only_vision_speech_by_model(
         "qc": t["qcs"],
     }
 
+    def bh_vision_fps(model: str) -> float:
+        vals = [
+            float(r["primary_value"])
+            for r in tt_tasks
+            if r["task"] == "vision" and r["model"].lower() == model.lower() and r["primary_metric"] == "fps"
+        ]
+        assert vals, f"Missing Blackhole vision row for {model}"
+        return max(vals)
+
     def mla_1inf_fps(model: str) -> float:
         r = next(x for x in mla_off if x["model"] == model and x["mode"] == "global8 1-in-flight" and x["fps"])
         return float(r["fps"])
@@ -1846,17 +1855,19 @@ def render_chart_10_npu_only_vision_speech_by_model(
             ],
         ),
         (
-            "openpilot\nSuper Leicht 2",
+            "openpilot\nSuper Leicht 2*",
             [
                 ("qc", qc_vision_fps("commaai/openpilot Super Leicht 2 (Driver monitoring)", "W8A8")),
                 ("dx", dx_fps("commaai/openpilot Super Leicht 2")),
+                ("bh", bh_vision_fps("openpilot-driver-monitoring")),
             ],
         ),
         (
-            "openpilot\nSpringbock",
+            "openpilot\nSpringbock*",
             [
                 ("qc", qc_vision_fps("commaai/openpilot Springbock (Driving)", "W8A8")),
                 ("dx", dx_fps("commaai/openpilot Springbock")),
+                ("bh", bh_vision_fps("openpilot-driving")),
             ],
         ),
     ]
@@ -1881,8 +1892,8 @@ def render_chart_10_npu_only_vision_speech_by_model(
         if i < len(vis_rows) - 1:
             ax1.axhline(i + 0.5, color=t["grid"], linestyle="-", linewidth=0.65, alpha=0.6, zorder=1)
     ax1.set_xscale("log")
-    ax1.set_xlim(35, 8500)
-    ax1.set_xticks([50, 100, 250, 500, 1000, 2500, 5000])
+    ax1.set_xlim(10, 8500)
+    ax1.set_xticks([10, 25, 50, 100, 250, 500, 1000, 2500, 5000])
     ax1.xaxis.set_major_formatter(ticker.FuncFormatter(lambda x, _: f"{int(x):,}"))
     ax1.set_yticks(y_a)
     ax1.set_yticklabels([r[0] for r in vis_rows], fontweight="bold", fontsize=8.6)
@@ -1938,6 +1949,7 @@ def render_chart_10_npu_only_vision_speech_by_model(
         (
             "Whisper-tiny",
             [
+                ("bh", bh_asr_rtf("whisper-tiny")),
                 ("dx", dx_asr_rtf("openai/whisper-tiny")),
                 ("qc", qc_asr_rtf("openai/whisper-tiny (")),
             ],
@@ -1945,6 +1957,7 @@ def render_chart_10_npu_only_vision_speech_by_model(
         (
             "Whisper-base",
             [
+                ("bh", bh_asr_rtf("whisper-base")),
                 ("dx", dx_asr_rtf("openai/whisper-base")),
                 ("qc", qc_asr_rtf("openai/whisper-base (")),
             ],
@@ -1952,6 +1965,7 @@ def render_chart_10_npu_only_vision_speech_by_model(
         (
             "Whisper-small",
             [
+                ("bh", bh_asr_rtf("whisper-small")),
                 ("dx", dx_asr_rtf("openai/whisper-small")),
                 ("qc", qc_asr_rtf("openai/whisper-small (")),
             ],
@@ -2003,8 +2017,8 @@ def render_chart_10_npu_only_vision_speech_by_model(
     ax2.axvline(1.0, color=t["muted"], linestyle="--", linewidth=1.0, zorder=2)
     ax2.text(0.92, -0.35, "1.0x real-time", ha="right", va="top", fontsize=7.6, color=t["muted"])
     ax2.set_xscale("log")
-    ax2.set_xlim(0.008, 1.35)
-    ax2.set_xticks([0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0])
+    ax2.set_xlim(0.0045, 1.35)
+    ax2.set_xticks([0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0])
     ax2.xaxis.set_major_formatter(ticker.FuncFormatter(lambda x, _: f"{x:g}"))
     ax2.set_yticks(y_b)
     ax2.set_yticklabels([r[0] for r in asr_rows], fontweight="bold", fontsize=8.5)
@@ -2040,7 +2054,7 @@ def render_chart_10_npu_only_vision_speech_by_model(
     fig.text(
         0.5,
         0.010,
-        "Vision: strictly synchronous 1-in-flight batch-1 FPS (MLA100 multi-core queued single reaches 10,254 / 1,991 / 1,793 FPS). ASR clip lengths differ by suite: Blackhole 2x30 s warm; DX-M1 11.065 s LibriSpeech (30 s padded enc); QCS6490 30 s Whisper / 10.4 s SenseVoice / 10 s Qwen3-ASR.",
+        "Vision: synchronous 1-in-flight batch-1 FPS (*Blackhole openpilot uses v0.11.2 Python eager bf16x2 vs W8A8/INT8 on QCS6490/DX-M1; MLA100 queued single reaches 10,254 / 1,991 / 1,793 FPS). ASR clip lengths: Blackhole 30 s warm traced; DX-M1 11.065 s; QCS6490 30 s / 10.4 s / 10 s.",
         ha="center",
         fontsize=7.5,
         color=t["muted"],
