@@ -13,7 +13,7 @@ Data: [qualcomm-qcs6490.csv](../data/qualcomm-qcs6490.csv).
 
 ## Hexagon HTP v68 NPU (Xylolabs custom ports)
 
-Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime 1.27.0`, `onnxruntime-qnn 2.9.0` [QNN `2.53.0`], `burst`, `disable_cpu_ep_fallback=1`, 2026-12-13 to 2026-12-18). All 35 published flagship Qualcomm Hexagon NPU builds are indexed in the [QC NPU collection](https://huggingface.co/collections/Xylolabs/qc-npu-6b20b3ad5ccd0c43fe27dd87).
+Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime 1.27.0`, `onnxruntime-qnn 2.9.0` [QNN `2.53.0`], `burst`, `disable_cpu_ep_fallback=1`, 2026-12-13 to 2026-12-18). All 36 published flagship Qualcomm Hexagon NPU builds are indexed in the [QC NPU collection](https://huggingface.co/collections/Xylolabs/qc-npu-6b20b3ad5ccd0c43fe27dd87).
 
 ### Full-model LLMs (`ctx_len=1024`, `pp128 / tg32 d0`)
 
@@ -51,6 +51,7 @@ Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime
 | [`meta-llama/Llama-3.1-8B-Instruct`](https://huggingface.co/Xylolabs/Llama-3.1-8B-Instruct-QC) (32L GQA) | `W4A16 + L1-W8 + UINT8 KV + 2-part W8 head` (`4.06 GB` AR1+head / `3.55 GB` AR64, 3-PD) | 0.63 | 66.35 | 2.57 | 388.5 | 499 | 52.0 | 3/3 top-1 (`0.985/0.970/0.991` cos); exact `Paris.`, `391`, `서울` |
 | [`Qwen/Qwen3-8B`](https://huggingface.co/Xylolabs/Qwen3-8B-QC) (36L GQA) | `W4A16 + L6/16/32..35-W8 + UINT8 KV + 2-part W8 head` (`4.27 GB` AR1+head / `3.66 GB` AR64, 4-PD) | 0.78 | 57.12 | 2.54 | 393.1 | 530 | 52.0 | `0.972/0.953/0.993` cos; 3/3 exact `Paris.`, `391`, `서울` |
 | [`Qwen/Qwen3-VL-8B-Instruct`](https://huggingface.co/Xylolabs/Qwen3-VL-8B-Instruct-QC) (Vision `384x384` + 36L Text) | `Vision W8A16` (`760.7 MB`) + `W4A16 + L6/16/31..35-W8 + UINT8 KV` (`4.29 GB` AR1+head, 4-PD) | 0.91 | 62.73 | 2.55 | 391.4 | 609 | 52.4 | Vision `920.8 ms` (DeepStack + 3D M-RoPE); 4/4 top-1; exact chart VQA + `Paris.`, `391`, `서울` |
+| [`Qwen/Qwen2.5-7B-Instruct`](https://huggingface.co/Xylolabs/Qwen2.5-7B-Instruct-QC) (28L GQA) | `W4A16 + L3/4/25..27-W8 + UINT8 KV + 2-part W8 head` (`4.00 GB` AR1+head / `3.48 GB` AR64, 3-PD) | 0.57 | 72.85 | 2.79 | 357.9 | 424 | 52.0 | 3/3 top-1 (`0.896/0.833/0.981` cos); exact `Paris.`, `391`, `서울` |
 
 ### Autonomous driving (100% HTP v68)
 
