@@ -402,6 +402,8 @@ Single Blackhole p300c chip. LibriSpeech runs evaluate 40 `test-clean` clips (36
 | Model | Variant | Mode | RTF | WER (%) | Load (s) | Chip power (W) | Date | Conditions |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- |
 | parakeet-tdt-0.6b-v3 | `fp32-rne9` | 1-chip steady state | 0.0099 | 2.00 | 10.9 | 44.9 | 2026-12-15 | 40 LibriSpeech test-clean clips (362.0 s); pass 2 warm cached (pass 1 cold-compile 1.0797) |
+| Cohere-Transcribe-2.0-Nano | `components-bfp8` | 1-chip steady state | 0.0174 | 1.16 | 0.26 | 38.9 | 2026-12-17 | 40 LibriSpeech test-clean clips (362.0 s); 6.31 s warm wall (57.36x RT, 0.678 J/audio-s) |
+| Cohere-Transcribe-2.0 | `components-bfp8` | 1-chip steady state | 0.0304 | 1.69 | 0.78 | 38.6 | 2026-12-17 | 40 LibriSpeech test-clean clips (362.0 s); 11.00 s warm wall (32.89x RT, 1.172 J/audio-s) |
 | granite-speech-4.1-2b | `bfp8` | 1-chip steady state | 0.0708 | 1.69 | 10.5 | 45.4 | 2026-12-15 | 40 LibriSpeech test-clean clips (362.0 s); pass 2 warm cached (pass 1 0.0741) |
 | whisper-large-v3 | `bfp4-packed` | eager baseline | 0.0779 | 1.16 | 15.5 | not measured | 2026-12-12 | 40 LibriSpeech test-clean clips (362.0 s) |
 | whisper-large-v3 | `bfp8-packed` | eager baseline | 0.0782 | 1.16 | 9.6 | not measured | 2026-12-12 | 40 LibriSpeech test-clean clips (362.0 s) |
