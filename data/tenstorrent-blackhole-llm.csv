@@ -405,3 +405,6 @@ tp4-kernels,Llama 3.1 and Llama 3.2,Llama-3.2-3B-Instruct,bfp4-packed,4,180,"tra
 tp4-kernels,Qwen3,Qwen3-4B-Instruct-2507,bfp4-packed,4,180,"traced, --kernels",f80b900,4371.92,127.84,112.09,159.79,204.30,1.279,greedy-32 31+1/32 (min layer PCC 0.999978),see model card,2026-12-17
 tp4-kernels,Other LLMs and VLMs,Phi-4-mini-instruct,bfp4-packed,4,180,"traced, --kernels",f80b900,9339.22,153.60,132.57,158.71,202.80,1.278,greedy-32 32/32 (min layer PCC 0.999989),see model card,2026-12-17
 tp4-kernels,Gemma 4 and MedGemma 2,gemma-4-E2B-it,bfp4-mlp-packed,4,180,"traced, --kernels",f80b900,5128.71,103.04,97.69,106.04,176.00,1.660,greedy-32 32/32 (min layer PCC 0.999973),see model card,2026-12-17
+tp4-kernels,Qwen3,Qwen3-8B-Base,bfp4-packed,4,180,"traced, --kernels",f80b900,5598.44,102.73,89.45,116.89,226.40,1.937,greedy-32 32/32 (min layer PCC 0.999964),see model card,2026-12-17
+tp4-kernels,Gemma 4 and MedGemma 2,gemma-4-E4B,bfp4-packed,4,180,"traced, --kernels",f80b900,3812.17,76.81,66.96,89.16,193.80,2.173,greedy-32 32/32 (min layer PCC 0.999973),see model card,2026-12-17
+tp4-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",clairic-flash,bfp4-packed,4,180,"traced, --kernels",f80b900,1789.47,93.21,93.78,115.77,237.60,2.052,greedy-32 32/32 (min layer PCC 0.999994),see model card,2026-12-17
