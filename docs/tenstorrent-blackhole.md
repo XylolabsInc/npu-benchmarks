@@ -382,9 +382,9 @@ Recorded on 2026-12-11 and 2026-12-12 with stock `tensix-runner` (default exact 
 
 `flung-8b` is a block-diffusion decoder (`block 128/128 pass`), not plain autoregressive decode; its throughput is not directly comparable to autoregressive token-by-token rows.
 
-## Experimental four-chip runs (100B to 321B parameters)
+## Experimental four-chip runs (95B to 422B parameters)
 
-Experimental runs on 4 x Blackhole p300c (`TP4+EP4` or `TP4` over `1x4 FABRIC_1D_RING`, stock 125 W per-chip TDP limit, batch 1, traced plain decode, all layers resident on device). Wave 1 (2026-12-13) records layer and logits PCC against PyTorch FP32 references; Wave 2 (2026-12-14/15) records 32/32 eager-to-traced parity and 8/8 multi-domain prompt checks; `hydra-1-flash` (2026-12-17) records full 45-layer FP32 parity and 10/10 live OpenAI server prompt checks. Full-model KL evaluations have not yet been run. Format abbreviations (`BFP4_R`, `INT4-b32 PLE`, `MCKP_2.60`) are defined in [methodology.md](methodology.md#glossary).
+Experimental runs on 4 x Blackhole p300c (`TP4+EP4` or `TP4` over `1x4 FABRIC_1D_RING`, stock 125 W per-chip TDP limit unless noted; 180 W TDP for NemoChonk preview runs, batch 1, traced plain decode, all layers resident on device). Wave 1 (2026-12-13) records layer and logits PCC against PyTorch FP32 references; Wave 2 (2026-12-14/15) records 32/32 eager-to-traced parity and 8/8 multi-domain prompt checks; `hydra-1-flash` (2026-12-17) records full 45-layer FP32 parity and 10/10 live OpenAI server prompt checks; `NemoChonk-Nano-95B` and `NemoChonk-Flash-422B` (2026-12-18) record 3-text BAR KL (3,060 tokens vs native MXFP4) and 10/10 live OpenAI server prompt checks. Format abbreviations (`BFP4_R`, `INT4-b32 PLE`, `MCKP_2.60`) are defined in [methodology.md](methodology.md#glossary).
 
 | Model | Format | DRAM / chip (GiB) | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Chip power (W) | Chip energy (J/token) | Parity | Date |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
@@ -394,11 +394,13 @@ Experimental runs on 4 x Blackhole p300c (`TP4+EP4` or `TP4` over `1x4 FABRIC_1D
 | Solar-Open-100B (100B, 48L) | `EP4 BFP4_R` | 14.68 | 419.29 | 32.35 | 31.12 | 177.0 | 5.47 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
 | GLM-4.5-Air (106B, 46L) | `EP4 BFP4_R` | 15.29 | 464.80 | 31.84 | 30.36 | 174.8 | 5.49 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
 | GLM-5.3-Flash (320B, 45L) | `EP4 MCKP_2.60 + BFP8 KDA/FlashMLA` | 28.19 | 220.23 | 27.18 | 26.64 | 196.4 | 7.22 | L44 PCC 0.992492; logits PCC 0.994958 (top-1 match, 5/5 overlap) | 2026-12-13 |
+| NemoChonk-Nano-95B-A7B-Preview (95B, 40B/72L) | `EP4 lossless BFP8 + BF16 trunk/LM head` | 24.96 | 550.48 | 26.12 | 21.34 | 169.7 | 6.50 | 3-text KL 0.027420 vs MXFP4 (95.78% top-1, 99.67% top-5, PCC 0.9939); 10/10 prompt checks | 2026-12-18 |
 | hydra-1-flash (321B, 45L) | `EP4 MCKP_2.87 (s3_frac=0.62) + HiFi3/HiFi4 KDA/FlashMLA` | 30.25 | 216.26 | 25.65 | 25.51 | 199.6 | 7.78 | L44 PCC 0.994804; logits PCC 0.996162 (top-1 match, 4/5 overlap); 10/10 prompt checks | 2026-12-17 |
 | Step-3.7-Flash (196B, 45L) | `EP4 MCKP 3.25` | 20.00 | 280.87 | 18.72 | 18.71 | 171.6 | 9.16 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
 | Solar-Open2-250B (250B, 48L) | `EP4 MCKP 3.10 (36 KDA + 12 NoPE GQA)` | 24.50 | 221.35 | 17.00 | 16.94 | 173.0 | 10.17 | eager==traced 32/32; 8/8 prompt checks | 2026-12-15 |
 | NVIDIA-Nemotron-3-Super-120B-A12B (120B, 88L) | `EP4 BFP4_R (40 Mamba-2 + 40 LatentMoE + 8 GQA)` | 17.70 | 328.51 | 14.65 | 14.57 | 175.4 | 11.98 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
 | NVIDIA-Nemotron-3.5-Super-VL-120B-A12B (120B, 88L) | `EP4 BFP4_R (40 Mamba-2 + 40 LatentMoE + 8 GQA, text path)` | 17.70 | 325.02 | 14.62 | 14.58 | 170.1 | 11.63 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
+| NemoChonk-Flash-422B-A24B-Preview (422B, 52B/92L) | `EP4 Strata S2_K + gdp_bfp8 trunk` | 31.40 | 150.47 | 11.74 | 10.24 | 176.6 | 15.04 | 3-text KL 0.570260 vs MXFP4 (72.71% top-1, 93.14% top-5, PCC 0.8224); 10/10 prompt checks | 2026-12-18 |
 | Qwen3-235B-A22B-Instruct-2507 (235B, 94L) | `EP4 MCKP 3.25` | 24.11 | 140.80 | 10.96 | 10.65 | 168.4 | 15.36 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
 | Devstral-2-123B-Instruct-2512 (123B, 88L) | `TP4 BFP4 (dense)` | 17.61 | 288.30 | 8.92 | 8.69 | 220.9 | 24.75 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
 
