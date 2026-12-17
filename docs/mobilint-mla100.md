@@ -31,24 +31,26 @@ Full 32-layer `skt/A.X-3.1-Light` (7.26B, MHA 32/32, `hidden_size = 4096`, `inte
 
 All 17 `mxcc` DMA and INT8/W4 GEMM micro-probes (`64x64` through `10880x4096` and `4096x10880`) passed bit-exact against simulation on firmware `1.2.8` (`max_err = 0`, `cos = 1.000000`, `77.01 ms` total), alongside all 14 real Layer-0 W4A8 (`40.03 ms`) and W8A8 (`73.17 ms`) weight projections.
 
-## `mxcc`-compiled Gemma 4 text decoders (`aries-open-compiler@277c94f` + `aries-open-runtime@2f87b3b`/`3713242`)
+## `mxcc`-compiled Gemma 4 text decoders (`aries-open-compiler@277c94f`/`09a322d` + `aries-open-runtime@2f87b3b`/`3713242`/`ee28b29`)
 
-W8A8 and W4A8 mixed text decoders for `google/gemma-4-E2B-it` (35L), `google/gemma-4-E4B-it` (42L), and `google/gemma-4-12B-it` (48L) compiled from Hugging Face BF16 weights with `aries-open-compiler@277c94f` (MXQP v2 `hadamard_block_v1`, 0 `mxcc validate` errors/warnings) and run directly on `/dev/aries0` with `aries-open-runtime` on `aries-open-driver@a1bfa28` (4 parallel `Single`-mode local cores across 4 DDR banks, batch 1 greedy `tg128`, MTP off, 10 Hz `hwmon` card power). Quality is reported as WikiText-2 KL divergence and top-1 agreement vs BF16 (2,048 `<bos>`-prefixed tokens) alongside live `8/8` EN/KO/math/code checks.
+W8A16, W8A8, and W4A8 mixed text decoders for `google/gemma-4-E2B-it` (35L), `google/gemma-4-E4B-it` (42L), and `google/gemma-4-12B-it` (48L) compiled from Hugging Face BF16 weights with `aries-open-compiler` (MXQP v2 `a16_s8s8_v1` for W8A16, `hadamard_block_v1` for W8A8/W4A8; 0 `mxcc validate` errors/warnings) and run directly on `/dev/aries0` with `aries-open-runtime` on `aries-open-driver@a1bfa28` (4 parallel `Single`-mode local cores across 4 DDR banks, batch 1 greedy `tg128`, MTP off, 10 Hz `hwmon` card power). Quality is reported as WikiText-2 KL divergence and top-1 agreement vs BF16 (2,048 `<bos>`-prefixed tokens) alongside live `8/8` EN/KO/math/code checks.
 
 | Model (HF bundle) | Precision & SHA-256 | Resident DDR (MiB) | Load (s) | Prefill (`pp50`/`pp54`) | Decode `tg128` (tok/s) | NPU / Host (ms/tok) | Card power (W) | Energy (J/tok) | WikiText-2 KL (Top-1) | 8-answer check |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | :---: |
+| [gemma-4-E2B-it](https://huggingface.co/Xylolabs/gemma-4-E2B-it-Mobilint-ARIES) | W8A16 4-core (`bed7be88ae0f`) | 2,226.62 | 3.80 | 2,476.2 ms (`20.2 tok/s`) | 16.88 | 54.08 / 5.16 | 21.28 | 1.261 | `0.0154` (`95.36%`) | 8/8 |
 | [gemma-4-E2B-it](https://huggingface.co/Xylolabs/gemma-4-E2B-it-Mobilint-ARIES) | W8A8 4-core (`19a2ed1dcea1`) | 2,220.81 | 2.75 | 2,452.7 ms (`20.4 tok/s`) | 17.21 | 52.29 / 5.80 | 21.86 | 1.270 | `0.0291` (`92.48%`) | 8/8 |
 | [gemma-4-E2B-it](https://huggingface.co/Xylolabs/gemma-4-E2B-it-Mobilint-ARIES) | W4A8 mixed 4-core (`ddd6cc4dedcf`) | 1,661.56 | 2.85 | 1,930.1 ms (`25.9 tok/s`) | 19.88 | 43.43 / 6.88 | 20.98 | 1.055 | `0.2201` (`81.59%`) | 8/8 |
 | [gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-Mobilint-ARIES) | W8A8 4-core (`93d2065d7180`) | 4,484.81 | 3.88 | 4,364.9 ms (`11.5 tok/s`) | 9.71 | 94.29 / 8.75 | 23.02 | 2.372 | `0.0505` (`92.38%`) | 8/8 |
 | [gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-Mobilint-ARIES) | W4A8 mixed 4-core (`55bf8c3c3ae8`) | 3,282.31 | 3.69 | 3,335.4 ms (`15.0 tok/s`) | 12.32 | 73.97 / 7.23 | 22.17 | 1.800 | `0.1778` (`83.30%`) | 8/8 |
 | [gemma-4-12B-it](https://huggingface.co/Xylolabs/gemma-4-12B-it-Mobilint-ARIES) | W8A8 4-core (`1a840469b3a7`) | 11,419.56 | 4.89 | 10,860.0 ms (`5.0 tok/s`) | 4.44 | 207.97 / 17.15 | 24.14 | 5.435 | `0.5007` (`79.64%`) | 8/8 |
 
-## `mxcc`-compiled Qwen3 decoders (`aries-open-compiler@277c94f` + `aries-open-runtime@3713242`)
+## `mxcc`-compiled Qwen3 decoders (`aries-open-compiler@277c94f`/`09a322d` + `aries-open-runtime@3713242`/`ee28b29`)
 
-W8A8 decoders for `Qwen/Qwen3-1.7B` (28L), `Qwen/Qwen3-4B` (36L), and `Qwen/Qwen3-8B` (36L) compiled from Hugging Face BF16 weights with `aries-open-compiler@277c94f` (MXQP v2 `hadamard_block_v1`, 0 `mxcc validate` errors/warnings) and run directly on `/dev/aries0` with `aries-open-runtime@3713242` on `aries-open-driver@a1bfa28` (4 parallel `Single`-mode local cores across 4 DDR banks, batch 1 greedy `tg128`, MTP off, 10 Hz `hwmon` card power).
+W8A16 and W8A8 decoders for `Qwen/Qwen3-1.7B` (28L), `Qwen/Qwen3-4B` (36L), and `Qwen/Qwen3-8B` (36L) compiled from Hugging Face BF16 weights with `aries-open-compiler` (MXQP v2 `a16_s8s8_v1` for W8A16, `hadamard_block_v1` for W8A8; 0 `mxcc validate` errors/warnings) and run directly on `/dev/aries0` with `aries-open-runtime` on `aries-open-driver@a1bfa28` (parallel `Single`-mode local cores across 4 DDR banks, batch 1 greedy `tg128`, MTP off, 10 Hz `hwmon` card power).
 
 | Model (HF bundle) | Precision & SHA-256 | Resident DDR (MiB) | Load (s) | Prefill (`pp51`) | Decode `tg128` (tok/s) | NPU / Host (ms/tok) | Card power (W) | Energy (J/tok) | WikiText-2 KL (Top-1) | 8-answer check |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | :---: |
+| [Qwen3-1.7B](https://huggingface.co/Xylolabs/Qwen3-1.7B-Mobilint-ARIES) | W8A16 8-core (`58672707a4ea`) | 1,699.31 | 1.90 | 1,707.4 ms (`29.9 tok/s`) | 24.73 | 37.27 / 3.16 | 22.18 | 0.897 | `0.0086` (`96.14%`) | 8/8 |
 | [Qwen3-1.7B](https://huggingface.co/Xylolabs/Qwen3-1.7B-Mobilint-ARIES) | W8A8 4-core (`1de75323f467`) | 1,670.81 | 1.18 | 1,639.5 ms (`31.1 tok/s`) | 25.37 | 35.95 / 3.47 | 22.90 | 0.903 | `0.0208` (`91.55%`) | 8/8 |
 | [Qwen3-4B](https://huggingface.co/Xylolabs/Qwen3-4B-Mobilint-ARIES) | W8A8 4-core (`c2abeb9930f9`) | 3,874.06 | 2.48 | 3,723.5 ms (`13.7 tok/s`) | 11.72 | 76.42 / 8.90 | 23.29 | 1.987 | `0.0341` (`89.50%`) | 8/8 |
 | [Qwen3-8B](https://huggingface.co/Xylolabs/Qwen3-8B-Mobilint-ARIES) | W8A8 4-core (`f5ac31f8ec18`) | 7,264.56 | 5.07 | 6,508.9 ms (`7.8 tok/s`) | 7.02 | 133.40 / 9.11 | 24.17 | 3.445 | `0.0275` (`89.89%`) | 8/8 |
