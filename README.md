@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: Apache-2.0
+     Copyright (c) 2026 Jiyong Youn (hletrd), Xylolabs Inc. -->
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/xylolabs-lockup-dark.svg">
@@ -10,33 +13,29 @@
 <p align="center"><b>Measured speed and power of on-device AI on NPUs</b></p>
 
 <p align="center">
-  <img alt="Tenstorrent Blackhole: 477 rows" src="https://img.shields.io/badge/Tenstorrent%20Blackhole-477%20rows-41B9B9">
-  <img alt="DEEPX DX-M1: 105 rows" src="https://img.shields.io/badge/DEEPX%20DX--M1-105%20rows-41B9B9">
-  <img alt="Mobilint MLA100: 1,821 rows" src="https://img.shields.io/badge/Mobilint%20MLA100-1%2C821%20rows-41B9B9">
-  <img alt="QCS6490 DragonWing: 70 rows" src="https://img.shields.io/badge/QCS6490%20DragonWing-70%20rows-41B9B9">
-  <img alt="Cross-hardware baselines: 233 rows" src="https://img.shields.io/badge/cross--hardware%20baselines-233%20rows-41B9B9">
-  <br>
-  <img alt="Decode: batch 1, MTP off" src="https://img.shields.io/badge/decode-batch%201%2C%20MTP%20off-555555">
-  <img alt="Data: CSV" src="https://img.shields.io/badge/data-CSV-555555">
-  <img alt="Python 3" src="https://img.shields.io/badge/Python-3-3776AB?logo=python&amp;logoColor=white">
-  <img alt="Charts: matplotlib" src="https://img.shields.io/badge/charts-matplotlib-11557C">
-  <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-555555">
+  <a href="docs/methodology.md">Methodology</a> ·
+  <a href="docs/npu-comparison.md">NPU comparison</a> ·
+  <a href="docs/cross-hardware.md">Cross-hardware</a> ·
+  <a href="https://huggingface.co/Xylolabs">Hugging Face</a>
 </p>
 
-On-device AI benchmarks collected by Xylolabs on Tenstorrent Blackhole, DEEPX DX-M1, Mobilint MLA100 (ARIES), Qualcomm Hexagon NPU (QCS6490 DragonWing), and GPU/CPU reference platforms (batch 1, plain decode, MTP off).
+Batch-1 plain-decode (MTP off) speed, power, and accuracy measurements collected by Xylolabs across Tenstorrent Blackhole, DEEPX DX-M1, Mobilint MLA100 (ARIES), Qualcomm Hexagon NPU (QCS6490 DragonWing), and GPU/CPU baselines.
 
 ## Hardware coverage
+
+x86 PCIe NPU host (DX-M1 and MLA100): AMD Ryzen 5 9600X (6C/12T), AMD B850, 64 GB (2x32 GB) DDR5-5200, 2 TB NVMe (PCIe 5.0 x4, 32 GT/s), Ubuntu 26.04.1 LTS (Linux 7.0.0-48-generic).
 
 | Platform | Accelerator | Dataset | Docs | Data |
 | --- | --- | --- | --- | --- |
 | Tenstorrent Blackhole | 4 x Blackhole p300c (128 GB GDDR6) | 409 LLM/VLM rows (55 TP4, 56 TP2 `--kernels`, 170 1c `--kernels`, 115 1c/2c, 13 100B-321B) + 68 task rows | [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md) | [llm.csv](data/tenstorrent-blackhole-llm.csv), [tasks.csv](data/tenstorrent-blackhole-tasks.csv) |
-| DEEPX DX-M1 | DEEPX DX-M1 (4 GB, PCIe 3.0 x4, 8 GT/s, fw 2.7.6, `dxm1-open 3.2.2`; AMD Ryzen 5 9600X / AMD B850 / 64 GB DDR5-5200 / PCIe 5.0 x4 NVMe) | 89 open-runtime rows (17 `dxcc` Beat-DEEPX INT8 LLMs/VLMs, 6 live silicon encoders, 5 E2E multimodal pipelines, 17 `dx-com` baseline LLMs, 12 ASR incl. 11/11 Whisper + SenseVoice, 1 embedding, 3 vision, 2 openpilot; 40 HF repos) + 16 openpilot catalog rows | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [open-runtime.csv](data/deepx-dx-m1-open-runtime.csv), [deepx-dx-m1.csv](data/deepx-dx-m1.csv) |
-| Qualcomm (QCS6490 DragonWing) | Hexagon HTP v68 NPU + Kryo CPU | 70 rows (26 HF `-QC` flagship repos: 100% HTP v68 LLMs/VLMs/speech/driving incl. Nanbeige4.3-3B, Phi-4-mini, Gemma-4-E2B, Qwen3-1.7B, Qwen3-VL-2B-Instruct/Thinking, Llama-3.2-1B/3B, LFM3-1.7B, LFM2.5-1.2B/2.6B/VL-1.6B/3B, MiniCPM5-1B/2B, Qwen2.5-3B/Coder-3B, DeepSeek-R1-Distill-Qwen-1.5B, SmolLM3-3B, Falcon3-3B, Kanana-2-o-1.3b, Whisper large-v3/-turbo, Qwen3-ASR-1.7B, openpilot, plus Kryo CPU baselines) | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490.csv](data/qualcomm-qcs6490.csv) |
-| Cross-hardware baselines | NVIDIA H200, GB10, Apple Silicon, Mobilint MLA100, Arc B390, Snapdragon, Pi 5 | LLM rows + speech tables | [cross-hardware.md](docs/cross-hardware.md), [npu-comparison.md](docs/npu-comparison.md) | [cross-hardware-llm.csv](data/cross-hardware-llm.csv) |
+| DEEPX DX-M1 | DX-M1 (4 GB LPDDR5, PCIe 3.0 x4 8 GT/s, fw 2.7.6, `dxm1-open 3.2.2`) | 89 open-runtime rows (17 `dxcc` LLMs/VLMs, 6 silicon encoders, 5 E2E VLMs, 17 `dx-com` baselines, 12 ASR, 1 embedding, 3 vision, 2 openpilot; 40 HF repos) + 16 openpilot rows | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [open-runtime.csv](data/deepx-dx-m1-open-runtime.csv), [deepx-dx-m1.csv](data/deepx-dx-m1.csv) |
+| Mobilint MLA100 (ARIES) | MLA100 (PCIe 4.0 x8 16 GT/s, 8 local + 2 global cores, 16 GiB LPDDR4X, fw `1.2.8`) | open-stack rows (`aries-open-runtime` + `mxcc` Gemma-4 E2B/E4B/12B & `A.X-3.1-Light`) | [mobilint-mla100.md](docs/mobilint-mla100.md) | [mobilint-mla100.csv](data/mobilint-mla100.csv) |
+| Qualcomm (QCS6490 DragonWing) | Hexagon HTP v68 NPU + Kryo CPU | 70 rows across 26 flagship `-QC` HF repos (LLMs, VLMs, speech, openpilot) + Kryo CPU baselines | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490.csv](data/qualcomm-qcs6490.csv) |
+| Cross-hardware baselines | NVIDIA H200, GB10, Apple Silicon, MLA100, Arc B390, Snapdragon, Pi 5 | LLM rows + speech tables | [cross-hardware.md](docs/cross-hardware.md), [npu-comparison.md](docs/npu-comparison.md) | [cross-hardware-llm.csv](data/cross-hardware-llm.csv) |
 
 ## Charts
 
-Rendered directly from `data/*.csv` via [scripts/render_charts.py](scripts/render_charts.py).
+Generated from `data/*.csv` with [scripts/render_charts.py](scripts/render_charts.py).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/charts/memory-bandwidth-efficiency-dark.png">
@@ -50,11 +49,9 @@ Rendered directly from `data/*.csv` via [scripts/render_charts.py](scripts/rende
   <img alt="DEEPX DX-M1 open runtime vs vendor DX-RT comparison" src="assets/charts/dx-m1-runtime-comparison-light.png" width="100%">
 </picture>
 
-Additional platform and NPU-only tables are in [npu-comparison.md](docs/npu-comparison.md), [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md), [deepx-dx-m1.md](docs/deepx-dx-m1.md), [mobilint-mla100.md](docs/mobilint-mla100.md), and [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md).
-
 ## Headline measurements
 
-Physical hardware results (batch 1, MTP off). Blackhole chip power (`hwmon`) and energy come from the sustained decode window in `Energy window`.
+Hardware measurements (batch 1, MTP off). Blackhole `hwmon` power and energy use the sustained window in `Energy window`. Full platform tables live in [docs/](docs/npu-comparison.md).
 
 | Platform | Model | Precision / Variant | TDP / chip (W) | Metric | Result | Telemetry | Energy window | Date |
 | --- | --- | --- | ---: | --- | ---: | --- | --- | --- |
@@ -134,7 +131,7 @@ Physical hardware results (batch 1, MTP off). Blackhole chip power (`hwmon`) and
 
 ## Quantization-grid simulation (MuJoCo EGL)
 
-Closed-loop MuJoCo 3.3.1 EGL simulation using TT-NN `bfloat4_b` / `bfloat8_b` weight grids (150 paired episodes/arm: 100 LIBERO-Spatial + 50 LIBERO-10; not executed on Blackhole silicon). The 146/150 vs 143/150 difference is within noise (`McNemar p = 0.4531`), indicating BF16 parity; full 9-arm table in [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md#robotics-policy-quantization-grid-simulation-gr00t-n17-3b-mujoco-libero).
+Closed-loop MuJoCo 3.3.1 EGL simulation on TT-NN `bfloat4_b` / `bfloat8_b` weight grids (150 paired episodes per arm: 100 LIBERO-Spatial + 50 LIBERO-10; host simulation, not Blackhole silicon). The 146/150 vs 143/150 gap is within noise (`McNemar p = 0.4531`); full 9-arm table in [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md#robotics-policy-quantization-grid-simulation-gr00t-n17-3b-mujoco-libero).
 
 | Model | Precision arm | Success (%) | Episodes | 95% Wilson CI (%) | McNemar p vs BF16 | Date |
 | --- | --- | ---: | --- | --- | ---: | --- |
@@ -144,13 +141,16 @@ Closed-loop MuJoCo 3.3.1 EGL simulation using TT-NN `bfloat4_b` / `bfloat8_b` we
 
 ## Links
 
-- Methodology, power scopes, glossary, hardware specs: [docs/methodology.md](docs/methodology.md)
-- Tenstorrent stack: [tensix-runner](https://github.com/XylolabsInc/tensix-runner), [tensix-kernels](https://github.com/XylolabsInc/tensix-kernels), [tensix-bfp-gptq](https://github.com/XylolabsInc/tensix-bfp-gptq), [oTensix](https://github.com/XylolabsInc/oTensix)
-- DEEPX NPU (DX-M1): [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime), [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver), [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler), [dx-openpilot](https://github.com/XylolabsInc/dx-openpilot), [DEEPX NPU collection (40 repos)](https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5)
-- Mobilint NPU (MLA100 / ARIES): [aries-open-suite](https://github.com/XylolabsInc/aries-open-suite), [aries-open-driver](https://github.com/XylolabsInc/aries-open-driver), [aries-open-runtime](https://github.com/XylolabsInc/aries-open-runtime), [aries-open-compiler](https://github.com/XylolabsInc/aries-open-compiler), [gemma-4-E2B-it-Mobilint-ARIES](https://huggingface.co/Xylolabs/gemma-4-E2B-it-Mobilint-ARIES), [gemma-4-E4B-it-Mobilint-ARIES](https://huggingface.co/Xylolabs/gemma-4-E4B-it-Mobilint-ARIES), [gemma-4-12B-it-Mobilint-ARIES](https://huggingface.co/Xylolabs/gemma-4-12B-it-Mobilint-ARIES), [A.X-3.1-Light-Mobilint-ARIES](https://huggingface.co/Xylolabs/A.X-3.1-Light-Mobilint-ARIES)
-- Qualcomm Hexagon NPU (QCS6490 DragonWing): [gemma-4-E2B-it-QC](https://huggingface.co/Xylolabs/gemma-4-E2B-it-QC), [kanana-2-o-1.3b-QC](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-QC), [Nanbeige4.3-3B-QC](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-QC), [openpilot-QC](https://huggingface.co/Xylolabs/openpilot-QC), [whisper-large-v3-turbo-QC](https://huggingface.co/Xylolabs/whisper-large-v3-turbo-QC), [QC NPU collection (26 repos)](https://huggingface.co/collections/Xylolabs/qc-npu-6b20b3ad5ccd0c43fe27dd87)
-- Models: [huggingface.co/Xylolabs](https://huggingface.co/Xylolabs)
-- License: Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE))
+- Methodology and hardware specs: [docs/methodology.md](docs/methodology.md)
+- Tenstorrent: [tensix-runner](https://github.com/XylolabsInc/tensix-runner), [tensix-kernels](https://github.com/XylolabsInc/tensix-kernels), [tensix-bfp-gptq](https://github.com/XylolabsInc/tensix-bfp-gptq), [tt-strata](https://github.com/XylolabsInc/tt-strata), [oTensix](https://github.com/XylolabsInc/oTensix)
+- DEEPX DX-M1: [dx-open-suite](https://github.com/XylolabsInc/dx-open-suite), [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime), [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver), [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler), [dx-openpilot](https://github.com/XylolabsInc/dx-openpilot), [DEEPX NPU collection (40 repos)](https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5)
+- Mobilint MLA100 (ARIES): [aries-open-suite](https://github.com/XylolabsInc/aries-open-suite), [aries-open-driver](https://github.com/XylolabsInc/aries-open-driver), [aries-open-runtime](https://github.com/XylolabsInc/aries-open-runtime), [aries-open-compiler](https://github.com/XylolabsInc/aries-open-compiler), [gemma-4-E2B-it-Mobilint-ARIES](https://huggingface.co/Xylolabs/gemma-4-E2B-it-Mobilint-ARIES), [gemma-4-E4B-it-Mobilint-ARIES](https://huggingface.co/Xylolabs/gemma-4-E4B-it-Mobilint-ARIES), [gemma-4-12B-it-Mobilint-ARIES](https://huggingface.co/Xylolabs/gemma-4-12B-it-Mobilint-ARIES), [A.X-3.1-Light-Mobilint-ARIES](https://huggingface.co/Xylolabs/A.X-3.1-Light-Mobilint-ARIES)
+- Qualcomm Hexagon (QCS6490 DragonWing): [gemma-4-E2B-it-QC](https://huggingface.co/Xylolabs/gemma-4-E2B-it-QC), [kanana-2-o-1.3b-QC](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-QC), [Nanbeige4.3-3B-QC](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-QC), [openpilot-QC](https://huggingface.co/Xylolabs/openpilot-QC), [whisper-large-v3-turbo-QC](https://huggingface.co/Xylolabs/whisper-large-v3-turbo-QC), [QC NPU collection (26 repos)](https://huggingface.co/collections/Xylolabs/qc-npu-6b20b3ad5ccd0c43fe27dd87)
+- Hugging Face org: [huggingface.co/Xylolabs](https://huggingface.co/Xylolabs)
+
+## License
+
+Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Copyright (c) 2026 Jiyong Youn (hletrd), Xylolabs Inc.
 
 ## Trademarks
 
