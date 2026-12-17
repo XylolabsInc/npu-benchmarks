@@ -441,3 +441,5 @@ tp4-kernels,Qwen3.5,Qwen3.5-9B,bfp8-packed,4,180,"traced, TP4, --kernels, FABRIC
 tp4-kernels,Llama 3.1 and 3.2,Llama-3.1-8B-Instruct,bfp8-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",2e9d5c7,7034.87,104.48,94.34,110.11,246.90,2.242,greedy-32 32/32,see model card,2026-12-18
 tp2-kernels,Qwen3,Qwen3-8B,bfp8-packed,2,180,"traced, --kernels",2e9d5c7,4992.11,84.28,75.05,89.83,147.80,1.646,greedy-32 32/32,see model card,2026-12-18
 tp4-kernels,Qwen3,Qwen3-8B,bfp8-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",2e9d5c7,6974.14,95.41,85.83,102.04,239.10,2.343,greedy-32 32/32,see model card,2026-12-18
+tp2-kernels,Other LLMs and VLMs,Mistral-7B-Instruct-v0.3,bfp8-packed,2,180,"traced, --kernels",2e9d5c7,5006.02,90.87,81.31,94.42,149.60,1.584,greedy-32 32/32,see model card,2026-12-18
+tp4-kernels,Other LLMs and VLMs,Mistral-7B-Instruct-v0.3,bfp8-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",2e9d5c7,7260.29,107.32,96.91,113.42,245.50,2.165,greedy-32 32/32,see model card,2026-12-18
