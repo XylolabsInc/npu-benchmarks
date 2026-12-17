@@ -1707,14 +1707,12 @@ def render_chart_9_npu_only_edge_llm_by_model(
 
     # Panel A: Fast sub-2B edge models (0-160 linear)
     specs_a = [
-        ("Qwen2.5-0.5B-Instruct", ("mobilint/Qwen2.5-0.5B-Instruct-aries-rb", "Qwen2.5-0.5B-Instruct-aries-rb"), ("Qwen/Qwen2.5-0.5B-Instruct",), ("Qwen/Qwen2.5-0.5B-Instruct",)),
+        ("Qwen2.5-0.5B-Instruct", ("mobilint/Qwen2.5-0.5B-Instruct-aries-rb", "Qwen2.5-0.5B-Instruct-aries-rb"), ("Qwen/Qwen2.5-0.5B-Instruct",), ()),
         ("Llama-3.2-1B-Instruct", ("mobilint/Llama-3.2-1B-Instruct-aries-rb", "Llama-3.2-1B-Instruct-aries-rb"), ("meta-llama/Llama-3.2-1B-Instruct",), ("meta-llama/Llama-3.2-1B-Instruct",)),
         ("Qwen3-0.6B", ("mobilint/Qwen3-0.6B-aries-rb", "Qwen3-0.6B-aries-rb"), ("Qwen/Qwen3-0.6B",), ()),
-        ("SmolLM2-135M-Instruct", (), ("SmolLM2-135M-Instruct",), ("HuggingFaceTB/SmolLM2-135M-Instruct",)),
         ("Qwen2.5-1.5B-Instruct", ("Qwen2.5-1.5B-Instruct-aries-rb",), ("Qwen/Qwen2.5-1.5B-Instruct",), ()),
         ("Qwen3-1.7B", ("mobilint/Qwen3-1.7B-aries-rb", "Qwen3-1.7B-aries-rb"), ("Qwen/Qwen3-1.7B",), ("Qwen/Qwen3-1.7B",)),
         ("MiniCPM5-1B", (), ("openbmb/MiniCPM5-1B",), ("openbmb/MiniCPM5-1B",)),
-        ("Qwen3-ASR-0.6B (Dec)", (), ("Qwen/Qwen3-ASR-0.6B",), ("Qwen/Qwen3-ASR-0.6B",)),
         ("LFM2.5-1.2B-Instruct", (), ("LiquidAI/LFM2.5-1.2B-Instruct",), ("LiquidAI/LFM2.5-1.2B-Instruct",)),
         ("LFM2.5-1.2B-Thinking", (), ("LiquidAI/LFM2.5-1.2B-Thinking",), ("LiquidAI/LFM2.5-1.2B-Thinking",)),
     ]
@@ -1771,7 +1769,7 @@ def render_chart_9_npu_only_edge_llm_by_model(
     fig.text(
         0.5,
         0.010,
-        "Source: Xylolabs data/mobilint-mla100*.csv, deepx-dx-m1-open-runtime.csv, qualcomm-qcs6490.csv (21 shared edge models; batch 1, MTP off, Kryo CPU rows excluded). Split linear scales keep both fast sub-2B and 1.3B–4B rows legible.",
+        "Source: Xylolabs data/mobilint-mla100*.csv, deepx-dx-m1-open-runtime.csv, qualcomm-qcs6490.csv (19 shared edge models; batch 1, MTP off, Kryo CPU rows excluded). Split linear scales keep both fast sub-2B and 1.3B–4B rows legible.",
         ha="center",
         fontsize=7.7,
         color=t["muted"],
@@ -1840,7 +1838,6 @@ def render_chart_10_npu_only_vision_speech_by_model(
             [
                 ("mla", mla_1inf_fps("MobileNet_V2.tv2_in1k")),
                 ("dx", dx_fps("MobileNetV2")),
-                ("qc", qc_vision_fps("MobileNetV2 (224x224)", "W8A8")),
                 ("bh", bh_vision_fps("MobileNetV2")),
             ],
         ),
@@ -1849,7 +1846,6 @@ def render_chart_10_npu_only_vision_speech_by_model(
             [
                 ("mla", mla_1inf_fps("ResNet50.tv1_in1k")),
                 ("dx", dx_fps("ResNet-50")),
-                ("qc", qc_vision_fps("ResNet-50 (224x224)", "W8A8")),
                 ("bh", bh_vision_fps("ResNet-50")),
             ],
         ),
@@ -1859,7 +1855,6 @@ def render_chart_10_npu_only_vision_speech_by_model(
                 ("mla", mla_1inf_fps("YOLO11n")),
                 ("bh", bh_vision_fps("YOLO11n")),
                 ("dx", dx_fps("YOLO11n")),
-                ("qc", qc_vision_fps("YOLO11n (640x640)", "W8A8")),
             ],
         ),
         (
@@ -1948,18 +1943,10 @@ def render_chart_10_npu_only_vision_speech_by_model(
 
     asr_rows: list[tuple[str, list[tuple[str, float]]]] = [
         (
-            "SenseVoiceSmall\n(CTC)",
-            [
-                ("qc", qc_asr_rtf("FunAudioLLM/SenseVoiceSmall (")),
-                ("dx", dx_asr_rtf("FunAudioLLM/SenseVoiceSmall")),
-            ],
-        ),
-        (
             "Whisper-tiny",
             [
                 ("bh", bh_asr_rtf("whisper-tiny")),
                 ("dx", dx_asr_rtf("openai/whisper-tiny")),
-                ("qc", qc_asr_rtf("openai/whisper-tiny (")),
             ],
         ),
         (
@@ -1967,7 +1954,6 @@ def render_chart_10_npu_only_vision_speech_by_model(
             [
                 ("bh", bh_asr_rtf("whisper-base")),
                 ("dx", dx_asr_rtf("openai/whisper-base")),
-                ("qc", qc_asr_rtf("openai/whisper-base (")),
             ],
         ),
         (
@@ -1975,7 +1961,6 @@ def render_chart_10_npu_only_vision_speech_by_model(
             [
                 ("bh", bh_asr_rtf("whisper-small")),
                 ("dx", dx_asr_rtf("openai/whisper-small")),
-                ("qc", qc_asr_rtf("openai/whisper-small (")),
             ],
         ),
         (
@@ -1983,14 +1968,6 @@ def render_chart_10_npu_only_vision_speech_by_model(
             [
                 ("bh", bh_asr_rtf("whisper-medium")),
                 ("dx", dx_asr_rtf("openai/whisper-medium")),
-                ("qc", qc_asr_rtf("openai/whisper-medium")),
-            ],
-        ),
-        (
-            "Qwen3-ASR-0.6B",
-            [
-                ("dx", dx_asr_rtf("Qwen/Qwen3-ASR-0.6B")),
-                ("qc", qc_asr_rtf("Qwen/Qwen3-ASR-0.6B (")),
             ],
         ),
         (
