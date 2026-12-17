@@ -13,7 +13,7 @@ Data: [qualcomm-qcs6490.csv](../data/qualcomm-qcs6490.csv).
 
 ## Hexagon HTP v68 NPU (Xylolabs custom ports)
 
-Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime 1.27.0`, `onnxruntime-qnn 2.9.0` [QNN `2.53.0`], `burst`, `disable_cpu_ep_fallback=1`, 2026-12-13 to 2026-12-17). All 26 published flagship Qualcomm Hexagon NPU builds are indexed in the [QC NPU collection](https://huggingface.co/collections/Xylolabs/qc-npu-6b20b3ad5ccd0c43fe27dd87).
+Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime 1.27.0`, `onnxruntime-qnn 2.9.0` [QNN `2.53.0`], `burst`, `disable_cpu_ep_fallback=1`, 2026-12-13 to 2026-12-18). All 29 published flagship Qualcomm Hexagon NPU builds are indexed in the [QC NPU collection](https://huggingface.co/collections/Xylolabs/qc-npu-6b20b3ad5ccd0c43fe27dd87).
 
 ### Full-model LLMs (`ctx_len=1024`, `pp128 / tg32 d0`)
 
@@ -42,6 +42,9 @@ Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime
 | [`tiiuae/Falcon3-3B-Instruct`](https://huggingface.co/Xylolabs/Falcon3-3B-Instruct-QC) (22L GQA) | `W4A16 + UINT8 KV + W8 head` (`1.63 GB` AR1+head / `1.24 GB` AR64) | phased | 212.83 | 5.86 | 170.6 | 196 | 52.4 | 3/3 top-1 (0.9960 cos); exact EN/math |
 | [`LiquidAI/LFM2.5-VL-1.6B`](https://huggingface.co/Xylolabs/LFM2.5-VL-1.6B-QC) (Vision `384x384` + 16L Text) | `Vision W8A16` (`596.6 MB`) + `W4A16 + UINT8 KV` (`658.2 MB` AR1+head) | phased | 121.32 | 20.70 | 48.3 | 121 | 47.7 | Vision `761.9 ms` (`0.9537` cos); 4/4 exact VQA + EN/math/KO |
 | [`LiquidAI/LFM2.5-VL-3B`](https://huggingface.co/Xylolabs/LFM2.5-VL-3B-QC) (Vision `384x384` + 30L Text) | `Vision W8A16` (`601.7 MB`) + `W4A16 + UINT8 KV` (`1.49 GB` AR1+head) | phased | 61.14 | 9.66 | 103.6 | 226 | 48.0 | Vision `776.7 ms` (`0.9724` cos); 4/4 exact VQA + EN/math/KO |
+| [`Qwen/Qwen3-VL-4B-Instruct`](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-QC) (Vision `384x384` + 36L Text) | `Vision W8A16` (`560.7 MB`) + `W4A16 + L6/16/34/35-W8 + UINT8 KV` (`2.27 GB` AR1+head, 2-PD) | 0.43 | 85.06 | 4.28 | 233.5 | 439 | 50.0 | Vision `704.7 ms` (DeepStack + 3D M-RoPE); 4/4 top-1; exact VQA + EN/math(`391`)/KO |
+| [`Qwen/Qwen3-4B`](https://huggingface.co/Xylolabs/Qwen3-4B-QC) (36L GQA) | `W4A16 + L6/16/34/35-W8 + UINT8 KV + W8 head` (`2.27 GB` AR1+head / `1.89 GB` AR64, 2-PD) | 0.41 | 79.00 | 4.25 | 235.4 | 379 | 51.2 | `8.97x` CPU `pp128` (`8.81`); 3/3 top-1; exact `Paris.`, `391`, `서울` |
+| [`google/medgemma-2-E4B-it`](https://huggingface.co/Xylolabs/medgemma-2-E4B-it-QC) (42L Hybrid + PLE) | `W4A16 + INT8 PLE + UINT8 KV + 2-part W8 head` (`2.72 GB` AR1+head / `2.08 GB` AR64, 2-PD) | 1.44 | 71.83 | 3.35 | 298.1 | 667 | 50.4 | 3/3 top-1 (`0.987–0.997` cos); exact clinical diabetes QA, `391`, `서울` |
 
 ### Autonomous driving (100% HTP v68)
 
