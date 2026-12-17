@@ -1,8 +1,8 @@
 # Mobilint MLA100 (ARIES)
 
-Measurements on a Mobilint MLA100 card (PCIe 4.0 x8 at 16 GT/s, ARIES NPU, 2 clusters / 8 local cores + 2 global cores, 16 GiB LPDDR4X across 4 x 4 GiB banks, 1,250 MHz NPU / 1,000 MHz NoC active clocks, firmware `1.2.8`; host: AMD Ryzen 5 9600X 6C/12T, AMD B850, 64 GB [2x32 GB] DDR5-5200, 2 TB NVMe SSD PCIe 5.0 x4 at 32 GT/s, Ubuntu 26.04.1 LTS / Linux `7.0.0-48-generic`, IOMMU `DMA`) using our open Linux kernel driver ([aries-open-driver](https://github.com/XylolabsInc/aries-open-driver), `1.15.0`, commit `a1bfa28`), pure-Rust runtime ([aries-open-runtime](https://github.com/XylolabsInc/aries-open-runtime), commits `215992d` / `514ed02` / `5f6424e`), and open-source compiler ([aries-open-compiler](https://github.com/XylolabsInc/aries-open-compiler), `mxcc` v4).
+Measurements on a Mobilint MLA100 card (PCIe 4.0 x8 at 16 GT/s, ARIES NPU, 2 clusters / 8 local cores + 2 global cores, 16 GiB LPDDR4X across 4 x 4 GiB banks, 1,250 MHz NPU / 1,000 MHz NoC active clocks, firmware `1.2.8`; host: AMD Ryzen 5 9600X 6C/12T, AMD B850, 64 GB [2x32 GB] DDR5-5200, 2 TB NVMe SSD PCIe 5.0 x4 at 32 GT/s, Ubuntu 26.04.1 LTS / Linux `7.0.0-48-generic`, IOMMU `DMA`) using our open Linux kernel driver ([aries-open-driver](https://github.com/XylolabsInc/aries-open-driver), `1.15.0`, commit `a1bfa28`), pure-Rust runtime ([aries-open-runtime](https://github.com/XylolabsInc/aries-open-runtime), commits `215992d` / `514ed02` / `5f6424e` / `2f87b3b`), and open-source compiler ([aries-open-compiler](https://github.com/XylolabsInc/aries-open-compiler), `mxcc` v4 / `277c94f`).
 
-[aries-open-suite](https://github.com/XylolabsInc/aries-open-suite) · [aries-open-driver](https://github.com/XylolabsInc/aries-open-driver) · [aries-open-runtime](https://github.com/XylolabsInc/aries-open-runtime) · [aries-open-compiler](https://github.com/XylolabsInc/aries-open-compiler) · [A.X-3.1-Light-Mobilint-ARIES](https://huggingface.co/Xylolabs/A.X-3.1-Light-Mobilint-ARIES) · [Open-stack CSV](../data/mobilint-mla100.csv)
+[aries-open-suite](https://github.com/XylolabsInc/aries-open-suite) · [aries-open-driver](https://github.com/XylolabsInc/aries-open-driver) · [aries-open-runtime](https://github.com/XylolabsInc/aries-open-runtime) · [aries-open-compiler](https://github.com/XylolabsInc/aries-open-compiler) · [A.X-3.1-Light-Mobilint-ARIES](https://huggingface.co/Xylolabs/A.X-3.1-Light-Mobilint-ARIES) · [gemma-4-E2B](https://huggingface.co/Xylolabs/gemma-4-E2B-it-Mobilint-ARIES) · [E4B](https://huggingface.co/Xylolabs/gemma-4-E4B-it-Mobilint-ARIES) · [12B](https://huggingface.co/Xylolabs/gemma-4-12B-it-Mobilint-ARIES) · [Open-stack CSV](../data/mobilint-mla100.csv)
 
 ## `mxcc`-compiled LLM (`skt/A.X-3.1-Light`, `aries-open-compiler`)
 
@@ -18,6 +18,16 @@ Full 32-layer `skt/A.X-3.1-Light` (7.26B, MHA 32/32, `hidden_size = 4096`, `inte
 | W8A8, 1-core (`225` subgraphs) | EN / KO (16 out) | 6,546.94 | 9.30 | 6.56 / 6.54 | 152.37 / 149.42 / 2.95 (152.97 / 149.46 / 3.51) | Answers `Seoul.` on capital prompt; Layer-0 7/7 bit-exact |
 
 All 17 `mxcc` DMA and INT8/W4 GEMM micro-probes (`64x64` through `10880x4096` and `4096x10880`) passed bit-exact against simulation on firmware `1.2.8` (`max_err = 0`, `cos = 1.000000`, `77.01 ms` total), alongside all 14 real Layer-0 W4A8 (`40.03 ms`) and W8A8 (`73.17 ms`) weight projections.
+
+## `mxcc`-compiled Gemma 4 text decoders (`aries-open-compiler@277c94f` + `aries-open-runtime@2f87b3b`)
+
+W8A8 text decoders for `google/gemma-4-E2B-it` (35L), `google/gemma-4-E4B-it` (42L), and `google/gemma-4-12B-it` (48L) compiled from Hugging Face BF16 weights with `aries-open-compiler@277c94f` (MXQP v2 `hadamard_block_v1`, 0 `mxcc validate` errors/warnings) and run directly on `/dev/aries0` with `aries-open-runtime@2f87b3b` on `aries-open-driver@a1bfa28` (4 parallel `Single`-mode local cores across 4 DDR banks, batch 1 greedy `tg128`, MTP off, 10 Hz `hwmon` card power). All three packs beat `llama.cpp Q4_K_M` on WikiText-2 KL divergence (2,048 `<bos>`-prefixed tokens vs BF16) and pass `8/8` live EN/KO/math/code checks.
+
+| Model (HF bundle) | Precision & subgraphs | Resident DDR (MiB) | Load (s) | Prefill (`pp50`/`pp54`) | Decode `tg128` (tok/s) | NPU / Host (ms/tok) | Card power (W) | Energy (J/tok) | WikiText-2 KL (vs `Q4_K_M`, Top-1) | 8-answer check |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | :---: |
+| [gemma-4-E2B-it](https://huggingface.co/Xylolabs/gemma-4-E2B-it-Mobilint-ARIES) | W8A8 4-core (`852`, `19a2ed1dcea1`) | 2,220.81 | 2.75 | 2,452.7 ms (`20.4 tok/s`) | 17.21 | 52.29 / 5.80 | 21.86 | 1.270 | `0.0291` (`0.24x`, `92.48%`) | 8/8 |
+| [gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-Mobilint-ARIES) | W8A8 4-core (`1,024`, `93d2065d7180`) | 4,484.81 | 3.88 | 4,364.9 ms (`11.5 tok/s`) | 9.71 | 94.29 / 8.75 | 23.02 | 2.372 | `0.0505` (`0.63x`, `92.38%`) | 8/8 |
+| [gemma-4-12B-it](https://huggingface.co/Xylolabs/gemma-4-12B-it-Mobilint-ARIES) | W8A8 4-core (`788`, `1a840469b3a7`) | 11,419.56 | 4.89 | 10,860.0 ms (`5.0 tok/s`) | 4.44 | 207.97 / 17.15 | 24.14 | 5.435 | `0.5007` (`0.74x`, `79.64%`) | 8/8 |
 
 ## Trademarks
 

@@ -24,7 +24,7 @@ Measurement conditions: Blackhole p300c reports single-chip traced `--kernels` `
 | MiniCPM5-2B | 3 NPUs | 151.5 | - | 16.6 | 10.5 |
 | Qwen2.5-1.5B-Instruct | 2 NPUs | 135.8 | - | 24.2 | - |
 | Qwen3-4B | 2 NPUs | 113.8 | - | 7.9 | - |
-| Gemma-4-E2B-it | 3 NPUs | 90.0 | - | 15.8 | 7.5 |
+| Gemma-4-E2B-it | 4 NPUs | 90.0 | 17.2 | 15.8 | 7.5 |
 | LFM3-1.7B | 3 NPUs | 88.6 | - | 22.3 | 10.5 |
 | Qwen2.5-3B-Instruct | 2 NPUs | 88.2 | - | - | 8.3 |
 | Nanbeige4.3-3B (44L) | 3 NPUs | 67.0 | - | 4.3 | 2.8 |
@@ -60,7 +60,7 @@ Linear-scale comparison across the three edge NPUs (`Mobilint MLA100` 16 GiB LPD
 | Kanana-2-o-1.3B | - | 19.1 | 7.0 |
 | Qwen3-ASR-1.7B (Dec) | - | - | 7.9 |
 | MiniCPM5-2B | - | 16.6 | 10.5 |
-| Gemma-4-E2B-it | - | 15.8 | 7.5 |
+| Gemma-4-E2B-it | 17.2 | 15.8 | 7.5 |
 | LFM2.5-2.6B | - | 15.0 | 9.6 |
 | Nanbeige4.3-3B (44L) | - | 4.3 | 2.8 |
 
