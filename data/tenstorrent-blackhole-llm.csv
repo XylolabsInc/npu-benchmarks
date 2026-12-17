@@ -423,3 +423,4 @@ tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",DaisyRose-27B,bf
 tp4-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",DaisyRose-27B,bfp4-packed,4,180,"traced, --kernels",cdf96e7,2094.71,45.60,44.95,48.43,271.00,5.596,greedy-32 32/32 (min layer PCC 0.999991),see model card,2026-12-17
 tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",clairic,bfp4-packed,2,180,"traced, --kernels",cdf96e7,1420.54,28.45,28.08,29.82,144.90,4.858,greedy-32 32/32 (min layer PCC 0.999993),see model card,2026-12-17
 tp4-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",clairic,bfp4-packed,4,180,"traced, --kernels",cdf96e7,2095.03,45.52,44.99,48.41,267.70,5.529,greedy-32 32/32 (min layer PCC 0.999993),see model card,2026-12-17
+tp4-kernels,Qwen3,Sophon-Realtime-32B-Flash,bfp4d-packed,4,180,"traced, --kernels",cdf96e7,2203.63,37.65,34.77,39.28,280.60,7.144,greedy-32 32/32 (min layer PCC 0.999976),see model card,2026-12-17
