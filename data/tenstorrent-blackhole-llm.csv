@@ -439,3 +439,5 @@ tp4ep4-experimental,Experimental 4-chip MoE (95B-422B),"NemoChonk-Flash-422B-A24
 tp2-kernels,Qwen3.5,Qwen3.5-9B,bfp8-packed,2,180,"traced, --kernels",2e9d5c7,3752.66,67.48,66.46,71.83,137.20,1.910,greedy-32 32/32,see model card,2026-12-18
 tp4-kernels,Qwen3.5,Qwen3.5-9B,bfp8-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",2e9d5c7,4353.16,97.91,94.16,107.19,248.10,2.315,greedy-32 32/32,see model card,2026-12-18
 tp4-kernels,Llama 3.1 and 3.2,Llama-3.1-8B-Instruct,bfp8-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",2e9d5c7,7034.87,104.48,94.34,110.11,246.90,2.242,greedy-32 32/32,see model card,2026-12-18
+tp2-kernels,Qwen3,Qwen3-8B,bfp8-packed,2,180,"traced, --kernels",2e9d5c7,4992.11,84.28,75.05,89.83,147.80,1.646,greedy-32 32/32,see model card,2026-12-18
+tp4-kernels,Qwen3,Qwen3-8B,bfp8-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",2e9d5c7,6974.14,95.41,85.83,102.04,239.10,2.343,greedy-32 32/32,see model card,2026-12-18
