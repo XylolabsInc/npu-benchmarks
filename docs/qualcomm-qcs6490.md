@@ -13,7 +13,7 @@ Data: [qualcomm-qcs6490.csv](../data/qualcomm-qcs6490.csv).
 
 ## Hexagon HTP v68 NPU (Xylolabs custom ports)
 
-Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime 1.27.0`, `onnxruntime-qnn 2.9.0` [QNN `2.53.0`], `burst`, `disable_cpu_ep_fallback=1`, 2026-12-13 to 2026-12-17). All 246 published Qualcomm Hexagon NPU builds are indexed in the [QC NPU collection](https://huggingface.co/collections/Xylolabs/qc-npu-6b20b3ad5ccd0c43fe27dd87).
+Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime 1.27.0`, `onnxruntime-qnn 2.9.0` [QNN `2.53.0`], `burst`, `disable_cpu_ep_fallback=1`, 2026-12-13 to 2026-12-17). All 251 published Qualcomm Hexagon NPU builds are indexed in the [QC NPU collection](https://huggingface.co/collections/Xylolabs/qc-npu-6b20b3ad5ccd0c43fe27dd87).
 
 ### Full-model LLMs (`ctx_len=1024`, `pp128 / tg32 d0`)
 
@@ -81,6 +81,11 @@ Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime
 | [`LiquidAI/LFM2-VL-1.6B`](https://huggingface.co/Xylolabs/LFM2-VL-1.6B-QC) (Vision `384x384` + 16L Text) | `Vision W8A16` (`584.5 MB`) + `W4A16 + UINT8 KV` (`658.2 MB` AR1+head) | phased | 123.04 | 20.64 | 48.5 | 120 | 47.7 | Vision `741.6 ms` (`0.9762` cos); 4/4 exact VQA + EN/math(`391`)/KO |
 | [`LiquidAI/LFM2-VL-3B`](https://huggingface.co/Xylolabs/LFM2-VL-3B-QC) (Vision `384x384` + 30L Text) | `Vision W8A16` (`606.0 MB`) + `W4A16 + UINT8 KV` (`1.36 GB` AR1+head) | phased | 63.54 | 10.23 | 97.7 | 127 | 47.7 | Vision `779.6 ms` (`0.9737` cos); 4/4 exact VQA + EN/math(`391`)/KO |
 | [`ibm-granite/granite-4.0-350m`](https://huggingface.co/Xylolabs/granite-4.0-350m-QC) (28L GQA) | `W8A16 + UINT8 KV + W8 head` (`356.9 MB` AR1+head / `256.2 MB` AR64) | 1.33 | 424.73 | 29.97 | 33.4 | 149 | 47.3 | 3/3 top-5 vs BF16 (`0.9893`/`0.9834`/`0.9872`); exact EN/math(`391`) |
+| [`PleIAs/Baguettotron`](https://huggingface.co/Xylolabs/Baguettotron-QC) (80L GQA) | `W8A16 + UINT8 KV + W8 head` (`329.5 MB` AR1+head / `295.3 MB` AR64) | 1.53 | 198.60 | 18.59 | 53.8 | 157 | 45.7 | 3/3 top-5 (`2/3` top-1) across 80L (`0.9921`/`0.9870`/`0.9968`) |
+| [`HuggingFaceTB/SmolLM-135M-Instruct`](https://huggingface.co/Xylolabs/SmolLM-135M-Instruct-QC) (30L GQA) | `W8A16 + UINT8 KV + W8 head` (`138.0 MB` AR1+head / `110.8 MB` AR64) | 0.76 | 524.36 | 53.43 | 18.7 | 130 | 45.7 | 3/3 top-5 (`2/3` top-1) vs BF16 (`0.9998`/`0.9998`/`0.9998`); exact Paris |
+| [`HuggingFaceTB/SmolLM2-135M`](https://huggingface.co/Xylolabs/SmolLM2-135M-QC) (30L GQA) | `W8A16 + UINT8 KV + W8 head` (`138.0 MB` AR1+head / `110.8 MB` AR64) | 0.79 | 522.14 | 50.98 | 19.6 | 132 | 45.7 | 3/3 exact top-1 vs BF16 (`0.9921`/`0.9995`/`0.9998`) |
+| [`HuggingFaceTB/SmolLM-360M-Instruct`](https://huggingface.co/Xylolabs/SmolLM-360M-Instruct-QC) (32L GQA) | `W8A16 + UINT8 KV + W8 head` (`366.8 MB` AR1+head / `322.5 MB` AR64) | 1.52 | 364.78 | 24.07 | 41.5 | 127 | 46.1 | 3/3 exact top-1 vs BF16 (`0.9997`/`0.9992`/`0.9987`); exact Paris |
+| [`HuggingFaceTB/SmolLM2-360M`](https://huggingface.co/Xylolabs/SmolLM2-360M-QC) (32L GQA) | `W8A16 + UINT8 KV + W8 head` (`366.8 MB` AR1+head / `322.5 MB` AR64) | 1.45 | 364.90 | 22.87 | 43.7 | 126 | 46.5 | 3/3 exact top-1 vs BF16 (`0.9991`/`0.9993`/`0.9993`); exact Paris |
 
 ### Edge vision, depth, and autonomous driving (100% HTP v68, 2026-12-14 to 2026-12-17)
 
