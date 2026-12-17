@@ -52,11 +52,6 @@ Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime
 | [`openpilot Springbock`](https://huggingface.co/Xylolabs/openpilot-QC) (Driving) | `W8A16` per-channel (`42.69 MB`) | 8.753 | 114.25 FPS | 0.999612 | 30 EV6 frames (`0.143m` x, `0.017m` y) | 184.2 | 46.9 |
 | [`openpilot Springbock`](https://huggingface.co/Xylolabs/openpilot-QC) (Driving) | `W8A8` per-channel (`42.47 MB`) | 6.349 | 157.50 FPS | 0.976225 | 30 EV6 frames (`2.868m` x, `0.150m` y) | 184.3 | 45.7 |
 
-### Text embeddings, reranking, and multimodal text encoders (100% HTP v68, 2026-12-15 to 2026-12-17)
-
-| Model | Precision / Artifact | Median latency (ms) | Throughput | Parity | RSS (MB) | Temp (C) |
-| --- | --- | ---: | ---: | --- | ---: | ---: |
-
 ### Speech recognition and multimodal towers (100% HTP v68)
 
 | Model | Precision / Artifact | Encoder (ms) | Decode (tok/s) | RTF | RSS (MB) | Temp (C) | Date | Parity / input |
