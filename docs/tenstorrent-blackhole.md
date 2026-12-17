@@ -53,6 +53,7 @@ Chip Vcore power is sampled at 4 Hz from TT-KMD `hwmon` `power1_input` summed ac
 | AREX-2 | `bfp4-packed` | 180 | `f80b900` | 1,785.2 | 45.73 | 45.41 | 52.70 | 264.6 | 5.020 | greedy-32 32/32, min layer PCC 0.999972 | 2026-12-17 |
 | Qwen3.6-27B | `bfp4-packed` | 180 | `fd4b99b` | 1,221.1 | 45.28 | 43.72 | 49.86 | 262.1 | 5.257 | greedy-32 32/32, min layer PCC 0.999976 | 2026-12-16 |
 | Qwen3-32B | `bfp4` | 180 | `c8ea506` | 2,462.2 | 45.27 | 43.62 | 45.30 | 244.7 | 5.402 | eager==traced 32/32 | 2026-12-13 |
+| Qwen3-32B | `bfp4-packed` | 180 | `cdf96e7` | 2,392.8 | 42.90 | 39.28 | 45.40 | 271.7 | 5.984 | greedy-32 31+1/32 (min layer PCC 0.999947) | 2026-12-17 |
 | Qwen3.8-27B | `bfp8-packed` | 180 | `cc93a672` | 2,054.6 | 38.72 | 38.07 | 38.53 | 252.9 | 6.564 | eager==traced 32/32 | 2026-12-13 |
 | ETA0-27B | `bfp8-packed` | 180 | `2f1c8f9` | 2,019.2 | 38.15 | 37.76 | 38.92 | 271.3 | 6.972 | greedy-32 32/32 (min layer PCC 0.999992) | 2026-12-15 |
 | gemma-4-31B | `bfp4 (ring)` | 180 | `cc93a672` | 987.6 | - | 36.28 | 37.86 | 256.5 | 6.773 | eager==traced 32/32 | 2026-12-13 |
