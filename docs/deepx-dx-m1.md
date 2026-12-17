@@ -2,7 +2,7 @@
 
 Measurements on DEEPX DX-M1 (4 GB, PCIe 3.0 x4, 8 GT/s, fw 2.7.6, `dxm1-open` `3.0.0` to `3.2.2`, 3 NPU cores, 3.92 GiB usable LPDDR5) use our open compiler ([dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler)), open runtime ([dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime)), and open Linux driver ([dx-open-driver](https://github.com/XylolabsInc/dx-open-driver)). Host: AMD Ryzen 5 9600X (6C/12T), AMD B850, 64 GB (2x32 GB) DDR5-5200, 2 TB NVMe SSD (PCIe 5.0 x4, 32 GT/s), Ubuntu 26.04.1 LTS (Linux 7.0.0-48-generic). Every compiled DXNN v9 graph executes in one NPU partition with zero CPU fallback (`NPU 1 / CPU 0`).
 
-[DEEPX NPU HF collection (40 repos)](https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5) · [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime) · [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver) · [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler) · [dx-openpilot](https://github.com/XylolabsInc/dx-openpilot) · [Open-runtime CSV](../data/deepx-dx-m1-open-runtime.csv) · [openpilot catalog CSV](../data/deepx-dx-m1.csv)
+[DEEPX NPU HF collection (32 repos)](https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5) · [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime) · [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver) · [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler) · [dx-openpilot](https://github.com/XylolabsInc/dx-openpilot) · [Open-runtime CSV](../data/deepx-dx-m1-open-runtime.csv) · [openpilot catalog CSV](../data/deepx-dx-m1.csv)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/dx-m1-runtime-comparison-dark.png">
@@ -68,7 +68,7 @@ COCO validation images (`coco_0139`, `coco_39769`) and LibriSpeech clips (`aud_0
 
 `LFM3-VL-2B` end-to-end ran single-token prefill (168 steps) on its trimmed decode pack; its batched `S = 128` prefill TTFT on 128 tokens is `262.7` ms in the scoreboard above.
 
-## Text LLMs and hybrid decoders (`dx-com` baseline, 17 models, `dxm1-open 3.0.0` to `3.2.2`)
+## Text LLMs and hybrid decoders (`dx-com` and mixed `dxcc` builds, 18 models, `dxm1-open 3.0.0` to `3.2.2`)
 
 All linear projections and vocabulary LM-head shards stay resident in DX-M1 LPDDR5 (`NPU 1 / CPU 0`), while embedding lookup, RMSNorm, short-convolution or DeltaNet state, RoPE, cached FP32 attention, and greedy sampling run on the host with zero `libdxrt.so` linkage. Standard 128-in / 128-out runs report the median of 10 greedy runs on `S = 16` batched prefill (`dx_open_llm` Rust v3 or `dx_open_vlm` C++20); earlier `3.0.0` baseline runs (`SmolLM2-135M-Instruct`, `LFM3-1.7B`) report token-by-token decode vs stock vendor DX-RT.
 
@@ -89,6 +89,8 @@ All linear projections and vocabulary LM-head shards stay resident in DX-M1 LPDD
 | [openbmb/MiniCPM5-2B](https://huggingface.co/Xylolabs/MiniCPM5-2B-DEEPX) (`k=8`, bank-swap) | `3.2.2` | 352 | 2.11 GiB dec | 14.06 | 71.123 | 875.89 | 68.535 | Wiki KL `0.03931` (`0.60x` `Q4_K_M`), Chat `0.01302` (`0.072x`), `25/33` AC (BF16 `25/33`) |
 | [LiquidAI/LFM2.5-2.6B](https://huggingface.co/Xylolabs/LFM2.5-2.6B-DEEPX) (`k=8`, bank-swap) | `3.2.2` | 256 | 2.52 GiB dec | 11.52 | 86.787 | 1,005.3 | 87.947 | Wiki KL `0.14360` (`0.99x` `Q4_K_M`), Chat `0.01559` (`0.17x`), `21/33` AC (BF16 `22/33`) |
 | [meta-llama/Llama-3.2-3B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-DEEPX) (`k=8`, bank-swap) | `3.2.2` | 240 | 3.00 GiB dec | 10.05 | 99.493 | 1,080.78 | 106.038 | Wiki KL `0.03548` (`1.47x` `Q4_K_M`), Chat `0.01206` (`0.14x`), `24/33` AC (BF16 `24/33`) |
+| [nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16](https://huggingface.co/Xylolabs/Nemotron-3-Nano-4B-DEEPX) (`t6/`, `k=8`, shared prompt) | `3.2.2` | 284 | 2.53 GiB | 10.53 | 95.0 | 2,225 | - | Wiki KL `0.00894` (`95.44%` top-1), Chat `0.00822` (`96.61%`), `29/33` + `7/7` thinking (BF16 `29`, `7`) |
+| [nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16](https://huggingface.co/Xylolabs/Nemotron-3-Nano-4B-DEEPX) (8-bit GPTQ, `k=8`, shared prompt) | `3.2.2` | 284 | 3.36 GiB | 9.16 | 109.2 | 2,274 | - | Wiki KL `0.00295` (`96.75%` top-1), Chat `0.00214` (`98.70%`), `29/33` + `7/7` thinking (BF16 `29`, `7`) |
 | [Qwen/Qwen3-4B](https://huggingface.co/Xylolabs/Qwen3-4B-DEEPX) (`k=8`, bank-swap) | `3.2.2` | 307 | 3.76 GiB dec | 7.94 | 125.900 | 1,434.44 | 128.988 | Wiki KL `0.00959` (`0.119x` `Q4_K_M`), Chat `0.01233` (`0.142x`), `29/33` AC (BF16 `29/33`) |
 | [Nanbeige/Nanbeige4.3-3B](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-DEEPX) (22Lx2 Looped) | `3.0.0` | 109 | 3.42 GiB | 4.28 | 233.487 | - | 224.440 | Wiki KL `0.01291` (`0.191x` `Q4_K_M`), Chat `0.00674` (`0.141x`), `31/33` AC (`Q4_K_M` `30/33`) |
 
