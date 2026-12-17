@@ -31,8 +31,11 @@ Chip Vcore power is sampled at 4 Hz from TT-KMD `hwmon` `power1_input` summed ac
 | Llama-3.1-8B-Instruct | `bfp4-packed` | 180 | `f80b900` | 8,335.4 | 114.31 | 102.41 | 121.75 | 245.8 | 2.019 | greedy-32 32/32, min layer PCC 0.999983 | 2026-12-17 |
 | Sico-GUI-9B | `bfp4_obs_v2-packed` | 180 | `f80b900` | 3,049.6 | 112.81 | 107.92 | 129.95 | 233.3 | 1.796 | greedy-32 32/32, min layer PCC 0.999992 | 2026-12-17 |
 | Llama-3.1-8B | `bfp8-packed` | 180 | `c8ea506` | 7,014.8 | 105.97 | 91.01 | 104.39 | 224.1 | 2.147 | eager==traced 32/32 | 2026-12-13 |
+| medgemma-2-26B-A4B-it | `bfp4-packed` | 180 | `2e9d5c7` | 3,491.9 | 105.77 | 101.41 | 115.58 | 196.4 | 1.699 | eager==traced 32/32 (min layer PCC 0.991663) | 2026-12-18 |
 | Nanbeige4.3-3B | `bfp4-packed` | 180 | `f80b900` | 6,373.2 | 104.87 | 89.29 | 114.97 | 229.0 | 1.992 | greedy-32 30+2/32, min layer PCC 0.999987 | 2026-12-17 |
 | Qwen3.6-35B-A3B | `bfp4-packed` | 180 | `cc93a672` | 2,947.4 | 97.86 | 96.02 | 97.67 | 167.2 | 1.712 | eager==traced 32/32 | 2026-12-13 |
+| medgemma-2-26B-A4B-it | `bfp8-packed` | 180 | `2e9d5c7` | 3,195.0 | 96.37 | 92.23 | 108.90 | 204.9 | 1.881 | eager==traced 32/32 (min layer PCC 0.999243) | 2026-12-18 |
+| gemma-4-26B-A4B-it | `bfp8-packed` | 180 | `2e9d5c7` | 3,218.7 | 96.00 | 92.03 | 108.94 | 205.5 | 1.887 | eager==traced 32/32 (min layer PCC 0.999788) | 2026-12-17 |
 | Qwen3-8B | `bfp4-packed` | 180 | `c8ea506` | 7,859.3 | 86.46 | 93.51 | 98.67 | 207.8 | 2.106 | eager==traced 32/32 | 2026-12-13 |
 | Phi-4-reasoning-plus | `bfp4-packed` | 180 | `f80b900` | 4,210.7 | 79.44 | 65.80 | 84.38 | 263.4 | 3.122 | greedy-32 32/32, min layer PCC 0.999993 | 2026-12-17 |
 | gemma-4-12B-it | `bfp4-packed` | 180 | `f80b900` | 4,864.2 | 77.15 | 73.56 | 83.91 | 233.0 | 2.777 | greedy-32 32/32, min layer PCC 0.999984 | 2026-12-17 |
@@ -96,6 +99,7 @@ Recorded across two Blackhole p300c chips on one dual-chip board (`180 W` per-ch
 | Phi-4-mini-reasoning | `bfp4-packed` | 180 | 2,732.2 | 123.62 | - | 177.48 | 130.70 | 0.736 | eager==traced 32/32 (min layer PCC 0.999986) |
 | Qwen3.5-4B | `bfp4-packed` | 180 | 5,591.1 | 118.94 | 116.12 | 131.61 | 119.40 | 0.907 | greedy-32 32/32 (min layer PCC 0.999982) |
 | medgemma-2-26B-A4B-it | `bfp4` | 180 | 2,935.6 | 113.92 | 108.83 | 114.85 | 100.67 | 0.877 | eager==traced 32/32 |
+| medgemma-2-26B-A4B-it | `bfp4-packed` | 180 | 3,269.0 | 112.92 | 105.30 | 126.17 | 113.90 | 0.903 | eager==traced 32/32 (min layer PCC 0.991703) |
 | NVIDIA-Nemotron-3.5-Lightning-30B-A3B | `bfp4-packed` | 180 | 1,022.4 | 110.59 | 110.94 | 116.21 | 113.50 | 0.977 | greedy-32 30+2/32 |
 | Qwen3-8B | `bfp4-packed` | 180 | 5,553.6 | 109.79 | 94.84 | 116.87 | 147.90 | 1.266 | greedy-32 32/32 (min layer PCC 0.999991) |
 | Qwen3-8B-Base | `bfp4-packed` | 180 | 4,742.5 | 106.51 | 89.02 | 117.57 | 141.90 | 1.207 | greedy-32 32/32 (min layer PCC 0.999956) |
@@ -103,6 +107,8 @@ Recorded across two Blackhole p300c chips on one dual-chip board (`180 W` per-ch
 | gemma-4-E2B-it | `bfp4-mlp-packed` | 180 | 5,141.8 | 99.42 | 89.32 | 117.97 | 101.20 | 0.858 | greedy-32 32/32 (min layer PCC 0.999977) |
 | Llama-3.1-8B | `bfp4-packed` | 180 | 2,988.9 | 98.83 | 86.12 | 106.74 | 139.30 | 1.305 | greedy-32 32/32 (min layer PCC 0.999982) |
 | Qwen3.6-35B-A3B | `bfp4-packed` | 180 | 2,521.3 | 97.85 | 95.80 | 108.28 | 103.10 | 0.952 | eager==traced 32/32 |
+| medgemma-2-26B-A4B-it | `bfp8-packed` | 180 | 2,844.8 | 93.60 | 88.11 | 102.24 | 119.00 | 1.164 | greedy-32 31/32 (min layer PCC 0.999882) |
+| gemma-4-26B-A4B-it | `bfp8-packed` | 180 | 2,873.8 | 93.38 | 88.02 | 102.04 | 118.60 | 1.162 | eager==traced 32/32 (min layer PCC 0.999774) |
 | gemma-4-26B-A4B-it | `bfp4-packed` | 180 | 2,611.2 | 92.74 | 87.29 | 115.86 | 109.80 | 0.948 | eager==traced 32/32 (min layer PCC 0.999534) |
 | clef-flash | `bfp4-packed` | 180 | 4,326.2 | 88.19 | 86.32 | 94.83 | 134.10 | 1.414 | greedy-32 31+1/32 (min layer PCC 0.999992) |
 | Qwen3.5-9B-Base | `bfp4-packed` | 180 | 4,510.7 | 87.98 | 86.00 | 94.57 | 134.40 | 1.421 | greedy-32 32/32 (min layer PCC 0.999993) |
