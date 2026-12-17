@@ -43,6 +43,16 @@ W8A8 and W4A8 mixed text decoders for `google/gemma-4-E2B-it` (35L), `google/gem
 | [gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-Mobilint-ARIES) | W4A8 mixed 4-core (`55bf8c3c3ae8`) | 3,282.31 | 3.69 | 3,335.4 ms (`15.0 tok/s`) | 12.32 | 73.97 / 7.23 | 22.17 | 1.800 | `0.1778` (`83.30%`) | 8/8 |
 | [gemma-4-12B-it](https://huggingface.co/Xylolabs/gemma-4-12B-it-Mobilint-ARIES) | W8A8 4-core (`1a840469b3a7`) | 11,419.56 | 4.89 | 10,860.0 ms (`5.0 tok/s`) | 4.44 | 207.97 / 17.15 | 24.14 | 5.435 | `0.5007` (`79.64%`) | 8/8 |
 
+## `mxcc`-compiled Qwen3 decoders (`aries-open-compiler@277c94f` + `aries-open-runtime@3713242`)
+
+W8A8 decoders for `Qwen/Qwen3-1.7B` (28L), `Qwen/Qwen3-4B` (36L), and `Qwen/Qwen3-8B` (36L) compiled from Hugging Face BF16 weights with `aries-open-compiler@277c94f` (MXQP v2 `hadamard_block_v1`, 0 `mxcc validate` errors/warnings) and run directly on `/dev/aries0` with `aries-open-runtime@3713242` on `aries-open-driver@a1bfa28` (4 parallel `Single`-mode local cores across 4 DDR banks, batch 1 greedy `tg128`, MTP off, 10 Hz `hwmon` card power).
+
+| Model (HF bundle) | Precision & SHA-256 | Resident DDR (MiB) | Load (s) | Prefill (`pp51`) | Decode `tg128` (tok/s) | NPU / Host (ms/tok) | Card power (W) | Energy (J/tok) | WikiText-2 KL (Top-1) | 8-answer check |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | :---: |
+| [Qwen3-1.7B](https://huggingface.co/Xylolabs/Qwen3-1.7B-Mobilint-ARIES) | W8A8 4-core (`1de75323f467`) | 1,670.81 | 1.18 | 1,639.5 ms (`31.1 tok/s`) | 25.37 | 35.95 / 3.47 | 22.90 | 0.903 | `0.0208` (`91.55%`) | 8/8 |
+| [Qwen3-4B](https://huggingface.co/Xylolabs/Qwen3-4B-Mobilint-ARIES) | W8A8 4-core (`c2abeb9930f9`) | 3,874.06 | 2.48 | 3,723.5 ms (`13.7 tok/s`) | 11.72 | 76.42 / 8.90 | 23.29 | 1.987 | `0.0341` (`89.50%`) | 8/8 |
+| [Qwen3-8B](https://huggingface.co/Xylolabs/Qwen3-8B-Mobilint-ARIES) | W8A8 4-core (`f5ac31f8ec18`) | 7,264.56 | 5.07 | 6,508.9 ms (`7.8 tok/s`) | 7.02 | 133.40 / 9.11 | 24.17 | 3.445 | `0.0275` (`89.89%`) | 8/8 |
+
 ## Pure-Rust LLMs, VLMs, and ASR (`aries-open-runtime` on public `mobilint/*` MXQv8 bundles)
 
 Batch-1 greedy runs on `aries-open-driver@a1bfa28` (firmware `1.2.8`, IOMMU `DMA`) with zero vendor runtime libraries. On-chip transformer blocks, vision/audio encoders, KV cache, and LM head execute on ARIES; host handles tokenization, mel filterbank, and embedding lookup.
