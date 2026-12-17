@@ -414,3 +414,6 @@ tp4-kernels,Other LLMs and VLMs,Phi-4-reasoning,bfp4-packed,4,180,"traced, --ker
 tp4-kernels,Other LLMs and VLMs,Phi-4-mini-reasoning,bfp4-packed,4,180,"traced, --kernels",f80b900,5148.92,135.20,,169.07,209.90,1.242,eager==traced 32/32 (min layer PCC 0.999988),see model card,2026-12-17
 tp4-kernels,Gemma 4 and MedGemma 2,gemma-4-26B-A4B,bfp4-packed,4,180,"traced, --kernels",cdf96e7,3338.33,105.24,99.80,123.21,199.60,1.620,greedy-32 32/32 (min layer PCC 0.999979),see model card,2026-12-17
 tp4-kernels,Gemma 4 and MedGemma 2,gemma-4-26B-A4B-it,bfp4-packed,4,180,"traced, --kernels",cdf96e7,3004.45,94.99,95.76,122.82,200.60,1.633,eager==traced 32/32 (min layer PCC 0.999530),see model card,2026-12-17
+tp4-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Surogate3.7-35B-A3B,bfp4-packed,4,180,"traced, --kernels",cdf96e7,2847.54,95.21,93.24,107.43,187.10,1.742,eager==traced 32/32,see model card,2026-12-17
+tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Arete-27B,bfp4-packed,2,180,"traced, --kernels",cdf96e7,1601.08,31.90,31.38,33.60,143.40,4.267,greedy-32 32/32 (min layer PCC 0.999987),see model card,2026-12-17
+tp4-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Arete-27B,bfp4-packed,4,180,"traced, --kernels",cdf96e7,2176.26,49.41,48.67,52.75,262.20,4.971,greedy-32 32/32 (min layer PCC 0.999975),see model card,2026-12-17
