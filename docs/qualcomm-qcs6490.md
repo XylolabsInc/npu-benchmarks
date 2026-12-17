@@ -13,7 +13,7 @@ Data: [qualcomm-qcs6490.csv](../data/qualcomm-qcs6490.csv).
 
 ## Hexagon HTP v68 NPU (Xylolabs custom ports)
 
-Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime 1.27.0`, `onnxruntime-qnn 2.9.0` [QNN `2.53.0`], `burst`, `disable_cpu_ep_fallback=1`, 2026-12-13 to 2026-12-18). All 31 published flagship Qualcomm Hexagon NPU builds are indexed in the [QC NPU collection](https://huggingface.co/collections/Xylolabs/qc-npu-6b20b3ad5ccd0c43fe27dd87).
+Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime 1.27.0`, `onnxruntime-qnn 2.9.0` [QNN `2.53.0`], `burst`, `disable_cpu_ep_fallback=1`, 2026-12-13 to 2026-12-18). All 32 published flagship Qualcomm Hexagon NPU builds are indexed in the [QC NPU collection](https://huggingface.co/collections/Xylolabs/qc-npu-6b20b3ad5ccd0c43fe27dd87).
 
 ### Full-model LLMs (`ctx_len=1024`, `pp128 / tg32 d0`)
 
@@ -47,6 +47,7 @@ Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime
 | [`google/medgemma-2-E4B-it`](https://huggingface.co/Xylolabs/medgemma-2-E4B-it-QC) (42L Hybrid + PLE) | `W4A16 + INT8 PLE + UINT8 KV + 2-part W8 head` (`2.72 GB` AR1+head / `2.08 GB` AR64, 2-PD) | 1.44 | 71.83 | 3.35 | 298.1 | 667 | 50.4 | 3/3 top-1 (`0.987–0.997` cos); exact clinical diabetes QA, `391`, `서울` |
 | [`google/gemma-4-E4B-it`](https://huggingface.co/Xylolabs/gemma-4-E4B-it-QC) (42L Hybrid + PLE) | `W4A16 + L0..15-W8 + INT8 PLE + UINT8 KV + 2-part W8 head` (`2.91 GB` AR1+head / `2.26 GB` AR64, 2-PD) | 1.36 | 68.40 | 3.29 | 304.1 | 663 | 47.3 | `2.50x` CPU `pp128` (`27.32`); `0.994/0.963/0.995` cos; 3/3 exact `Paris.`, `391`, `서울` |
 | [`Qwen/Qwen3-4B-Thinking-2507`](https://huggingface.co/Xylolabs/Qwen3-4B-Thinking-2507-QC) (36L GQA) | `W4A16 + L6/16/34/35-W8 + UINT8 KV + W8 head` (`2.27 GB` AR1+head / `1.89 GB` AR64, 2-PD) | 0.38 | 80.45 | 4.08 | 245.1 | 386 | 52.4 | 3/3 top-1 (`0.910/0.784/0.965` cos); exact CoT reasoning `Paris.`, `391`, `서울` |
+| [`Qwen/Qwen3-4B-Instruct-2507`](https://huggingface.co/Xylolabs/Qwen3-4B-Instruct-2507-QC) (36L GQA) | `W4A16 + L6/16/32/34/35-W8 + UINT8 KV + W8 head` (`2.28 GB` AR1+head / `1.91 GB` AR64, 2-PD) | 0.43 | 79.59 | 4.17 | 239.9 | 380 | 49.6 | 3/3 top-1 (`0.970/0.958/0.985` cos); exact `Paris.`, `391`, `서울` |
 
 ### Autonomous driving (100% HTP v68)
 
