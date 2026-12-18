@@ -13,7 +13,7 @@ Data: [qualcomm-qcs6490.csv](../data/qualcomm-qcs6490.csv).
 
 ## Hexagon HTP v68 NPU (Xylolabs custom ports)
 
-Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime 1.27.0`, `onnxruntime-qnn 2.9.0` [QNN `2.53.0`], `burst`, `disable_cpu_ep_fallback=1`, 2026-12-13 to 2026-12-18). All 52 published flagship Qualcomm Hexagon NPU builds are indexed in the [QC NPU collection](https://huggingface.co/collections/Xylolabs/qc-npu-6b20b3ad5ccd0c43fe27dd87).
+Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime 1.27.0`, `onnxruntime-qnn 2.9.0` [QNN `2.53.0`], `burst`, `disable_cpu_ep_fallback=1`, 2026-12-13 to 2026-12-18). All 53 published flagship Qualcomm Hexagon NPU builds are indexed in the [QC NPU collection](https://huggingface.co/collections/Xylolabs/qc-npu-6b20b3ad5ccd0c43fe27dd87).
 
 ### Full-model LLMs (`ctx_len=1024`, `pp128 / tg32 d0`)
 
@@ -68,6 +68,7 @@ Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime
 | [`mistralai/Mistral-Nemo-Instruct-2407`](https://huggingface.co/Xylolabs/Mistral-Nemo-Instruct-2407-QC) (40L GQA, 12.2B) | `W4A16 + L0/2/13-W8 + UINT8 KV + 2-part W8 head` (`6.26 GB` AR1+head / `5.61 GB` AR64, 5-PD) | 0.92 | 42.94 | 1.76 | 568.0 | 660 | 50.8 | `0.842/0.858/0.938` cos; exact `Paris.`, `391`, `서울` |
 | [`NousResearch/Hermes-3-Llama-3.1-8B`](https://huggingface.co/Xylolabs/Hermes-3-Llama-3.1-8B-QC) (32L GQA) | `W4A16 + L1-W8 + UINT8 KV + 2-part W8 head` (`4.06 GB` AR1+head / `3.55 GB` AR64, 3-PD) | 0.65 | 65.74 | 2.60 | 384.9 | 488 | 51.6 | 3/3 top-1 (`0.951/0.918/0.970` cos); exact `Paris.`, `391`, `서울` |
 | [`Qwen/Qwen2.5-7B-Instruct-1M`](https://huggingface.co/Xylolabs/Qwen2.5-7B-Instruct-1M-QC) (28L GQA) | `W4A16 + L3/4/25..27-W8 + UINT8 KV + 2-part W8 head` (`4.00 GB` AR1+head / `3.48 GB` AR64, 3-PD) | 0.69 | 74.22 | 2.72 | 367.5 | 406 | 51.2 | 3/3 top-1 (`0.921/0.868/0.984` cos); exact `Paris.`, `391`, `서울` |
+| [`Qwen/Qwen2.5-Math-7B-Instruct`](https://huggingface.co/Xylolabs/Qwen2.5-Math-7B-Instruct-QC) (28L GQA) | `W4A16 + L4/11/25..27-W8 + UINT8 KV + 2-part W8 head` (`4.00 GB` AR1+head / `3.48 GB` AR64, 3-PD) | 0.59 | 72.89 | 2.84 | 351.8 | 410 | 51.2 | 3/3 top-1 (`0.790/0.961/0.983` cos); exact `Paris.` & LaTeX math |
 
 ### Autonomous driving (100% HTP v68)
 
