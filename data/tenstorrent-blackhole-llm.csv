@@ -446,3 +446,5 @@ tp4-kernels,Other LLMs and VLMs,Mistral-7B-Instruct-v0.3,bfp8-packed,4,180,"trac
 tp2-kernels,Qwen3,Qwen3-VL-8B-Instruct,bfp4-packed,2,180,"traced, --kernels",2e9d5c7,5529.51,87.09,76.26,90.72,131.60,1.450,greedy-32 32/32,see model card,2026-12-18
 tp4-kernels,Qwen3,Qwen3-VL-8B-Instruct,bfp4-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",2e9d5c7,7547.05,106.02,94.78,115.23,223.80,1.942,greedy-32 32/32,see model card,2026-12-18
 tp4-kernels,Other LLMs and VLMs,Nanbeige4.3-3B,bfp8-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",2e9d5c7,4476.77,87.76,77.07,99.37,233.00,2.344,greedy-32 32/32 (min layer PCC 0.999987),see model card,2026-12-18
+tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Arete-27B,bfp8-packed,2,180,"traced, --kernels",2e9d5c7,1345.92,22.67,22.31,23.96,147.10,6.139,greedy-32 32/32 (min layer PCC 0.999993),see model card,2026-12-18
+tp4-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Arete-27B,bfp8-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",2e9d5c7,1530.87,36.57,36.53,40.00,281.60,7.040,greedy-32 32/32 (min layer PCC 0.999994),see model card,2026-12-18
