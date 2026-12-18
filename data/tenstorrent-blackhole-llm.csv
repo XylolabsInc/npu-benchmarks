@@ -533,3 +533,4 @@ tp2-kernels,Gemma 4 and MedGemma 2,gemma-4-E4B,bfp8-packed,2,180,"traced, --kern
 tp4-kernels,Gemma 4 and MedGemma 2,gemma-4-E4B,bfp8-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",61c7a31,3961.26,72.93,71.22,83.16,202.80,2.439,greedy-32 32/32 (min layer PCC 0.999965),see model card,2026-12-18
 tp2-kernels,Gemma 4,gemma-4-12B,bfp8-packed,2,180,"traced, --kernels",61c7a31,3258.12,52.48,50.02,55.52,148.10,2.667,greedy-32 32/32 (min layer PCC 0.999983),see model card,2026-12-18
 tp4-kernels,Gemma 4,gemma-4-12B,bfp8-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",61c7a31,3748.29,62.18,60.67,70.58,251.90,3.569,greedy-32 32/32 (min layer PCC 0.999982),see model card,2026-12-18
+tp4-kernels,Gemma 4,gemma-4-31B,bfp4-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",61c7a31,1444.11,40.57,38.88,44.55,277.10,6.221,greedy-32 31/32 + 1 tie (min layer PCC 0.999991),see model card,2026-12-18
