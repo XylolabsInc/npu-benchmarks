@@ -1,4 +1,4 @@
-# Cross-Hardware Comparison
+# Cross-hardware comparison
 
 Side-by-side results collected directly by Xylolabs across Tenstorrent Blackhole, Mobilint MLA100 (ARIES), DEEPX DX-M1, NVIDIA H200, NVIDIA DGX Spark GB10, Apple Silicon (M5 Max, M4, iPad M5/M4), Intel Arc B390, Qualcomm Snapdragon 8 Elite Gen 5, QCS6490 DragonWing, and Raspberry Pi 5.
 Third-party and vendor claims are excluded; every cell below comes from in-house hardware runs at batch size 1 with plain autoregressive decode (multi-token prediction off), except where a non-autoregressive block decoder is separated below.
@@ -13,7 +13,7 @@ Machine-readable data: [cross-hardware-llm.csv](../data/cross-hardware-llm.csv).
 
 ## Plain autoregressive LLM decode throughput (`tg128 @ d0`, tokens per second)
 
-**Selection rule for Tenstorrent Blackhole:** each Blackhole column reports the highest-throughput exact-mode variant whose KL divergence relative to BF16 does not trail GGUF Q4_K_M (where KL is recorded; otherwise the fastest exact-mode export). Precision tags appear in every Blackhole cell. Two-chip TP2 `--kernels` runs (`Nemotron-3-Nano-30B-A3B` at `185.6`, `gpt-oss-20b` at `183.6`, `Qwen4-35B-A3B` at `80.3`, `Gemma-4-12B` at `58.0`) are in [tenstorrent-blackhole.md](tenstorrent-blackhole.md) and `cross-hardware-llm.csv`. NVIDIA H200 and Apple M4 use `llama.cpp` GGUF Q4_K_M (`MXFP4` for `gpt-oss-20b` on Apple Silicon); Apple M5 Max reports both `llama.cpp` Metal GGUF Q4_K_M and `mlx-lm 0.32.3.dev27` 4-bit.
+Blackhole selection rule: each Blackhole column reports the highest-throughput exact-mode variant whose KL divergence relative to BF16 does not trail GGUF Q4_K_M (where KL is recorded; otherwise the fastest exact-mode export). Precision tags appear in every Blackhole cell. Two-chip TP2 `--kernels` runs (`Nemotron-3-Nano-30B-A3B` at `185.6`, `gpt-oss-20b` at `183.6`, `Qwen4-35B-A3B` at `80.3`, `Gemma-4-12B` at `58.0`) are in [tenstorrent-blackhole.md](tenstorrent-blackhole.md) and `cross-hardware-llm.csv`. NVIDIA H200 and Apple M4 use `llama.cpp` GGUF Q4_K_M (`MXFP4` for `gpt-oss-20b` on Apple Silicon); Apple M5 Max reports both `llama.cpp` Metal GGUF Q4_K_M and `mlx-lm 0.32.3.dev27` 4-bit.
 
 | Model | Blackhole 1c (base) | Blackhole 1c (`--kernels`) | Blackhole 4c TP4 (`--kernels`) | Apple M4 (GGUF) | Apple M5 Max (GGUF) | Apple M5 Max (MLX 4-bit) | NVIDIA H200 (GGUF) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -90,7 +90,7 @@ Blackhole four-chip TP4 and updated single-chip `--kernels` runs (`ee757d8` / `c
 
 ## Decode power and energy per token (Blackhole chip Vcore vs NVIDIA H200 GPU board)
 
-**Measurement scope difference:** Blackhole p300c reports **chip Vcore power** (`TT-KMD hwmon power1_input` summed across active chips at 4 Hz over dedicated `tg512` or `tg256` windows), whereas NVIDIA H200 reports **full GPU board power** (`nvidia-smi power.draw.instant` via NVML at 100 ms / 10 Hz on the active GPU during `llama-bench tg128 d0 -r 10`). Because board power includes HBM, VRMs, and board overhead that chip Vcore omits, the two energy columns are **not** same-scope like-for-like comparisons; wall-plug power was not captured for either system. Power telemetry was not recorded on NVIDIA DGX Spark, Apple Silicon, Intel Arc B390, Snapdragon 8 Elite Gen 5, QCS6490 DragonWing, or Raspberry Pi 5.
+Power measurement scope: Blackhole p300c reports chip Vcore power (`TT-KMD hwmon power1_input` summed across active chips at 4 Hz over dedicated `tg512` or `tg256` windows), whereas NVIDIA H200 reports full GPU board power (`nvidia-smi power.draw.instant` via NVML at 100 ms / 10 Hz on the active GPU during `llama-bench tg128 d0 -r 10`). Because board power includes HBM, VRMs, and board overhead that chip Vcore omits, the two energy columns are not same-scope like-for-like comparisons; wall-plug power was not captured for either system. Power telemetry was not recorded on NVIDIA DGX Spark, Apple Silicon, Intel Arc B390, Snapdragon 8 Elite Gen 5, QCS6490 DragonWing, or Raspberry Pi 5.
 
 | Model | Blackhole config | Blackhole tg128 d0 (tok/s) | Blackhole power-run tg (tok/s) | Blackhole chip power (W) | Blackhole chip energy (J/token) | NVIDIA H200 tg128 d0 (tok/s) | NVIDIA H200 board power (W) | NVIDIA H200 board energy (J/token) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
