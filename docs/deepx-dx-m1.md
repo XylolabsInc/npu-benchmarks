@@ -2,7 +2,7 @@
 
 Measurements on DEEPX DX-M1 (4 GB, PCIe 3.0 x4, 8 GT/s, fw 2.7.6, `dxm1-open` `3.0.0` to `3.2.2`, 3 NPU cores, 3.92 GiB usable LPDDR5) use our open compiler ([dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler)), open runtime ([dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime)), and open Linux driver ([dx-open-driver](https://github.com/XylolabsInc/dx-open-driver)). Host: AMD Ryzen 5 9600X (6C/12T), AMD B850, 64 GB (2x32 GB) DDR5-5200, 2 TB NVMe SSD (PCIe 5.0 x4, 32 GT/s), Ubuntu 26.04.1 LTS (Linux 7.0.0-48-generic). Every compiled DXNN v9 graph executes in one NPU partition with zero CPU fallback (`NPU 1 / CPU 0`).
 
-[DEEPX NPU HF collection (32 repos)](https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5) · [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime) · [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver) · [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler) · [dx-openpilot](https://github.com/XylolabsInc/dx-openpilot) · [Open-runtime CSV](../data/deepx-dx-m1-open-runtime.csv) · [openpilot catalog CSV](../data/deepx-dx-m1.csv)
+[DEEPX NPU HF collection (35 repos)](https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5) · [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime) · [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver) · [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler) · [dx-openpilot](https://github.com/XylolabsInc/dx-openpilot) · [Open-runtime CSV](../data/deepx-dx-m1-open-runtime.csv) · [openpilot catalog CSV](../data/deepx-dx-m1.csv)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/dx-m1-runtime-comparison-dark.png">
@@ -39,6 +39,17 @@ Open-source `dxcc` graphs (native FP32 K-split, SRAM residual+RMSNorm fusion, `S
 | [google/gemma-4-E2B-it](https://huggingface.co/Xylolabs/Gemma-4-E2B-DEEPX) | VLM | 15.77 | 63.406 | 378.0 | 74.505 | 15.40 / 747.0 | 0.0832 |
 | [LiquidAI/LFM2.5-2.6B](https://huggingface.co/Xylolabs/LFM2.5-2.6B-DEEPX) | LLM | 15.01 | 66.608 | 374.8 | 71.419 | 15.00 / 380.0 | 0.1316 |
 | [meta-llama/Llama-3.2-3B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-DEEPX) | LLM | 12.61 | 79.311 | 401.9 | 85.623 | 12.60 / 590.0 | 0.0440 |
+
+### Single-bank 6-bit 4B decoders (`dxcc` W6, 4 models, `dxm1-open 3.2.2`)
+
+Four 4B models that exceed the 3.50 GiB single-bank limit at INT8 (`3.75-4.35 GiB`) run resident in a single LPDDR5 bank with 6-bit GPTQ weights compiled by `dxcc` (`dx-open-runtime@5b10eb5b`, `--fast --spin-us 2000 --threads 6`, 128-in / 128-out greedy starting at `<= 70 C`). WikiText-2 KL and top-1/top-5 are measured on live DX-M1 logits against PyTorch FP32 over 6 windows (`512 + 32` continuation tokens; `gemma-4-E4B-it` uses `<bos>` and final softcap 30.0).
+
+| Model | Type | Graphs | Resident DRAM | Decode (tokens/s) | TPOT (ms) | DEEPX v0.4.3 TPS / TPOT (ms) | WikiText-2 KL (top-1 / top-5) | 33-item AC (vs FP32) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `Qwen/Qwen3-4B` (W6 single-bank) | LLM | 127 | 2.83 GiB | 10.50 | 95.21 | 11.30 / 88.6 | 0.0175 (`94.8%` / `100.0%`) | 28/33 (FP32 29, 0 lost; `7/7` thinking) |
+| [Qwen/Qwen3.5-4B](https://huggingface.co/Xylolabs/Qwen3.5-4B-DEEPX) | VLM | 128 | 2.96 GiB | 10.15 | 98.57 | 10.60 / 94.1 | 0.0103 (`95.8%` / `100.0%`) | 30/33 (FP32 29, 0 lost; `8/8` chat) |
+| [Qwen/Qwen3-VL-4B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX) (`k=8`) | VLM | 176 | 2.83 GiB | 9.78 | 102.27 | 11.40 / 87.7 | 0.0259 (`96.4%` / `100.0%`) | 31/33 (FP32 30, 0 lost; `8/8` chat) |
+| [google/gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) | VLM | 243 | 3.27 GiB | 8.57 | 116.71 | 9.40 / 106.7 | 0.0203 (`93.8%` / `100.0%`) | 31/33 (FP32 31, 0 lost; `8/8` chat) |
 
 ## End-to-end multimodal execution on DX-M1 silicon (6 encoders, 5 models)
 
