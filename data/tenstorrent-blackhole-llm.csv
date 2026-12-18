@@ -514,3 +514,9 @@ tp4-kernels,Llama 3.1 and Llama 3.2,Llama-3.2-1B-Instruct,bfp8-packed,4,180,"tra
 tp2-kernels,Mistral and Ministral,Mistral-7B-v0.3,bfp8-packed,2,180,"traced, --kernels",61c7a31,4988.53,90.56,80.93,94.26,155.70,1.652,greedy-32 32/32 (min layer PCC 0.999991),see model card,2026-12-18
 tp4-kernels,Mistral and Ministral,Mistral-7B-v0.3,bfp8-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",61c7a31,7214.97,106.16,95.27,113.33,249.50,2.201,greedy-32 32/32 (min layer PCC 0.999992),see model card,2026-12-18
 tp2-kernels,Llama 3.1 and Llama 3.2,Llama-3.1-8B,bfp8-packed,2,180,"traced, --kernels",61c7a31,4963.78,88.21,79.77,92.75,153.80,1.659,greedy-32 32/32 (min layer PCC 0.999983),see model card,2026-12-18
+tp2-kernels,Qwen3,Qwen3-8B-Base,bfp8-packed,2,180,"traced, --kernels",61c7a31,5063.12,87.17,77.55,91.16,156.40,1.715,greedy-32 32/32 (min layer PCC 0.999988),see model card,2026-12-18
+tp4-kernels,Qwen3,Qwen3-8B-Base,bfp8-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",61c7a31,5619.20,95.39,86.39,103.49,246.00,2.377,greedy-32 32/32 (min layer PCC 0.999987),see model card,2026-12-18
+tp2-kernels,Qwen3,Qwen3-1.7B,bfp4-packed,2,180,"traced, --kernels",61c7a31,10015.56,230.64,187.95,254.79,110.50,0.433,greedy-32 32/32 (min layer PCC 0.999987),see model card,2026-12-18
+tp4-kernels,Qwen3,Qwen3-1.7B,bfp4-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",61c7a31,7752.57,206.49,170.13,223.03,184.70,0.828,greedy-32 32/32 (min layer PCC 0.999987),see model card,2026-12-18
+tp2-kernels,Qwen 3 VL,Qwen3-VL-2B-Instruct,bfp4-packed,2,180,"traced, --kernels",61c7a31,10392.73,176.32,150.84,183.84,104.40,0.568,greedy-32 32/32 (min layer PCC 0.999991),see model card,2026-12-18
+tp4-kernels,Qwen 3 VL,Qwen3-VL-2B-Instruct,bfp4-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",61c7a31,9581.42,196.56,162.50,213.34,185.20,0.868,greedy-32 32/32 (min layer PCC 0.999988),see model card,2026-12-18
