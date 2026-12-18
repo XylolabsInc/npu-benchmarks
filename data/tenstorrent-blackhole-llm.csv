@@ -460,3 +460,5 @@ tp2-kernels,Gemma 4 and MedGemma 2,gemma-4-E2B-it,bfp8-packed,2,180,"traced, --k
 tp4-kernels,Gemma 4 and MedGemma 2,gemma-4-E2B-it,bfp8-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",2e9d5c7,5499.72,103.48,98.88,118.90,179.40,1.509,greedy-32 32/32 (min layer PCC 0.999980),see model card,2026-12-18
 tp2-kernels,Gemma 4 and MedGemma 2,gemma-4-E4B-it,bfp8-packed,2,180,"traced, --kernels",2e9d5c7,3636.56,68.46,67.44,76.77,112.50,1.466,greedy-32 32/32 (min layer PCC 0.999973),see model card,2026-12-18
 tp4-kernels,Gemma 4 and MedGemma 2,gemma-4-E4B-it,bfp8-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",2e9d5c7,2976.00,68.21,67.97,83.13,196.60,2.364,greedy-32 32/32 (min layer PCC 0.999976),see model card,2026-12-18
+tp2-kernels,Other LLMs and VLMs,phi-4,bfp8-packed,2,180,"traced, --kernels",2e9d5c7,3185.27,51.14,47.16,52.57,162.20,3.086,greedy-32 32/32 (min layer PCC 0.999994),see model card,2026-12-18
+tp4-kernels,Other LLMs and VLMs,phi-4,bfp8-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",2e9d5c7,4063.34,65.97,56.17,69.77,271.00,3.884,greedy-32 31/32 + 1 tie (min layer PCC 0.999993),see model card,2026-12-18
