@@ -7,8 +7,8 @@ asr,whisper-large-v3-turbo,bfp4-packed,traced --kernels,rtf,0.0200,,,,41.7,2026-
 asr,whisper-large-v3-turbo,bfp8-packed,traced --kernels,rtf,0.0209,,,,43.7,2026-12-13,0.620 s warm (95 tokens); exact token IDs across 2 windows
 asr,whisper-large-v3,bfp4-packed,traced --kernels,rtf,0.0757,,,,44.0,2026-12-13,2.243 s warm (94 tokens); exact token IDs across 2 windows
 asr,whisper-large-v3,bfp8-packed,traced --kernels,rtf,0.0723,,,,42.8,2026-12-13,2.143 s warm (94 tokens); exact token IDs across 2 windows
-asr,parakeet-tdt-0.6b-v3,fp32-rne9,1-chip steady state,rtf,0.0099,wer_pct,2.00,10.9,44.9,2026-12-15,40 LibriSpeech test-clean clips (362.0 s); pass 2 warm cached (pass 1 cold-compile 1.0797)
-asr,granite-speech-4.1-2b,bfp8,1-chip steady state,rtf,0.0708,wer_pct,1.69,10.5,45.4,2026-12-15,40 LibriSpeech test-clean clips (362.0 s); pass 2 warm cached (pass 1 0.0741)
+asr,parakeet-tdt-0.6b-v3,fp32-rne9,1-chip steady state,rtf,0.0096,wer_pct,2.00,5.67,46.7,2026-12-19,40 LibriSpeech test-clean clips (362.0 s); pass 2 warm cached (pass 1 cold-compile 0.8720); tensix-runner 61c7a31
+asr,granite-speech-4.1-2b,bfp8,1-chip steady state,rtf,0.0618,wer_pct,1.69,14.69,45.5,2026-12-19,40 LibriSpeech test-clean clips (362.0 s); pass 2 warm cached (pass 1 cold-compile 0.9698); tensix-runner 61c7a31
 tts,Qwen3-TTS-12Hz-0.6B-Base,bfp4,eager baseline,warm_rtf,2.3170,first_audio_s,10.51,0.87,,2026-12-12,"4 English sentences (18.16 s audio, first-run RTF of 2.4513)"
 tts,Qwen3-TTS-12Hz-0.6B-Base,bfp8,eager baseline,warm_rtf,1.9650,first_audio_s,8.08,0.82,,2026-12-12,"4 English sentences (16.48 s audio, first-run RTF of 9.9090)"
 tts,Qwen3-TTS-12Hz-0.6B-CustomVoice,bfp4,eager baseline,warm_rtf,2.1847,first_audio_s,13.48,1.72,,2026-12-12,"4 English sentences (24.72 s audio, first-run RTF of 7.6096)"
@@ -33,16 +33,16 @@ tts,Qwen3-TTS-12Hz-1.7B-CustomVoice,bfp4-packed,eager packed,warm_rtf,2.0024,fir
 tts,Qwen3-TTS-12Hz-1.7B-CustomVoice,bfp8-packed,eager packed,warm_rtf,2.0894,first_audio_s,11.11,16.43,36.8,2026-12-15,"4 English sentences (21.28 s audio, first-run RTF of 9.2072)"
 tts,Qwen3-TTS-12Hz-1.7B-VoiceDesign,bfp4-packed,eager packed,warm_rtf,2.3149,first_audio_s,11.33,14.32,41.8,2026-12-15,"4 English sentences (19.60 s audio, first-run RTF of 8.0482)"
 tts,Qwen3-TTS-12Hz-1.7B-VoiceDesign,bfp8-packed,eager packed,warm_rtf,2.6258,first_audio_s,12.91,11.80,35.2,2026-12-15,"4 English sentences (19.68 s audio, first-run RTF of 9.5127)"
-forecast,chronos-3-tiny,bfp4-packed,1-chip exact,median_forecast_s,0.0093,mase,1.2044,0.3,,2026-12-12,"AirPassengers (120->24); mean 0.0100 s, batch-32 0.0313 s, MAE 34.41"
-forecast,chronos-3-tiny,bfp8-packed,1-chip exact,median_forecast_s,0.0165,mase,1.4960,0.2,,2026-12-12,"AirPassengers (120->24); mean 0.0184 s, batch-32 0.0426 s, MAE 42.75"
-forecast,chronos-3-mini,bfp4-packed,1-chip exact,median_forecast_s,0.0131,mase,1.7580,0.7,,2026-12-12,"AirPassengers (120->24); mean 0.0146 s, batch-32 0.0461 s, MAE 50.23"
-forecast,chronos-3-mini,bfp8-packed,1-chip exact,median_forecast_s,0.0118,mase,1.6969,0.6,,2026-12-12,"AirPassengers (120->24); mean 0.0128 s, batch-32 0.0444 s, MAE 48.49"
-forecast,chronos-3-small,bfp4-packed,1-chip exact,median_forecast_s,0.0161,mase,0.8393,2.6,,2026-12-12,"AirPassengers (120->24); mean 0.0170 s, batch-32 0.0845 s, MAE 23.98"
-forecast,chronos-3-small,bfp8-packed,1-chip exact,median_forecast_s,0.0162,mase,0.7642,2.5,,2026-12-12,"AirPassengers (120->24); mean 0.0172 s, batch-32 0.0829 s, MAE 21.84"
-forecast,chronos-3-base,bfp4-packed,1-chip exact,median_forecast_s,0.0287,mase,1.1075,9.6,,2026-12-12,"AirPassengers (120->24); mean 0.0294 s, batch-32 0.1761 s, MAE 31.65"
-forecast,chronos-3-base,bfp8-packed,1-chip exact,median_forecast_s,0.0270,mase,1.1883,10.6,,2026-12-12,"AirPassengers (120->24); mean 0.0279 s, batch-32 0.1714 s, MAE 33.95"
-forecast,chronos-3-large,bfp4-packed,1-chip exact,median_forecast_s,0.0378,mase,0.8708,33.8,,2026-12-12,"AirPassengers (120->24); mean 0.0389 s, batch-32 0.3960 s, MAE 24.88"
-forecast,chronos-3-large,bfp8-packed,1-chip exact,median_forecast_s,0.0407,mase,0.8877,31.6,,2026-12-12,"AirPassengers (120->24); mean 0.0466 s, batch-32 0.3956 s, MAE 25.37"
+forecast,chronos-3-tiny,bfp4-packed,1-chip exact,median_forecast_s,0.0093,mase,1.2044,0.1,27.4,2026-12-19,"AirPassengers (120->24); mean 0.0098 s, batch-32 0.0319 s, MAE 34.41; tensix-runner 61c7a31"
+forecast,chronos-3-tiny,bfp8-packed,1-chip exact,median_forecast_s,0.0098,mase,1.4960,0.1,29.6,2026-12-19,"AirPassengers (120->24); mean 0.0105 s, batch-32 0.0297 s, MAE 42.75; tensix-runner 61c7a31"
+forecast,chronos-3-mini,bfp4-packed,1-chip exact,median_forecast_s,0.0105,mase,1.7580,0.3,29.5,2026-12-19,"AirPassengers (120->24); mean 0.0111 s, batch-32 0.0377 s, MAE 50.23; tensix-runner 61c7a31"
+forecast,chronos-3-mini,bfp8-packed,1-chip exact,median_forecast_s,0.0116,mase,1.6969,0.3,33.0,2026-12-19,"AirPassengers (120->24); mean 0.0120 s, batch-32 0.0372 s, MAE 48.49; tensix-runner 61c7a31"
+forecast,chronos-3-small,bfp4-packed,1-chip exact,median_forecast_s,0.0171,mase,0.8393,1.3,37.0,2026-12-19,"AirPassengers (120->24); mean 0.0186 s, batch-32 0.0727 s, MAE 23.98; tensix-runner 61c7a31"
+forecast,chronos-3-small,bfp8-packed,1-chip exact,median_forecast_s,0.0182,mase,0.7642,1.3,32.7,2026-12-19,"AirPassengers (120->24); mean 0.0189 s, batch-32 0.0740 s, MAE 21.84; tensix-runner 61c7a31"
+forecast,chronos-3-base,bfp4-packed,1-chip exact,median_forecast_s,0.0244,mase,1.1075,5.3,36.5,2026-12-19,"AirPassengers (120->24); mean 0.0249 s, batch-32 0.1555 s, MAE 31.65; tensix-runner 61c7a31"
+forecast,chronos-3-base,bfp8-packed,1-chip exact,median_forecast_s,0.0264,mase,1.1883,5.1,33.0,2026-12-19,"AirPassengers (120->24); mean 0.0267 s, batch-32 0.1551 s, MAE 33.95; tensix-runner 61c7a31"
+forecast,chronos-3-large,bfp4-packed,1-chip exact,median_forecast_s,0.0404,mase,0.8708,19.2,37.1,2026-12-19,"AirPassengers (120->24); mean 0.0415 s, batch-32 0.3452 s, MAE 24.88; tensix-runner 61c7a31"
+forecast,chronos-3-large,bfp8-packed,1-chip exact,median_forecast_s,0.0367,mase,0.8877,20.0,33.3,2026-12-19,"AirPassengers (120->24); mean 0.0372 s, batch-32 0.3474 s, MAE 25.37; tensix-runner 61c7a31"
 robotics-vla,GR00T-N1.7-LIBERO,BF16 reference,MuJoCo 3.3.1 EGL closed-loop (native TT-NN grid),combined_success_pct,95.33,openloop_nrmse_spatial_l10,0.000/0.000,0.00/0.00,,2026-12-13,LIBERO-Spatial 96/100 (96.0%); LIBERO-10 47/50 (94.0%); Combined 143/150; 95% Wilson CI 90.68% to 97.72% (reference)
 robotics-vla,GR00T-N1.7-LIBERO,Uniform bfloat8_b (RTN),MuJoCo 3.3.1 EGL closed-loop (native TT-NN grid),combined_success_pct,95.33,openloop_nrmse_spatial_l10,0.022/0.023,0.92/3.73,,2026-12-13,LIBERO-Spatial 96/100 (96.0%); LIBERO-10 47/50 (94.0%); Combined 143/150; 95% Wilson CI 90.68% to 97.72%; McNemar exact p=1.0000 vs BF16
 robotics-vla,GR00T-N1.7-LIBERO,Uniform bfloat4_b (native GPTQ+CD),MuJoCo 3.3.1 EGL closed-loop (native TT-NN grid),combined_success_pct,97.33,openloop_nrmse_spatial_l10,0.096/0.088,1.20/5.24,,2026-12-13,LIBERO-Spatial 98/100 (98.0%); LIBERO-10 48/50 (96.0%); Combined 146/150; 95% Wilson CI 93.34% to 98.96%; McNemar exact p=0.4531 vs BF16
