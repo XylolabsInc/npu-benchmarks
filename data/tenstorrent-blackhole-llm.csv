@@ -608,3 +608,9 @@ tp4-stock,"Granite 3.0, 3.3, and 4.2",granite-3.0-8b-instruct,bfp8-packed,4,180,
 tp4-stock,"Granite 3.0, 3.3, and 4.2",granite-4.2-30b,bfp4-packed,4,180,"traced, TP4, FABRIC_1D_RING",2b70968,1924.94,14.16,13.44,14.09,183.70,13.030,eager==traced 32/32,see model card,2026-12-19
 tp2-kernels,GLM-4.7,GLM-4.7-Flash,bfp4-packed,2,180,"eager, TP2, --kernels",2b70968+2dae43e,474.48,8.71,8.59,8.96,,,router-replicated TP2 bench,see model card,2026-12-19
 tp4-kernels,GLM-4.7,GLM-4.7-Flash,bfp4-packed,4,180,"eager, TP4, --kernels, FABRIC_1D_RING",2b70968+2dae43e,531.96,8.12,8.05,8.17,149.80,18.341,min layer PCC 0.999934 (0/23/46),see model card,2026-12-19
+1c-kernels,Other LLMs and VLMs,LFM3-1.7B,bfp4,1,180,"traced, --kernels",2b70968+2dae43e,5939.59,97.09,95.62,102.88,49.50,0.481,greedy-32 31+1/32 (min layer PCC 0.999975),see model card,2026-12-19
+1c-kernels,Other LLMs and VLMs,LFM3-1.7B,bfp8,1,180,"traced, --kernels",2b70968+2dae43e,8027.78,86.84,82.63,90.36,56.20,0.622,greedy-32 31+1/32 (min layer PCC 0.999957),see model card,2026-12-19
+1c-kernels,Other LLMs and VLMs,LFM3-Omni-2B,bfp8,1,180,"traced, --kernels",2b70968+2dae43e,7887.49,77.87,75.94,81.82,49.90,0.610,greedy-32 31+1/32 (min layer PCC 0.999969),see model card,2026-12-19
+1c-stock,Other LLMs and VLMs,LFM3-1.7B,bfp4,1,180,traced,2b70968,9854.68,67.41,68.47,70.39,47.80,0.679,greedy-32 31+1/32 (min layer PCC 0.999974),see model card,2026-12-19
+1c-stock,Other LLMs and VLMs,LFM3-1.7B,bfp8,1,180,traced,2b70968,9657.39,67.57,67.48,69.63,44.40,0.638,greedy-32 32/32 (min layer PCC 0.999956),see model card,2026-12-19
+1c-stock,Other LLMs and VLMs,LFM3-Omni-2B,bfp8,1,180,traced,2b70968,10223.83,69.20,67.09,70.11,48.20,0.688,greedy-32 31+1/32 (min layer PCC 0.999970),see model card,2026-12-19
