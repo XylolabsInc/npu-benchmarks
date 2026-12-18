@@ -42,20 +42,21 @@ Open-source `dxcc` graphs (native FP32 K-split, SRAM residual+RMSNorm fusion, `S
 
 ### Single-bank 6-bit 4B decoders (`dxcc` W6, 4 models, `dxm1-open 3.2.2`)
 
-Four 4B models that exceed the 3.50 GiB single-bank limit at INT8 (`3.75-4.35 GiB`) run resident in a single LPDDR5 bank with 6-bit GPTQ weights compiled by `dxcc` (`dx-open-runtime@5b10eb5b`, `--fast --spin-us 2000 --threads 6`, 128-in / 128-out greedy starting at `<= 70 C`). WikiText-2 KL and top-1/top-5 are measured on live DX-M1 logits against PyTorch FP32 over 6 windows (`512 + 32` continuation tokens; `gemma-4-E4B-it` uses `<bos>` and final softcap 30.0).
+Four 4B models that exceed the 3.50 GiB single-bank limit at INT8 (`3.75-4.35 GiB`) run resident in a single LPDDR5 bank with 6-bit GPTQ weights compiled by `dxcc` (`dxcc@714b1ba9` with `--compact-ops` / `--compact-prefetch`, `dx-open-runtime@f319b655`, `--fast --spin-us 2000`, 128-in / 128-out greedy, median of 5 cool-board runs starting at `<= 70 C` and 1,000 MHz). `Qwen3-4B` (MEGA v3, both FP32 KV and INT8 KV) and `Qwen3.5-4B` (compact FFN) beat the published DEEPX v0.4.3 alpha decode throughput, while `gemma-4-E4B-it` matches DEEPX on 128-in / 32-out (`106.76` ms / `9.37` tok/s vs `106.7` ms) and runs `107.64` ms on 128-in / 128-out. WikiText-2 KL and top-1/top-5 are measured on live DX-M1 logits against PyTorch FP32 over 6 windows (`512 + 32` continuation tokens; `gemma-4-E4B-it` uses `<bos>` and final softcap 30.0).
 
 | Model | Type | Graphs | Resident DRAM | Decode (tokens/s) | TPOT (ms) | DEEPX v0.4.3 TPS / TPOT (ms) | WikiText-2 KL (top-1 / top-5) | 33-item AC (vs FP32) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `Qwen/Qwen3-4B` (W6 single-bank) | LLM | 127 | 2.83 GiB | 10.50 | 95.21 | 11.30 / 88.6 | 0.0175 (`94.8%` / `100.0%`) | 28/33 (FP32 29, 0 lost; `7/7` thinking) |
-| [Qwen/Qwen3.5-4B](https://huggingface.co/Xylolabs/Qwen3.5-4B-DEEPX) | VLM | 128 | 2.96 GiB | 10.15 | 98.57 | 10.60 / 94.1 | 0.0103 (`95.8%` / `100.0%`) | 30/33 (FP32 29, 0 lost; `8/8` chat) |
+| `Qwen/Qwen3-4B` (W6 MEGA v3, INT8 KV) | LLM | 56 | 2.83 GiB | 11.67 | 85.67 | 11.30 / 88.6 | 0.0153 (`95.3%` / `100.0%`) | 30/33 (FP32 29, 0 lost; `7/7` thinking) |
+| `Qwen/Qwen3-4B` (W6 MEGA v3, FP32 KV) | LLM | 56 | 2.83 GiB | 11.33 | 88.26 | 11.30 / 88.6 | 0.0126 (`95.8%` / `100.0%`) | 31/33 (FP32 29, 0 lost; `7/7` thinking) |
+| [Qwen/Qwen3.5-4B](https://huggingface.co/Xylolabs/Qwen3.5-4B-DEEPX) (compact FFN) | VLM | 128 | 2.96 GiB | 10.84 | 92.29 | 10.60 / 94.1 | 0.0100 (`96.4%` / `99.5%`) | 29/33 (FP32 29, 0 lost) |
 | [Qwen/Qwen3-VL-4B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX) (`k=8`) | VLM | 176 | 2.83 GiB | 9.78 | 102.27 | 11.40 / 87.7 | 0.0259 (`96.4%` / `100.0%`) | 31/33 (FP32 30, 0 lost; `8/8` chat) |
-| [google/gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) | VLM | 243 | 3.27 GiB | 8.57 | 116.71 | 9.40 / 106.7 | 0.0203 (`93.8%` / `100.0%`) | 31/33 (FP32 31, 0 lost; `8/8` chat) |
+| [google/gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) (compact FFN) | VLM | 243 | 3.27 GiB | 9.29 | 107.64 | 9.40 / 106.7 | 0.0173 (`93.8%` / `100.0%`) | 31/33 (FP32 31, 0 lost) |
 
-## End-to-end multimodal execution on DX-M1 silicon (6 encoders, 5 models)
+## End-to-end multimodal execution on DX-M1 silicon (10 encoders, 8 models)
 
 COCO validation images (`coco_0139`, `coco_39769`) and LibriSpeech clips (`aud_01125`, `aud_00985`) are encoded live on DX-M1 with symmetric INT8 calibration (`[-128/127, +1.0]`, zero-point offset ~0.0), fed directly into the live DX-M1 decoder (greedy decoding, 3D MRoPE, Qwen3-VL DeepStack 4-tensor injection, and Gemma-4 unscaled multimodal embeddings with `PAD=0` PLE), and compared against Hugging Face FP32 (`transformers 5.27.1`).
 
-### Live DX-M1 silicon encoders (6 of 6)
+### Live DX-M1 silicon encoders (10 of 10)
 
 | Encoder | Modality | Graphs | Device DRAM | Sample | Wall (ms) | NPU FW (ms) | Cosine vs HF FP32 | Rel L2 |
 | --- | --- | ---: | ---: | --- | ---: | ---: | --- | ---: |
@@ -65,8 +66,12 @@ COCO validation images (`coco_0139`, `coco_39769`) and LibriSpeech clips (`aud_0
 | `Qwen3.5-2B` ViT (`vit_pub`) | Image (`448x448`) | 99 | 335 MB | `coco_0139` / `coco_39769` | 1,978.6 / 1,412.0 | 189.6 / 189.7 | 0.970357 / 0.966252 | 0.2426 / 0.2580 |
 | `Gemma-4-E2B` Vision (`gemma4_vit`) | Image (`448x448`) | 114 | 159 MB | `coco_0139` / `coco_39769` | 5,589.6 / 4,426.6 | 251.3 | 0.996168 / 0.997645 | 0.0876 / 0.0686 |
 | `Gemma-4-E2B` Audio (`gemma4_aud`, Conformer) | Audio (16 kHz) | 123 | 298 MB | `aud_01125` (53 tok) / `aud_00985` (185 tok) | 241.8 / 517.6 | 41.7 / 125.0 | 0.992023 / 0.977202 (~10x to 14x RT) | 0.1264 / 0.2137 |
+| [Qwen3.5-4B](https://huggingface.co/Xylolabs/Qwen3.5-4B-DEEPX) ViT (`vit_pub`) | Image (`448x448`) | 99 | 337 MB | `coco_0139` / `coco_39769` | 1,268.8 / 1,275.4 | 189.9 | 0.987719 / 0.985876 | 0.1673 / 0.2105 |
+| [Qwen3-VL-4B](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX) ViT (`vit_pub`, DeepStack) | Image (`448x448`) | 105 | 420 MB | `coco_0139` / `coco_39769` | 1,315.7 / 1,322.8 | 202.3 | 0.984381 (`ds 0.990-0.998`) / 0.966955 (`ds 0.975-0.998`) | 0.1752 / 0.2672 |
+| [Gemma-4-E4B](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) Vision (`gemma4_vit`) | Image (`448x448`) | 114 | 160 MB | `coco_0139` / `coco_39769` | 3,820.0 / 4,923.4 | 251.3 | 0.997630 / 0.997347 | 0.0688 / 0.0728 |
+| [Gemma-4-E4B](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) Audio (`gemma4_aud`, Conformer) | Audio (16 kHz) | 123 | 299 MB | `aud_01125` (53 tok) / `aud_00985` (185 tok) | 209.6 / 715.9 | 41.8 / 125.5 | 0.991346 / 0.976004 | 0.1317 / 0.2193 |
 
-### Full end-to-end multimodal decode (5 of 5 models)
+### Full end-to-end multimodal decode (8 of 8 models)
 
 | Model | Modality & sample | Prompt tokens | Decode (tokens/s) | TPOT (ms) | Decoder TTFT (ms) | Parity vs HF FP32 |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
@@ -76,6 +81,10 @@ COCO validation images (`coco_0139`, `coco_39769`) and LibriSpeech clips (`aud_0
 | `Qwen3.5-2B` (DeltaNet + 3D MRoPE) | Image `coco_39769` / `coco_0139` | 217 | 20.15 / 20.14 | 49.62 / 49.64 | 710.1 / 716.5 | 7-token exact prefix on `coco_39769`; accurate room caption |
 | `Gemma-4-E2B` (Omni-Modal) | Image `coco_39769` / `coco_0139` | 274 | 15.39 / 15.19 | 64.98 / 65.84 | 800.9 / 841.1 | 13-token / 8-token exact prefix |
 | `Gemma-4-E2B` (Omni-Modal) | Audio `aud_01125` / `aud_00985` | 70 / 202 | 15.79 / 15.50 | 63.32 / 64.52 | 253.5 / 595.0 | `8/8` (0.0% WER) and `25/25` (0.0% WER) exact match |
+| [Qwen3.5-4B](https://huggingface.co/Xylolabs/Qwen3.5-4B-DEEPX) (DeltaNet + 3D MRoPE) | Image `coco_39769` / `coco_0139` | 220 | 10.15 / 10.11 | 98.50 / 98.94 | 18,868.9 / 19,009.4 (1-tok prefill) | 12/23 exact prefix on `coco_39769`; accurate captions |
+| [Qwen3-VL-4B](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX) (DeepStack + 3D MRoPE) | Image `coco_39769` / `coco_0139` | 216 | 9.94 / 9.82 | 100.59 / 101.78 | 19,879.4 / 20,053.0 (1-tok prefill) | 7/21 exact prefix on `coco_39769`; 3/36 exact prefix on `coco_0139` |
+| [Gemma-4-E4B](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) (Omni-Modal) | Image `coco_39769` / `coco_0139` | 277 | 8.65 / 8.56 | 115.54 / 116.83 | 28,346.6 / 28,524.4 (1-tok prefill) | `22/22` and `24/24` (`46/46` = 100% exact vs HF FP32) |
+| [Gemma-4-E4B](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) (Omni-Modal) | Audio `aud_01125` / `aud_00985` | 72 / 204 | 8.71 / 8.69 | 114.78 / 115.09 | 7,342.1 / 20,903.2 (1-tok prefill) | `8/8` and `25/25` (`33/33` = 100% exact, 0.0% WER) |
 
 `LFM3-VL-2B` end-to-end ran single-token prefill (168 steps) on its trimmed decode pack; its batched `S = 128` prefill TTFT on 128 tokens is `262.7` ms in the scoreboard above.
 
