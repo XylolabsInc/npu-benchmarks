@@ -599,3 +599,7 @@ tp2-stock,"Granite 3.0, 3.3, and 4.2",granite-4.2-30b,bfp4-packed,2,180,"traced,
 1c-stock,"Granite 3.0, 3.3, and 4.2",granite-3.0-8b-instruct,bfp8-packed,1,180,traced,2b70968,4314.45,28.62,26.77,28.65,68.00,2.372,eager==traced 32/32,see model card,2026-12-19
 1c-kernels,GLM-4.7,GLM-4.7-Flash,bfp4-packed,1,180,"eager, --kernels",2b70968+2dae43e,353.56,6.74,7.81,10.35,35.20,3.403,min layer PCC 0.999957 (0/23/46),see model card,2026-12-19
 tp2-stock,"Granite 3.0, 3.3, and 4.2",granite-3.0-8b-instruct,bfp8-packed,2,180,"traced, TP2",2b70968,5310.00,30.80,28.70,30.53,100.60,3.296,eager==traced 32/32,see model card,2026-12-19
+1c-stock,"Granite 3.0, 3.3, and 4.2",granite-3.3-8b-instruct,bfp8-packed,1,180,traced,2b70968,4343.52,28.68,27.00,28.58,69.00,2.414,eager==traced 32/32,see model card,2026-12-19
+tp4-stock,Mistral and Ministral,Ministral-3-14B-Instruct-2512,text-bfp8-packed,4,180,"traced, TP4, FABRIC_1D_RING",2b70968,4211.81,28.72,26.89,28.55,203.30,7.123,greedy-32 32/32 (min layer PCC 0.999968),see model card,2026-12-19
+tp4-stock,Mistral and Ministral,Ministral-3-14B-Instruct-2512,text-bfp4-packed,4,180,"traced, TP4, FABRIC_1D_RING",2b70968,4238.19,28.86,27.01,28.67,200.60,6.997,greedy-32 32/32 (min layer PCC 0.999979),see model card,2026-12-19
+tp4-stock,"Granite 3.0, 3.3, and 4.2",granite-4.2-8b,bfp8-packed,4,180,"traced, TP4, FABRIC_1D_RING",2b70968,5357.07,34.31,31.75,34.09,180.90,5.307,greedy-32 30+2/32 (min layer PCC 0.999865),see model card,2026-12-19
