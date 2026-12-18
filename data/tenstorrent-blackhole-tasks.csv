@@ -1,38 +1,38 @@
 task,model,variant,mode,primary_metric,primary_value,secondary_metric,secondary_value,latency_or_load_s,power_w,date,conditions
-asr,whisper-large-v3,bfp4-packed,eager baseline,rtf,0.0779,wer_pct,1.16,15.5,,2026-12-12,40 LibriSpeech test-clean clips (362.0 s)
-asr,whisper-large-v3,bfp8-packed,eager baseline,rtf,0.0782,wer_pct,1.16,9.6,,2026-12-12,40 LibriSpeech test-clean clips (362.0 s)
-asr,whisper-large-v3-turbo,bfp4-packed,eager baseline,rtf,0.0266,wer_pct,1.48,6.6,,2026-12-12,40 LibriSpeech test-clean clips (362.0 s)
-asr,whisper-large-v3-turbo,bfp8-packed,eager baseline,rtf,0.0239,wer_pct,1.38,4.2,,2026-12-12,40 LibriSpeech test-clean clips (362.0 s)
+asr,whisper-large-v3,bfp4-packed,eager baseline,rtf,0.0751,wer_pct,1.16,6.6,44.7,2026-12-19,40 LibriSpeech test-clean clips (362.0 s); tensix-runner 61c7a31
+asr,whisper-large-v3,bfp8-packed,eager baseline,rtf,0.0764,wer_pct,1.16,5.8,45.5,2026-12-19,40 LibriSpeech test-clean clips (362.0 s); tensix-runner 61c7a31
+asr,whisper-large-v3-turbo,bfp4-packed,eager baseline,rtf,0.0227,wer_pct,1.48,3.3,39.5,2026-12-19,40 LibriSpeech test-clean clips (362.0 s); tensix-runner 61c7a31
+asr,whisper-large-v3-turbo,bfp8-packed,eager baseline,rtf,0.0229,wer_pct,1.38,3.6,47.0,2026-12-19,40 LibriSpeech test-clean clips (362.0 s); tensix-runner 61c7a31
 asr,whisper-large-v3-turbo,bfp4-packed,traced --kernels,rtf,0.0200,,,,41.7,2026-12-13,0.594 s warm (95 tokens); exact token IDs across 2 windows
 asr,whisper-large-v3-turbo,bfp8-packed,traced --kernels,rtf,0.0209,,,,43.7,2026-12-13,0.620 s warm (95 tokens); exact token IDs across 2 windows
 asr,whisper-large-v3,bfp4-packed,traced --kernels,rtf,0.0757,,,,44.0,2026-12-13,2.243 s warm (94 tokens); exact token IDs across 2 windows
 asr,whisper-large-v3,bfp8-packed,traced --kernels,rtf,0.0723,,,,42.8,2026-12-13,2.143 s warm (94 tokens); exact token IDs across 2 windows
 asr,parakeet-tdt-0.6b-v3,fp32-rne9,1-chip steady state,rtf,0.0096,wer_pct,2.00,5.67,46.7,2026-12-19,40 LibriSpeech test-clean clips (362.0 s); pass 2 warm cached (pass 1 cold-compile 0.8720); tensix-runner 61c7a31
 asr,granite-speech-4.1-2b,bfp8,1-chip steady state,rtf,0.0618,wer_pct,1.69,14.69,45.5,2026-12-19,40 LibriSpeech test-clean clips (362.0 s); pass 2 warm cached (pass 1 cold-compile 0.9698); tensix-runner 61c7a31
-tts,Qwen3-TTS-12Hz-0.6B-Base,bfp4,eager baseline,warm_rtf,2.3170,first_audio_s,10.51,0.87,,2026-12-12,"4 English sentences (18.16 s audio, first-run RTF of 2.4513)"
-tts,Qwen3-TTS-12Hz-0.6B-Base,bfp8,eager baseline,warm_rtf,1.9650,first_audio_s,8.08,0.82,,2026-12-12,"4 English sentences (16.48 s audio, first-run RTF of 9.9090)"
-tts,Qwen3-TTS-12Hz-0.6B-CustomVoice,bfp4,eager baseline,warm_rtf,2.1847,first_audio_s,13.48,1.72,,2026-12-12,"4 English sentences (24.72 s audio, first-run RTF of 7.6096)"
-tts,Qwen3-TTS-12Hz-0.6B-CustomVoice,bfp8,eager baseline,warm_rtf,1.6932,first_audio_s,10.11,1.26,,2026-12-12,"4 English sentences (23.92 s audio, first-run RTF of 6.4135)"
-tts,Qwen3-TTS-12Hz-1.7B-Base,bfp4,eager baseline,warm_rtf,2.1770,first_audio_s,9.79,1.88,,2026-12-12,"4 English sentences (18.00 s audio, first-run RTF of 9.2019)"
-tts,Qwen3-TTS-12Hz-1.7B-Base,bfp8,eager baseline,warm_rtf,1.5456,first_audio_s,6.67,1.74,,2026-12-12,"4 English sentences (17.28 s audio, first-run RTF of 11.1801)"
-tts,Qwen3-TTS-12Hz-1.7B-CustomVoice,bfp4,eager baseline,warm_rtf,1.5447,first_audio_s,7.81,1.59,,2026-12-12,"4 English sentences (20.24 s audio, first-run RTF of 6.7677)"
-tts,Qwen3-TTS-12Hz-1.7B-CustomVoice,bfp8,eager baseline,warm_rtf,2.1722,first_audio_s,11.16,2.23,,2026-12-12,"4 English sentences (20.56 s audio, first-run RTF of 7.6854)"
-tts,Qwen3-TTS-12Hz-1.7B-VoiceDesign,bfp4,eager baseline,warm_rtf,1.5098,first_audio_s,7.09,1.63,,2026-12-12,"4 English sentences (18.80 s audio, first-run RTF of 6.3136)"
-tts,Qwen3-TTS-12Hz-1.7B-VoiceDesign,bfp8,eager baseline,warm_rtf,1.5500,first_audio_s,7.31,1.88,,2026-12-12,"4 English sentences (18.88 s audio, first-run RTF of 9.0333)"
+tts,Qwen3-TTS-12Hz-0.6B-Base,bfp4,eager baseline,warm_rtf,1.4915,first_audio_s,6.47,0.39,36.3,2026-12-19,"4 English sentences (17.36 s audio, first-run RTF of 8.3412); tensix-runner 61c7a31"
+tts,Qwen3-TTS-12Hz-0.6B-Base,bfp8,eager baseline,warm_rtf,1.4749,first_audio_s,6.34,0.44,41.4,2026-12-19,"4 English sentences (17.20 s audio, first-run RTF of 1.6995); tensix-runner 61c7a31"
+tts,Qwen3-TTS-12Hz-0.6B-CustomVoice,bfp4,eager baseline,warm_rtf,1.4555,first_audio_s,9.57,0.44,42.5,2026-12-19,"4 English sentences (26.32 s audio, first-run RTF of 1.5532); tensix-runner 61c7a31"
+tts,Qwen3-TTS-12Hz-0.6B-CustomVoice,bfp8,eager baseline,warm_rtf,1.4877,first_audio_s,9.84,0.44,36.4,2026-12-19,"4 English sentences (26.48 s audio, first-run RTF of 5.3409); tensix-runner 61c7a31"
+tts,Qwen3-TTS-12Hz-1.7B-Base,bfp4,eager baseline,warm_rtf,1.4730,first_audio_s,6.48,1.10,36.9,2026-12-19,"4 English sentences (17.60 s audio, first-run RTF of 1.5964); tensix-runner 61c7a31"
+tts,Qwen3-TTS-12Hz-1.7B-Base,bfp8,eager baseline,warm_rtf,1.4751,first_audio_s,6.31,1.22,43.3,2026-12-19,"4 English sentences (17.12 s audio, first-run RTF of 1.5874); tensix-runner 61c7a31"
+tts,Qwen3-TTS-12Hz-1.7B-CustomVoice,bfp4,eager baseline,warm_rtf,1.6598,first_audio_s,8.59,1.27,40.2,2026-12-19,"4 English sentences (20.72 s audio, first-run RTF of 6.2792); tensix-runner 61c7a31"
+tts,Qwen3-TTS-12Hz-1.7B-CustomVoice,bfp8,eager baseline,warm_rtf,1.5193,first_audio_s,8.08,1.56,42.0,2026-12-19,"4 English sentences (21.28 s audio, first-run RTF of 1.5470); tensix-runner 61c7a31"
+tts,Qwen3-TTS-12Hz-1.7B-VoiceDesign,bfp4,eager baseline,warm_rtf,1.4426,first_audio_s,7.06,1.26,42.7,2026-12-19,"4 English sentences (19.60 s audio, first-run RTF of 1.6071); tensix-runner 61c7a31"
+tts,Qwen3-TTS-12Hz-1.7B-VoiceDesign,bfp8,eager baseline,warm_rtf,1.5697,first_audio_s,7.71,1.57,39.4,2026-12-19,"4 English sentences (19.68 s audio, first-run RTF of 8.0501); tensix-runner 61c7a31"
 tts,Qwen3-TTS-12Hz-0.6B-CustomVoice,bfp4,traced dual-stack --kernels,warm_rtf,0.312,warm_wall_s,2.37,7.60,47.2,2026-12-13,7.60 s audio; bit-exact vs eager (1520/1520 codes)
 tts,Qwen3-TTS-12Hz-0.6B-CustomVoice,bfp8,traced dual-stack --kernels,warm_rtf,0.325,warm_wall_s,2.47,7.60,43.4,2026-12-13,7.60 s audio; bit-exact vs eager (1520/1520 codes)
 tts,Qwen3-TTS-12Hz-1.7B-CustomVoice,bfp4,traced dual-stack --kernels,warm_rtf,0.421,warm_wall_s,2.63,6.24,45.9,2026-12-13,6.24 s audio; bit-exact vs eager (1248/1248 codes)
 tts,Qwen3-TTS-12Hz-1.7B-CustomVoice,bfp8,traced dual-stack --kernels,warm_rtf,0.499,warm_wall_s,3.39,6.80,41.1,2026-12-13,6.80 s audio; bit-exact vs eager (1360/1360 codes)
-tts,Qwen3-TTS-12Hz-0.6B-Base,bfp4-packed,eager packed,warm_rtf,2.6544,first_audio_s,11.51,8.08,34.5,2026-12-15,"4 English sentences (17.36 s audio, first-run RTF of 21.0947)"
-tts,Qwen3-TTS-12Hz-0.6B-Base,bfp8-packed,eager packed,warm_rtf,3.1379,first_audio_s,13.48,11.43,41.1,2026-12-15,"4 English sentences (17.20 s audio, first-run RTF of 13.8715)"
-tts,Qwen3-TTS-12Hz-0.6B-CustomVoice,bfp4-packed,eager packed,warm_rtf,2.6908,first_audio_s,17.69,7.71,41.6,2026-12-15,"4 English sentences (26.32 s audio, first-run RTF of 9.8318)"
-tts,Qwen3-TTS-12Hz-0.6B-CustomVoice,bfp8-packed,eager packed,warm_rtf,2.4564,first_audio_s,16.24,8.01,35.0,2026-12-15,"4 English sentences (26.48 s audio, first-run RTF of 10.2783)"
-tts,Qwen3-TTS-12Hz-1.7B-Base,bfp4-packed,eager packed,warm_rtf,1.9303,first_audio_s,8.49,11.53,40.0,2026-12-15,"4 English sentences (17.60 s audio, first-run RTF of 17.4084)"
-tts,Qwen3-TTS-12Hz-1.7B-Base,bfp8-packed,eager packed,warm_rtf,2.3414,first_audio_s,10.01,18.66,41.6,2026-12-15,"4 English sentences (17.12 s audio, first-run RTF of 10.2876)"
-tts,Qwen3-TTS-12Hz-1.7B-CustomVoice,bfp4-packed,eager packed,warm_rtf,2.0024,first_audio_s,10.36,15.79,35.2,2026-12-15,"4 English sentences (20.72 s audio, first-run RTF of 9.9891)"
-tts,Qwen3-TTS-12Hz-1.7B-CustomVoice,bfp8-packed,eager packed,warm_rtf,2.0894,first_audio_s,11.11,16.43,36.8,2026-12-15,"4 English sentences (21.28 s audio, first-run RTF of 9.2072)"
-tts,Qwen3-TTS-12Hz-1.7B-VoiceDesign,bfp4-packed,eager packed,warm_rtf,2.3149,first_audio_s,11.33,14.32,41.8,2026-12-15,"4 English sentences (19.60 s audio, first-run RTF of 8.0482)"
-tts,Qwen3-TTS-12Hz-1.7B-VoiceDesign,bfp8-packed,eager packed,warm_rtf,2.6258,first_audio_s,12.91,11.80,35.2,2026-12-15,"4 English sentences (19.68 s audio, first-run RTF of 9.5127)"
+tts,Qwen3-TTS-12Hz-0.6B-Base,bfp4-packed,eager packed,warm_rtf,1.6465,first_audio_s,7.14,3.27,38.2,2026-12-19,"4 English sentences (17.36 s audio, first-run RTF of 7.6858); tensix-runner 61c7a31"
+tts,Qwen3-TTS-12Hz-0.6B-Base,bfp8-packed,eager packed,warm_rtf,1.6171,first_audio_s,6.95,2.73,36.4,2026-12-19,"4 English sentences (17.20 s audio, first-run RTF of 8.0889); tensix-runner 61c7a31"
+tts,Qwen3-TTS-12Hz-0.6B-CustomVoice,bfp4-packed,eager packed,warm_rtf,1.5170,first_audio_s,9.97,3.30,34.1,2026-12-19,"4 English sentences (26.32 s audio, first-run RTF of 5.2366); tensix-runner 61c7a31"
+tts,Qwen3-TTS-12Hz-0.6B-CustomVoice,bfp8-packed,eager packed,warm_rtf,1.5383,first_audio_s,10.17,3.06,34.1,2026-12-19,"4 English sentences (26.48 s audio, first-run RTF of 1.6094); tensix-runner 61c7a31"
+tts,Qwen3-TTS-12Hz-1.7B-Base,bfp4-packed,eager packed,warm_rtf,1.5419,first_audio_s,6.78,10.06,35.0,2026-12-19,"4 English sentences (17.60 s audio, first-run RTF of 4.6701); tensix-runner 61c7a31"
+tts,Qwen3-TTS-12Hz-1.7B-Base,bfp8-packed,eager packed,warm_rtf,1.5432,first_audio_s,6.60,11.10,34.6,2026-12-19,"4 English sentences (17.12 s audio, first-run RTF of 6.3718); tensix-runner 61c7a31"
+tts,Qwen3-TTS-12Hz-1.7B-CustomVoice,bfp4-packed,eager packed,warm_rtf,1.5348,first_audio_s,7.94,9.74,39.5,2026-12-19,"4 English sentences (20.72 s audio, first-run RTF of 5.3755); tensix-runner 61c7a31"
+tts,Qwen3-TTS-12Hz-1.7B-CustomVoice,bfp8-packed,eager packed,warm_rtf,1.5066,first_audio_s,8.01,8.29,38.0,2026-12-19,"4 English sentences (21.28 s audio, first-run RTF of 4.0454); tensix-runner 61c7a31"
+tts,Qwen3-TTS-12Hz-1.7B-VoiceDesign,bfp4-packed,eager packed,warm_rtf,1.5057,first_audio_s,7.37,8.95,35.5,2026-12-19,"4 English sentences (19.60 s audio, first-run RTF of 6.4808); tensix-runner 61c7a31"
+tts,Qwen3-TTS-12Hz-1.7B-VoiceDesign,bfp8-packed,eager packed,warm_rtf,1.6132,first_audio_s,7.93,8.77,34.0,2026-12-19,"4 English sentences (19.68 s audio, first-run RTF of 7.6989); tensix-runner 61c7a31"
 forecast,chronos-3-tiny,bfp4-packed,1-chip exact,median_forecast_s,0.0093,mase,1.2044,0.1,27.4,2026-12-19,"AirPassengers (120->24); mean 0.0098 s, batch-32 0.0319 s, MAE 34.41; tensix-runner 61c7a31"
 forecast,chronos-3-tiny,bfp8-packed,1-chip exact,median_forecast_s,0.0098,mase,1.4960,0.1,29.6,2026-12-19,"AirPassengers (120->24); mean 0.0105 s, batch-32 0.0297 s, MAE 42.75; tensix-runner 61c7a31"
 forecast,chronos-3-mini,bfp4-packed,1-chip exact,median_forecast_s,0.0105,mase,1.7580,0.3,29.5,2026-12-19,"AirPassengers (120->24); mean 0.0111 s, batch-32 0.0377 s, MAE 50.23; tensix-runner 61c7a31"
