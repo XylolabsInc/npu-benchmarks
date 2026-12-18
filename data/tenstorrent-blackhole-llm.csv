@@ -606,3 +606,5 @@ tp4-stock,"Granite 3.0, 3.3, and 4.2",granite-4.2-8b,bfp8-packed,4,180,"traced, 
 tp4-stock,"Granite 3.0, 3.3, and 4.2",granite-3.3-8b-instruct,bfp8-packed,4,180,"traced, TP4, FABRIC_1D_RING",2b70968,5208.73,33.50,31.03,33.23,182.10,5.480,greedy-32 31+1/32 (min layer PCC 0.999971),see model card,2026-12-19
 tp4-stock,"Granite 3.0, 3.3, and 4.2",granite-3.0-8b-instruct,bfp8-packed,4,180,"traced, TP4, FABRIC_1D_RING",2b70968,5206.97,33.51,31.05,33.23,182.50,5.492,greedy-32 32/32 (min layer PCC 0.999976),see model card,2026-12-19
 tp4-stock,"Granite 3.0, 3.3, and 4.2",granite-4.2-30b,bfp4-packed,4,180,"traced, TP4, FABRIC_1D_RING",2b70968,1924.94,14.16,13.44,14.09,183.70,13.030,eager==traced 32/32,see model card,2026-12-19
+tp2-kernels,GLM-4.7,GLM-4.7-Flash,bfp4-packed,2,180,"eager, TP2, --kernels",2b70968+2dae43e,474.48,8.71,8.59,8.96,,,router-replicated TP2 bench,see model card,2026-12-19
+tp4-kernels,GLM-4.7,GLM-4.7-Flash,bfp4-packed,4,180,"eager, TP4, --kernels, FABRIC_1D_RING",2b70968+2dae43e,531.96,8.12,8.05,8.17,149.80,18.341,min layer PCC 0.999934 (0/23/46),see model card,2026-12-19
