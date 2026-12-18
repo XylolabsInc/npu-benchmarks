@@ -1,4 +1,4 @@
-# Measurement Methodology and Hardware Specifications
+# Measurement methodology and hardware specifications
 
 Every table and CSV in `XylolabsInc/npu-benchmarks` records measurements collected directly on Xylolabs hardware (plus the explicitly labeled MuJoCo quantization-grid simulation for GR00T-N1.7-LIBERO). Vendor claims, theoretical projections, and third-party community numbers are omitted from data files.
 

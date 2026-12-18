@@ -70,7 +70,7 @@ COCO validation images (`coco_0139`, `coco_39769`) and LibriSpeech clips (`aud_0
 
 ## Text LLMs and hybrid decoders (`dx-com` and mixed `dxcc` builds, 18 models, `dxm1-open 3.0.0` to `3.2.2`)
 
-All linear projections and vocabulary LM-head shards stay resident in DX-M1 LPDDR5 (`NPU 1 / CPU 0`), while embedding lookup, RMSNorm, short-convolution or DeltaNet state, RoPE, cached FP32 attention, and greedy sampling run on the host with zero `libdxrt.so` linkage. Standard 128-in / 128-out runs report the median of 10 greedy runs on `S = 16` batched prefill (`dx_open_llm` Rust v3 or `dx_open_vlm` C++20); earlier `3.0.0` baseline runs (`SmolLM2-135M-Instruct`, `LFM3-1.7B`) report token-by-token decode vs stock vendor DX-RT.
+All linear projections and vocabulary LM-head shards stay resident in DX-M1 LPDDR5 (no projection runs on the host CPU), while embedding lookup, RMSNorm, short-convolution or DeltaNet state, RoPE, cached FP32 attention, and greedy sampling run on the host with zero `libdxrt.so` linkage. Standard 128-in / 128-out runs report the median of 10 greedy runs on `S = 16` batched prefill (`dx_open_llm` Rust v3 or `dx_open_vlm` C++20); earlier `3.0.0` baseline runs (`SmolLM2-135M-Instruct`, `LFM3-1.7B`) report token-by-token decode vs stock vendor DX-RT.
 
 | Model | Driver | Graphs | Resident LPDDR5 | Decode (tokens/s) | Decode (ms) | TTFT (ms) | NPU FW (ms) | FP32 / `Q4_K_M` parity |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -98,7 +98,7 @@ All linear projections and vocabulary LM-head shards stay resident in DX-M1 LPDD
 
 ## Multimodal VLM and omni models (4 families, decoders and towers)
 
-Every dense projection of the VLM/omni text decoders, vision towers, and audio encoders executes on DX-M1 (`NPU 1 / CPU 0`), with norms, RoPE, attention, and pooling on the host.
+Every dense projection of the VLM/omni text decoders, vision towers, and audio encoders executes on DX-M1, with norms, RoPE, attention, and pooling on the host.
 
 | Workload | Driver | Graphs | Resident LPDDR5 | Throughput / median latency | NPU FW (ms) | FP32 / `Q4_K_M` parity |
 | --- | --- | ---: | ---: | --- | ---: | --- |
@@ -154,7 +154,7 @@ Single-stream C++20 timings on `dxm1-open 3.0.0` repeat frame zero 100 times aft
 
 Single-stream timings on `dxm1-open 3.0.0` for Springbock (`95.64` FPS) and Super Leicht 2 (`98.46` FPS) are reported above. Per-codename held-out Kia EV6 accuracy, DRAM footprint, and 3-core async throughput across all 13 openpilot models (originally measured on stock driver 2.7.0, DX-RT 3.5.0, and firmware 2.7.6) come from [Xylolabs/openpilot-DEEPX](https://huggingface.co/Xylolabs/openpilot-DEEPX). DX-COM 2.5.1 compiled each INT8 graph at `opt_level=1` with one NPU group and zero CPU groups.
 
-**For offline evaluation only.** Light-speed 2, Flip Flop, MD v3, Mountain Dew and Cinque v3 produced the same low agreement with FP16 on the EV6 route. Their shared binary scored 0.807546 cosine, with 9.49 m longitudinal and 0.211 m lateral MAE over 0-3 s. Do not use these builds to control a vehicle.
+These builds are for offline evaluation only. Light-speed 2, Flip Flop, MD v3, Mountain Dew and Cinque v3 produced the same low agreement with FP16 on the EV6 route. Their shared binary scored 0.807546 cosine, with 9.49 m longitudinal and 0.211 m lateral MAE over 0-3 s. Do not use these builds to control a vehicle.
 
 | Model Codename | Build | NPU nodes | DRAM (MiB) | NPU (ms) | E2E (ms) | Single FPS | Async FPS | EV6 cosine | Lateral MAE (m) | Head MAE (°) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|

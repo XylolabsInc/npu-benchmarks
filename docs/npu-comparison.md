@@ -1,13 +1,13 @@
 <!-- SPDX-License-Identifier: Apache-2.0
      Copyright (c) 2026 Jiyong Youn (hletrd), Xylolabs Inc. -->
 
-# NPU-Only Model-by-Model Comparison
+# NPU-only model-by-model comparison
 
 Side-by-side results collected by Xylolabs across four dedicated NPU platforms: Tenstorrent Blackhole p300c (1 chip), Mobilint MLA100 (ARIES, `fw 1.2.8`, batch 1), DEEPX DX-M1 (`dxm1-open 3.0.0` / `3.2.2`, INT8 DXNN v9), and QCS6490 DragonWing (Hexagon HTP v68 NPU only; Kryo CPU rows excluded). Every LLM/VLM decode row uses batch size 1 with multi-token prediction off.
 
 Machine-readable CSVs: [tenstorrent-blackhole-llm.csv](../data/tenstorrent-blackhole-llm.csv), [tenstorrent-blackhole-tasks.csv](../data/tenstorrent-blackhole-tasks.csv), [mobilint-mla100.csv](../data/mobilint-mla100.csv), [mobilint-mla100-official.csv](../data/mobilint-mla100-official.csv), [deepx-dx-m1-open-runtime.csv](../data/deepx-dx-m1-open-runtime.csv), and [qualcomm-qcs6490.csv](../data/qualcomm-qcs6490.csv). Chart generator: [scripts/render_charts.py](../scripts/render_charts.py).
 
-## All 4 Dedicated NPUs: LLM and VLM Decode by Model
+## All 4 dedicated NPUs: LLM and VLM decode by model
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/npu-only-llm-by-model-dark.png">
@@ -42,7 +42,7 @@ Measurement conditions: Blackhole p300c reports single-chip traced `--kernels` `
 | Llama-3.1-8B-Instruct | 2 NPUs | 60.7 | 13.9 | - | - |
 | Qwen2.5-7B-Instruct | 2 NPUs | 57.3 | 14.8 | - | - |
 
-## Edge NPU-Only Decode by Model
+## Edge NPU-only decode by model
 
 Linear-scale comparison across the three edge NPUs (`Mobilint MLA100` 16 GiB LPDDR4X, `DEEPX DX-M1` 4 GiB LPDDR5, and `QCS6490 DragonWing` Hexagon HTP v68) across 21 shared LLM, VLM, and ASR decoder models (batch 1, MTP off).
 
@@ -76,7 +76,7 @@ Linear-scale comparison across the three edge NPUs (`Mobilint MLA100` 16 GiB LPD
 | LFM2.5-2.6B | - | 15.0 | 9.6 |
 | Nanbeige4.3-3B (44L) | - | 4.3 | 2.8 |
 
-## Vision, Driving, and Speech Recognition by Model
+## Vision, driving, and speech recognition by model
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/npu-only-vision-speech-by-model-dark.png">
