@@ -13,7 +13,7 @@ Data: [qualcomm-qcs6490.csv](../data/qualcomm-qcs6490.csv).
 
 ## Hexagon HTP v68 NPU (Xylolabs custom ports)
 
-Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime 1.27.0`, `onnxruntime-qnn 2.9.0` [QNN `2.53.0`], `burst`, `disable_cpu_ep_fallback=1`, 2026-12-13 to 2026-12-19). All 56 published flagship Qualcomm Hexagon NPU builds are indexed in the [QC NPU collection](https://huggingface.co/collections/Xylolabs/qc-npu-6b20b3ad5ccd0c43fe27dd87).
+Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime 1.27.0`, `onnxruntime-qnn 2.9.0` [QNN `2.53.0`], `burst`, `disable_cpu_ep_fallback=1`, 2026-12-13 to 2026-12-19). All 57 published flagship Qualcomm Hexagon NPU builds are indexed in the [QC NPU collection](https://huggingface.co/collections/Xylolabs/qc-npu-6b20b3ad5ccd0c43fe27dd87).
 
 ### Full-model LLMs (`ctx_len=1024`, `pp128 / tg32 d0`)
 
@@ -72,6 +72,7 @@ Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime
 | [`Qwen/Qwen3-VL-4B-Thinking`](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Thinking-QC) (Vision `384x384` + 36L Text) | `Vision W8A16` (`560.7 MB`) + `W4A16 + L6/16/34/35-W8 + UINT8 KV` (`2.27 GB` AR1+head, 2-PD) | 0.63 | 84.82 | 4.25 | 235.5 | 430 | 45.3 | Vision `706.6 ms` (pool `0.964`, DeepStack `0.985–0.997`); 4/4 top-1; exact chart VQA + CoT |
 | [`microsoft/Phi-3.5-mini-instruct`](https://huggingface.co/Xylolabs/Phi-3.5-mini-instruct-QC) (32L MHA, 3.8B) | `W4A16 + L2/4/13/25/29..31-W8 + UINT8 KV + W8 head` (`2.02 GB` AR1+head / `1.93 GB` AR64, 2-PD) | 0.48 | 98.77 | 2.67 | 374.4 | 442 | 45.7 | `0.847/0.990/0.972` cos (3/3 top-5); exact `Paris`, `391`, `서울` |
 | [`microsoft/Phi-4-mini-reasoning`](https://huggingface.co/Xylolabs/Phi-4-mini-reasoning-QC) (32L GQA, 3.8B) | `W8A16 + UINT8 KV + 2-part W8 head` (`3.85 GB` AR1+head / `3.24 GB` AR64, 3-PD) | 0.55 | 75.98 | 2.85 | 351.1 | 484 | 52.0 | 3/3 top-1 (`0.960/0.848/0.993` cos); exact CoT `Paris.`, `391`, `3x+7=22 -> x=5`, `서울` |
+| [`allenai/Llama-3.1-Tulu-3-8B`](https://huggingface.co/Xylolabs/Llama-3.1-Tulu-3-8B-QC) (32L GQA, 8B) | `W4A16 + L1-W8 + UINT8 KV + 2-part W8 head` (`4.06 GB` AR1+head / `3.55 GB` AR64, 3-PD) | 0.56 | 66.74 | 2.51 | 398.4 | 504 | 54.0 | `0.951/0.949/0.980` cos (3/3 top-5); exact `Paris`, `391`, `서울` |
 
 ### Autonomous driving (100% HTP v68)
 
