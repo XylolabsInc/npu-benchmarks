@@ -614,3 +614,4 @@ tp4-kernels,GLM-4.7,GLM-4.7-Flash,bfp4-packed,4,180,"eager, TP4, --kernels, FABR
 1c-stock,Other LLMs and VLMs,LFM3-1.7B,bfp4,1,180,traced,2b70968,9854.68,67.41,68.47,70.39,47.80,0.679,greedy-32 31+1/32 (min layer PCC 0.999974),see model card,2026-12-19
 1c-stock,Other LLMs and VLMs,LFM3-1.7B,bfp8,1,180,traced,2b70968,9657.39,67.57,67.48,69.63,44.40,0.638,greedy-32 32/32 (min layer PCC 0.999956),see model card,2026-12-19
 1c-stock,Other LLMs and VLMs,LFM3-Omni-2B,bfp8,1,180,traced,2b70968,10223.83,69.20,67.09,70.11,48.20,0.688,greedy-32 31+1/32 (min layer PCC 0.999970),see model card,2026-12-19
+tp4-kernels,Qwen3.5 / 3.6 / 3.8 / 4,Qwen3.6-35B-A3B,bfp4-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",2b70968+2dae43e,2906.20,104.99,101.87,116.97,183.90,1.573,eager==traced 32/32,see model card,2026-12-19
