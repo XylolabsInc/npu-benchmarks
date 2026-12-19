@@ -13,7 +13,7 @@ Data: [qualcomm-qcs6490.csv](../data/qualcomm-qcs6490.csv).
 
 ## Hexagon HTP v68 NPU (Xylolabs custom ports)
 
-Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime 1.27.0`, `onnxruntime-qnn 2.9.0` [QNN `2.53.0`], `burst`, `disable_cpu_ep_fallback=1`, 2026-12-13 to 2026-12-19). All 64 published flagship Qualcomm Hexagon NPU builds are indexed in the [QC NPU collection](https://huggingface.co/collections/Xylolabs/qc-npu-6b20b3ad5ccd0c43fe27dd87).
+Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime 1.27.0`, `onnxruntime-qnn 2.9.0` [QNN `2.53.0`], `burst`, `disable_cpu_ep_fallback=1`, 2026-12-13 to 2026-12-19). All 65 published flagship Qualcomm Hexagon NPU builds are indexed in the [QC NPU collection](https://huggingface.co/collections/Xylolabs/qc-npu-6b20b3ad5ccd0c43fe27dd87).
 
 ### Full-model LLMs (`ctx_len=1024`, `pp128 / tg32 d0`)
 
@@ -79,6 +79,7 @@ Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime
 | [`ibm-granite/granite-3.3-2b-instruct`](https://huggingface.co/Xylolabs/granite-3.3-2b-instruct-QC) (40L GQA, 2.5B) | `W4A16 + L2/3/8/38/39-W8 + UINT8 KV + W8 head` (`1.37 GB` AR1+head / `1.28 GB` AR64) | 0.09 | 122.18 | 7.06 | 141.7 | 136 | 47.3 | 2/3 top-1, 3/3 top-5 (`0.960/0.929/0.956` cos); exact `Paris.`, `x=5`, `391`, `서울` |
 | [`tiiuae/Falcon3-7B-Instruct`](https://huggingface.co/Xylolabs/Falcon3-7B-Instruct-QC) (28L GQA, 7.4B) | `W4A16 + UINT8 KV + W8 head` (`3.75 GB` AR1+head / `3.35 GB` AR64, 3-PD) | 0.57 | 81.72 | 2.94 | 340.1 | 413 | 50.4 | 2/3 top-1, 3/3 top-5 (`0.999/0.997/1.000` cos); exact `Paris.`, `391.`, FR `Paris.` |
 | [`nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1`](https://huggingface.co/Xylolabs/Llama-3.1-Nemotron-Nano-4B-v1.1-QC) (32L GQA, 4.5B) | `W4A16 + L1/31-W8 + UINT8 KV + W8 head` (`2.30 GB` AR1+head / `1.92 GB` AR64, 2-PD) | 0.42 | 86.26 | 3.93 | 254.1 | 412 | 48.9 | 2/3 top-1, 3/3 top-5 (`0.927/0.793/0.971` cos); exact `Paris.`, `x=5`, CoT `23*17`, `서울` |
+| [`tiiuae/Falcon3-10B-Instruct`](https://huggingface.co/Xylolabs/Falcon3-10B-Instruct-QC) (40L GQA, 10.3B) | `W4A16 + UINT8 KV + W8 head` (`5.18 GB` AR1+head / `4.79 GB` AR64, 4-PD) | 0.80 | 57.69 | 2.14 | 467.3 | 516 | 53.2 | 3/3 top-1 (`0.999/0.996/1.000` cos); exact `Paris.`, `391.`, FR `Paris.` |
 
 ### Autonomous driving (100% HTP v68)
 
