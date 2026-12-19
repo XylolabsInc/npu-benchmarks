@@ -13,7 +13,7 @@ Data: [qualcomm-qcs6490.csv](../data/qualcomm-qcs6490.csv).
 
 ## Hexagon HTP v68 NPU (Xylolabs custom ports)
 
-Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime 1.27.0`, `onnxruntime-qnn 2.9.0` [QNN `2.53.0`], `burst`, `disable_cpu_ep_fallback=1`, 2026-12-13 to 2026-12-19). All 58 published flagship Qualcomm Hexagon NPU builds are indexed in the [QC NPU collection](https://huggingface.co/collections/Xylolabs/qc-npu-6b20b3ad5ccd0c43fe27dd87).
+Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime 1.27.0`, `onnxruntime-qnn 2.9.0` [QNN `2.53.0`], `burst`, `disable_cpu_ep_fallback=1`, 2026-12-13 to 2026-12-19). All 59 published flagship Qualcomm Hexagon NPU builds are indexed in the [QC NPU collection](https://huggingface.co/collections/Xylolabs/qc-npu-6b20b3ad5ccd0c43fe27dd87).
 
 ### Full-model LLMs (`ctx_len=1024`, `pp128 / tg32 d0`)
 
@@ -89,6 +89,7 @@ Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime
 | Model | Precision / Artifact | Encoder (ms) | Decode (tok/s) | RTF | RSS (MB) | Temp (C) | Date | Parity / input |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
 | [`openai/whisper-large-v3-turbo`](https://huggingface.co/Xylolabs/whisper-large-v3-turbo-QC) (32L + 4L) | `W8A16` + `UINT16` KV (`1.19 GB`) | 5,421.0 | 18.22 | 0.246 (30 s) | 204 | 48.1 | 2026-12-14 | 0.9994 cos vs FP32; exact LibriSpeech |
+| [`distil-whisper/distil-large-v3.5`](https://huggingface.co/Xylolabs/distil-large-v3.5-QC) (32L + 2L) | `W8A16` + `UINT16` KV (`1.13 GB`) | 5,275.1 | 31.62 | 0.211 (30 s) | 171 | 48.5 | 2026-12-19 | 3/3 clean LibriSpeech transcripts |
 | [`openai/whisper-large-v3`](https://huggingface.co/Xylolabs/whisper-large-v3-QC) (32L + 32L) | `W8A16` + `UINT16` KV (`1.96 GB`, phased) | 5,695.1 | 3.79 | 0.5802 (30 s) | 682 | 51.9 | 2026-12-15 | Char-exact EN & KO vs FP32 |
 | [`Qwen/Qwen3-ASR-1.7B`](https://huggingface.co/Xylolabs/Qwen3-ASR-1.7B-QC) (Audio `8 s` + 28L) | `W8A16` + `UINT8` KV (`2.10 GB`, phased) | 204.2 | 7.92 | 0.4408 (8 s) | 207 | 49.6 | 2026-12-15 | Audio cos `0.9962`; exact KO & EN transcripts |
 | `kanana-2-o-1.3b` Audio Tower v2 | `W8A16` (`121.8 MB` QNN ctx) | 63.9 | - | 0.0125 (5.12 s) | - | 48.9 | 2026-12-13 | 0.9907 cos vs FP32 |
