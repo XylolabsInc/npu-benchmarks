@@ -42,7 +42,7 @@ Open-source `dxcc` graphs (native FP32 K-split, SRAM residual+RMSNorm fusion, `S
 
 ### Single-bank 6-bit 4B decoders (`dxcc` W6, 4 models, `dxm1-open 3.2.2`)
 
-Four 4B models that exceed the 3.50 GiB single-bank limit at INT8 (`3.75-4.35 GiB`) run resident in a single LPDDR5 bank with 6-bit GPTQ weights compiled by `dxcc` (`dxcc@714b1ba9` with `--compact-ops` / `--compact-prefetch`, `dx-open-runtime@f319b655`, `--fast --spin-us 2000`, 128-in / 128-out greedy, median of 5 cool-board runs starting at `<= 70 C` and 1,000 MHz). `Qwen3-4B` (MEGA v3, both FP32 KV and INT8 KV) and `Qwen3.5-4B` (compact FFN) beat the published DEEPX v0.4.3 alpha decode throughput, while `gemma-4-E4B-it` matches DEEPX on 128-in / 32-out (`106.76` ms / `9.37` tok/s vs `106.7` ms) and runs `107.64` ms on 128-in / 128-out. WikiText-2 KL and top-1/top-5 are measured on live DX-M1 logits against PyTorch FP32 over 6 windows (`512 + 32` continuation tokens; `gemma-4-E4B-it` uses `<bos>` and final softcap 30.0).
+Four 4B models that exceed the 3.50 GiB single-bank limit at INT8 (`3.75-4.35 GiB`) run resident in a single LPDDR5 bank with 6-bit GPTQ weights compiled by `dxcc` (`dxcc@714b1ba9` with `--compact-ops` / `--compact-prefetch`, `dx-open-runtime@f319b655` and `5bef7c6` for `gemma-4-E4B-it`, `--fast --spin-us 2000`, 128-in / 128-out greedy, median of 5 cool-board runs starting at `<= 70 C` and 1,000 MHz). `Qwen3-4B` (MEGA v3, both FP32 KV and INT8 KV), `Qwen3.5-4B` (compact FFN), and `gemma-4-E4B-it` (compact FFN with head-major FP32 KV spin-pool attention, `106.10` ms / `9.42` tok/s vs `106.7` ms) beat the published DEEPX v0.4.3 alpha decode throughput. WikiText-2 KL and top-1/top-5 are measured on live DX-M1 logits against PyTorch FP32 over 6 windows (`512 + 32` continuation tokens; `gemma-4-E4B-it` uses `<bos>` and final softcap 30.0).
 
 | Model | Type | Graphs | Resident DRAM | Decode (tokens/s) | TPOT (ms) | DEEPX v0.4.3 TPS / TPOT (ms) | WikiText-2 KL (top-1 / top-5) | 33-item AC (vs FP32) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -50,7 +50,7 @@ Four 4B models that exceed the 3.50 GiB single-bank limit at INT8 (`3.75-4.35 Gi
 | `Qwen/Qwen3-4B` (W6 MEGA v3, FP32 KV) | LLM | 56 | 2.83 GiB | 11.33 | 88.26 | 11.30 / 88.6 | 0.0126 (`95.8%` / `100.0%`) | 31/33 (FP32 29, 0 lost; `7/7` thinking) |
 | [Qwen/Qwen3.5-4B](https://huggingface.co/Xylolabs/Qwen3.5-4B-DEEPX) (compact FFN) | VLM | 128 | 2.96 GiB | 10.84 | 92.29 | 10.60 / 94.1 | 0.0100 (`96.4%` / `99.5%`) | 29/33 (FP32 29, 0 lost) |
 | [Qwen/Qwen3-VL-4B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX) (`k=8`) | VLM | 176 | 2.83 GiB | 9.78 | 102.27 | 11.40 / 87.7 | 0.0259 (`96.4%` / `100.0%`) | 31/33 (FP32 30, 0 lost; `8/8` chat) |
-| [google/gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) (compact FFN) | VLM | 243 | 3.27 GiB | 9.29 | 107.64 | 9.40 / 106.7 | 0.0173 (`93.8%` / `100.0%`) | 31/33 (FP32 31, 0 lost) |
+| [google/gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) (compact FFN) | VLM | 243 | 3.27 GiB | **9.42** | **106.10** | 9.40 / 106.7 | 0.0173 (`93.8%` / `100.0%`) | 31/33 (FP32 31) |
 
 ## End-to-end multimodal execution on DX-M1 silicon (10 encoders, 8 models)
 
