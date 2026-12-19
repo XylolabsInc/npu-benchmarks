@@ -13,7 +13,7 @@ Data: [qualcomm-qcs6490.csv](../data/qualcomm-qcs6490.csv).
 
 ## Hexagon HTP v68 NPU (Xylolabs custom ports)
 
-Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime 1.27.0`, `onnxruntime-qnn 2.9.0` [QNN `2.53.0`], `burst`, `disable_cpu_ep_fallback=1`, 2026-12-13 to 2026-12-19). All 61 published flagship Qualcomm Hexagon NPU builds are indexed in the [QC NPU collection](https://huggingface.co/collections/Xylolabs/qc-npu-6b20b3ad5ccd0c43fe27dd87).
+Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime 1.27.0`, `onnxruntime-qnn 2.9.0` [QNN `2.53.0`], `burst`, `disable_cpu_ep_fallback=1`, 2026-12-13 to 2026-12-19). All 62 published flagship Qualcomm Hexagon NPU builds are indexed in the [QC NPU collection](https://huggingface.co/collections/Xylolabs/qc-npu-6b20b3ad5ccd0c43fe27dd87).
 
 ### Full-model LLMs (`ctx_len=1024`, `pp128 / tg32 d0`)
 
@@ -76,6 +76,7 @@ Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime
 | [`kakaocorp/kanana-1.5-2.1b-instruct-2505`](https://huggingface.co/Xylolabs/kanana-1.5-2.1b-instruct-2505-QC) (32L GQA, 2.1B) | `W4A16 + L2/12/31-W8 + UINT8 KV + W8 head` (`1.19 GB` AR1+head / `969.9 MB` AR64) | 0.09 | 147.97 | 6.21 | 161.0 | 271 | 50.4 | 3/3 top-1 (`0.986/0.948/0.976` cos); exact `Paris.`, `391`, `서울` |
 | [`nvidia/Llama-3.1-Nemotron-Nano-8B-v1`](https://huggingface.co/Xylolabs/Llama-3.1-Nemotron-Nano-8B-v1-QC) (32L GQA, 8B) | `W4A16 + L1/31-W8 + UINT8 KV + 2-part W8 head` (`4.09 GB` AR1+head / `3.58 GB` AR64, 3-PD) | 0.56 | 65.51 | 2.58 | 387.6 | 501 | 52.0 | 2/3 top-1, 3/3 top-5 (`0.619/0.790/0.985` cos); exact `Paris.`, `391`, `서울` |
 | [`ibm-granite/granite-4.0-micro`](https://huggingface.co/Xylolabs/granite-4.0-micro-QC) (40L GQA, 3.4B) | `W4A16 + L1/6/38/39-W8 + UINT8 KV + W8 head` (`1.89 GB` AR1+head / `1.64 GB` AR64, 2-PD) | 0.42 | 82.25 | 5.33 | 187.7 | 334 | 50.8 | 3/3 top-1 (`0.987/0.961/0.992` cos); exact `Paris.`, `391`, `서울` |
+| [`ibm-granite/granite-3.3-2b-instruct`](https://huggingface.co/Xylolabs/granite-3.3-2b-instruct-QC) (40L GQA, 2.5B) | `W4A16 + L2/3/8/38/39-W8 + UINT8 KV + W8 head` (`1.37 GB` AR1+head / `1.28 GB` AR64) | 0.09 | 122.18 | 7.06 | 141.7 | 136 | 47.3 | 2/3 top-1, 3/3 top-5 (`0.960/0.929/0.956` cos); exact `Paris.`, `x=5`, `391`, `서울` |
 
 ### Autonomous driving (100% HTP v68)
 
