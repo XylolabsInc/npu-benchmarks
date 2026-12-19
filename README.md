@@ -30,7 +30,7 @@ x86 PCIe NPU host (DX-M1 and MLA100): AMD Ryzen 5 9600X (6C/12T), AMD B850, 64 G
 | Tenstorrent Blackhole | 4 x Blackhole p300c (128 GB GDDR6) | 580 LLM/VLM rows (1c/2c/4c, up to 422B) + 74 ASR/TTS/vision/MuJoCo rows | [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md) | [llm](data/tenstorrent-blackhole-llm.csv), [tasks](data/tenstorrent-blackhole-tasks.csv) |
 | DEEPX DX-M1 | DX-M1 (4 GB LPDDR5, PCIe 3.0 x4 8 GT/s, fw 2.7.6, `dxm1-open 3.2.2`) | 110 open-stack rows (`dxcc` + `dx-com` LLMs, VLMs, ASR, TTS, vision) + 16 openpilot rows | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [open-runtime](data/deepx-dx-m1-open-runtime.csv), [deepx-dx-m1](data/deepx-dx-m1.csv) |
 | Mobilint MLA100 (ARIES) | MLA100 (PCIe 4.0 x8 16 GT/s, 8 local + 2 global cores, 16 GiB LPDDR4X, fw `1.2.8`) | 65 open-stack rows (`aries-open-runtime` + `mxcc`) + 1,779 `qbruntime 1.6.0` rows | [mobilint-mla100.md](docs/mobilint-mla100.md) | [mobilint-mla100](data/mobilint-mla100.csv), [official](data/mobilint-mla100-official.csv) |
-| Qualcomm (QCS6490 DragonWing) | Hexagon HTP v68 NPU + Kryo CPU | 110 rows across 66 `-QC` repos + Kryo CPU baselines | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490](data/qualcomm-qcs6490.csv) |
+| Qualcomm (QCS6490 DragonWing) | Hexagon HTP v68 NPU + Kryo CPU | 111 rows across 67 `-QC` repos + Kryo CPU baselines | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490](data/qualcomm-qcs6490.csv) |
 | Cross-hardware | NVIDIA H200, GB10, Apple Silicon, Arc B390, Snapdragon, Pi 5 | 233 LLM rows + speech tables | [cross-hardware.md](docs/cross-hardware.md), [npu-comparison.md](docs/npu-comparison.md) | [cross-hardware-llm](data/cross-hardware-llm.csv) |
 
 ## Charts
