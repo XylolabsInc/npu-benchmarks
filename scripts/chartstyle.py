@@ -20,6 +20,8 @@ Switches:
   and re-run the palette validator.
 * ``PARETO_LINES`` (env ``CHARTSTYLE_PARETO=0`` turns it off): ladder lines join each provider's
   Pareto-best files and the other files stay as open marks. Off joins every file by size.
+* ``POINT_LABELS`` (env ``CHARTSTYLE_POINT_LABELS=0`` turns it off): quant and size labels on a few
+  house rungs.
 
 Palettes were checked with the dataviz ``validate_palette.js`` in both modes: rival slots and
 hardware targets pass every check (adjacent CVD >= 8, normal-vision >= 15, chroma, band; one light
@@ -59,6 +61,8 @@ OURS = {"light": "#3e5e86", "dark": "#99b7de"}
 
 # One flag to switch ladder lines back to "join every file by size".
 PARETO_LINES = os.environ.get("CHARTSTYLE_PARETO", "1").strip().lower() not in ("0", "false", "no", "off")
+# One flag to drop the house rung labels (IQ1_S / Q4_K_M / Q8_0); the 2026-12-20 previews show them.
+POINT_LABELS = os.environ.get("CHARTSTYLE_POINT_LABELS", "1").strip().lower() not in ("0", "false", "no", "off")
 
 QUANT_ROLES = ("ours", "unsloth", "bartowski", "mradermacher", "lmstudio", "ggml", "mlx")
 # Hardware targets in the validated bar order (adjacent pairs pass); pass series in this order.
@@ -139,11 +143,12 @@ class Theme:
         return mix(base, self.surface, t)
 
 
-# Surfaces and inks are the Model Zoo --paper / --ink / --ink-2 / --rule tokens.
-LIGHT = Theme(False, surface="#ffffff", ink="#1b1917", ink2="#5d5a57", grid="#dbd9d6", grid_minor="#eeedeb",
-              axis="#a3a09c", ours=OURS["light"], other="#a8a4a0")
-DARK = Theme(True, surface="#1d1c1b", ink="#ebe9e7", ink2="#b5b2ae", grid="#3a3937", grid_minor="#2a2928",
-             axis="#6f6d6a", ours=OURS["dark"], other="#706c68")
+# Surfaces and inks are the Model Zoo cool neutral --paper / --ink / --ink-2 / --rule tokens
+# (xylolabs-web 4469c442; owner 2026-12-20: no warm or brown tint).
+LIGHT = Theme(False, surface="#ffffff", ink="#16181d", ink2="#565b64", grid="#d9dde3", grid_minor="#eef0f2",
+              axis="#9ea3aa", ours=OURS["light"], other="#9aa0a8")
+DARK = Theme(True, surface="#16181b", ink="#e8eaed", ink2="#aeb3ba", grid="#33373d", grid_minor="#23262a",
+             axis="#6a6f75", ours=OURS["dark"], other="#737881")
 
 # Type scale (points).
 TITLE_SIZE, LABEL_SIZE, TICK_SIZE, SMALL_SIZE = 14.5, 10.0, 10.0, 8.8
@@ -524,7 +529,7 @@ def ladder_chart(th: Theme, rows: Sequence[tuple[str, str, float, float]], *, ho
     want = {q.upper() for q in label_quants}
     unit = "GiB" if "GIB" in x_title.upper() else "GB"
     for _ex, _ey, _p, _col, _mk, ours, pts in ends:
-        if not ours:
+        if not ours or not POINT_LABELS:
             continue
         sel = pts if len(pts) <= 4 else [(s, v, q) for s, v, q in pts if q.upper().removeprefix("UD-") in want]
         for s, v, q in sorted({min(pts), *sel}):
