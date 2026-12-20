@@ -676,3 +676,6 @@ tp4-kernels,Nemotron-H,Nemotron-Labs-Cascade-3-30B-A3B,bfp8-packed,4,180,"traced
 1c-kernels,Nemotron-H,Nemotron-Labs-Cascade-3-30B-A3B,bfp4-packed,1,180,"traced, --kernels",1083a61,795.63,109.15,107.76,,,,eager==traced 32/32,EN KL 0.06920 / KO KL 0.07478 / 29/33+7/7,2026-12-21
 tp2-kernels,Nemotron-H,Nemotron-Labs-Cascade-3-30B-A3B,bfp4-packed,2,180,"traced, TP2, --kernels",1083a61,967.07,153.52,150.68,,,,eager==traced 32/32,EN KL 0.06920 / KO KL 0.07478 / 29/33+7/7,2026-12-21
 tp4-kernels,Nemotron-H,Nemotron-Labs-Cascade-3-30B-A3B,bfp4-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",1083a61,1026.60,157.67,154.32,,,,eager==traced 32/32,EN KL 0.06920 / KO KL 0.07478 / 29/33+7/7,2026-12-21
+tp2-kernels,Other LLMs and VLMs,GLM-4.7-Flash,bfp4-packed,2,180,"traced, TP2, --kernels",1083a61,470.90,49.89,44.38,,,,eager==traced 32/32,see model card,2026-12-21
+1c-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Ornith-1.5-35B-A3B,text-bfp4-packed,1,180,"traced, --kernels",1083a61,1441.02,76.14,75.35,,,,eager==traced 32/32,see model card,2026-12-21
+tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Ornith-1.5-35B-A3B,text-bfp4-packed,2,180,"traced, TP2, --kernels",1083a61,2219.78,105.12,104.16,,,,eager==traced 32/32,see model card,2026-12-21

@@ -517,6 +517,8 @@ Measured live on one Tenstorrent Blackhole p300c chip (TT-QuietBox 2, `ttnn 0.83
 | GR00T-N1.6-3B | `bfp4` | eager | `1x50x128` | 208.98 | 4.79 | 4.12 | 36.0 |
 | GR00T-N1.5-3B | `bfp8` | eager | `1x16x32` | 146.37 | 6.83 | 2.88 | 36.0 |
 | GR00T-N1.5-3B | `bfp4` | eager | `1x16x32` | 143.24 | 6.98 | 4.22 | 36.0 |
+| GR00T-N1-2B | `bfp8` | eager | `1x16x32` | 223.62 | 4.47 | 3.33 | 33.0 |
+| GR00T-N1-2B | `bfp4` | eager | `1x16x32` | 220.19 | 4.54 | 2.51 | 36.0 |
 
 ## Robotics policy quantization-grid simulation (GR00T-N1.7-3B, MuJoCo LIBERO)
 
