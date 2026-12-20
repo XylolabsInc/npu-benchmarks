@@ -520,6 +520,17 @@ Measured live on one Tenstorrent Blackhole p300c chip (TT-QuietBox 2, `ttnn 0.83
 | GR00T-N1-2B | `bfp8` | eager | `1x16x32` | 223.62 | 4.47 | 3.33 | 33.0 |
 | GR00T-N1-2B | `bfp4` | eager | `1x16x32` | 220.19 | 4.54 | 2.51 | 36.0 |
 
+## Decision classifier on Blackhole p300c (LemonDecider)
+
+Measured live on one Tenstorrent Blackhole p300c chip (TT-QuietBox 2, batch 1, 8 options, `hifi2`, eager prefill, `ttnn 0.83.0`, `tensix-runner 1083a61`, 2026-12-21, median of 5 warm runs, 4 Hz TT-KMD `hwmon` chip power).
+
+| Model | Format | Prompt tok | Median latency (ms) | Decisions/s | Load (s) | Chip power (W) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| LemonDecider-4B-preview | `bfp8` | 128 | 56.42 | 17.72 | 7.79 | 43.0 |
+| LemonDecider-4B-preview | `bfp8` | 512 | 103.98 | 9.62 | 7.79 | 43.0 |
+| LemonDecider-4B-preview | `bfp4` | 128 | 56.35 | 17.75 | 8.52 | 43.0 |
+| LemonDecider-4B-preview | `bfp4` | 512 | 103.26 | 9.68 | 8.52 | 43.0 |
+
 ## Robotics policy quantization-grid simulation (GR00T-N1.7-3B, MuJoCo LIBERO)
 
 Simulated closed-loop evaluation of official `nvidia/GR00T-N1.7-LIBERO` using exact TT-NN `bfloat4_b` and `bfloat8_b` weight quantization grids in MuJoCo 3.3.1 EGL (GPU simulation, not executed on Blackhole silicon; 2026-12-13). Each precision arm ran 150 paired episodes (100 LIBERO-Spatial + 50 LIBERO-10 Long, 1,350 total episodes) with identical seeds and initial flow-matching noise. No quantized arm differs from BF16 at statistical significance (`p >= 0.1796` across all paired McNemar exact tests); `GPTQ+CD` and `Spec-CD` are defined in [methodology.md](methodology.md#glossary).

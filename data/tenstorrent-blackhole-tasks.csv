@@ -101,3 +101,7 @@ robotics-vla,GR00T-N1.5-3B,bfp8,1-chip eager,median_ms,146.37,hz,6.83,2.88,36.0,
 robotics-vla,GR00T-N1.5-3B,bfp4,1-chip eager,median_ms,143.24,hz,6.98,4.22,36.0,2026-12-21,"action chunk [1, 16, 32]; median of 5 warm runs; tensix-runner debe090"
 robotics-vla,GR00T-N1-2B,bfp8,1-chip eager,median_ms,223.62,hz,4.47,3.33,33.0,2026-12-21,"action chunk [1, 16, 32]; median of 5 warm runs; tensix-runner debe090"
 robotics-vla,GR00T-N1-2B,bfp4,1-chip eager,median_ms,220.19,hz,4.54,2.51,36.0,2026-12-21,"action chunk [1, 16, 32]; median of 5 warm runs; tensix-runner debe090"
+decision-classifier,LemonDecider-4B-preview,bfp8,1-chip eager (prompt 128 tok),median_ms,56.42,decisions_per_s,17.72,7.79,43.0,2026-12-21,"8 options; hifi2; median of 5 warm runs; tensix-runner 1083a61"
+decision-classifier,LemonDecider-4B-preview,bfp8,1-chip eager (prompt 512 tok),median_ms,103.98,decisions_per_s,9.62,7.79,43.0,2026-12-21,"8 options; hifi2; median of 5 warm runs; tensix-runner 1083a61"
+decision-classifier,LemonDecider-4B-preview,bfp4,1-chip eager (prompt 128 tok),median_ms,56.35,decisions_per_s,17.75,8.52,43.0,2026-12-21,"8 options; hifi2; median of 5 warm runs; tensix-runner 1083a61"
+decision-classifier,LemonDecider-4B-preview,bfp4,1-chip eager (prompt 512 tok),median_ms,103.26,decisions_per_s,9.68,8.52,43.0,2026-12-21,"8 options; hifi2; median of 5 warm runs; tensix-runner 1083a61"
