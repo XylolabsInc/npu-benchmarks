@@ -10,6 +10,13 @@
 
 <h1 align="center">npu-benchmarks</h1>
 
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-555555" alt="Apache-2.0 license"></a>
+  <img src="https://img.shields.io/badge/language-Python-007ec6" alt="Language Python">
+  <a href="https://huggingface.co/Xylolabs/collections"><img src="https://img.shields.io/badge/Hugging%20Face-collection-ffbf00" alt="Hugging Face collection"></a>
+  <a href="docs/"><img src="https://img.shields.io/badge/docs-read-007ec6" alt="Documentation"></a>
+</p>
+
 This repo measures inference speed, power, and accuracy on NPUs, with GPU and CPU baselines. Run the checker to verify the CSV values copied from Hugging Face model cards.
 
 ```sh
