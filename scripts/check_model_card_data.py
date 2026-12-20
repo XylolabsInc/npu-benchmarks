@@ -78,11 +78,18 @@ def main():
 
     def get(key):
         repo, rev, fname = key
-        return key, fetch(f"https://huggingface.co/{repo}/resolve/{rev}/{fname}", tok)
+        url = f"https://huggingface.co/{repo}/resolve/{rev}/{fname}"
+        try:
+            return key, fetch(url, tok), None
+        except Exception as e:
+            return key, "", f"{url}: {e}"
 
+    fetch_errors = {}
     with concurrent.futures.ThreadPoolExecutor(16) as ex:
-        for key, text in ex.map(get, list(cards)):
+        for key, text, err in ex.map(get, list(cards)):
             cards[key] = text.split("\n")
+            if err:
+                fetch_errors[key] = err
 
     failures = []
     drift = []
@@ -93,12 +100,18 @@ def main():
             continue
         repo, rev, fname, line = m.group(1), m.group(2), m.group(3), int(m.group(4))
         lines = cards[(repo, rev, fname)]
+        if (repo, rev, fname) in fetch_errors:
+            failures.append(f"{n}:{i} {r['repo']} cannot fetch {fetch_errors[(repo, rev, fname)]}")
+            continue
         if line > len(lines) or not contains(lines[line - 1], r["value"]):
             failures.append(f"{n}:{i} {r['repo']} {r['label']}={r['value']} not on {fname}#L{line} @ {rev[:10]}")
             continue
         per_file[n] += 1
         if a.latest:
             cur = cards[(repo, "main", fname)]
+            if (repo, "main", fname) in fetch_errors:
+                drift.append(f"{n}:{i} {r['repo']} card no longer published: {fetch_errors[(repo, 'main', fname)]}")
+                continue
             if not any(contains(l, r["value"]) for l in cur):
                 drift.append(f"{n}:{i} {r['repo']} {r['label']}={r['value']} no longer in {repo}/{fname} on main")
     for n, i in bad_source:
