@@ -33,7 +33,7 @@ x86 PCIe NPU host (DX-M1 and MLA100): AMD Ryzen 5 9600X (6C/12T), AMD B850, 64 G
 | --- | --- | --- | --- | --- |
 | Tenstorrent Blackhole | 4 x Blackhole p300c (128 GB GDDR6) | 580 LLM/VLM rows (1c/2c/4c, up to 422B) + 74 ASR/TTS/vision/MuJoCo rows | [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md) | [llm](data/tenstorrent-blackhole-llm.csv), [tasks](data/tenstorrent-blackhole-tasks.csv) |
 | DEEPX DX-M1 | DX-M1 (4 GB LPDDR5, PCIe 3.0 x4 8 GT/s, fw 2.7.6, `dxm1-open 3.2.2`) | 110 open-stack rows (`dxcc` + `dx-com` LLMs, VLMs, ASR, TTS, vision) + 16 openpilot rows | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [open-runtime](data/deepx-dx-m1-open-runtime.csv), [deepx-dx-m1](data/deepx-dx-m1.csv) |
-| Mobilint MLA100 (ARIES) | MLA100 (PCIe 4.0 x8 16 GT/s, 8 local + 2 global cores, 16 GiB LPDDR4X, fw `1.2.8`) | open-stack rows (`aries-open-runtime` + `mxcc`) | [mobilint-mla100.md](docs/mobilint-mla100.md) | [mobilint-mla100](data/mobilint-mla100.csv) |
+| Mobilint MLA100 (ARIES) | MLA100 (PCIe 4.0 x8 16 GT/s, 8 local + 2 global cores, 16 GiB LPDDR4X, fw `1.2.8`) | open-stack rows across 16 `-Mobilint-ARIES` repos (`aries-open-runtime` + `mxcc`) | [mobilint-mla100.md](docs/mobilint-mla100.md) | [mobilint-mla100](data/mobilint-mla100.csv) |
 | Qualcomm (QCS6490 DragonWing) | Hexagon HTP v68 NPU + Kryo CPU | 124 rows across 80 `-QC` repos + Kryo CPU baselines | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490](data/qualcomm-qcs6490.csv) |
 | Cross-hardware | NVIDIA H200, GB10, Apple Silicon, Arc B390, Snapdragon, Pi 5 | LLM rows + speech tables | [cross-hardware.md](docs/cross-hardware.md), [npu-comparison.md](docs/npu-comparison.md) | [cross-hardware-llm](data/cross-hardware-llm.csv) |
 
@@ -58,7 +58,7 @@ Full tables (power, TTFT, KL, vision, speech, openpilot, and GR00T MuJoCo simula
 | --- | --- | --- | ---: | --- |
 | Blackhole p300c (1c) | Llama-3.2-1B-Instruct | `bfp4-packed`, `--kernels` | 279.54 | `tg128 d0`, 65.6 W (0.205 J/tok) |
 | Blackhole p300c (4c TP4) | Qwen3.6-35B-A3B | `bfp4-packed`, `--kernels` | 97.86 | `tg128 d0`, 167.2 W (1.712 J/tok) |
-| Mobilint MLA100 | A.X-3.1-Light (7.26B) | W4A8 4-core, `mxcc` | 14.70 | 3.42 GiB DDR, `--mmap-imem` |
+| Mobilint MLA100 | Qwen3.5-0.8B | W8A16 Global8, `mxcc` | 52.31 | `tg128`, 735 MiB DDR, 0.337 J/tok, Wiki KL 0.0017 |
 | DEEPX DX-M1 | Qwen2.5-0.5B-Instruct | INT8 DXNN v9, `dxcc` | 61.75 | TTFT 144.0 ms, Wiki KL 0.0160 |
 | DEEPX DX-M1 | Gemma-4-E2B-it | INT8 DXNN v9, `dxcc` | 15.77 | TTFT 378.0 ms, ViT + Audio on NPU |
 | QCS6490 DragonWing | MiniCPM5-1B | `W4A16`, HTP v68 | 22.04 | `tg32` (`pp128` 611.27), 176 MB RSS |
