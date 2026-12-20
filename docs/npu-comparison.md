@@ -15,30 +15,32 @@ Measurement conditions: Blackhole p300c reports single-chip traced `--kernels` `
 | --- | :---: | ---: | ---: | ---: | ---: |
 | Llama-3.2-1B-Instruct | 3 NPUs | 279.5 | - | 31.1 | 14.5 |
 | Qwen2.5-0.5B-Instruct | 3 NPUs | 238.6 | - | 61.8 | 25.5 |
-| Qwen3-1.7B | 3 NPUs | 178.0 | - | 22.1 | 7.0 |
+| Qwen3-1.7B | 3 NPUs | 178.0 | - | 22.1 | 6.7 |
 | Qwen3-VL-2B-Instruct | 3 NPUs | 165.9 | - | 21.9 | 7.2 |
 | Llama-3.2-3B-Instruct | 3 NPUs | 155.0 | - | 12.6 | 5.7 |
 | SmolLM2-135M-Instruct | 3 NPUs | 301.4 | - | 63.7 | 57.4 |
 | MiniCPM5-1B | 3 NPUs | 280.2 | - | 38.5 | 22.0 |
-| Qwen3-0.6B | 2 NPUs | 250.2 | - | 46.4 | - |
+| Qwen3-0.6B | 2 NPUs | 285.5 | - | 46.4 | - |
 | MiniCPM5-2B | 3 NPUs | 151.5 | - | 16.6 | 10.5 |
 | Qwen2.5-1.5B-Instruct | 2 NPUs | 135.8 | - | 24.2 | - |
 | Qwen3-4B | 2 NPUs | 113.8 | - | 7.9 | - |
-| Gemma-4-E2B-it | 4 NPUs | 90.0 | 17.2 | 15.8 | 7.5 |
-| LFM3-1.7B | 3 NPUs | 88.6 | - | 22.3 | 10.5 |
-| Qwen2.5-3B-Instruct | 2 NPUs | 88.2 | - | - | 8.3 |
+| Gemma-4-E2B-it | 4 NPUs | 90.0 | 21.2 | 15.8 | 7.5 |
+| Gemma-4-E4B-it | 4 NPUs | 57.0 | 12.3 | 9.4 | 3.3 |
+| LFM3-1.7B | 3 NPUs | 97.8 | - | 22.3 | 10.5 |
+| Qwen2.5-3B-Instruct | 2 NPUs | 88.2 | - | - | 7.2 |
 | Nanbeige4.3-3B (44L) | 3 NPUs | 67.0 | - | 4.3 | 2.8 |
 | Qwen3.5-0.8B | 2 NPUs | 225.6 | - | 43.6 | - |
 | Qwen3.5-2B | 2 NPUs | 158.6 | - | 20.3 | - |
 | Qwen3-VL-4B-Instruct | 1 NPU | 98.0 | - | - | - |
 | Qwen3-8B | 1 NPU | 68.9 | - | - | - |
-| Qwen3-VL-8B-Instruct | 1 NPU | 62.7 | - | - | - |
+| Qwen3-VL-8B-Instruct | 1 NPU | 64.0 | - | - | - |
 | Llama-3.1-8B-Instruct | 1 NPU | 60.7 | - | - | - |
 | Qwen2.5-7B-Instruct | 1 NPU | 57.3 | - | - | - |
+| Gemma-4-12B-it | 2 NPUs | 45.5 | 5.6 | - | - |
 
 ## Edge NPU-only decode by model
 
-Linear-scale comparison across the three edge NPUs (`Mobilint MLA100` 16 GiB LPDDR4X, `DEEPX DX-M1` 4 GiB LPDDR5, and `QCS6490 DragonWing` Hexagon HTP v68) across 21 shared LLM, VLM, and ASR decoder models (batch 1, MTP off).
+Linear-scale comparison across the three edge NPUs (`Mobilint MLA100` 16 GiB LPDDR4X, `DEEPX DX-M1` 4 GiB LPDDR5, and `QCS6490 DragonWing` Hexagon HTP v68) across 22 shared LLM, VLM, and ASR decoder models (batch 1, MTP off).
 
 | Model | Mobilint MLA100 (b1) | DEEPX DX-M1 | QCS6490 DragonWing (HTP) |
 | --- | ---: | ---: | ---: |
@@ -47,12 +49,12 @@ Linear-scale comparison across the three edge NPUs (`Mobilint MLA100` 16 GiB LPD
 | Qwen3-0.6B | - | 46.4 | - |
 | SmolLM2-135M-Instruct | - | 63.7 | 57.4 |
 | Qwen2.5-1.5B-Instruct | - | 24.2 | - |
-| Qwen3-1.7B | - | 22.1 | 7.0 |
+| Qwen3-1.7B | - | 22.1 | 6.7 |
 | MiniCPM5-1B | - | 38.5 | 22.0 |
 | Qwen3-ASR-0.6B (Dec) | - | 35.5 | 17.3 |
 | LFM2.5-1.2B-Instruct | - | 33.2 | 20.5 |
 | LFM2.5-1.2B-Thinking | - | 33.3 | 19.3 |
-| Qwen2.5-3B-Instruct | - | - | 8.3 |
+| Qwen2.5-3B-Instruct | - | - | 7.2 |
 | Llama-3.2-3B-Instruct | - | 12.6 | 5.7 |
 | Qwen3-4B | - | 7.9 | - |
 | LFM3-1.7B | - | 22.3 | 10.5 |
@@ -60,7 +62,8 @@ Linear-scale comparison across the three edge NPUs (`Mobilint MLA100` 16 GiB LPD
 | Kanana-2-o-1.3B | - | 19.1 | 7.0 |
 | Qwen3-ASR-1.7B (Dec) | - | - | 7.9 |
 | MiniCPM5-2B | - | 16.6 | 10.5 |
-| Gemma-4-E2B-it | 17.2 | 15.8 | 7.5 |
+| Gemma-4-E2B-it | 21.2 | 15.8 | 7.5 |
+| Gemma-4-E4B-it | 12.3 | 9.4 | 3.3 |
 | LFM2.5-2.6B | - | 15.0 | 9.6 |
 | Nanbeige4.3-3B (44L) | - | 4.3 | 2.8 |
 
