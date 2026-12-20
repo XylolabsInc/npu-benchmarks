@@ -92,6 +92,7 @@ Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime
 | [`deepseek-ai/deepseek-coder-6.7b-instruct`](https://huggingface.co/Xylolabs/deepseek-coder-6.7b-instruct-QC) (32L MHA, 6.7B) | `W4A16 + L2/11/29/31-W8 + UINT8 KV + W8 head` (`3.49 GB` AR1+head / `3.36 GB` AR64, 3-PD) | 0.65 | 60.27 | 1.85 | 541.7 | 586 | 54.7 | 3/3 top-1 (`0.994/0.996/0.997` cos); exact Python `is_prime`, `O(log n)`, `서울` |
 | [`ibm-granite/granite-3.1-8b-instruct`](https://huggingface.co/Xylolabs/granite-3.1-8b-instruct-QC) (40L GQA, 8.2B) | `W4A16 + L2/4/5/19/26/35..39-W8 + UINT8 KV + W8 head` (`4.41 GB` AR1+head / `4.23 GB` AR64, 3-PD) | 0.60 | 54.55 | 2.48 | 403.9 | 409 | 56.7 | 3/3 top-1 (`0.863/0.973/0.993` cos); exact `Paris.`, `391`, `서울` |
 | [`allenai/Llama-3.1-Tulu-3-8B-DPO`](https://huggingface.co/Xylolabs/Llama-3.1-Tulu-3-8B-DPO-QC) (32L GQA, 8.0B) | `W4A16 + L1-W8 + UINT8 KV + 2-part W8 head` (`4.06 GB` AR1+head / `3.55 GB` AR64, 3-PD) | 0.60 | 66.51 | 2.54 | 393.1 | 501 | 55.5 | 1/3 top-1, 3/3 top-5 (`0.958/0.953/0.977` cos); exact `Paris.`, `391`, `서울` |
+| [`nvidia/AceReason-Nemotron-7B`](https://huggingface.co/Xylolabs/AceReason-Nemotron-7B-QC) (28L GQA, 7.6B) | `W4A16 + L3/4/11/25..27-W8 + UINT8 KV + 2-part W8 head` (`4.03 GB` AR1+head / `3.51 GB` AR64, 3-PD) | 0.54 | 72.14 | 2.84 | 351.5 | 414 | 55.9 | 2/3 top-1, 3/3 top-5 (`0.993/0.993/0.902` cos); clean `</think>` exact `Paris.`, `391`, `서울` |
 
 ### Autonomous driving (100% HTP v68)
 
