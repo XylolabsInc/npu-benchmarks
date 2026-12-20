@@ -33,6 +33,15 @@ x86 PCIe NPU host (DX-M1 and MLA100): AMD Ryzen 5 9600X (6C/12T), AMD B850, 64 G
 | Qualcomm (QCS6490 DragonWing) | Hexagon HTP v68 NPU + Kryo CPU | 124 rows across 80 `-QC` repos + Kryo CPU baselines | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490](data/qualcomm-qcs6490.csv) |
 | Cross-hardware | NVIDIA H200, GB10, Apple Silicon, Arc B390, Snapdragon, Pi 5 | LLM rows + speech tables | [cross-hardware.md](docs/cross-hardware.md), [npu-comparison.md](docs/npu-comparison.md) | [cross-hardware-llm](data/cross-hardware-llm.csv) |
 
+## Model card numbers
+
+[model-card-performance.csv](data/model-card-performance.csv) and [model-card-accuracy.csv](data/model-card-accuracy.csv) copy the numbers from the tables in the public [Xylolabs Hugging Face](https://huggingface.co/Xylolabs) cards (`README.md` and `BENCHMARKS.md`). The first file has speed, TTFT, power and energy; the second has KL, top-1, perplexity, MMLU, cosine, WER and answer checks. A row gives the repo, the build or file, the reference (BF16 or FP32), the dataset and sample count when the card states them, and a `source` link to the card line at a pinned revision. Third-party quants, reference models, per-prompt outputs and file sizes are left out.
+
+```sh
+python3 scripts/build_model_card_data.py   # re-read the cards and rewrite both files
+python3 scripts/check_model_card_data.py   # confirm every value is on its cited line
+```
+
 ## Charts
 
 Generated from `data/*.csv` with [scripts/render_charts.py](scripts/render_charts.py). Scaling, edge NPU, vision/speech, bandwidth efficiency, and runtime comparison charts live in [docs/npu-comparison.md](docs/npu-comparison.md), [docs/cross-hardware.md](docs/cross-hardware.md), [docs/deepx-dx-m1.md](docs/deepx-dx-m1.md), and [docs/mobilint-mla100.md](docs/mobilint-mla100.md).
