@@ -10,16 +10,13 @@
 
 <h1 align="center">npu-benchmarks</h1>
 
-<p align="center"><b>Measured speed and power of on-device AI on NPUs</b></p>
+This repo measures inference speed, power, and accuracy on NPUs, with GPU and CPU baselines. Run the checker to verify the CSV values copied from Hugging Face model cards.
 
-<p align="center">
-  <a href="docs/methodology.md">Methodology</a> ·
-  <a href="docs/npu-comparison.md">NPU comparison</a> ·
-  <a href="docs/cross-hardware.md">Cross-hardware</a> ·
-  <a href="https://huggingface.co/Xylolabs">Hugging Face</a>
-</p>
+```sh
+python3 scripts/check_model_card_data.py
+```
 
-Batch-1 plain-decode (MTP off) speed, power, and accuracy data across Tenstorrent Blackhole, DEEPX DX-M1, Mobilint MLA100 (ARIES), Qualcomm Hexagon (QCS6490 DragonWing), and GPU/CPU baselines.
+[Hugging Face collection](https://huggingface.co/collections/Xylolabs/mobilint-npu-6b21e5f45f42de7cebea5038) · [Xylolabs](https://xylolabs.com)
 
 ## Platforms and data
 
