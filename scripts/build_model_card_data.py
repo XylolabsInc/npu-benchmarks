@@ -1,0 +1,1174 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Jiyong Youn (hletrd), Xylolabs Inc.
+"""Build data/model-card-*.csv from the tables in public Xylolabs Hugging Face model cards.
+
+Every row is a number printed in a card table (README.md or BENCHMARKS.md) at a pinned
+revision. Rows for third-party quants, reference models (BF16/FP32), withheld candidates,
+per-prompt outputs, file sizes and checksums are left out. Run check_model_card_data.py
+to confirm that every value still appears on its source line.
+
+    python3 scripts/build_model_card_data.py --cache /tmp/npu-benchmarks-cards
+"""
+import argparse
+import collections
+import concurrent.futures
+import csv
+import html
+import json
+import os
+import re
+import sys
+import urllib.request
+
+# ------------------------------------------------------------------ text helpers
+
+def strip_md(s):
+    s = s.replace("\\|", "│")
+    s = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", s)
+    s = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", s)
+    s = re.sub(r"<br\s*/?>", " ", s)
+    s = re.sub(r"<[^>]+>", "", s)
+    s = s.replace("**", "").replace("`", "").replace("\\*", "*").replace("\\_", "_").replace("\\<", "<").replace("\\>", ">")
+    s = re.sub(r"(?<![\w])__|__(?![\w])", "", s)
+    s = html.unescape(s).replace("│", "|").replace(" ", " ")
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def blank(m):
+    return "\n" * m.group(0).count("\n")
+
+
+def clean_doc(text):
+    text = re.sub(r"\A---\n.*?\n---\n", blank, text, count=1, flags=re.S)
+    text = re.sub(r"<!-- verbatim -->.*?<!-- /verbatim -->", blank, text, flags=re.S)
+    text = re.sub(r"<!--.*?-->", blank, text, flags=re.S)
+    text = re.sub(r"^```.*?^```", blank, text, flags=re.S | re.M)
+    return text
+
+
+def split_row(line):
+    line = line.strip()
+    if line.startswith("|"):
+        line = line[1:]
+    if line.endswith("|") and not line.endswith("\\|"):
+        line = line[:-1]
+    return [p.strip() for p in re.split(r"(?<!\\)\|", line)]
+
+
+# Sections that hold conditions, layouts, files or upstream text rather than measurements.
+SKIP_SECTION = re.compile(
+    r"condition|setup|hardware and|^hardware$|which file|fits? in memory|hardware fit|hardware scenarios$|precision map|"
+    r"^precision( and| layout|$)|tensor[- ]class|tensor type|layout|calibration|checksum|^files?\b|^weights|weight coverage|"
+    r"graph breakdown|graphs and|^graphs|provenance|reference and evaluation|method|integrity|pack details|"
+    r"shard|size comparison|where the time goes|how the weights|routed expert plan|architecture|model overview|"
+    r"specification|technical summary|usage|license|trademark|how to run|quickstart|download|model files|"
+    r"citation|upstream|original model|introduction|highlights|best practices|model summary|intended use|"
+    r"receipts|versions|changelog|updates|exports?$|moved from the readme|sidecars|family|lossless components|"
+    r"operator split|^configuration$|^curves$|^charts$|^notes$|summary notes|source data|evaluation setup|"
+    r"pack layout|^quantization$|quantization summary|^quantizations$|variants$",
+    re.I,
+)
+UPSTREAM_SECTION = re.compile(r"benchmark results|^evaluation results|model performance|^performance on|leaderboard", re.I)
+
+KNOWN_UNITS = r"B(?=\s|$|\))|img/min|img/s|images/min|J/img|s/img|s/step|it/s|tok/s|tokens?/s|tokens per second|tok/sec|t/s|ms/tok|ms per token|ms|s|sec|W|J/tok(?:en)?|mJ/tok|%|GiB|MiB|GB|MB|KB|FPS|fps|x|×|C|°C|dB"
+UNIT_AFTER = re.compile(r"^\s*(" + KNOWN_UNITS + r")(?![\w/])", re.I)
+NUM_RE = re.compile(r"(?<![\w.\-/])(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)(?![\w.]*[A-DF-Za-df-z_])")
+_INT = r"(?:\d{1,3}(?:,\d{3})+|\d+)"
+FRAC_RE = re.compile(r"(?<![\w.\-/+,])(" + _INT + r"(?:\+\d+)?/" + _INT + r"(?:\s*\+\s*\d+/\d+)*)(?![\d.]|,\d)")
+
+
+def mask(s):
+    """Blank out digits that are part of names, sizes, versions or hashes so only measured values remain."""
+    pats = [
+        r"\b\d{4}-\d{2}-\d{2}\b",
+        r"\bv?\d+\.\d+\.\d+(?:[\w.-]*)",
+        r"\b[0-9a-f]{7,40}\b(?=[^\w]|$)",
+        r"[A-Za-z][A-Za-z_+]*[-_.]?\d[\w.\-]*",
+        r"\d+(?:\.\d+)?-(?:[A-Za-z][\w]*)",
+        r"\d+\s*[x×]\s*\d+(?![\d.])",
+        r"[#@]\d+",
+        r"\d+(?:\.\d+)?(?=[A-Za-z])(?!(?:" + KNOWN_UNITS + r")(?![\w]))[A-Za-z]+",
+        r"\(\s*n\s*=\s*\d[\d,]*\s*\)",
+        r"\b[A-Za-z_]+\s*=\s*\d[\d.,]*",
+    ]
+    out = s
+    for p in pats:
+        if p.startswith(r"\b[0-9a-f]"):
+            out = re.sub(p, lambda m: " " * len(m.group(0)) if re.search(r"[a-f]", m.group(0)) and re.search(r"\d", m.group(0)) else m.group(0), out)
+        else:
+            out = re.sub(p, lambda m: re.sub(r"\d", "_", m.group(0)), out)
+    return out
+
+
+def split_top(s, seps):
+    for sep in seps:
+        parts, depth, cur, i = [], 0, "", 0
+        while i < len(s):
+            ch = s[i]
+            if ch in "([":
+                depth += 1
+            elif ch in ")]":
+                depth = max(0, depth - 1)
+            if depth == 0 and s.startswith(sep, i):
+                parts.append(cur)
+                cur = ""
+                i += len(sep)
+                continue
+            cur += ch
+            i += 1
+        parts.append(cur)
+        if len(parts) > 1:
+            return [p.strip() for p in parts]
+    return [s.strip()]
+
+
+def norm_unit(u):
+    lu = (u or "").strip().lower()
+    table = {"img/min": "img/min", "images/min": "img/min", "img/s": "img/s", "j/img": "J/img", "s/img": "s/img",
+             "s/step": "s/step", "it/s": "it/s", "tok/s": "tok/s", "token/s": "tok/s", "tokens/s": "tok/s", "tokens per second": "tok/s", "tok/sec": "tok/s",
+             "t/s": "tok/s", "ms/tok": "ms/tok", "ms per token": "ms/tok", "j/tok": "J/tok", "j/token": "J/tok",
+             "mj/tok": "mJ/tok", "fps": "FPS", "sec": "s", "s": "s", "ms": "ms", "w": "W", "×": "x", "x": "x",
+             "°c": "C", "c": "C", "%": "%", "gib": "GiB", "mib": "MiB", "gb": "GB", "mb": "MB", "kb": "KB", "db": "dB"}
+    return table.get(lu, u or "")
+
+
+HEADER_UNIT = re.compile(r"\((img/min|img/s|J/img|s/img|s/step|it/s|%|ms|s|W|J/tok(?:en)?|tok/s|tokens/s|tokens per second|GB|GiB|MB|MiB|FPS|fps|dB|x)\)", re.I)
+
+
+def header_unit(h):
+    m = HEADER_UNIT.search(h)
+    if m:
+        return norm_unit(m.group(1))
+    m = re.search(r"\b(tok/s|ms|s|J/tok|W|MB|GB|GiB|MiB)\s*$", h)
+    return norm_unit(m.group(1)) if m else ""
+
+
+# ------------------------------------------------------------------ metric classification
+
+NOT_METRIC = re.compile(
+    r"\b(size|bytes|sha|checksum|bpw|bits per weight|layers?|shards?|graphs?|nodes|params?|parameters|vocab|"
+    r"temp|temperature|duty|load|loaded|rows|blocks?|chunks|count|steps|date|commit|revision|seed|batch|"
+    r"groups?|experts?|width|dims?|heads?|files?|clips|threads|cores?|ratio|fold|speedup|relative|calls|"
+    r"isl|osl|users|items (?:kept|lost)|lost|kept|regressions?|broken|gpu weights|routed shards|total weights|"
+    r"prompt -> gen|tokens$|samples$|questions$|n$|headroom|disposition|subgraphs|interval|bpw|×|vs stock|/ ?stock)\b",
+    re.I,
+)
+
+REF_LABEL = re.compile(r"^\s*(fp32|bf16|fp16|f16|f32|pytorch|torch|hf|hugging ?face|transformers|reference|ref|base|"
+                       r"upstream|teacher|original|unquantized|native|stock|vendor|q4_k_m|whisper\.cpp|llama\.cpp|cpu fp32)\b", re.I)
+
+
+UNIT_FOR = {"kl": ("",), "decision_kl": ("",), "top1": ("%", ""), "top5": ("%", ""), "ppl": ("",), "mmlu": ("%", ""),
+            "mmlu_retention": ("%", ""), "retention": ("%", ""), "cosine": ("",), "pcc": ("",),
+            "wer": ("%", ""), "cer": ("%", ""), "decode_tok_s": ("tok/s", ""), "prefill_tok_s": ("tok/s", ""),
+            "spec_decode_tok_s": ("tok/s", ""), "power_w": ("W", ""), "energy_j_per_tok": ("J/tok", "mJ/tok", ""),
+            "ttft": ("ms", "s"), "tpot": ("ms", "ms/tok"), "latency": ("ms", "s", "s/img", "s/step"), "prefill_time": ("ms", "s"),
+            "memory": ("GiB", "MiB", "GB", "MB"), "fps": ("FPS", ""), "rtf": ("",), "spec_acceptance": ("%", ""),
+            "throughput": ("img/min", "img/s", "it/s"), "energy_j_per_image": ("J/img",),
+            "answer_check": ("", "%"), "eval_score": ("", "%"), "retrieval": ("", "%"), "fidelity": ("", "dB", "%")}
+
+
+def unit_ok(cls, unit):
+    return bool(cls) and unit in UNIT_FOR.get(cls[0], (unit,))
+
+
+MEM_WORDS = r"npu dram|dram|rss|resident|peak mem|memory|vram|footprint|device mem|host mem|weights? in|ram\b|npu graphs|lpddr"
+
+
+def classify(label, unit=""):
+    l = label.lower()
+    u = unit
+    if u == "B":
+        return None
+    if u in ("GiB", "MiB", "GB", "MB", "KB"):
+        return ("memory", "performance") if re.search(MEM_WORDS, l) else None
+    if u == "W":
+        return ("power_w", "performance") if not re.search(r"\btdp\b|limit|cap\b", l) else None
+    if u in ("J/tok", "mJ/tok"):
+        return ("energy_j_per_tok", "performance")
+    if u == "FPS":
+        return ("fps", "performance")
+    if u in ("img/min", "img/s", "it/s"):
+        return ("throughput", "performance")
+    if u == "J/img":
+        return ("energy_j_per_image", "performance")
+    if u in ("s/img", "s/step"):
+        return ("latency", "performance")
+    if u == "tok/s":
+        if re.search(r"dflash|\bmtp\b|speculative|drafter|draft|spec\b", l):
+            return ("spec_decode_tok_s", "performance")
+        if re.search(r"prefill|\bpp\d*\b|prompt processing|prompt eval", l) and not re.search(r"decode|\btg\d", l):
+            return ("prefill_tok_s", "performance")
+        return ("decode_tok_s", "performance")
+    if u in ("ms", "s", "ms/tok"):
+        if re.search(r"ttft|first token|time to first", l):
+            return ("ttft", "performance")
+        if re.search(r"tpot|ms/tok|ms per token|per[- ]token|per tok|\bitl\b", l) or u == "ms/tok":
+            return ("tpot", "performance")
+        if re.search(r"prefill|\bpp\d*\b|prompt", l):
+            return ("prefill_time", "performance")
+        if re.search(r"load|compile|startup|boot", l):
+            return None
+        return ("latency", "performance")
+    if re.search(r"\b(mode|stack|driver)\b", l) and not re.search(r"tok/s|\(ms\)|\(w\)", l):
+        return None
+    if NOT_METRIC.search(l) and not re.search(r"\bkl\b|top-?[15]|ppl|perplexity|wer|cer|mmlu|cos|pcc|rel-?l2|tok/s|decode|prefill|ttft|power|energy|answer|check|fps|rtf|latency|greedy", l):
+        return None
+    if re.search(r"ratio|/ ?stock|× ?stock|x stock|vs stock|relative|fold|\blost\b|regress|broken|gained|\bties?\b|delta vs|headroom", l):
+        return None
+    if re.search(r"decision kl|decision mean kl", l):
+        return ("decision_kl", "accuracy")
+    if re.search(r"\bkl\b|kld|kl[- ]div|\bkl\b", l) or re.search(r"(^|\s)kl($|\s|\()", l):
+        if u == "%":
+            return ("top1", "accuracy")
+        return ("kl", "accuracy")
+    if re.search(r"top-?5|top5", l):
+        return ("top5", "accuracy")
+    if re.search(r"top-?1|top1|argmax|same[- ]top|token agreement|\bagreement\b|top-1 match", l):
+        return ("top1", "accuracy")
+    if re.search(r"\bppl\b|perplexity", l):
+        return ("ppl", "accuracy")
+    if re.search(r"\bleak\b", l):
+        return ("eval_score", "accuracy")
+    if re.search(r"mmlu", l):
+        if re.search(r"retention|retain|% of|of bf16|vs bf16 \(%\)|/ ?bf16", l):
+            return ("mmlu_retention", "accuracy")
+        return ("mmlu", "accuracy")
+    if re.search(r"retention|retained", l):
+        return ("retention", "accuracy")
+    if re.search(r"\bpcc\b", l):
+        return ("pcc", "accuracy")
+    if re.search(r"\bcos(ine)?\b|cos sim", l):
+        return ("cosine", "accuracy")
+    if re.search(r"\bwer\b", l):
+        return ("wer", "accuracy")
+    if re.search(r"\bcer\b", l):
+        return ("cer", "accuracy")
+    if re.search(r"ndcg|recall@|\br@\d+|mrr|map@|hit@|maxsim", l):
+        return ("retrieval", "accuracy")
+    if re.search(r"chrf|auc|pearson|spearman|rel-?l2|mase|prob delta|similarity (?:matrix )?error|rmse|\bmae\b|\bmse\b|max[_ ]abs|psnr|ssim|lpips|\bsnr\b|\(db\)|clip score|\bfid\b|bleu|chrf|rouge|\bf1\b|"
+                 r"exact match|pass@|rel[- ]ln|prob gap|prob mae|max err|error vs", l) or u == "dB":
+        return ("fidelity", "accuracy")
+    if re.search(r"ifeval|kobalt|click\b|hrm8k|aime|livecodebench|mbpp|gsm8k|humaneval|csat|libero|\bleak\b|gpqa|math-?500|"
+                 r"arc-?[ce]|hellaswag|winogrande|truthfulqa|bbh|mgsm|kmmlu|haerae|success rate|\bscore\b|benchmark", l) and u in ("%", ""):
+        return ("eval_score", "accuracy")
+    if re.search(r"answer|\bans\d*\b|greedy check|\bqa\b|correct|prompt check|text check|question check|pass rate|passed|"
+                 r"decision agree|same[- ]answer|sanity|success|csat|gsm8k|humaneval|ifeval|aime|livecodebench|mbpp|"
+                 r"click|kobalt|hrm8k|\bscore\b|libero|greedy \d+ vs|greedy match|parity|\d+-q check|valid svg|joint-head|"
+                 r"multimodal top|accuracy|\bacc\b", l):
+        if re.search(r"tok/s|decode|prefill|\bms\b", l):
+            pass
+        else:
+            return ("answer_check", "accuracy")
+    # performance
+    if re.search(r"energy|j/tok|j/token", l) or u in ("J/tok", "mJ/tok"):
+        return ("energy_j_per_tok", "performance")
+    if re.search(r"power|\bwatts?\b|board w|card w|\(w\)|^w$", l) or u == "W":
+        return ("power_w", "performance")
+    if re.search(r"ttft|first token|time to first", l):
+        return ("ttft", "performance") if u in ("ms", "s", "") else None
+    if re.search(r"tpot|ms/tok|ms per token|per[- ]token|per tok|\bitl\b", l) or u == "ms/tok":
+        return ("tpot", "performance")
+    if re.search(r"\brtf\b|real[- ]time factor|rtfx", l):
+        return ("rtf", "performance")
+    if re.search(r"\bfps\b|frames?/s|img/s|images?/s|it/s|async", l) or u == "FPS":
+        return ("fps", "performance")
+    if re.search(r"accept", l):
+        return ("spec_acceptance", "performance")
+    if re.search(r"dflash|\bmtp\b|speculative|drafter|draft", l):
+        return ("spec_decode_tok_s", "performance") if u in ("tok/s", "") else None
+    if re.search(r"prefill|\bpp\d*\b|prompt processing|prompt eval|\bprompt\b", l):
+        if u in ("ms", "s"):
+            return ("prefill_time", "performance")
+        return ("prefill_tok_s", "performance")
+    if re.search(r"decode|\btg\d*\b|\bd\d+\b|generation|tok/s|tokens/s|tokens per second|throughput|steady|sustained|plain|speed|t/s", l) or u == "tok/s":
+        if u in ("ms",):
+            return ("tpot", "performance")
+        return ("decode_tok_s", "performance")
+    if re.search(r"latency|wall|e2e|end-to-end|time|encoder|transcription|inference|\(ms\)|\(s\)", l) or u in ("ms", "s"):
+        return ("latency", "performance")
+    if re.search(r"npu dram|dram|rss|resident|peak mem|memory|vram|footprint", l) and u in ("GiB", "MiB", "GB", "MB", ""):
+        return ("memory", "performance")
+    return None
+
+
+DATASETS = [
+    (r"wikitext-?2|\bwiki\b|wiki[ -]", "WikiText-2"),
+    (r"held[- ]?out|\bheld\b", "held-out text"),
+    (r"\bchat\b", "chat"),
+    (r"mmlu-pro", "MMLU-Pro"),
+    (r"mmlu", "MMLU"),
+    (r"librispeech|test-clean", "LibriSpeech"),
+    (r"fleurs", "FLEURS"),
+    (r"kspon", "KsponSpeech"),
+    (r"common ?voice", "Common Voice"),
+    (r"scifact", "SciFact"),
+    (r"csat|수능", "CSAT"),
+    (r"gsm8k", "GSM8K"),
+    (r"humaneval", "HumanEval"),
+    (r"libero", "LIBERO"),
+    (r"\bc4\b", "C4"),
+    (r"imagenet", "ImageNet"),
+    (r"\bcoco\b", "COCO"),
+]
+
+
+def find_dataset(*texts):
+    for t in texts:
+        if not t:
+            continue
+        for rx, name in DATASETS:
+            if re.search(rx, t, re.I):
+                return name
+    return ""
+
+
+REFS = [
+    (r"pytorch fp32|torch fp32|hf fp32|transformers fp32|cpu fp32|float32|\bfp32\b", "FP32"),
+    (r"\bbf16\b|bfloat16", "BF16"),
+    (r"\bfp16\b|float16|\bf16\b", "FP16"),
+    (r"\bfp8\b", "FP8"),
+    (r"\bq8_0\b", "Q8_0"),
+    (r"upstream|native reference|transformers", "upstream weights"),
+]
+
+
+def find_ref(*texts):
+    for t in texts:
+        if not t:
+            continue
+        best = None
+        for rx, name in REFS:
+            m = re.search(rx, t, re.I)
+            if m and (best is None or m.start() < best[0]):
+                best = (m.start(), name)
+        if best:
+            return best[1]
+    return ""
+
+
+SAMPLES_RE = re.compile(r"(?<![\w.\-])(\d[\d,]*)\s*[- ]?(tok(?:en)?s?|rows|questions|qs|items|clips|prompts|samples|positions|frames|episodes|utterances|images)\b", re.I)
+
+
+def find_samples(*texts):
+    for t in texts:
+        if not t:
+            continue
+        m = SAMPLES_RE.search(t)
+        if m:
+            unit = m.group(2).lower()
+            unit = {"tok": "tokens", "toks": "tokens", "token": "tokens", "qs": "questions"}.get(unit, unit)
+            return f"{m.group(1)} {unit}"
+    return ""
+
+
+TARGET_HW = {
+    "deepx-dx-m1": "DEEPX DX-M1",
+    "mobilint-aries": "Mobilint MLA100",
+    "qc-npu": "QCS6490 DragonWing",
+    "tenstorrent-tensix": "Tenstorrent Blackhole p300c",
+}
+HW_PATS = [
+    (r"dgx spark|\bgb10\b|sm_?121", "NVIDIA GB10 (DGX Spark)"),
+    (r"\bh200\b", "NVIDIA H200"),
+    (r"rtx ?pro ?6000|sm_?120", "NVIDIA RTX PRO 6000"),
+    (r"\bm[1-5](?: max| pro| ultra)?\b|apple|mac studio|macbook|mlx-lm|metal", "Apple Silicon"),
+    (r"blackhole|p300c|tensix|tt-", "Tenstorrent Blackhole p300c"),
+    (r"\bcuda\b|nvidia", "NVIDIA GPU"),
+]
+
+
+def find_hw(target, *texts):
+    if target in TARGET_HW:
+        return TARGET_HW[target]
+    joined = " ".join(t for t in texts if t)
+    for rx, name in HW_PATS:
+        if re.search(rx, joined, re.I):
+            return name
+    return ""
+
+
+# ------------------------------------------------------------------ row filtering
+
+REF_ROW = re.compile(
+    r"^(bf16|fp16|fp32|f16|f32|bfloat16|float16|float32|pytorch|torch|hf\b|hugging ?face|transformers|reference|"
+    r"base\b|original|native|upstream|teacher|full[- ]precision|unquantized|source|cpu fp32|cpu reference|vendor|stock)|"
+    r"\b(reference|baseline)\b|\(bf16\)|\bbf16 (?:gguf|reference|baseline)",
+    re.I,
+)
+RIVAL_ROW = re.compile(
+    r"unsloth|bartowski|mradermacher|lmstudio|mlx-community|byteshape|nace-ai|ggml-org|atomicchat|abiray|"
+    r"\bstock\b|vendor|official|\brtn\b|llama\.cpp|whisper\.cpp|deepx v\d|deepx's|dx-rt|qbruntime|community|jesdga|"
+    r"florian|redhat|neuralmagic|nvidia/|modelopt|intel/|autoround|gptqmodel|sglang|vllm|ollama|\bbefore\b|previous|"
+    r"old pack|prior release|superseded|third[- ]party|rival|competitor|\bq4_k_m \(|tencent|\bpublished by\b",
+    re.I,
+)
+OURS_ROW = re.compile(r"xylolabs|this pack|this repo|this model|this release|\bours\b", re.I)
+DETAIL_COL0 = re.compile(
+    r"^(item|prompt|prompt id|question|test case|sample|clip|clip id|utterance|image id|thinking item|logit prompt|"
+    r"held-out image|text|shard|layer group|module|module group|tensor class|tensor|subsystem|seed|pair|path|"
+    r"file or output|output|part|codename|model codename|sidecar|features|log-mel|weights \(host|prompt feed|"
+    r"input|one \d|modality|category|subject|width|candidate|precision arm|regime|layer|"
+    r"example|case|query|image|audio|video|episode|frame|chunk|block|graph|kernel|op|operator)\b",
+    re.I,
+)
+VERTICAL_COL0 = re.compile(r"^(metric|measurement|property|benchmark|stage / metric|dataset / metric|metric \(|"
+                           r"specification|quantity|statistic|stat|test|dataset)\b|^$", re.I)
+VALUE_HDR = re.compile(r"^(value|values|result|results|measured|ours|xylolabs|this pack|this repo|this model|live|"
+                       r"on-device|npu|after|now|current|dx-m1|mla100)\b", re.I)
+LABEL_HDR = re.compile(
+    r"^(quant|folder|provider|hardware|build|variant|configuration|config|file|checkpoint|quantizer|mode|stack|pack|"
+    r"memory|task|profile|bundle|release|model|tier|benchmark set|ours|precision|variant / test|system|format|"
+    r"drafter|preset|encoder|quantization|weights|model / build|runtime|rung|chips|driver|target|formats|"
+    r"routed experts|notes|prefill mode|binary|engine|backend|device|accelerator|platform|kernels?|tp|setting|"
+    r"repo / file|repo|source|method|recipe|dtype|scheme|layout|runner|date|status|result|rule 7|rule7|fit|"
+    r"unified memory|context|split|corpus|set|text|language|lang|dataset|benchmark|task / dataset|track|"
+    r"precision / mode|test|scenario|workload|batch|users|isl|osl|variant / folder|folder / chips|prompt -> gen|"
+    r"tokens|prompt -> generated|in -> out|component|resolution|steps|arm|row)\b",
+    re.I,
+)
+PROVIDER_HDR = re.compile(r"^(provider|quantizer|source|publisher|author|repo|repository)\b", re.I)
+VARIANT_SKIP_HDR = re.compile(r"^(formats|precision|notes|routed experts|status|result|rule ?7|fit|date|runner|"
+                              r"unified memory|binary|driver|recipe|scheme|layout|dtype|method)$", re.I)
+def is_compare_header(h):
+    hl = h.lower().strip()
+    if re.search(r"\b(this|ours|xylolabs)\b", hl):
+        return False
+    if re.match(r"^(against|minus|vs\.?|versus|compared|gap)\b", hl):
+        return True
+    if re.search(r"\bstock\b|vendor|dx-rt|qbruntime|whisper\.cpp|llama\.cpp|deepx v\d|published", hl):
+        return True
+    return bool(re.match(r"^(q\d_k\w*|q8_0|q4_0|iq\d\w*|gguf|bf16|fp16|fp32|f16|pytorch|hf|transformers|reference|ref)\b", hl))
+
+
+COMPARE_HDR_UNUSED = re.compile(r"(?:^|\b)(?:q\d_k(?:_[sml])?|q8_0|q4_0|iq\d\w*|gguf|bf16|fp16|fp32|f16|whisper\.cpp|llama\.cpp|"
+                         r"vendor|stock|dx-rt|qbruntime|against|minus)\b(?!.*\b(?:this|ours|xylolabs)\b)", re.I)
+FORMAT_WORDS = {
+    "bf16": r"\bnvfp4\b|\bstq\b|\bgguf\b|\bmlx\b|\bq\d_k|\biq\d",
+    "gguf": r"\bgguf\b|\bq\d_k|\biq\d|\bq8_0\b|\bq4_0\b|\bud-",
+    "mlx": r"\bmlx\b",
+    "nvfp4": r"nvfp4",
+    "tenstorrent-tensix": r"tensix|\bbfp[48]\b|bfloat[48]_b",
+    "sushi-stq": r"\bstq\b|sushi",
+    "strata": r"strata",
+    "basalt": r"basalt",
+    "gsq-rco": r"gsq-rco",
+}
+
+
+# ------------------------------------------------------------------ value parsing
+
+def find_values(text):
+    """Return a list of (start, end, value, unit, is_fraction) over the unmasked text."""
+    m_text = mask(text)
+    vals = []
+    taken = []
+    for m in FRAC_RE.finditer(m_text):
+        frac = re.sub(r"\s+", "", m.group(1)).replace(",", "")
+        frac = re.sub(r"/(\d+)\+", r"/\1 + ", frac)
+        vals.append((m.start(), m.end(), frac, "", True))
+        taken.append((m.start(), m.end()))
+    for m in NUM_RE.finditer(m_text):
+        if any(a <= m.start() < b for a, b in taken):
+            continue
+        um = UNIT_AFTER.match(m_text[m.end():])
+        unit = norm_unit(um.group(1)) if um else ""
+        end = m.end() + (um.end() if um else 0)
+        vals.append((m.start(), end, m.group(1).replace(",", ""), unit, False))
+    vals.sort()
+    return vals, m_text
+
+
+def words_of(text):
+    t = re.sub(r"(?<![\w@\-])\d[\d.,]*(?![\w\-])", " ", text)
+    t = re.sub(r"\b(" + KNOWN_UNITS + r")(?![\w])", " ", t, flags=re.I)
+    t = re.sub(r"[()\[\]:=,;%]", " ", t)
+    return re.sub(r"\s+", " ", t).strip(" -/+")
+
+
+def sub_metric_label(hmain, sub):
+    keys = r"\bKL\b|\bPPL\b|top-?1|\bWER\b|\bCER\b|cosine|tok/s|decode|prefill"
+    if re.search(keys, hmain, re.I) and classify(sub):
+        return re.sub(keys, sub, hmain, count=1, flags=re.I)
+    return (hmain + " " + sub).strip()
+
+
+def parse_cell(cell, header):
+    """Yield (label, value, unit, is_fraction)."""
+    c = re.sub(r"\b(\d+) of (\d+)\b", r"\1/\2", cell.strip())
+    if not re.search(r"\d", c) or re.fullmatch(r"[-—–?✓✗xX ]*", c):
+        return []
+    # header pieces
+    hm = re.match(r"^(.*?)\s*\(([^()]*)\)\s*$", header)
+    hmain, hparen = (hm.group(1), hm.group(2)) if hm else (header, "")
+    hparts = split_top(header, (" / ",)) if " / " in re.sub(r"\([^()]*\)", "", header) else [header]
+    hsubs = split_top(hparen, (" / ", ", ")) if hparen else []
+    hunit = header_unit(header)
+    parts = split_top(c, (" / ", "; ", ", ", " + ")) if len(find_values(c)[0]) > 1 else [c]
+    if len(parts) > 1 and all(FRAC_RE.fullmatch(p.strip()) for p in parts) and " + " in c:
+        parts = [c]
+    out = []
+    if len(hparts) > 1 and len(parts) > 1 and len(hparts) != len(parts):
+        return []
+    paired = len(hparts) == len(parts) and len(parts) > 1
+    qual = len(hsubs) == len(parts) and len(parts) > 1 and not paired
+    for i, part in enumerate(parts):
+        base = hparts[i] if paired else (f"{hmain} ({hsubs[i]})" if qual else header)
+        if paired and not find_dataset(base):
+            dsp = next((find_dataset(h) for h in hparts if find_dataset(h)), "")
+            if dsp:
+                base = f"{dsp} {base}"
+        if paired and not classify(base, hunit):
+            sib = next((h for h in hparts if classify(h, hunit)), "")
+            km = re.search(r"\bKL\b|\bPPL\b|top-?1|\bWER\b|\bCER\b", sib, re.I)
+            if km:
+                base = f"{base} {km.group(0)}"
+            elif sib and len(sib.split()) > 1:
+                base = f"{base} {' '.join(sib.split()[1:])}"
+        vals, mtext = find_values(part)
+        if not vals:
+            continue
+        # main value = first value outside parentheses
+        depth_at = []
+        d = 0
+        for ch in mtext:
+            depth_at.append(d)
+            if ch in "([":
+                d += 1
+            elif ch in ")]":
+                d = max(0, d - 1)
+        outside = [v for v in vals if depth_at[v[0]] == 0]
+        inside = [v for v in vals if depth_at[v[0]] > 0]
+        if outside:
+            v = outside[0]
+            pre = words_of(part[:v[0]])
+            post = words_of(part[v[1]:].split("(")[0]) if v[4] else ""
+            label = base
+            extra = (pre + " " + post).strip()
+            if not v[4]:
+                post = words_of(re.split(r"[(]", part[v[1]:])[0])
+                extra = (pre + " " + post).strip()
+            if extra and re.search(r"[A-Za-z]{2,}", extra) and len(extra) < 60:
+                if REF_LABEL.match(extra):
+                    label = None
+                elif unit_ok(classify(extra, v[3] or hunit), v[3] or hunit):
+                    ds = find_dataset(base)
+                    label = extra if (find_dataset(extra) or not ds) else f"{ds} {extra}"
+                else:
+                    label = f"{base} {extra}".strip()
+            if label:
+                out.append((label, v[2], v[3] or (hunit if not v[4] else ""), v[4], "header" if label == base else "inline"))
+            for v2 in outside[1:]:
+                pre2 = words_of(part[outside[0][1]:v2[0]])
+                if pre2 and re.search(r"[A-Za-z]{2,}", pre2):
+                    if REF_LABEL.match(pre2):
+                        continue
+                    lab2 = pre2 if classify(pre2, v2[3]) else f"{base} {pre2}"
+                    out.append((lab2, v2[2], v2[3], v2[4], "inline"))
+            mainlab = label or base
+            mainfrac = v[4]
+        else:
+            mainlab, mainfrac = base, False
+        # parenthetical values
+        k = 0
+        for g in re.finditer(r"\(([^()]*)\)", mtext):
+            if re.search(r"\d\s*(?:to|–|~)\s*\d|\d\s*-\s*\d", part[g.start():g.end()]):
+                continue
+            gvals = [x for x in inside if g.start() < x[0] < g.end()]
+            for x in gvals:
+                inner = part[g.start() + 1:g.end() - 1]
+                for y in gvals:
+                    pass
+                w = words_of(re.sub(r"\d+/\d+", " ", inner))
+                if x[4] and not w:
+                    k += 1
+                    continue
+                if mainfrac and not x[4] and not (w and classify(w, x[3])):
+                    k += 1
+                    continue
+                if w and REF_LABEL.match(w):
+                    k += 1
+                    continue
+                if w and re.search(r"[A-Za-z]{2,}", w):
+                    if classify(w, x[3]):
+                        dsm = find_dataset(mainlab)
+                        lab = w if (find_dataset(w) or not dsm) else f"{dsm} {w}"
+                    else:
+                        lab = f"{mainlab} {w}"
+                elif hsubs and not qual and k < len(hsubs):
+                    lab = sub_metric_label(hmain, hsubs[k])
+                elif x[3] and x[3] != (outside[0][3] if outside else ""):
+                    lab = mainlab
+                else:
+                    k += 1
+                    continue
+                out.append((lab, x[2], x[3], x[4], "paren"))
+                k += 1
+    units = {o[2] for o in out if o[2] and not o[3]}
+    same_family = len({(classify(o[0], next(iter(units))) or ("?",))[0] for o in out}) == 1 if units else False
+    if len(units) == 1 and len(parts) > 1 and (not paired or same_family):
+        u = next(iter(units))
+        out = [(a, b, (c or (u if not d else "")), d, e) for a, b, c, d, e in out]
+    return out
+
+
+# ------------------------------------------------------------------ card walking
+
+def iter_tables(text, is_readme):
+    lines = text.split("\n")
+    heads = []
+    para = []
+    i = 0
+    while i < len(lines):
+        ln = lines[i]
+        m = re.match(r"^(#{1,6})\s+(.*)", ln)
+        if m:
+            lvl = len(m.group(1))
+            heads = [x for x in heads if x[0] < lvl] + [(lvl, strip_md(m.group(2)))]
+            para = []
+            i += 1
+            continue
+        if ln.lstrip().startswith("|") and i + 1 < len(lines) and re.match(r"^\s*\|?\s*:?-{2,}", lines[i + 1]):
+            header = split_row(ln)
+            rows = []
+            j = i + 2
+            while j < len(lines) and lines[j].lstrip().startswith("|"):
+                rows.append((j + 1, split_row(lines[j])))
+                j += 1
+            yield {"line": i + 1, "header": header, "rows": rows, "heads": list(heads), "caption": " ".join(para)}
+            para = []
+            i = j
+            continue
+        if ln.strip():
+            if not ln.lstrip().startswith(("-", "*", ">")) or len(para) < 1:
+                para.append(ln.strip())
+        else:
+            para = [] if para and len(" ".join(para)) > 600 else para
+        i += 1
+
+
+def first_sentence(text, limit=240):
+    t = strip_md(text)
+    t = re.sub(r"\s*!\S*", "", t)
+    m = re.match(r"(.+?[.:])(\s|$)", t)
+    s = m.group(1) if m else t
+    s = s.rstrip(":").strip()
+    return s if len(s) <= limit else ""
+
+
+class Extractor:
+    def __init__(self, repos, targets):
+        self.repos = set(repos)
+        self.targets = targets
+        self.records = []
+        self.rejects = collections.defaultdict(collections.Counter)
+        self.examples = collections.defaultdict(list)
+
+    def reject(self, target, reason, example=None):
+        self.rejects[target][reason] += 1
+        if example and len(self.examples[(target, reason)]) < 3:
+            self.examples[(target, reason)].append(example)
+
+    def variant_repo(self, repo, target, rowraw, variant):
+        links = re.findall(r"huggingface\.co/(Xylolabs/[A-Za-z0-9._-]+)", rowraw)
+        links = [l for l in links if l in self.repos]
+        if links:
+            return links[0]
+        base = repo.split("/", 1)[1]
+        if target == "mlx":
+            mb = re.match(r"^(.+)-MLX-(\d+bit|bf16)$", base, re.I)
+            vm = re.search(r"(\d+)[- ]?bit|\bbf16\b", variant, re.I)
+            if mb and vm:
+                tag = "bf16" if vm.group(0).lower() == "bf16" else f"{vm.group(1)}bit"
+                cand = f"Xylolabs/{mb.group(1)}-MLX-{tag}"
+                if cand in self.repos:
+                    return cand
+                if cand.lower() != repo.lower():
+                    return None
+        if target == "sushi-stq":
+            mb = re.match(r"^(.+)-Sushi-STQ-([\d.]+bpw)$", base)
+            vm = re.search(r"([\d.]+)\s*bpw", variant)
+            if mb and vm:
+                cand = f"Xylolabs/{mb.group(1)}-Sushi-STQ-{vm.group(1)}bpw"
+                if cand in self.repos:
+                    return cand
+        return repo
+
+    def table(self, tb, repo, target, fname, rev):
+        header = [strip_md(h) for h in tb["header"]]
+        heads = tb["heads"]
+        names = [h for _, h in heads]
+        sec_last = names[-1] if names else ""
+        section = " / ".join(names[1:] if len(names) > 1 and heads[0][0] == 1 else names)[-160:] or sec_last
+        ncol = len(header)
+        nrows = len(tb["rows"])
+        if ncol < 2 or nrows == 0:
+            return
+        if re.search(r"ablation|withheld|rejected|candidates?\b", sec_last, re.I):
+            self.reject(target, "ablation or withheld-candidate section", f"{repo} {sec_last}")
+            return
+        if any(SKIP_SECTION.search(h) for _, h in heads if _ >= 2) and not re.search(r"accuracy|benchmark|throughput|speed|kl\b", sec_last, re.I):
+            self.reject(target, "conditions/layout/file section", f"{repo} {sec_last}")
+            return
+        if fname == "README.md" and any(UPSTREAM_SECTION.search(h) for _, h in heads):
+            self.reject(target, "upstream section", f"{repo} {sec_last}")
+            return
+        caption_full = strip_md(tb["caption"])[:1200]
+        caption = first_sentence(tb["caption"], 300)
+        col0 = header[0]
+        colcls = [classify(h, header_unit(h)) for h in header]
+        vertical = bool(VERTICAL_COL0.match(col0)) and not any(colcls[1:])
+        if not vertical and DETAIL_COL0.match(col0) and not OURS_ROW.search(col0):
+            self.reject(target, "per-item or per-layer table", f"{repo} {sec_last} [{col0}]")
+            return
+        table_text = " ".join(" ".join(r) for _, r in tb["rows"])
+        has_ours = bool(OURS_ROW.search(table_text))
+        if not has_ours and re.search(r"third[- ]party|rival|competitor|other quantizers|community|published by", sec_last, re.I):
+            self.reject(target, "third-party comparison table", f"{repo} {sec_last}")
+            return
+        # dataset carry-over (e.g. "Chat KL | Top-1")
+        col_ds, last = [], ""
+        for h, cc in zip(header, colcls):
+            ds = find_dataset(h)
+            if ds:
+                last = ds
+            elif cc and cc[0] in ("top1", "ppl") and last:
+                ds = last
+            col_ds.append(ds)
+        for lineno, raw in tb["rows"]:
+            cells = [strip_md(x) for x in raw]
+            cells += [""] * (ncol - len(cells))
+            rawrow = " ".join(raw)
+            if not re.search(r"\d", " ".join(cells[1:])):
+                continue
+            if vertical:
+                mlabel = cells[0]
+                if not mlabel or REF_LABEL.match(mlabel) or RIVAL_ROW.search(mlabel):
+                    self.reject(target, "reference or third-party row", f"{repo} {mlabel}")
+                    continue
+                for ci in range(1, ncol):
+                    h = header[ci]
+                    if re.match(r"^(rows|tokens|n|samples|items|count|notes?|ratio|source|status)$|ratio|delta|\bgap\b|\bdiff", h, re.I):
+                        continue
+                    if h and (REF_ROW.search(h) or RIVAL_ROW.search(h)) and not OURS_ROW.search(h):
+                        self.reject(target, "reference or third-party column", f"{repo} {h}")
+                        continue
+                    if target not in ("gguf", "gsq-rco") and re.match(r"^(q\d_k\w*|iq\d\w*|q8_0|q4_0|gguf\b)", h, re.I):
+                        self.reject(target, "reference or third-party column", f"{repo} {h}")
+                        continue
+                    if target == "bf16" and h and not VALUE_HDR.match(h):
+                        base_name = re.sub(r"-Sushi$", "", repo.split("/", 1)[1])
+                        if base_name.lower() not in h.lower() and not OURS_ROW.search(h):
+                            self.reject(target, "reference or third-party column", f"{repo} {h}")
+                            continue
+                    variant = "" if (not h or VALUE_HDR.match(h)) else h
+                    hint = " ".join(cells[x] + " rows" for x in range(1, ncol) if re.match(r"^(rows|n|samples)$", header[x], re.I))
+                    vrepo = self.variant_repo(repo, target, rawrow, variant) or repo
+                    for lab, val, unit, frac, src in parse_cell(cells[ci], mlabel):
+                        src = "inline" if src == "header" else src
+                        self.emit(repo, vrepo, target, fname, rev, lineno, section, sec_last, caption, variant, lab, val, unit, "", hint, caption_full, mlabel, src)
+                continue
+            first = cells[0]
+            prov = " ".join(cells[i] for i in range(ncol) if PROVIDER_HDR.match(header[i]))
+            rowtext = " ".join(cells)
+            lab0 = next((cells[i] for i in range(ncol) if not PROVIDER_HDR.match(header[i])), first)
+            if prov and not re.search(r"xylolabs|^ours?$|this (?:repo|pack|model)", prov, re.I):
+                self.reject(target, "third-party or reference row", f"{repo} {prov[:50]}")
+                continue
+            if re.search(r"superseded|withheld|not published|not released|unreleased|context only|not stored", rowtext, re.I):
+                self.reject(target, "superseded or unpublished build", f"{repo} {lab0[:50]}")
+                continue
+            lab0_core = re.sub(r"^\*?xylolabs\s+", "", lab0, flags=re.I)
+            if (REF_ROW.search(lab0_core) or re.search(r"not stored|withheld|candidate|emulat|ablation|cpu-sim", lab0, re.I)
+                    or (RIVAL_ROW.search(lab0) and not re.search(r"xylolabs", lab0, re.I))
+                    or (target not in ("gguf", "gsq-rco") and re.match(r"^(q\d_k\w*|iq\d\w*|q8_0|q4_0|gguf\b)", lab0, re.I))):
+                self.reject(target, "third-party or reference row", f"{repo} {lab0[:50]}")
+                continue
+            if target == "bf16":
+                base_name = re.sub(r"-Sushi$", "", repo.split("/", 1)[1])
+                if base_name.lower() not in rowtext.lower() and not OURS_ROW.search(rowtext) and re.search(r"[A-Z][a-z]+-?\d", lab0):
+                    self.reject(target, "third-party or reference row", f"{repo} {lab0[:50]}")
+                    continue
+            if has_ours and not OURS_ROW.search(rowtext + " " + rawrow):
+                self.reject(target, "third-party or reference row", f"{repo} {first[:50]}")
+                continue
+            if not has_ours and (REF_ROW.search(first) or RIVAL_ROW.search(first) or (prov and (REF_ROW.search(prov) or RIVAL_ROW.search(prov)))):
+                self.reject(target, "third-party or reference row", f"{repo} {first[:50]}")
+                continue
+            if has_ours and (REF_ROW.match(re.sub(r"^xylolabs\s+", "", first, flags=re.I)) and not re.search(r"xylolabs", first, re.I)):
+                self.reject(target, "third-party or reference row", f"{repo} {first[:50]}")
+                continue
+            parts = []
+            for i in range(ncol):
+                h = header[i]
+                if colcls[i] and i > 0:
+                    continue
+                if PROVIDER_HDR.match(h):
+                    continue
+                if i > 0 and not LABEL_HDR.match(h):
+                    continue
+                v = re.sub(r"^xylolabs\s+", "", cells[i], flags=re.I).strip()
+                v = re.sub(r"\s*\*+$", "", v).strip()
+                if not v or v in ("-", "—") or len(v) > 90:
+                    continue
+                if VARIANT_SKIP_HDR.match(h) and parts:
+                    continue
+                if re.match(r"^(file|repo / file)$", h, re.I) and parts:
+                    continue
+                parts.append(f"{h} {v}" if re.match(r"^(chips|mode|tp|context|batch|users|isl|osl|steps)$", h, re.I) else v)
+            variant = " · ".join(dict.fromkeys(parts))
+            # cross-format rows (another Xylolabs format inside this card)
+            if target in FORMAT_WORDS:
+                others = [t for t, rx in FORMAT_WORDS.items() if t != target and re.search(rx, variant, re.I)]
+                own = re.search(FORMAT_WORDS[target], variant, re.I)
+                if others and not own and not re.search(r"huggingface\.co/Xylolabs/", rawrow):
+                    self.reject(target, "cross-format row (measured on its own card)", f"{repo} {variant[:50]}")
+                    continue
+            vrepo = self.variant_repo(repo, target, rawrow, variant)
+            if vrepo is None:
+                self.reject(target, "sibling row without a published repo", f"{repo} {variant[:50]}")
+                continue
+            hint = " ".join(cells[i] + " rows" for i in range(ncol) if re.match(r"^(rows|n|samples|questions|items|tokens)$", header[i], re.I))
+            for ci in range(1, ncol):
+                h = header[ci]
+                if not colcls[ci] and (LABEL_HDR.match(h) or PROVIDER_HDR.match(h)):
+                    continue
+                if not re.search(r"\d", cells[ci]):
+                    continue
+                if NOT_METRIC.search(h) and not colcls[ci]:
+                    self.reject(target, "non-metric column", f"{h[:40]}")
+                    continue
+                if ((REF_ROW.search(h) or RIVAL_ROW.search(h) or is_compare_header(h)) and not OURS_ROW.search(h)):
+                    self.reject(target, "reference or third-party column", f"{repo} {h[:40]}")
+                    continue
+                if re.match(r"^(value|result)s?$", h, re.I) and ci > 0 and re.search(r"metric|measure", header[ci - 1], re.I):
+                    h = cells[ci - 1]
+                    if not h:
+                        continue
+                for lab, val, unit, frac, src in parse_cell(cells[ci], h):
+                    self.emit(repo, vrepo, target, fname, rev, lineno, section, sec_last, caption, variant, lab, val, unit, col_ds[ci], hint, caption_full, h, src)
+
+    def emit(self, repo, vrepo, target, fname, rev, lineno, section, sec_last, caption, variant, label, val, unit, ds_hint, hint, caption_full="", col_header="", src="header"):
+        label = re.sub(r"\s+", " ", label).strip()
+        if re.fullmatch(r"[a-z]{2}-[a-z]{2}", label) and self.card_mentions_chrf:
+            label = f"chrF++ {label}"
+        cls = classify(label, unit)
+        if "/" in val:
+            if re.search(r"answer|check|correct|pass|\bqa\b|agree|match|parity|greedy|items?|prompts?|questions?|\bans", label, re.I):
+                cls = ("answer_check", "accuracy")
+            elif not cls or cls[0] not in ("answer_check", "spec_acceptance", "retrieval", "fidelity", "top1", "mmlu"):
+                self.reject(target, "unclassified label", f"{label[:50]} = {val}")
+                return
+        if not cls and re.search(r"mmlu", sec_last + " " + section, re.I) and unit == "%" and len(label) < 40:
+            label = f"MMLU {label}"
+            cls = classify(label, unit)
+        if not cls:
+            self.reject(target, "unclassified label", f"{label[:50]} = {val}{unit}")
+            return
+        if REF_LABEL.match(label) and not re.search(r"top-?1|kl", label, re.I):
+            self.reject(target, "reference value", f"{label[:50]}")
+            return
+        metric, kind = cls
+        if metric == "top1" and re.search(r"\bKL\b", label) and not re.search(r"top-?1", label, re.I):
+            label = re.sub(r"\bKL\b", "top-1", label)
+        if (re.search(r"['’]|\bcut off\b|\.\d+-\d|\b\d+\.$|^\W|(^|\s)\.\d|npu / cpu|skipped|until|\.dxnn", label, re.I)
+                or (metric == "top1" and re.search(r"\bppl\b|perplexity", label, re.I))
+                or (metric == "ppl" and re.search(r"top-?1", label, re.I))
+                or re.fullmatch(r"(?i)(to|of|and|or|the|min|max|mean|med|median|host|npu|vision|graphs|wall|ms|s)", label.strip())):
+            self.reject(target, "garbled label", f"{label[:50]} = {val}{unit}")
+            return
+        if kind == "performance" and metric != "memory" and re.search(r"\bload\b|resident|lpddr|\bmemory\b|\bgraphs\b|\bbytes?\b", label, re.I):
+            self.reject(target, "load time or memory label", f"{label[:50]} = {val}{unit}")
+            return
+        if kind == "performance" and metric == "latency" and re.search(r"mmlu|accuracy|quality|answer|eval", sec_last, re.I):
+            self.reject(target, "evaluation wall time", f"{label[:50]} = {val}{unit}")
+            return
+        if kind == "performance" and not unit and src != "header" and metric not in ("rtf", "spec_acceptance"):
+            self.reject(target, "unitless number in text", f"{label[:50]} = {val}")
+            return
+        if kind == "performance" and not unit and metric in ("decode_tok_s", "prefill_tok_s", "spec_decode_tok_s") and not re.search(
+                r"\b(pp|tg|d)\d+\b|steady|sustained|decode|prefill|throughput|speed|plain|generation|dflash|spec", label, re.I):
+            self.reject(target, "unitless number in text", f"{label[:50]} = {val}")
+            return
+        if not unit_ok(cls, unit) and not (metric in ("ttft", "latency", "prefill_time", "tpot") and unit == ""):
+            self.reject(target, "unit does not fit metric", f"{label[:50]} = {val}{unit}")
+            return
+        if metric in ("decode_tok_s",) and re.search(r"\bpp\d+\b|prefill", variant, re.I) and not re.search(r"\btg\d+|decode", label, re.I):
+            metric = "prefill_tok_s"
+        if metric == "decode_tok_s" and re.search(r"dflash|\bmtp\b|speculative|drafter", variant + " " + label, re.I) \
+                and not re.search(r"plain|--spec 0|mtp off|without", variant + " " + label, re.I):
+            metric = "spec_decode_tok_s"
+        if metric in ("answer_check", "eval_score") and "/" not in val and unit != "%":
+            self.reject(target, "score without a count or percent", f"{label[:50]} = {val}")
+            return
+        if metric == "top1" and not unit and "/" not in val and float(val) <= 1.0:
+            self.reject(target, "ambiguous top-1 value", f"{label[:50]} = {val}")
+            return
+        if metric == "answer_check" and unit not in ("", "%"):
+            self.reject(target, "unclassified label", f"{label[:50]} = {val}{unit}")
+            return
+        if kind == "performance" and unit == "%" and metric not in ("spec_acceptance",):
+            self.reject(target, "unclassified label", f"{label[:50]} = {val}{unit}")
+            return
+        if metric == "kl" and unit not in ("",):
+            self.reject(target, "unclassified label", f"{label[:50]} = {val}{unit}")
+            return
+        if metric in ("top1", "mmlu", "mmlu_retention", "wer", "cer", "retention") and unit not in ("%", ""):
+            self.reject(target, "unclassified label", f"{label[:50]} = {val}{unit}")
+            return
+        if metric in ("top1", "mmlu", "wer", "cer", "retention", "mmlu_retention") and not unit and "/" not in val:
+            unit = "%"
+        if metric == "decode_tok_s" and unit not in ("tok/s", ""):
+            self.reject(target, "unclassified label", f"{label[:50]} = {val}{unit}")
+            return
+        if metric in ("decode_tok_s", "prefill_tok_s", "spec_decode_tok_s"):
+            unit = "tok/s"
+        if metric == "power_w":
+            if unit not in ("W", ""):
+                self.reject(target, "unclassified label", f"{label[:50]} = {val}{unit}")
+                return
+            unit = "W"
+        if metric == "energy_j_per_tok":
+            if unit not in ("J/tok", "mJ/tok", ""):
+                self.reject(target, "unclassified label", f"{label[:50]} = {val}{unit}")
+                return
+            unit = unit or "J/tok"
+        if metric in ("ttft", "tpot", "latency", "prefill_time"):
+            if unit not in ("ms", "s", "ms/tok"):
+                hu = "ms" if re.search(r"\bms\b|\(ms\)", label) else ("s" if re.search(r"\(s\)|\bs$", label) else "")
+                if not hu:
+                    self.reject(target, "time without unit", f"{label[:50]} = {val}")
+                    return
+                unit = hu
+            if unit == "ms/tok":
+                unit = "ms"
+        if metric == "memory" and unit not in ("GiB", "MiB", "GB", "MB"):
+            self.reject(target, "memory without unit", f"{label[:50]} = {val}")
+            return
+        if metric == "fps" and unit not in ("FPS", ""):
+            self.reject(target, "unclassified label", f"{label[:50]} = {val}{unit}")
+            return
+        if metric == "fps":
+            unit = "FPS"
+        if unit == "C" or unit == "x":
+            self.reject(target, "unclassified label", f"{label[:50]} = {val}{unit}")
+            return
+        dataset = ""
+        ref = ""
+        samples = ""
+        hw = ""
+        if kind == "accuracy":
+            dataset = find_dataset(label) or ds_hint or find_dataset(variant)
+            if re.search(r"\bmean\b|\baverage\b|\bavg\b", label, re.I) and not find_dataset(label):
+                dataset = ""
+            elif not dataset and metric in ("kl", "top1", "ppl", "cosine", "fidelity"):
+                found = {name for rx, name in DATASETS if re.search(rx, sec_last + " " + caption_full, re.I)}
+                dataset = next(iter(found)) if len(found) == 1 else ""
+            if metric in ("mmlu", "mmlu_retention") and not dataset.startswith("MMLU"):
+                dataset = "MMLU"
+            if metric not in ("wer", "cer", "answer_check", "retrieval", "mmlu"):
+                ref = find_ref(label, col_header, caption_full, sec_last, section)
+            samples = find_samples(label, col_header, hint, sec_last)
+            if not samples and dataset:
+                drx = next((rx for rx, name in DATASETS if name == dataset), None)
+                if drx:
+                    unit_rx = r"(tok(?:en)?s|rows|questions|items|clips|prompts|samples|positions)"
+                    m = (re.search(r"(?<![\w.\-])(\d[\d,]*)[- ](?:" + drx + r")[^.;,]{0,12}?\b" + unit_rx + r"\b", caption_full, re.I)
+                         or re.search(r"(?<![\w.\-])(\d[\d,]*)[- ]?" + unit_rx + r"\b[^.;,]{0,12}?(?:" + drx + r")", caption_full, re.I)
+                         or re.search(r"(?:" + drx + r")[^.;,]{0,12}?(?<![\w.\-])(\d[\d,]*)[- ]?" + unit_rx + r"\b", caption_full, re.I))
+                    if m:
+                        nm = re.search(r"\d[\d,]*", m.group(0))
+                        um = re.search(unit_rx, m.group(0), re.I)
+                        samples = find_samples(f"{nm.group(0)} {um.group(0)}")
+        else:
+            hw = find_hw(target, label, variant, sec_last, caption_full, section)
+        self.records.append({
+            "repo": vrepo, "card": repo, "target": target, "kind": kind, "section": section, "variant": variant,
+            "label": label, "metric": metric, "value": val, "unit": unit, "reference": ref, "dataset": dataset,
+            "samples": samples, "hardware": hw, "conditions": caption, "file": fname, "revision": rev, "line": lineno,
+        })
+
+    card_mentions_chrf = False
+
+    def card(self, repo, target, fname, rev, text):
+        self.card_mentions_chrf = bool(re.search(r"chrf", text, re.I))
+        for tb in iter_tables(clean_doc(text), fname == "README.md"):
+            self.table(tb, repo, target, fname, rev)
+
+
+def variant_norm(v):
+    v = re.sub(r"\([^)]*\)", " ", v)
+    v = re.sub(r"xylolabs/?", " ", v, flags=re.I)
+    return re.sub(r"[^a-z0-9]", "", v.lower())
+
+
+def decimals(v):
+    return len(v.split(".")[1]) if "." in v else 0
+
+
+def dedupe(records):
+    """Drop numbers that a card repeats in a second table, file or sibling card."""
+    records = sorted(records, key=lambda r: (r["repo"], 0 if r["card"] == r["repo"] else 1,
+                                             0 if r["file"] == "BENCHMARKS.md" else 1, r["line"]))
+    out = []
+    by_variant = collections.defaultdict(list)   # rule A
+    by_value = {}                                 # rules B and C
+    for r in records:
+        table = (r["card"], r["file"], r["section"])
+        frac = "/" in r["value"]
+        ka = (r["repo"], r["kind"], r["metric"], r["dataset"], r["unit"], variant_norm(r["variant"]))
+        dup = False
+        for prev_table, prev_val in by_variant[ka]:
+            if prev_table == table:
+                continue
+            if frac or prev_val.count("/"):
+                dup = prev_val == r["value"]
+            else:
+                a, b = float(prev_val), float(r["value"])
+                d = min(decimals(prev_val), decimals(r["value"]))
+                dup = abs(a - b) <= 0.5 * 10 ** (-d) + 1e-12
+            if dup:
+                break
+        if not dup and not frac:
+            kb = (r["repo"], r["kind"], r["metric"], r["dataset"], r["unit"], r["value"])
+            sig = len(re.sub(r"[^0-9]", "", r["value"]).lstrip("0"))
+            prev = by_value.get(kb)
+            if prev and prev[0] != table:
+                if (sig >= 3 and prev[1] != (r["card"], r["file"])) or sig >= 4:
+                    dup = True
+        if dup:
+            continue
+        by_variant[ka].append((table, r["value"]))
+        if not frac:
+            by_value.setdefault((r["repo"], r["kind"], r["metric"], r["dataset"], r["unit"], r["value"]), (table, (r["card"], r["file"])))
+        out.append(r)
+    return out
+
+
+# ------------------------------------------------------------------ fetching and output
+
+ORG = "Xylolabs"
+HF = "https://huggingface.co"
+SKIP_REPO = re.compile(r"uncensored|cyber-frost|-superseded$|-device-spool$|-imatrix-v1$", re.I)
+
+
+def target_of(repo):
+    """Same suffix rules as the model zoo (modelzoo.xylolabs.com)."""
+    name = repo.split("/", 1)[1]
+    if name.startswith("NVIDIA-"):
+        name = name[len("NVIDIA-"):]
+    rules = [
+        (r"-GSQ-RCO(-GGUF)?$", "gsq-rco"), (r"-GGUF$", "gguf"), (r"-MLX(-(\d+bit|bf16))?$", "mlx"),
+        (r"-Sushi-STQ-.+$", "sushi-stq"), (r"-Strata-tt-model$", "tenstorrent-tensix"), (r"-Strata$", "strata"),
+        (r"-Basalt$", "basalt"), (r"-NVFP4$", "nvfp4"), (r"-Tenstorrent-Tensix$", "tenstorrent-tensix"),
+        (r"-tt-model$", "tenstorrent-tensix"), (r"-DEEPX$", "deepx-dx-m1"), (r"-Mobilint-ARIES$", "mobilint-aries"),
+        (r"-QC$", "qc-npu"),
+    ]
+    for rx, t in rules:
+        if re.search(rx, name, re.I):
+            return t
+    return "bf16"
+
+
+def http_get(url, token=None):
+    headers = {"User-Agent": "npu-benchmarks-model-cards/1.0"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read(), r.headers
+
+
+def hf_token():
+    tok = os.environ.get("HF_TOKEN")
+    p = os.path.expanduser("~/.cache/huggingface/token")
+    if not tok and os.path.exists(p):
+        tok = open(p).read().strip()
+    return tok or None
+
+
+def list_models(token):
+    models, url = [], f"{HF}/api/models?author={ORG}&limit=1000&full=true"
+    while url:
+        body, headers = http_get(url, token)
+        models += json.loads(body)
+        m = re.search(r'<([^>]+)>;\s*rel="next"', headers.get("link") or "")
+        url = m.group(1) if m else None
+    return [m for m in models if not m.get("private") and not SKIP_REPO.search(m["id"])]
+
+
+def fetch_cards(cache, token):
+    os.makedirs(cache, exist_ok=True)
+    models = list_models(token)
+    index = []
+
+    def one(m):
+        names = {s["rfilename"] for s in m.get("siblings", [])}
+        d = os.path.join(cache, m["id"].replace("/", "__"), m["sha"])
+        os.makedirs(d, exist_ok=True)
+        for fname in ("BENCHMARKS.md", "README.md"):
+            p = os.path.join(d, fname)
+            if fname in names and not os.path.exists(p):
+                body, _ = http_get(f"{HF}/{m['id']}/resolve/{m['sha']}/{fname}", token)
+                with open(p, "wb") as f:
+                    f.write(body)
+        return {"id": m["id"], "sha": m["sha"], "dir": d}
+
+    with concurrent.futures.ThreadPoolExecutor(16) as ex:
+        index = list(ex.map(one, models))
+    return index
+
+
+ACC_COLS = ["repo", "target", "variant", "metric", "label", "value", "unit", "reference", "dataset", "samples",
+            "section", "conditions", "source"]
+PERF_COLS = ["repo", "target", "variant", "metric", "label", "value", "unit", "hardware", "section", "conditions",
+             "source"]
+
+
+def source_url(r):
+    return f"{HF}/{r['card']}/blob/{r['revision']}/{r['file']}#L{r['line']}"
+
+
+def write_csv(path, cols, rows):
+    with open(path, "w", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(cols)
+        for r in rows:
+            w.writerow([source_url(r) if c == "source" else r.get(c, "") for c in cols])
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--cache", default="/tmp/npu-benchmarks-cards", help="card download cache")
+    ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data"))
+    ap.add_argument("--rejects", help="write a JSON summary of skipped numbers here")
+    a = ap.parse_args()
+    index = fetch_cards(a.cache, hf_token())
+    repos = [m["id"] for m in index]
+    targets = {r: target_of(r) for r in repos}
+    ex = Extractor(repos, targets)
+    for m in sorted(index, key=lambda m: m["id"]):
+        for fname in ("BENCHMARKS.md", "README.md"):
+            p = os.path.join(m["dir"], fname)
+            if os.path.exists(p):
+                ex.card(m["id"], targets[m["id"]], fname, m["sha"], open(p, encoding="utf-8").read())
+    keep = [r for r in ex.records if not SKIP_REPO.search(" ".join((r["repo"], r["variant"], r["label"], r["section"])))]
+    recs = dedupe(keep)
+    recs.sort(key=lambda r: (r["target"], r["repo"].lower()))
+    acc = [r for r in recs if r["kind"] == "accuracy"]
+    perf = [r for r in recs if r["kind"] == "performance"]
+    write_csv(os.path.join(a.out, "model-card-accuracy.csv"), ACC_COLS, acc)
+    write_csv(os.path.join(a.out, "model-card-performance.csv"), PERF_COLS, perf)
+    if a.rejects:
+        with open(a.rejects, "w") as f:
+            json.dump({t: {k: [n, ex.examples.get((t, k), [])] for k, n in v.most_common()}
+                       for t, v in ex.rejects.items()}, f, indent=1, ensure_ascii=False)
+    c = collections.Counter((r["target"], r["kind"]) for r in recs)
+    print(f"{len(index)} cards, {len(acc)} accuracy rows, {len(perf)} performance rows")
+    for k, v in sorted(c.items()):
+        print(f"  {k[0]:20s} {k[1]:12s} {v}")
+
+
+if __name__ == "__main__":
+    main()
