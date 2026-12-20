@@ -18,7 +18,7 @@ Blackhole selection rule: each Blackhole column reports the highest-throughput e
 | Model | Blackhole 1c (base) | Blackhole 1c (`--kernels`) | Blackhole 4c TP4 (`--kernels`) | Apple M4 (GGUF) | Apple M5 Max (GGUF) | Apple M5 Max (MLX 4-bit) | NVIDIA H200 (GGUF) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Qwen3-4B | 44.9 (`bfp4-mlp-packed`) | - | - | 36.4 | 161.2 | 182.4 | 329.6 |
-| Qwen3-8B | 30.9 (`bfp4`) | 63.1 (`bfp4-packed`) | 86.5 (`bfp4-packed`) | 20.4 | 86.0 | 108.3 | 258.1 |
+| Qwen3-8B | 30.9 (`bfp4`) | 68.9 (`bfp4-packed`) | 86.5 (`bfp4-packed`) | 20.4 | 86.0 | 108.3 | 258.1 |
 | Qwen3-14B | 19.5 (`bfp4`) | - | 74.5 (`bfp4-packed`) | - | - | - | - |
 | Qwen3-32B | 9.2 (`bfp4`) | - | 45.3 (`bfp4`) | - | - | - | - |
 | Qwen3.5-0.8B | 46.0 (`bfp4`) | - | - | - | - | 556.8 | - |
@@ -52,7 +52,7 @@ Blackhole four-chip TP4 and updated single-chip `--kernels` runs (`ee757d8` / `c
 | Model | Blackhole 1c (base) | Blackhole 1c (`--kernels`) | Blackhole 4c TP4 (`--kernels`) | Apple M4 (GGUF) | Apple M5 Max (GGUF) | Apple M5 Max (MLX 4-bit) | NVIDIA H200 (GGUF) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Qwen3-4B | 7,197.0 (`bfp4-mlp-packed`) | - | - | 400.4 | 5,085.9 | 6,163.6 | - |
-| Qwen3-8B | 4,727.0 (`bfp4`) | 2,654.1 (`bfp4-packed`) | 7,859.3 (`bfp4-packed`) | 227.5 | 2,789.7 | 3,469.6 | - |
+| Qwen3-8B | 4,727.0 (`bfp4`) | 3,863.7 (`bfp4-packed`) | 7,859.3 (`bfp4-packed`) | 227.5 | 2,789.7 | 3,469.6 | - |
 | Qwen3-14B | 2,835.0 (`bfp4`) | - | 4,923.5 (`bfp4-packed`) | - | - | - | - |
 | Qwen3-32B | 1,219.0 (`bfp4`) | - | 2,462.2 (`bfp4`) | - | - | - | - |
 | Qwen3.5-0.8B | 10,822.0 (`bfp4`) | - | - | - | - | 21,899.8 | - |
