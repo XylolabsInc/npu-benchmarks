@@ -366,7 +366,7 @@ REFS = [
 ]
 
 
-UPSTREAM_REF = re.compile(r"mxfp4\s*\+\s*bf16|(?:against|vs\.?|to|reference:?|converted from)\s+(?:the\s+)?(?:upstream\s+)?[`]?[A-Za-z0-9-]+/[A-Za-z0-9._-]+", re.I)
+UPSTREAM_REF = re.compile(r"mxfp4\s*(?:\+|and)\s*bf16|bf16(?:\s+dense)?\s*(?:\+|and)\s*(?:native\s+)?mxfp4|(?:against|vs\.?|to|reference:?|converted from)\s+(?:the\s+)?(?:upstream\s+)?[`]?[A-Za-z0-9-]+/[A-Za-z0-9._-]+", re.I)
 
 
 def find_ref(*texts):
