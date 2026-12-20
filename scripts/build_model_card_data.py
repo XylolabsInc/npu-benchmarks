@@ -307,7 +307,7 @@ def classify(label, unit=""):
 DATASETS = [
     (r"wikitext-?2|\bwiki\b|wiki[ -]", "WikiText-2"),
     # The prose held-out corpus only, not held-out images, frames, SVG or code sets.
-    (r"held[- ]?out(?![- ](?:svg|code|images?|frames?|clips?|episodes?|sets?|splits?|questions?|prompts?|kia|ev6|samples?|tasks?|items?|pairs?|chat)\b)|\bheld\b(?!-)", "held-out text"),
+    (r"held[- ]?out(?![- ](?:svg|code|images?|frames?|clips?|episodes?|sets?|splits?|questions?|prompts?|kia|ev6|samples?|tasks?|items?|pairs?|chat|decisions?|korean|\w+ (?:images?|decisions?|questions?|items?)))|\bheld\b(?!-)", "held-out text"),
     (r"\bchat\b", "chat"),
     (r"mmlu-pro", "MMLU-Pro"),
     (r"mmlu", "MMLU"),
@@ -366,11 +366,16 @@ REFS = [
 ]
 
 
+UPSTREAM_REF = re.compile(r"mxfp4\s*\+\s*bf16|(?:against|vs\.?|to|reference:?|converted from)\s+(?:the\s+)?(?:upstream\s+)?[`]?[A-Za-z0-9-]+/[A-Za-z0-9._-]+", re.I)
+
+
 def find_ref(*texts):
     """Reference precision from 'vs BF16'-style phrasing; blank when a text names two references."""
     for t in texts:
         if not t:
             continue
+        if UPSTREAM_REF.search(t):
+            return "upstream weights"
         found = {name for rx, name in REFS if re.search(rx, t, re.I)}
         if len(found) == 1:
             return next(iter(found))
@@ -387,7 +392,7 @@ SAMPLE_UNITS = {"tok": "tokens", "toks": "tokens", "token": "tokens", "qs": "que
                 "segment": "segments", "chunk": "chunks"}
 
 
-PRODUCT_RE = re.compile(r"(?<![\w.\-])(\d[\d,]*)\s*[×x]\s*(\d[\d,]*)[- ]?(tok(?:en)?s?)\b", re.I)
+PRODUCT_RE = re.compile(r"(?<![\w.\-])(\d[\d,]*)\s*[×x]\s*(\d[\d,]*)[- ]?(tok(?:en)?s?|chunks?|rows?|windows?)\b", re.I)
 
 
 def find_samples(*texts):
@@ -396,10 +401,11 @@ def find_samples(*texts):
             continue
         pm = PRODUCT_RE.search(t)
         if pm:
-            return f"{pm.group(1)} × {pm.group(2)} tokens"
+            u = pm.group(3).lower()
+            return f"{pm.group(1)} × {pm.group(2)} {SAMPLE_UNITS.get(u, u if u.endswith('s') else u + 's')}"
         # "512-token chunks" or "a 128-token prompt" give a length, not a sample count.
         m = next((x for x in SAMPLES_RE.finditer(t)
-                  if not re.match(r"[- ]?(?:token|tok)\b", t[x.start(2) - 1:x.end(2)], re.I)
+                  if not re.search(r"\d\s*[×x]\s*$", t[:x.start()]) and not re.match(r"[- ]?(?:token|tok)\b", t[x.start(2) - 1:x.end(2)], re.I)
                   or not re.match(r"\s+(?:chunks?|windows?|contexts?|prompts?|sequences?|blocks?|segments?|context)\b", t[x.end():], re.I)), None)
         if m:
             unit = m.group(2).lower()
@@ -414,14 +420,6 @@ TARGET_HW = {
     "qc-npu": "QCS6490 DragonWing",
     "tenstorrent-tensix": "Tenstorrent Blackhole p300c",
 }
-HW_PATS = [
-    (r"dgx spark|\bgb10\b|sm_?121", "NVIDIA GB10 (DGX Spark)"),
-    (r"\bh200\b", "NVIDIA H200"),
-    (r"rtx ?pro ?6000|sm_?120", "NVIDIA RTX PRO 6000"),
-    (r"\bm[1-5](?: max| pro| ultra)?\b|apple|mac studio|macbook|mlx-lm|metal", "Apple Silicon"),
-    (r"blackhole|p300c|tensix|tt-", "Tenstorrent Blackhole p300c"),
-    (r"\bcuda\b|nvidia", "NVIDIA GPU"),
-]
 
 
 COUNT_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "eight": 8, "single": 1}
@@ -453,56 +451,34 @@ def device_with_count(text):
 
 
 def chips_from(text):
-    m = re.search(r"\bchips?\s*(\d+)|\b(\d+)\s*\(tp\d\)|\b(one|two|four|eight|\d+)\s+(?:blackhole\s+)?(?:p300c\s+)?chips?\b", text, re.I)
+    m = re.search(r"\bchips?\s*(\d+)\b|\b(\d+)\s*\(tp\d\)|\b(\d+)\s*(?:x|×)\s*(?:blackhole\s+)?p300c\b", text, re.I)
     if not m:
         return None
     n = next(g for g in m.groups() if g)
     return COUNT_WORDS.get(n.lower(), None) if not n.isdigit() else int(n)
 
 
-def hardware_for(target, row_texts, table_texts, card_text, rung_device=None):
+def hardware_for(target, row_texts):
+    """Hardware from the row's own Chips/Topology/Hardware cells and label only; blank when they do not say."""
+    joined = " ".join(t for t in row_texts if t)
     if target == "tenstorrent-tensix":
-        joined = " ".join(row_texts)
-        n = chips_from(joined) or chips_from(" ".join(table_texts))
-        tp = re.search(r"\btp(\d)\b", joined, re.I) or (re.search(r"tensor[- ]parallel", " ".join(table_texts), re.I) and n and n > 1)
+        n = chips_from(joined)
+        tp = re.search(r"\btp(\d)\b", joined, re.I)
+        if tp and not n:
+            n = int(tp.group(1))
         if not n:
             return "Tenstorrent Blackhole p300c"
-        return f"{n}× Tenstorrent Blackhole p300c" + (f" (TP{n})" if tp and n > 1 else "")
+        return f"{n}× Tenstorrent Blackhole p300c" + (f" (TP{tp.group(1)})" if tp else "")
     if target in TARGET_HW:
         return TARGET_HW[target]
     for t in row_texts:
         d = device_with_count(t) if t else None
         if d:
             return d[0]
-    if rung_device:
-        return rung_device
-    for t in list(table_texts) + [card_text]:
-        d = device_with_count(t) if t else None
-        if d:
-            return d[0]
-    return find_hw(target, *row_texts, *table_texts)
-
-
-def rung_devices(raw):
-    """Map backticked build names to the device a sentence names ('`IQ1_M` ... were timed on NVIDIA GB10')."""
-    out = {}
-    for clause in re.split(r"(?<=[.;])\s+|,\s+while\s+|;\s+", raw or ""):
-        names = re.findall(r"`([^`]+)`", clause)
-        d = device_with_count(re.sub(r"`[^`]*`", " ", clause))
-        if d and names:
-            for n in names:
-                out.setdefault(n.strip().lower(), d[0])
-    return out
-
-
-def find_hw(target, *texts):
-    if target in TARGET_HW:
-        return TARGET_HW[target]
-    joined = " ".join(t for t in texts if t)
-    for rx, name in HW_PATS:
-        if re.search(rx, joined, re.I):
-            return name
     return ""
+
+
+
 
 
 # ------------------------------------------------------------------ row filtering
@@ -541,7 +517,7 @@ LABEL_HDR = re.compile(
     r"repo / file|repo|source|method|recipe|dtype|scheme|layout|runner|date|status|result|rule 7|rule7|fit|"
     r"unified memory|context|split|corpus|set|text|language|lang|dataset|benchmark|task / dataset|track|"
     r"precision / mode|test|scenario|workload|batch|users|isl|osl|variant / folder|folder / chips|prompt -> gen|"
-    r"tokens|prompt -> generated|in -> out|component|resolution|steps|arm|row|prompt|prompt set|k|width|dxnn|topology)\b",
+    r"tokens|prompt -> generated|in -> out|component|resolution|steps|arm|row|prompt|prompt set|k|width|dxnn|topology|input)\b",
     re.I,
 )
 PROVIDER_HDR = re.compile(r"^(provider|quantizer|source|publisher|author|repo|repository)\b", re.I)
@@ -575,8 +551,14 @@ FORMAT_WORDS = {
 
 # ------------------------------------------------------------------ value parsing
 
+RANGE_RE = re.compile(r"^\s*(\d[\d,]*(?:\.\d+)?)\s*[-–]\s*(\d[\d,]*(?:\.\d+)?)\s*(" + KNOWN_UNITS + r")?\s*$", re.I)
+
+
 def find_values(text):
     """Return a list of (start, end, value, unit, is_fraction) over the unmasked text."""
+    rm = RANGE_RE.match(text)
+    if rm and float(rm.group(1).replace(",", "")) < float(rm.group(2).replace(",", "")):
+        return [(rm.start(1), rm.end(), f"{rm.group(1).replace(',', '')}-{rm.group(2).replace(',', '')}", norm_unit(rm.group(3) or ""), False)], text
     m_text = mask(text)
     vals = []
     taken = []
@@ -615,9 +597,24 @@ STAT_WORD = re.compile(r"(?i)(min|max|med|median|mean|avg|average|p\d\d)")
 QUALIFIER_AFTER = re.compile(r"^\s*\(([A-Za-z][A-Za-z +/\-]{0,30})\)")
 
 
+LIST_QUALIFIED = re.compile(r"(?P<pre>[A-Za-z][\w -]*?)?\s*(?P<list>\d[\d.]*(?:\s*/\s*\d[\d.]*){1,5})\s*\((?P<q>[A-Za-z][A-Za-z -]{0,20})\)")
+
+
 def parse_cell(cell, header):
     """Yield (label, value, unit, is_fraction)."""
     c = re.sub(r"\b(\d+) of (\d+)\b", r"\1/\2", cell.strip())
+    lm = LIST_QUALIFIED.search(c)
+    if lm and not FRAC_RE.search(lm.group("list")):
+        q = lm.group("q").strip()
+        pre = (lm.group("pre") or "").strip()
+        kw = re.search(r"cosine|\bKL\b|top-?1|\bPPL\b|\bPCC\b", c[:lm.start()], re.I)
+        lab = pre if pre and classify(pre) else (kw.group(0) if kw else header)
+        word = f"{q} map" if q.lower() == "deepstack" else q
+        listed = [(f"{lab} ({word} {i})", v.strip(), "", False, "inline")
+                  for i, v in enumerate(lm.group("list").split("/"), 1)]
+        rest = (c[:lm.start()] + " " + c[lm.end():]).strip()
+        rest = re.sub(r"^(?:and|,|;)\s+", "", rest)
+        return listed + (parse_cell(rest, lab) if re.search(r"\d", rest) else [])
     if not re.search(r"\d", c) or re.fullmatch(r"[-—–?✓✗xX ]*", c):
         return []
     # header pieces
@@ -691,6 +688,8 @@ def parse_cell(cell, header):
                     label = extra if (find_dataset(extra) or not ds) else f"{ds} {extra}"
                 else:
                     label = f"{base} {extra}".strip()
+            if label and re.fullmatch(r"\d[\d.]*-\d[\d.]*", v[2]):
+                label = f"{label} (range)"
             qm = QUALIFIER_AFTER.match(part[v[1]:])
             if label and qm:
                 label = f"{label} ({qm.group(1).strip()})"
@@ -727,14 +726,16 @@ def parse_cell(cell, header):
                 if mainfrac and not x[4] and not (w and classify(w, x[3])):
                     k += 1
                     continue
-                if w and re.fullmatch(r"(?i)(images?|tokens?|rows?|items?|prompts?|clips?|frames?|samples?|questions?|utterances?|pairs?)", w.strip()):
+                if w and re.fullmatch(r"(?i)(?:[\w-]+\s+){0,2}(images?|tokens?|rows?|items?|prompts?|clips?|frames?|samples?|questions?|utterances?|pairs?)", w.strip()):
                     k += 1
                     continue
-                if w and REF_LABEL.match(w):
+                if w and (REF_LABEL.match(w) or re.search(r"\b(bf16|fp32|fp16|reference|ref)\b", w, re.I)):
                     k += 1
                     continue
                 if w and re.search(r"[A-Za-z]{2,}", w):
-                    if classify(w, x[3]):
+                    if classify(w, x[3]) and re.search(r"\bKL\b|\bPPL\b|cosine", mainlab, re.I) and len(w.split()) <= 2:
+                        lab = re.sub(r"\bKL\b|\bPPL\b|cosine", w, mainlab, count=1, flags=re.I)
+                    elif classify(w, x[3]):
                         dsm = find_dataset(mainlab)
                         lab = w if (find_dataset(w) or not dsm) else f"{dsm} {w}"
                     else:
@@ -765,6 +766,7 @@ def iter_tables(text, is_readme):
     heads = []
     para = []
     intro, prev_names, between = None, set(), False
+    cur = []
     i = 0
     while i < len(lines):
         ln = lines[i]
@@ -774,6 +776,7 @@ def iter_tables(text, is_readme):
             heads = [x for x in heads if x[0] < lvl] + [(lvl, strip_md(m.group(2)))]
             para = []
             intro, prev_names, between = None, set(), False
+            cur = []
             i += 1
             continue
         if ln.lstrip().startswith("|") and i + 1 < len(lines) and re.match(r"^\s*\|?\s*:?-{2,}", lines[i + 1]):
@@ -798,14 +801,19 @@ def iter_tables(text, is_readme):
             if intro is None:
                 intro = cap
             yield {"line": i + 1, "header": header, "rows": rows, "heads": list(heads), "caption": cap,
-                   "after": " ".join(after)[:800]}
+                   "after": " ".join(after)[:800], "own": " ".join(cur) if not between or cur else ""}
             para = []
+            cur = []
             prev_names, between = names, True
             i = j
             continue
         if ln.strip():
             if not ln.lstrip().startswith(("-", "*", ">")) or len(para) < 1:
                 para.append(ln.strip())
+            if not ln.lstrip().startswith(("-", "*", ">", "![", "<")):
+                cur.append(ln.strip())
+        else:
+            cur = [] if cur and i + 1 < len(lines) and lines[i + 1].strip() and not lines[i + 1].lstrip().startswith("|") else cur
         i += 1
 
 
@@ -847,7 +855,8 @@ def variant_parts(header, colcls, cells, ncol):
         if not v or v in ("-", "—") or len(v) > 90:
             continue
         keyed = bool(VARIANT_KEYED.match(h))
-        if i > 0 and not keyed and re.fullmatch(r"[\d.,\s/~×x+-]+(?:\s*(?:GB|GiB|MB|MiB|KB|B|%|ms|s|W|bpw))?(?:\s*/\s*[\d.,]+\s*(?:GB|GiB|MB|MiB))?", v):
+        if i > 0 and not keyed and not re.fullmatch(r"\d+(?:GB|GiB|TB)", v) \
+                and re.fullmatch(r"[\d.,\s/~×x+-]+(?:\s*(?:GB|GiB|MB|MiB|KB|B|%|ms|s|W|bpw))?(?:\s*/\s*[\d.,]+\s*(?:GB|GiB|MB|MiB))?", v):
             continue
         if (VARIANT_SKIP_HDR.match(h) and parts and not (re.match(r"^precision$", h, re.I) and len(v) <= 40)) \
                 or (i > 0 and not keyed and parts and (len(v) > 40 or re.match(r"^(target|hardware|accelerator|device)$", h, re.I))) \
@@ -925,10 +934,9 @@ class Extractor:
             self.reject(target, "upstream section", f"{repo} {sec_last}")
             return
         caption_full = strip_md(tb["caption"])[-3000:]
-        caption = first_sentence(tb["caption"], 300)
-        after = strip_md(tb.get("after", ""))
-        rung_map = rung_devices(tb["caption"] + " " + tb.get("after", ""))
-        self.table_ctx = (after, rung_map)
+        caption = first_sentence(tb.get("own", ""), 300)
+        own_caption = strip_md(tb.get("own", ""))[:600]
+        self.own_caption = own_caption
         col0 = header[0]
         colcls = [classify(h, header_unit(h)) for h in header]
         vertical = bool(VERTICAL_COL0.match(col0)) and not any(colcls[1:])
@@ -1065,8 +1073,10 @@ class Extractor:
             if vrepo is None:
                 self.reject(target, "sibling row without a published repo", f"{repo} {variant[:50]}")
                 continue
-            hint = " ".join(cells[i] + " rows" for i in range(ncol) if re.match(r"^(rows|n|samples|questions|items|tokens)$", header[i], re.I))
-            self.row_hw = " ".join(cells[i] for i in range(ncol) if re.match(r"^(hardware|device|accelerator|gpus?|topology|platform|system)\b", header[i], re.I))
+            hint = " ".join(cells[i] + " " + {"n": "samples"}.get(header[i].lower(), header[i].lower())
+                            for i in range(ncol) if re.match(r"^(rows|n|samples|questions|items|tokens)$", header[i], re.I))
+            self.row_hw = " · ".join(f"{header[i]} {cells[i]}" if re.match(r"^chips?\b", header[i], re.I) else cells[i]
+                                    for i in range(ncol) if re.match(r"^(hardware|device|accelerator|gpus?|topology|platform|system|chips?)\b", header[i], re.I))
             for ci in range(1, ncol):
                 h = header[ci]
                 if re.match(r"^(conditions?|notes?|status|comments?|remarks|details|description|command|setup)\b", h, re.I):
@@ -1090,7 +1100,7 @@ class Extractor:
 
     def emit(self, repo, vrepo, target, fname, rev, lineno, section, sec_last, caption, variant, label, val, unit, ds_hint, hint, caption_full="", col_header="", src="header"):
         label = re.sub(r"\s+", " ", label).strip()
-        if re.fullmatch(r"[a-z]{2}-[a-z]{2}", label) and self.card_mentions_chrf:
+        if re.fullmatch(r"[a-z]{2}-[a-z]{2}", label) and re.search(r"chrf", getattr(self, "own_caption", "") + " " + sec_last, re.I):
             label = f"chrF++ {label}"
         cls = classify(label, unit)
         if "/" in val:
@@ -1149,7 +1159,7 @@ class Extractor:
         if metric in ("answer_check", "eval_score") and "/" not in val and unit != "%":
             self.reject(target, "score without a count or percent", f"{label[:50]} = {val}")
             return
-        if metric == "top1" and "/" not in val and float(val) < 1.5:
+        if metric == "top1" and re.fullmatch(r"[\d.]+", val) and float(val) < 1.5:
             self.reject(target, "ambiguous top-1 value", f"{label[:50]} = {val}")
             return
         if metric == "answer_check" and unit not in ("", "%"):
@@ -1208,7 +1218,7 @@ class Extractor:
         if metric == "memory" and target not in TARGET_HW:
             self.reject(target, "memory requirement, not a measurement", f"{label[:50]} = {val}{unit}")
             return
-        if unit == "%" and "/" not in val and float(val) > 100:
+        if unit == "%" and re.fullmatch(r"[\d.]+", val) and float(val) > 100:
             self.reject(target, "count stored as percent", f"{label[:50]} = {val}{unit}")
             return
         dataset = ""
@@ -1217,7 +1227,7 @@ class Extractor:
         hw = ""
         if kind == "accuracy":
             vds = {name for rx, name in DATASETS if re.search(rx, variant, re.I)}
-            mixed = len(vds) > 1 or bool(re.search(r"\bmixed\b|\bcombined\b|\ball (?:three )?(?:texts|splits)\b", variant, re.I))
+            mixed = len(vds) > 1 or bool(re.search(r"\bmixed (?:texts?|corpus|splits?)\b|\bcombined (?:texts?|splits?)\b|\ball (?:three )?(?:texts|splits)\b", variant, re.I))
             dataset = find_dataset(label) or ds_hint or ("mixed" if mixed else find_dataset(variant))
             if metric not in ("kl", "top1", "top5", "ppl", "decision_kl") and not find_dataset(label):
                 dataset = ""
@@ -1229,62 +1239,27 @@ class Extractor:
             elif re.search(r"prompt|ev6|frames?|questions?|items?|suite|decision|choice", label, re.I) and not find_dataset(label):
                 dataset = ""
             elif not dataset and metric in ("kl", "top1", "ppl"):
-                found = {name for rx, name in DATASETS if re.search(rx, sec_last + " " + caption_full, re.I)}
+                found = {name for rx, name in DATASETS if re.search(rx, sec_last + " " + getattr(self, "own_caption", ""), re.I)}
                 dataset = next(iter(found)) if len(found) == 1 else ""
             if metric in ("mmlu", "mmlu_retention") and not dataset.startswith("MMLU"):
                 dataset = "MMLU"
             if metric not in ("wer", "cer", "answer_check", "retrieval", "mmlu"):
-                ref = find_ref(label, col_header, caption_full, sec_last, section)
-                if not ref and metric in ("kl", "top1", "top5", "ppl", "cosine", "decision_kl", "fidelity", "pcc"):
-                    ref = find_ref(getattr(self, "table_ctx", ("", {}))[0], self.card_prose)
-            samples = find_samples(label, col_header, hint, sec_last)
-            unit_rx = r"(tok(?:en)?s?|rows?|questions?|items?|clips?|prompts?|samples?|positions?|segments?|chunks?)"
-            drx = next((rx for rx, name in DATASETS if name == dataset), None) if dataset and dataset != "mixed" else None
-            if not samples and drx:
-                pm = re.search(r"(?:" + drx + r")[^.;()]{0,40}?\(?(?<![\w.\-])(\d[\d,]*)\s*[×x]\s*(\d[\d,]*)(?![\d,])", caption_full, re.I)
-                if pm:
-                    samples = f"{pm.group(1)} × {pm.group(2)} tokens"
-            if not samples and drx:
-                m = (re.search(r"(?<![\w.\-])(\d[\d,]*)[- ](?:" + drx + r")[^.;,]{0,12}?\b" + unit_rx + r"\b", caption_full, re.I)
-                     or re.search(r"(?<![\w.\-])(\d[\d,]*)[- ]?" + unit_rx + r"\b[^.;,]{0,12}?(?:" + drx + r")", caption_full, re.I)
-                     or re.search(r"(?:" + drx + r")[^.;,]{0,12}?(?<![\w.\-])(\d[\d,]*)[- ]?" + unit_rx + r"\b", caption_full, re.I))
-                if m:
-                    samples = find_samples(f"{m.group(1)} {m.group(2)}")
-            n_ds = len({name for rx, name in DATASETS if re.search(rx, caption_full, re.I)})
-            if not samples and metric in ("kl", "top1", "top5", "ppl", "cosine", "mmlu", "wer", "answer_check") and n_ds <= 1:
-                samples = find_samples(caption_full) if re.search(r"(?<![\w.\-])\d[\d,]*[- ]?" + unit_rx + r"\b", caption_full, re.I) else ""
+                ref = find_ref(label, col_header, getattr(self, "own_caption", ""), sec_last)
+            samples = find_samples(label, col_header, hint)
+            if not samples:
+                pm = PRODUCT_RE.search(getattr(self, "own_caption", ""))
+                if pm and (not dataset or len({n for rx, n in DATASETS if re.search(rx, self.own_caption, re.I)}) <= 1):
+                    samples = f"{pm.group(1)} × {pm.group(2)} {SAMPLE_UNITS.get(pm.group(3).lower(), pm.group(3).lower())}"
         else:
-            after, rung_map = getattr(self, "table_ctx", ("", {}))
-            key = re.split(r"\s+·\s+|\s+", variant.strip())[0].lower() if variant else ""
-            hw = hardware_for(target, [getattr(self, "row_hw", ""), variant, label], [sec_last, caption_full, after, section],
-                              self.card_prose, rung_map.get(key) or self.card_rungs.get(key))
+            hw = hardware_for(target, [getattr(self, "row_hw", ""), variant, label])
         self.records.append({
             "repo": vrepo, "card": repo, "target": self.targets.get(vrepo, target), "kind": kind, "section": section, "variant": variant,
             "label": label, "metric": metric, "value": val, "unit": unit, "reference": ref, "dataset": dataset,
             "samples": samples, "hardware": hw, "conditions": caption, "file": fname, "revision": rev, "line": lineno,
         })
 
-    card_mentions_chrf = False
-
-    card_prose = ""
-    card_rungs = {}
 
     def card(self, repo, target, fname, rev, text):
-        self.card_mentions_chrf = bool(re.search(r"chrf", text, re.I))
-        prose, allprose, keep, seen_h2 = [], [], True, False
-        for ln in clean_doc(text).split("\n"):
-            m = re.match(r"^(#{1,6})\s+(.*)", ln)
-            if m:
-                if len(m.group(1)) <= 2 and len(m.group(1)) > 1:
-                    seen_h2 = True
-                keep = (not seen_h2) or bool(re.search(r"measurement|condition|setup|method|evaluation|accuracy|benchmark|reference", m.group(2), re.I))
-                continue
-            if ln.strip() and not ln.lstrip().startswith("|"):
-                allprose.append(ln.strip())
-                if keep:
-                    prose.append(ln.strip())
-        self.card_prose = strip_md(" ".join(prose))[:4000]
-        self.card_rungs = rung_devices(" ".join(allprose))
         for tb in iter_tables(clean_doc(text), fname == "README.md"):
             self.table(tb, repo, target, fname, rev)
 
