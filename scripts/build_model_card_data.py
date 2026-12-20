@@ -166,7 +166,7 @@ UNIT_FOR = {"kl": ("",), "decision_kl": ("",), "top1": ("%", ""), "top5": ("%", 
             "ttft": ("ms", "s"), "tpot": ("ms", "ms/tok"), "latency": ("ms", "s", "s/img", "s/step"), "prefill_time": ("ms", "s"),
             "memory": ("GiB", "MiB", "GB", "MB"), "fps": ("FPS", ""), "rtf": ("",), "spec_acceptance": ("%", ""),
             "throughput": ("img/min", "img/s", "it/s"), "energy_j_per_image": ("J/img",),
-            "answer_check": ("", "%"), "eval_score": ("", "%"), "retrieval": ("", "%"), "fidelity": ("", "dB", "%")}
+            "answer_check": ("", "%"), "chrf": ("",), "eval_score": ("", "%"), "retrieval": ("", "%"), "fidelity": ("", "dB", "%")}
 
 
 def unit_ok(cls, unit):
@@ -249,7 +249,9 @@ def classify(label, unit=""):
         return ("cer", "accuracy")
     if re.search(r"ndcg|recall@|\br@\d+|mrr|map@|hit@|maxsim", l):
         return ("retrieval", "accuracy")
-    if re.search(r"chrf|auc|pearson|spearman|rel-?l2|mase|prob delta|similarity (?:matrix )?error|rmse|\bmae\b|\bmse\b|max[_ ]abs|psnr|ssim|lpips|\bsnr\b|\(db\)|clip score|\bfid\b|bleu|chrf|rouge|\bf1\b|"
+    if re.search(r"chrf", l):
+        return ("chrf", "accuracy")
+    if re.search(r"auc|pearson|spearman|rel-?l2|mase|prob delta|similarity (?:matrix )?error|rmse|\bmae\b|\bmse\b|max[_ ]abs|psnr|ssim|lpips|\bsnr\b|\(db\)|clip score|\bfid\b|bleu|chrf|rouge|\bf1\b|"
                  r"exact match|pass@|rel[- ]ln|prob gap|prob mae|max err|error vs", l) or u == "dB":
         return ("fidelity", "accuracy")
     if re.search(r"ifeval|kobalt|click\b|hrm8k|aime|livecodebench|mbpp|gsm8k|humaneval|csat|libero|\bleak\b|gpqa|math-?500|"
@@ -597,6 +599,9 @@ def parse_cell(cell, header):
                 if mainfrac and not x[4] and not (w and classify(w, x[3])):
                     k += 1
                     continue
+                if w and re.fullmatch(r"(?i)(images?|tokens?|rows?|items?|prompts?|clips?|frames?|samples?|questions?|utterances?|pairs?)", w.strip()):
+                    k += 1
+                    continue
                 if w and REF_LABEL.match(w):
                     k += 1
                     continue
@@ -686,6 +691,7 @@ class Extractor:
     def variant_repo(self, repo, target, rowraw, variant):
         links = re.findall(r"huggingface\.co/(Xylolabs/[A-Za-z0-9._-]+)", rowraw)
         links = [l for l in links if l in self.repos]
+        links += [l for l in re.findall(r"\b(Xylolabs/[A-Za-z0-9._-]+)", strip_md(rowraw)) if l in self.repos and l not in links]
         if links:
             return links[0]
         base = repo.split("/", 1)[1]
@@ -702,8 +708,10 @@ class Extractor:
         stem = re.sub(r"-(GSQ-RCO-GGUF|GSQ-RCO|GGUF|MLX(-\w+)?|Sushi-STQ-[\d.]+bpw|Sushi|Strata(-tt-model)?|Basalt|NVFP4|"
                       r"Tenstorrent-Tensix|tt-model|DEEPX|Mobilint-ARIES|QC)$", "", base)
         own = re.search(FORMAT_WORDS.get(target, r"$^"), variant, re.I)
+        if own and target != "sushi-stq":
+            return repo
         vm = re.search(r"([\d.]+)\s*bpw", variant)
-        if vm and re.search(r"\bstq\b|sushi", variant, re.I):
+        if vm and (re.search(r"\bstq\b|sushi", variant, re.I) or target == "sushi-stq"):
             cand = f"Xylolabs/{stem}-Sushi-STQ-{vm.group(1)}bpw"
             if cand in self.repos:
                 return cand
@@ -831,16 +839,24 @@ class Extractor:
                     continue
                 v = re.sub(r"^xylolabs\s+", "", cells[i], flags=re.I).strip()
                 v = re.sub(r"\s*\*+$", "", v).strip()
+                v = re.sub(r"\s*\((?:[\d,.]+\s*(?:bytes|B)?)\)", "", v)
+                v = re.sub(r"(?:^|\s+)\d[\d,.]*\s*(?:GB|GiB|MB|MiB)(?:\s*/\s*\d[\d,.]*\s*(?:GB|GiB|MB|MiB))?\b", "", v).strip(" /")
                 if not v or v in ("-", "—") or len(v) > 90:
                     continue
-                if i > 0 and re.fullmatch(r"[\d.,\s/~×x+-]+(?:\s*(?:GB|GiB|MB|MiB|KB|B|%|ms|s|W|bpw))?(?:\s*/\s*[\d.,]+\s*(?:GB|GiB|MB|MiB))?", v):
+                keyed = bool(re.match(r"^(chips|mode|tp|context|batch|users|isl|osl|steps)$", h, re.I))
+                if i > 0 and not keyed and re.fullmatch(r"[\d.,\s/~×x+-]+(?:\s*(?:GB|GiB|MB|MiB|KB|B|%|ms|s|W|bpw))?(?:\s*/\s*[\d.,]+\s*(?:GB|GiB|MB|MiB))?", v):
                     continue
-                if VARIANT_SKIP_HDR.match(h) and parts:
+                if VARIANT_SKIP_HDR.match(h) and parts and not (re.match(r"^precision$", h, re.I) and len(v) <= 40):
+                    continue
+                if i > 0 and not keyed and parts and (len(v) > 40 or re.match(r"^(target|hardware|accelerator|device)$", h, re.I)):
                     continue
                 if re.match(r"^(file|repo / file)$", h, re.I) and parts:
                     continue
                 parts.append(f"{h} {v}" if re.match(r"^(chips|mode|tp|context|batch|users|isl|osl|steps)$", h, re.I) else v)
             variant = " · ".join(dict.fromkeys(parts))
+            if not variant:
+                fm = re.search(r"([\w./-]+\.(?:mxqpack|gguf|dxnn|basalt|strata|safetensors))", sec_last)
+                variant = fm.group(1) if fm else ""
             # cross-format rows (another Xylolabs format inside this card)
             if target in FORMAT_WORDS:
                 others = [t for t, rx in FORMAT_WORDS.items() if t != target and re.search(rx, variant, re.I)]
@@ -881,6 +897,9 @@ class Extractor:
             label = f"chrF++ {label}"
         cls = classify(label, unit)
         if "/" in val:
+            if re.search(r"ratio|\bwins?\b|delta|\bvs stock\b", label, re.I):
+                self.reject(target, "ratio or comparison", f"{label[:50]} = {val}")
+                return
             if re.search(r"answer|check|correct|pass|\bqa\b|agree|match|parity|greedy|items?|prompts?|questions?|\bans", label, re.I):
                 cls = ("answer_check", "accuracy")
             elif not cls or cls[0] not in ("answer_check", "spec_acceptance", "retrieval", "fidelity", "top1", "mmlu"):
@@ -980,6 +999,10 @@ class Extractor:
         if unit == "C" or unit == "x":
             self.reject(target, "unclassified label", f"{label[:50]} = {val}{unit}")
             return
+        if metric == "memory" and (re.search(r"capacity|\bof lpddr|\bof \d", label, re.I)
+                                   or (target == "qc-npu" and re.search(r"footprint|binary|file", label, re.I))):
+            self.reject(target, "file size or capacity, not a measurement", f"{label[:50]} = {val}{unit}")
+            return
         if metric == "memory" and target not in TARGET_HW:
             self.reject(target, "memory requirement, not a measurement", f"{label[:50]} = {val}{unit}")
             return
@@ -996,7 +1019,7 @@ class Extractor:
             if re.search(r"\bmean\b|\baverage\b|\bavg\b", label, re.I) and not find_dataset(label):
                 dataset = ""
             elif pm and not find_dataset(label):
-                dataset = f"{pm.group(1)} prompts"
+                dataset = ""
             elif re.search(r"prompt|ev6|frames?|questions?|items?|suite|decision|choice", label, re.I) and not find_dataset(label):
                 dataset = ""
             elif not dataset and metric in ("kl", "top1", "ppl"):
@@ -1021,7 +1044,7 @@ class Extractor:
         else:
             hw = find_hw(target, label, variant, sec_last, caption_full, section)
         self.records.append({
-            "repo": vrepo, "card": repo, "target": target, "kind": kind, "section": section, "variant": variant,
+            "repo": vrepo, "card": repo, "target": self.targets.get(vrepo, target), "kind": kind, "section": section, "variant": variant,
             "label": label, "metric": metric, "value": val, "unit": unit, "reference": ref, "dataset": dataset,
             "samples": samples, "hardware": hw, "conditions": caption, "file": fname, "revision": rev, "line": lineno,
         })
