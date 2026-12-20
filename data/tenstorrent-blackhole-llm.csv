@@ -56,7 +56,7 @@ tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.6-35B-A3B,
 tp2-kernels,Gemma 4 and MedGemma 2,gemma-4-26B-A4B-it,bfp4-packed,2,180,"traced, --kernels",f80b900,2611.18,92.74,87.29,115.86,109.80,0.948,eager==traced 32/32 (min layer PCC 0.999534),see model card,2026-12-16
 tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen4-35B-A3B,bfp4-packed,2,180,"traced, --kernels",f80b900,538.18,61.23,,77.81,99.50,1.279,eager==traced 32/32,see model card,2026-12-17
 tp2-kernels,Other LLMs and VLMs,Mistral-7B-Instruct-v0.3,bfp4-packed,2,180,"traced, --kernels",f80b900,5706.69,125.54,108.36,133.62,149.30,1.118,greedy-32 32/32 (min layer PCC 0.999991),see model card,2026-12-17
-tp2-kernels,Qwen3,Qwen3-4B,bfp4-packed,2,180,"traced, --kernels",f80b900,4805.81,134.35,118.56,163.65,120.20,0.735,greedy-32 31+1/32 (min layer PCC 0.999991),see model card,2026-12-17
+tp2-kernels,Qwen3,Qwen3-4B,bfp4-packed,2,180,"traced, TP2, --kernels",59fd6d0,8440.11,151.93,126.96,163.65,120.2,0.735,eager==traced 32/32,see model card,2026-12-21
 tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-4B,bfp4-packed,2,180,"traced, --kernels",f80b900,5591.09,118.94,116.12,131.61,119.40,0.907,greedy-32 32/32 (min layer PCC 0.999982),see model card,2026-12-17
 tp2-kernels,Gemma 4 and MedGemma 2,gemma-4-E4B-it,bfp4-packed,2,180,"traced, --kernels",f80b900,2526.55,66.64,65.79,84.38,104.60,1.240,greedy-32 32/32 (min layer PCC 0.999980),see model card,2026-12-17
 tp2-kernels,Gemma 4 and MedGemma 2,medgemma-2-E4B-it,bfp4-packed,2,180,"traced, --kernels",f80b900,4287.56,77.84,75.98,88.93,111.90,1.258,greedy-32 32/32 (min layer PCC 0.999968),see model card,2026-12-17
@@ -451,7 +451,7 @@ tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Arete-27B,bfp8-p
 tp4-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Arete-27B,bfp8-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",2e9d5c7,1530.87,36.57,36.53,40.00,281.60,7.040,greedy-32 32/32 (min layer PCC 0.999994),see model card,2026-12-18
 tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-4B,bfp8-packed,2,180,"traced, --kernels",2e9d5c7,4652.04,97.05,96.27,109.86,124.30,1.131,greedy-32 31/32 + 1 tie (min layer PCC 0.999988),see model card,2026-12-18
 tp4-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-4B,bfp8-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",2e9d5c7,3520.26,132.74,134.11,152.71,227.60,1.490,greedy-32 31/32 + 1 tie (min layer PCC 0.999991),see model card,2026-12-18
-tp2-kernels,Qwen3,Qwen3-4B,bfp8-packed,2,180,"traced, --kernels",2e9d5c7,5289.94,116.25,99.80,126.31,129.60,1.026,greedy-32 32/32 (min layer PCC 0.999984),see model card,2026-12-18
+tp2-kernels,Qwen3,Qwen3-4B,bfp8-packed,2,180,"traced, TP2, --kernels",59fd6d0,6503.71,121.06,102.84,126.31,129.6,1.026,eager==traced 32/32,see model card,2026-12-21
 tp4-kernels,Qwen3,Qwen3-4B,bfp8-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",2e9d5c7,5263.68,117.23,104.75,136.24,216.60,1.590,greedy-32 32/32 (min layer PCC 0.999993),see model card,2026-12-18
 tp2-kernels,Qwen 3 VL,Qwen3-VL-4B-Instruct,bfp4-packed,2,180,"traced, --kernels",2e9d5c7,4980.52,109.39,95.80,123.67,118.70,0.960,greedy-32 32/32 (min layer PCC 0.999987),see model card,2026-12-18
 tp4-kernels,Qwen 3 VL,Qwen3-VL-4B-Instruct,bfp4-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",2e9d5c7,5789.30,125.93,113.82,145.88,204.70,1.403,greedy-32 32/32 (min layer PCC 0.999987),see model card,2026-12-18
@@ -684,3 +684,4 @@ tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Ornith-1.5-35B-A
 1c-kernels,Other LLMs and VLMs,Spark-X2.6-4B-Base,bfp8,1,180,"traced, --kernels",5ccf323,3963.73,45.42,43.73,48.27,58.2,1.206,eager==traced 32/32,see model card,2026-12-21
 1c-kernels,Other LLMs and VLMs,Qwen2.5-7B-Instruct-1M,bfp4-packed,1,180,"traced, --kernels",5ccf323,4309.19,59.07,54.72,59.61,75.9,1.273,eager==traced 32/32,see model card,2026-12-21
 1c-kernels,Other LLMs and VLMs,Spark-X2.6-4B,bfp8,1,180,"traced, --kernels",59fd6d0,4096.63,47.06,45.09,48.33,63.2,1.307,eager==traced 32/32,see model card,2026-12-21
+1c-kernels,Other LLMs and VLMs,Qwen2.5-14B-Instruct-1M,bfp4-packed,1,180,"traced, --kernels",59fd6d0,2164.56,27.75,25.73,28.39,78.1,2.749,eager==traced 32/32,see model card,2026-12-21
