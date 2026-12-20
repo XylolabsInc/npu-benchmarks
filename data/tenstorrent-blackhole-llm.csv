@@ -213,7 +213,7 @@ tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",AREX-2,bfp4-pack
 1c-kernels,Other LLMs and VLMs,Hy-MT3-7B,bfp4-packed,1,180,"traced, --kernels",ce67aea,1767.63,35.89,33.39,37.50,59.80,1.594,greedy-32 32/32,see model card,2026-12-16
 1c-kernels,Other LLMs and VLMs,Hy-MT3-7B,bfp8-packed,1,180,"traced, --kernels",ce67aea,1622.61,28.07,25.88,28.47,53.20,1.868,greedy-32 32/32,see model card,2026-12-16
 1c-kernels,Other LLMs and VLMs,Hy-MT3-1.8B,bfp4,1,180,"traced, --kernels",ce67aea,4187.06,87.65,77.18,93.98,50.90,0.542,greedy-32 32/32,see model card,2026-12-16
-1c-kernels,Other LLMs and VLMs,Hy-MT3-1.8B,bfp8,1,180,"traced, --kernels",ce67aea,3888.04,79.18,70.46,83.13,52.40,0.630,greedy-32 32/32,see model card,2026-12-16
+1c-kernels,Other LLMs and VLMs,Hy-MT3-1.8B,bfp8,1,180,"traced, --kernels",08cc750,8434.19,100.13,89.48,110.12,52.70,0.478,greedy-32 32/32 exact,see model card,2026-12-21
 1c-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Sico-GUI-2B,bfp4,1,180,"traced, --kernels",ce67aea,5928.38,164.61,158.74,185.06,65.80,0.356,greedy-32 32/32,see model card,2026-12-16
 1c-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Sico-GUI-2B,bfp8,1,180,"traced, --kernels",ce67aea,6493.17,102.71,101.59,110.24,63.00,0.571,greedy-32 32/32,see model card,2026-12-16
 1c-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Sico-GUI-4B,bfp4,1,180,"traced, --kernels",ce67aea,3790.49,89.78,86.37,98.97,64.90,0.655,greedy-32 32/32,see model card,2026-12-16
@@ -568,7 +568,7 @@ tp2-kernels,Gemma 4 and MedGemma 2,gemma-4-12B-it-qat-q4_0-unquantized,bfp8-pack
 tp4-kernels,Gemma 4 and MedGemma 2,gemma-4-12B-it-qat-q4_0-unquantized,bfp8-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",61c7a31,3896.66,63.21,61.42,70.51,247.70,3.513,greedy-32 32/32 (min layer PCC 0.999988),see model card,2026-12-19
 tp2-kernels,Qwen3,Qwen3-4B-Thinking-2507,bfp4-packed,2,180,"traced, --kernels",61c7a31,7898.62,154.25,128.55,167.22,128.00,0.766,greedy-32 32/32 (min layer PCC 0.999990),see model card,2026-12-19
 tp4-kernels,Qwen3,Qwen3-4B-Thinking-2507,bfp4-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",61c7a31,6617.06,137.90,120.48,158.04,200.80,1.271,greedy-32 32/32 (min layer PCC 0.999990),see model card,2026-12-19
-tp2-kernels,Other LLMs and VLMs,Hy-MT3-1.8B,bfp8,2,180,"traced, --kernels",61c7a31,12592.60,74.51,67.61,75.19,89.20,1.186,greedy-32 32/32 (min layer PCC 0.999989),see model card,2026-12-19
+tp2-kernels,Other LLMs and VLMs,Hy-MT3-1.8B,bfp8,2,180,"traced, --kernels",08cc750,10076.41,121.03,105.80,131.37,105.10,0.800,greedy-32 32/32 eager=traced (min layer PCC 0.999989),see model card,2026-12-21
 tp4-kernels,Other LLMs and VLMs,Hy-MT3-1.8B,bfp8,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",61c7a31,12132.78,75.08,67.06,77.27,170.40,2.205,greedy-32 32/32 (min layer PCC 0.999989),see model card,2026-12-19
 tp2-kernels,Other LLMs and VLMs,Hy-MT3-1.8B,bfp4,2,180,"traced, --kernels",61c7a31,12862.91,74.90,66.39,76.66,86.30,1.126,greedy-32 32/32 (min layer PCC 0.999983),see model card,2026-12-19
 tp4-kernels,Other LLMs and VLMs,Hy-MT3-1.8B,bfp4,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",61c7a31,12116.52,75.66,68.18,77.32,168.60,2.180,greedy-32 32/32 (min layer PCC 0.999983),see model card,2026-12-19
