@@ -196,7 +196,7 @@ def classify(label, unit=""):
     if u in ("s/img", "s/step"):
         return ("latency", "performance")
     if u == "tok/s":
-        if re.search(r"dflash|\bmtp\b|speculative|drafter|draft|spec\b", l):
+        if re.search(r"dflash|\bmtp\b|speculative|drafter|draft|spec\b", l) and not re.search(r"plain|--spec 0", l):
             return ("spec_decode_tok_s", "performance")
         if re.search(r"prefill|\bpp\d*\b|prompt processing|prompt eval", l) and not re.search(r"decode|\btg\d", l):
             return ("prefill_tok_s", "performance")
@@ -204,6 +204,8 @@ def classify(label, unit=""):
     if u in ("ms", "s", "ms/tok"):
         if re.search(r"ttft|first token|time to first", l):
             return ("ttft", "performance")
+        if re.search(r"\bnpu\b|host|firmware|\bfw\b|dispatch|overhead|outside|\bcalls?\b|\bhead\b|\bbody\b|breakdown", l):
+            return ("latency", "performance")
         if re.search(r"tpot|ms/tok|ms per token|per[- ]token|per tok|\bitl\b", l) or u == "ms/tok":
             return ("tpot", "performance")
         if re.search(r"prefill|\bpp\d*\b|prompt", l):
@@ -215,7 +217,7 @@ def classify(label, unit=""):
         return None
     if NOT_METRIC.search(l) and not re.search(r"\bkl\b|top-?[15]|ppl|perplexity|wer|cer|mmlu|cos|pcc|rel-?l2|tok/s|decode|prefill|ttft|power|energy|answer|check|fps|rtf|latency|greedy", l):
         return None
-    if re.search(r"ratio|/ ?stock|× ?stock|x stock|vs stock|relative|fold|\blost\b|regress|broken|gained|\bties?\b|delta vs|headroom", l):
+    if re.search(r"\bwins?\b|\bgain\b|improvement|advantage|margin|\bdelta\b|\bdiff|difference|ratio|/ ?stock|× ?stock|x stock|vs stock|relative|fold|\blost\b|regress|broken|gained|\bties?\b|delta vs|headroom", l):
         return None
     if re.search(r"decision kl|decision mean kl", l):
         return ("decision_kl", "accuracy")
@@ -269,6 +271,8 @@ def classify(label, unit=""):
     if re.search(r"ttft|first token|time to first", l):
         return ("ttft", "performance") if u in ("ms", "s", "") else None
     if re.search(r"tpot|ms/tok|ms per token|per[- ]token|per tok|\bitl\b", l) or u == "ms/tok":
+        if re.search(r"\bnpu\b|host|firmware|\bfw\b|dispatch|overhead|outside|\bcalls?\b|\bhead\b|\bbody\b", l):
+            return ("latency", "performance")
         return ("tpot", "performance")
     if re.search(r"\brtf\b|real[- ]time factor|rtfx", l):
         return ("rtf", "performance")
@@ -278,7 +282,7 @@ def classify(label, unit=""):
         return ("spec_acceptance", "performance")
     if re.search(r"dflash|\bmtp\b|speculative|drafter|draft", l):
         return ("spec_decode_tok_s", "performance") if u in ("tok/s", "") else None
-    if re.search(r"prefill|\bpp\d*\b|prompt processing|prompt eval|\bprompt\b", l):
+    if re.search(r"prefill|\bpp\d*\b|prompt processing|prompt eval|\bprompt\b", l) and not re.fullmatch(r"prompts?( set| name| id)?", l.strip()):
         if u in ("ms", "s"):
             return ("prefill_time", "performance")
         return ("prefill_tok_s", "performance")
@@ -318,33 +322,35 @@ def find_dataset(*texts):
     for t in texts:
         if not t:
             continue
-        for rx, name in DATASETS:
-            if re.search(rx, t, re.I):
-                return name
-    return ""
-
-
-REFS = [
-    (r"pytorch fp32|torch fp32|hf fp32|transformers fp32|cpu fp32|float32|\bfp32\b", "FP32"),
-    (r"\bbf16\b|bfloat16", "BF16"),
-    (r"\bfp16\b|float16|\bf16\b", "FP16"),
-    (r"\bfp8\b", "FP8"),
-    (r"\bq8_0\b", "Q8_0"),
-    (r"upstream|native reference|transformers", "upstream weights"),
-]
-
-
-def find_ref(*texts):
-    for t in texts:
-        if not t:
-            continue
         best = None
-        for rx, name in REFS:
+        for rx, name in DATASETS:
             m = re.search(rx, t, re.I)
             if m and (best is None or m.start() < best[0]):
                 best = (m.start(), name)
         if best:
             return best[1]
+    return ""
+
+
+_REF_LEAD = r"(?:\bvs\.?|\bversus|\bagainst|\bto|\brelative to|\bcompared (?:to|with)|\bfrom)\s+(?:an?\s+|the\s+)?(?:same-model\s+|local\s+|full\s+)?(?:pytorch\s+|torch\s+|hf\s+|hugging face\s+(?:transformers\s+)?|transformers\s+|cpu\s+|mlx\s+|gguf\s+)?"
+REFS = [
+    (_REF_LEAD + r"(fp32|float32)\b|\b(fp32|float32)\s+(?:reference|baseline|teacher|logits)", "FP32"),
+    (_REF_LEAD + r"(bf16|bfloat16)\b|\b(bf16|bfloat16)\s+(?:reference|baseline|teacher|logits|checkpoint|gguf)", "BF16"),
+    (_REF_LEAD + r"(fp16|float16)\b|\b(fp16|float16)\s+(?:reference|baseline|teacher)", "FP16"),
+    (_REF_LEAD + r"upstream\b|\bupstream (?:weights|reference|checkpoint)", "upstream weights"),
+]
+
+
+def find_ref(*texts):
+    """Reference precision from 'vs BF16'-style phrasing; blank when a text names two references."""
+    for t in texts:
+        if not t:
+            continue
+        found = {name for rx, name in REFS if re.search(rx, t, re.I)}
+        if len(found) == 1:
+            return next(iter(found))
+        if len(found) > 1:
+            return ""
     return ""
 
 
@@ -425,7 +431,7 @@ LABEL_HDR = re.compile(
     r"repo / file|repo|source|method|recipe|dtype|scheme|layout|runner|date|status|result|rule 7|rule7|fit|"
     r"unified memory|context|split|corpus|set|text|language|lang|dataset|benchmark|task / dataset|track|"
     r"precision / mode|test|scenario|workload|batch|users|isl|osl|variant / folder|folder / chips|prompt -> gen|"
-    r"tokens|prompt -> generated|in -> out|component|resolution|steps|arm|row)\b",
+    r"tokens|prompt -> generated|in -> out|component|resolution|steps|arm|row|prompt|prompt set)\b",
     re.I,
 )
 PROVIDER_HDR = re.compile(r"^(provider|quantizer|source|publisher|author|repo|repository)\b", re.I)
@@ -445,12 +451,12 @@ def is_compare_header(h):
 COMPARE_HDR_UNUSED = re.compile(r"(?:^|\b)(?:q\d_k(?:_[sml])?|q8_0|q4_0|iq\d\w*|gguf|bf16|fp16|fp32|f16|whisper\.cpp|llama\.cpp|"
                          r"vendor|stock|dx-rt|qbruntime|against|minus)\b(?!.*\b(?:this|ours|xylolabs)\b)", re.I)
 FORMAT_WORDS = {
-    "bf16": r"\bnvfp4\b|\bstq\b|\bgguf\b|\bmlx\b|\bq\d_k|\biq\d",
+    "bf16": r"lossless|\bbf16\b|sushi(?![- ]stq)",
     "gguf": r"\bgguf\b|\bq\d_k|\biq\d|\bq8_0\b|\bq4_0\b|\bud-",
     "mlx": r"\bmlx\b",
     "nvfp4": r"nvfp4",
     "tenstorrent-tensix": r"tensix|\bbfp[48]\b|bfloat[48]_b",
-    "sushi-stq": r"\bstq\b|sushi",
+    "sushi-stq": r"\bstq\b|sushi[- ]stq",
     "strata": r"strata",
     "basalt": r"basalt",
     "gsq-rco": r"gsq-rco",
@@ -515,6 +521,10 @@ def parse_cell(cell, header):
     qual = len(hsubs) == len(parts) and len(parts) > 1 and not paired
     for i, part in enumerate(parts):
         base = hparts[i] if paired else (f"{hmain} ({hsubs[i]})" if qual else header)
+        if paired and i > 0 and len(base.split()) <= 2 and classify(base, hunit):
+            km0 = re.search(r"\s(\S+)$", hparts[0])
+            if km0 and classify(km0.group(1), ""):
+                base = f"{hparts[0][:km0.start()]} {base}"
         if paired and not find_dataset(base):
             dsp = next((find_dataset(h) for h in hparts if find_dataset(h)), "")
             if dsp:
@@ -577,10 +587,10 @@ def parse_cell(cell, header):
                 continue
             gvals = [x for x in inside if g.start() < x[0] < g.end()]
             for x in gvals:
-                inner = part[g.start() + 1:g.end() - 1]
-                for y in gvals:
-                    pass
-                w = words_of(re.sub(r"\d+/\d+", " ", inner))
+                piece_start = max(part.rfind(",", g.start(), x[0]), part.rfind(";", g.start(), x[0]), g.start()) + 1
+                ends = [e for e in (part.find(",", x[1], g.end()), part.find(";", x[1], g.end())) if e != -1]
+                piece = part[piece_start:min(ends) if ends else g.end() - 1]
+                w = words_of(re.sub(r"\d+/\d+", " ", piece))
                 if x[4] and not w:
                     k += 1
                     continue
@@ -605,6 +615,8 @@ def parse_cell(cell, header):
                     continue
                 out.append((lab, x[2], x[3], x[4], "paren"))
                 k += 1
+    labels = collections.Counter(o[0] for o in out)
+    out = [o for o in out if labels[o[0]] == 1]
     units = {o[2] for o in out if o[2] and not o[3]}
     same_family = len({(classify(o[0], o[2]) or ("?",))[0] for o in out}) == 1 if units else False
     if len(units) == 1 and len(parts) > 1 and (not paired or same_family):
@@ -651,9 +663,10 @@ def iter_tables(text, is_readme):
 def first_sentence(text, limit=240):
     t = strip_md(text)
     t = re.sub(r"\s*!\S*", "", t)
-    m = re.match(r"(.+?[.:])(\s|$)", t)
-    s = m.group(1) if m else t
-    s = s.rstrip(":").strip()
+    m = re.match(r"(.+?\.)(\s|$)", t)
+    s = (m.group(1) if m else t).strip()
+    if s.count("(") != s.count(")"):
+        return ""
     return s if len(s) <= limit else ""
 
 
@@ -686,13 +699,19 @@ class Extractor:
                     return cand
                 if cand.lower() != repo.lower():
                     return None
-        if target == "sushi-stq":
-            mb = re.match(r"^(.+)-Sushi-STQ-([\d.]+bpw)$", base)
-            vm = re.search(r"([\d.]+)\s*bpw", variant)
-            if mb and vm:
-                cand = f"Xylolabs/{mb.group(1)}-Sushi-STQ-{vm.group(1)}bpw"
-                if cand in self.repos:
-                    return cand
+        stem = re.sub(r"-(GSQ-RCO-GGUF|GSQ-RCO|GGUF|MLX(-\w+)?|Sushi-STQ-[\d.]+bpw|Sushi|Strata(-tt-model)?|Basalt|NVFP4|"
+                      r"Tenstorrent-Tensix|tt-model|DEEPX|Mobilint-ARIES|QC)$", "", base)
+        own = re.search(FORMAT_WORDS.get(target, r"$^"), variant, re.I)
+        vm = re.search(r"([\d.]+)\s*bpw", variant)
+        if vm and re.search(r"\bstq\b|sushi", variant, re.I):
+            cand = f"Xylolabs/{stem}-Sushi-STQ-{vm.group(1)}bpw"
+            if cand in self.repos:
+                return cand
+        if not own:
+            for rx, suffix in ((r"lossless|sushi(?![- ]stq)", "-Sushi"), (r"nvfp4", "-NVFP4"), (r"gsq-rco", "-GSQ-RCO-GGUF"),
+                               (r"strata", "-Strata"), (r"basalt", "-Basalt")):
+                if re.search(rx, variant, re.I) and f"Xylolabs/{stem}{suffix}" in self.repos:
+                    return f"Xylolabs/{stem}{suffix}"
         return repo
 
     def table(self, tb, repo, target, fname, rev):
@@ -735,6 +754,8 @@ class Extractor:
                 last = ds
             elif cc and cc[0] in ("top1", "ppl") and last:
                 ds = last
+            elif cc:
+                last = ""
             col_ds.append(ds)
         for lineno, raw in tb["rows"]:
             cells = [strip_md(x) for x in raw]
@@ -812,6 +833,8 @@ class Extractor:
                 v = re.sub(r"\s*\*+$", "", v).strip()
                 if not v or v in ("-", "—") or len(v) > 90:
                     continue
+                if i > 0 and re.fullmatch(r"[\d.,\s/~×x+-]+(?:\s*(?:GB|GiB|MB|MiB|KB|B|%|ms|s|W|bpw))?(?:\s*/\s*[\d.,]+\s*(?:GB|GiB|MB|MiB))?", v):
+                    continue
                 if VARIANT_SKIP_HDR.match(h) and parts:
                     continue
                 if re.match(r"^(file|repo / file)$", h, re.I) and parts:
@@ -822,7 +845,8 @@ class Extractor:
             if target in FORMAT_WORDS:
                 others = [t for t, rx in FORMAT_WORDS.items() if t != target and re.search(rx, variant, re.I)]
                 own = re.search(FORMAT_WORDS[target], variant, re.I)
-                if others and not own and not re.search(r"huggingface\.co/Xylolabs/", rawrow):
+                if others and not own and not re.search(r"huggingface\.co/Xylolabs/", rawrow) \
+                        and self.variant_repo(repo, target, rawrow, variant) == repo:
                     self.reject(target, "cross-format row (measured on its own card)", f"{repo} {variant[:50]}")
                     continue
             vrepo = self.variant_repo(repo, target, rawrow, variant)
@@ -832,6 +856,8 @@ class Extractor:
             hint = " ".join(cells[i] + " rows" for i in range(ncol) if re.match(r"^(rows|n|samples|questions|items|tokens)$", header[i], re.I))
             for ci in range(1, ncol):
                 h = header[ci]
+                if re.match(r"^(conditions?|notes?|status|comments?|remarks|details|description|command|setup)\b", h, re.I):
+                    continue
                 if not colcls[ci] and (LABEL_HDR.match(h) or PROVIDER_HDR.match(h)):
                     continue
                 if not re.search(r"\d", cells[ci]):
@@ -954,15 +980,26 @@ class Extractor:
         if unit == "C" or unit == "x":
             self.reject(target, "unclassified label", f"{label[:50]} = {val}{unit}")
             return
+        if metric == "memory" and target not in TARGET_HW:
+            self.reject(target, "memory requirement, not a measurement", f"{label[:50]} = {val}{unit}")
+            return
+        if unit == "%" and "/" not in val and float(val) > 100:
+            self.reject(target, "count stored as percent", f"{label[:50]} = {val}{unit}")
+            return
         dataset = ""
         ref = ""
         samples = ""
         hw = ""
         if kind == "accuracy":
             dataset = find_dataset(label) or ds_hint or find_dataset(variant)
+            pm = re.search(r"\b(\d+)-prompt\b", label + " " + variant)
             if re.search(r"\bmean\b|\baverage\b|\bavg\b", label, re.I) and not find_dataset(label):
                 dataset = ""
-            elif not dataset and metric in ("kl", "top1", "ppl", "cosine", "fidelity"):
+            elif pm and not find_dataset(label):
+                dataset = f"{pm.group(1)} prompts"
+            elif re.search(r"prompt|ev6|frames?|questions?|items?|suite|decision|choice", label, re.I) and not find_dataset(label):
+                dataset = ""
+            elif not dataset and metric in ("kl", "top1", "ppl"):
                 found = {name for rx, name in DATASETS if re.search(rx, sec_last + " " + caption_full, re.I)}
                 dataset = next(iter(found)) if len(found) == 1 else ""
             if metric in ("mmlu", "mmlu_retention") and not dataset.startswith("MMLU"):
@@ -1009,11 +1046,12 @@ def decimals(v):
 
 def dedupe(records):
     """Drop numbers that a card repeats in a second table, file or sibling card."""
-    records = sorted(records, key=lambda r: (r["repo"], 0 if r["card"] == r["repo"] else 1,
+    records = sorted(records, key=lambda r: (r["repo"], 0 if r["card"] == r["repo"] else 1, r["card"],
                                              0 if r["file"] == "BENCHMARKS.md" else 1, r["line"]))
     out = []
     by_variant = collections.defaultdict(list)   # rule A
     by_value = {}                                 # rules B and C
+    by_value_any = {}                             # rule B when one side names no dataset
     for r in records:
         table = (r["card"], r["file"], r["section"])
         frac = "/" in r["value"]
@@ -1035,7 +1073,7 @@ def dedupe(records):
             sig = len(re.sub(r"[^0-9]", "", r["value"]).lstrip("0"))
             prev = by_value.get(kb) or by_value.get((r["repo"], r["kind"], r["metric"], "", r["unit"], r["value"]))
             if not prev and not r["dataset"]:
-                prev = next((v for k, v in by_value.items() if k[:3] == kb[:3] and k[4:] == kb[4:]), None)
+                prev = by_value_any.get(kb[:3] + kb[4:])
             if prev and prev[0] != table:
                 if (sig >= 3 and prev[1] != (r["card"], r["file"])) or sig >= 4:
                     dup = True
@@ -1044,6 +1082,7 @@ def dedupe(records):
         by_variant[ka].append((table, r["value"]))
         if not frac:
             by_value.setdefault((r["repo"], r["kind"], r["metric"], r["dataset"], r["unit"], r["value"]), (table, (r["card"], r["file"])))
+            by_value_any.setdefault((r["repo"], r["kind"], r["metric"], r["unit"], r["value"]), (table, (r["card"], r["file"])))
         out.append(r)
     return out
 
