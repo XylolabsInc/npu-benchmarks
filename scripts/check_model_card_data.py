@@ -16,34 +16,12 @@ import csv
 import os
 import re
 import sys
-import urllib.request
+
+from build_model_card_data import fetch_card, hf_token
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
 FILES = ("model-card-accuracy.csv", "model-card-performance.csv")
-# Only the two card text files are ever requested: HF counts /resolve/ requests for weights and configs as downloads.
 SOURCE_RE = re.compile(r"^https://huggingface\.co/(Xylolabs/[A-Za-z0-9._-]+)/blob/([0-9a-f]{40})/(README\.md|BENCHMARKS\.md)#L(\d+)$")
-
-
-def token():
-    tok = os.environ.get("HF_TOKEN")
-    p = os.path.expanduser("~/.cache/huggingface/token")
-    if not tok and os.path.exists(p):
-        tok = open(p).read().strip()
-    return tok or None
-
-
-def fetch(url, tok):
-    headers = {"User-Agent": "npu-benchmarks-model-cards/1.0"}
-    if tok:
-        headers["Authorization"] = f"Bearer {tok}"
-    for attempt in range(4):
-        try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60) as r:
-                return r.read().decode("utf-8")
-        except Exception:
-            if attempt == 3:
-                raise
-    return ""
 
 
 def normalize(text):
@@ -75,15 +53,16 @@ def main():
             cards[(m.group(1), m.group(2), m.group(3))] = None
             if a.latest:
                 cards[(m.group(1), "main", m.group(3))] = None
-    tok = token()
+    tok = hf_token()
 
     def get(key):
         repo, rev, fname = key
-        url = f"https://huggingface.co/{repo}/resolve/{rev}/{fname}"
-        try:
-            return key, fetch(url, tok), None
-        except Exception as e:
-            return key, "", f"{url}: {e}"
+        for attempt in range(4):
+            try:
+                return key, fetch_card(repo, rev, fname, tok).decode("utf-8"), None
+            except Exception as e:
+                if attempt == 3:
+                    return key, "", f"{repo}@{rev}/{fname}: {e}"
 
     fetch_errors = {}
     with concurrent.futures.ThreadPoolExecutor(16) as ex:
