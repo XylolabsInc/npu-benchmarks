@@ -137,7 +137,7 @@ tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",AREX-2,bfp4-pack
 1c-kernels,Other LLMs and VLMs,GigaChat4-37B-A4B,bfp4-experts-gptq,1,180,"eager, --kernels",ce67aea,101.54,3.78,2.86,4.81,37.40,7.881,eager,see model card,2026-12-15
 1c-kernels,Qwen3,Qwen3-1.7B,bfp4-packed,1,180,"traced, --kernels",ce67aea,10049.47,178.04,140.94,197.30,68.30,0.346,greedy-32 32/32 (min layer PCC 0.999990),see model card,2026-12-15
 1c-kernels,Qwen3,Qwen3-1.7B,bfp8-packed,1,180,"traced, --kernels",ce67aea,6411.89,158.44,131.13,172.67,69.60,0.403,greedy-32 31+1/32 (min layer PCC 0.999968),see model card,2026-12-15
-1c-kernels,Qwen3,Qwen3-4B,bfp4-packed,1,180,"traced, --kernels",1497f60,4849.46,113.82,88.92,131.72,72.2,0.548,greedy-32 31+1/32 (min layer PCC 0.999968),see model card,2026-12-21
+1c-kernels,Qwen3,Qwen3-4B,bfp4-packed,1,180,"traced, --kernels",59fd6d0,6016.70,116.60,95.22,131.09,78.7,0.600,eager==traced 32/32,see model card,2026-12-21
 1c-kernels,Qwen3,Qwen3-4B,bfp4-mlp-packed,1,180,"traced, --kernels",1497f60,5241.75,109.54,89.40,119.17,73.9,0.620,eager==traced 32/32,see model card,2026-12-21
 1c-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-4B,bfp4-packed,1,180,"traced, --kernels",ce67aea,3759.64,87.10,83.13,92.52,69.60,0.752,greedy-32 32/32 (min layer PCC 0.999977),see model card,2026-12-15
 1c-kernels,Qwen3,Qwen3-4B,bfp8-packed,1,180,"traced, --kernels",1497f60,4843.37,86.22,72.31,93.50,75.1,0.803,eager==traced 32/32 (min layer PCC 0.999992),see model card,2026-12-21
@@ -238,7 +238,7 @@ exact-baseline,Qwen3,Qwen3-32B,bfp4,1,125,traced,70287df,1219,9.2,8.7,9.12,55.2,
 exact-baseline,Qwen3,Qwen3-4B,bfp4,1,125,traced,70287df,7206,39.8,36.8,39.19,58.5,1.49,32/32,"trails (0.0711 vs 0.06581, 89.30 vs 89.61%)",2026-12-11
 exact-baseline,Qwen3,Qwen3-4B,bfp4-mlp,1,125,traced,70287df,7263,40.4,37.2,39.43,58.6,1.49,32/32,at least as good,2026-12-11
 exact-baseline,Qwen3,Qwen3-4B,bfp4-mlp-packed,1,125,traced,f46e7e1,7197,44.9,40.9,43.72,64.3,1.47,32/32,at least as good,2026-12-12
-exact-baseline,Qwen3,Qwen3-4B,bfp4-packed,1,125,traced,9f98058,7202,39.6,36.3,39.55,58.4,1.48,32/32,"trails (0.0711 vs 0.06581, 89.30 vs 89.61%)",2026-12-12
+1c-kernels,Qwen3,Qwen3-4B,bfp4-packed,1,180,"traced, --kernels",59fd6d0,6016.70,116.60,95.22,131.09,78.7,0.600,eager==traced 32/32,see model card,2026-12-21
 exact-baseline,Qwen3,Qwen3-4B,bfp8,1,125,traced,70287df,7195,39.0,35.9,38.28,62.3,1.63,32/32,at least as good,2026-12-11
 exact-baseline,Qwen3,Qwen3-4B,bfp8-packed,1,125,traced,580d273,7216,39.2,36.1,38.71,61.7,1.59,32/32,at least as good,2026-12-12
 exact-baseline,Qwen3,Qwen3-4B-Base,bfp4,1,125,traced,580d273,7299,40.2,37.0,39.78,58.1,1.46,31+1/32,not measured,2026-12-12
@@ -685,3 +685,6 @@ tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Ornith-1.5-35B-A
 1c-kernels,Other LLMs and VLMs,Qwen2.5-7B-Instruct-1M,bfp4-packed,1,180,"traced, --kernels",5ccf323,4309.19,59.07,54.72,59.61,75.9,1.273,eager==traced 32/32,see model card,2026-12-21
 1c-kernels,Other LLMs and VLMs,Spark-X2.6-4B,bfp8,1,180,"traced, --kernels",59fd6d0,4096.63,47.06,45.09,48.33,63.2,1.307,eager==traced 32/32,see model card,2026-12-21
 1c-kernels,Other LLMs and VLMs,Qwen2.5-14B-Instruct-1M,bfp4-packed,1,180,"traced, --kernels",59fd6d0,2164.56,27.75,25.73,28.39,78.1,2.749,eager==traced 32/32,see model card,2026-12-21
+1c-kernels,Other LLMs and VLMs,Inkling-2-Mini,bfp4,1,180,"traced, --kernels",ec82aea,2.89,4.80,,4.95,38.4,7.764,eager==traced 32/32,see model card,2026-12-21
+tp2-kernels,Other LLMs and VLMs,Qwen2.5-7B-Instruct-1M,bfp4-packed,2,180,"traced, TP2, --kernels",59fd6d0,7087.96,77.72,70.91,,,,eager==traced 32/32,see model card,2026-12-21
+tp2-kernels,Qwen3,Qwen3-4B,bfp4-mlp-packed,2,180,"traced, TP2, --kernels",59fd6d0,8484.96,146.73,121.95,,,,eager==traced 32/32,see model card,2026-12-21
