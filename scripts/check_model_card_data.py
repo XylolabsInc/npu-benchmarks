@@ -20,7 +20,8 @@ import urllib.request
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
 FILES = ("model-card-accuracy.csv", "model-card-performance.csv")
-SOURCE_RE = re.compile(r"^https://huggingface\.co/(Xylolabs/[A-Za-z0-9._-]+)/blob/([0-9a-f]{40})/([A-Za-z0-9._-]+\.md)#L(\d+)$")
+# Only the two card text files are ever requested: HF counts /resolve/ requests for weights and configs as downloads.
+SOURCE_RE = re.compile(r"^https://huggingface\.co/(Xylolabs/[A-Za-z0-9._-]+)/blob/([0-9a-f]{40})/(README\.md|BENCHMARKS\.md)#L(\d+)$")
 
 
 def token():

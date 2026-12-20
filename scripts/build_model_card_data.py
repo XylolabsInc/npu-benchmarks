@@ -1171,6 +1171,7 @@ def fetch_cards(cache, token):
         names = {s["rfilename"] for s in m.get("siblings", [])}
         d = os.path.join(cache, m["id"].replace("/", "__"), m["sha"])
         os.makedirs(d, exist_ok=True)
+        # Only the two card text files: HF counts /resolve/ requests for weights and configs as downloads.
         for fname in ("BENCHMARKS.md", "README.md"):
             p = os.path.join(d, fname)
             if fname in names and not os.path.exists(p):
