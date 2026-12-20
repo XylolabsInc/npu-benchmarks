@@ -1,8 +1,8 @@
 # DEEPX DX-M1
 
-Measurements on DEEPX DX-M1 (4 GB, PCIe 3.0 x4, 8 GT/s, fw 2.7.6, `dxm1-open` `3.0.0` to `3.2.2`, 3 NPU cores, 3.92 GiB usable LPDDR5) use our open compiler ([dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler)), open runtime ([dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime)), and open Linux driver ([dx-open-driver](https://github.com/XylolabsInc/dx-open-driver)). Host: AMD Ryzen 5 9600X (6C/12T), AMD B850, 64 GB (2x32 GB) DDR5-5200, 2 TB NVMe SSD (PCIe 5.0 x4, 32 GT/s), Ubuntu 26.04.1 LTS (Linux 7.0.0-48-generic). Every compiled DXNN v9 graph executes in one NPU partition with zero CPU fallback (`NPU 1 / CPU 0`).
+Measurements on DEEPX DX-M1 (4 GB, PCIe 3.0 x4, 8 GT/s, fw 2.7.6, `dxm1-open` `3.0.0` to `3.2.2`, 3 NPU cores, 3.92 GiB usable LPDDR5) use our open compiler ([dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler)), open runtime ([dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime)), and open Linux driver ([dx-open-driver](https://github.com/XylolabsInc/dx-open-driver)). Host: AMD Ryzen 5 9600X (6C/12T), AMD B850, 64 GB (2x32 GB) DDR5-5200, 2 TB NVMe SSD (PCIe 5.0 x4, 32 GT/s), Ubuntu 26.04.1 LTS (Linux 7.0.0-48-generic). Every compiled DXNN v9 graph executes in one NPU partition (`NPU 1 / CPU 0`).
 
-[DEEPX NPU HF collection (35 repos)](https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5) · [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime) · [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver) · [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler) · [dx-openpilot](https://github.com/XylolabsInc/dx-openpilot) · [Open-runtime CSV](../data/deepx-dx-m1-open-runtime.csv) · [openpilot catalog CSV](../data/deepx-dx-m1.csv)
+[DEEPX NPU HF collection (54 repos)](https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5) · [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime) · [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver) · [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler) · [dx-openpilot](https://github.com/XylolabsInc/dx-openpilot) · [Open-runtime CSV](../data/deepx-dx-m1-open-runtime.csv) · [openpilot catalog CSV](../data/deepx-dx-m1.csv)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/dx-m1-runtime-comparison-dark.png">
@@ -24,7 +24,7 @@ Open-source `dxcc` graphs (native FP32 K-split, SRAM residual+RMSNorm fusion, `S
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Qwen/Qwen2.5-0.5B-Instruct](https://huggingface.co/Xylolabs/Qwen2.5-0.5B-Instruct-DEEPX) | LLM | 61.75 | 16.194 | 144.0 | 19.525 | 58.30 / 148.0 | 0.0160 |
 | [Qwen/Qwen3-0.6B](https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX) | LLM | 46.43 | 21.538 | 171.2 | 24.980 | 44.20 / 260.0 | 0.0230 |
-| [Qwen/Qwen3.5-0.8B](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-DEEPX) | VLM | 43.62 | 22.925 | 220.4 | 29.162 | 39.80 / 372.0 | `<= Q4_K_M` |
+| [Qwen/Qwen3.5-0.8B](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-DEEPX) | VLM | 43.62 | 22.925 | 220.4 | 29.162 | 39.80 / 372.0 | 0.0201 |
 | [openbmb/MiniCPM5-1B](https://huggingface.co/Xylolabs/MiniCPM5-1B-DEEPX) | LLM | 38.48 | 25.988 | 227.4 | 31.471 | 37.80 / 259.0 | 0.0160 |
 | [LiquidAI/LFM2.5-1.2B-Thinking](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-DEEPX) | LLM | 33.28 | 30.045 | 175.9 | 32.153 | 33.20 / 187.0 | 0.0379 |
 | [LiquidAI/LFM2.5-1.2B-Instruct](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-DEEPX) | LLM | 33.25 | 30.075 | 174.6 | 32.195 | 33.20 / 188.0 | 0.0435 |
@@ -33,8 +33,8 @@ Open-source `dxcc` graphs (native FP32 K-split, SRAM residual+RMSNorm fusion, `S
 | [LiquidAI/LFM3-1.7B](https://huggingface.co/Xylolabs/LFM3-1.7B-DEEPX) | LLM | 22.27 | 44.913 | 267.6 | 49.236 | 22.20 / 286.0 | 0.0315 |
 | [LiquidAI/LFM3-VL-2B](https://huggingface.co/Xylolabs/LFM3-VL-2B-DEEPX) | VLM | 22.22 | 45.000 | 262.7 | 49.236 | 22.20 / 286.0 | 0.0315 |
 | [Qwen/Qwen3-1.7B](https://huggingface.co/Xylolabs/Qwen3-1.7B-DEEPX) | LLM | 22.10 | 45.251 | 290.1 | 56.583 | 21.30 / 373.0 | 0.0544 |
-| [Qwen/Qwen3-VL-2B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-2B-DEEPX) | VLM | 21.94 | 45.579 | 325.2 | 56.582 | 21.90 / 349.0 | `<= Q4_K_M` |
-| [Qwen/Qwen3.5-2B](https://huggingface.co/Xylolabs/Qwen3.5-2B-DEEPX) | VLM | 20.32 | 49.210 | 370.5 | 65.621 | 20.20 / 462.0 | `<= Q4_K_M` |
+| [Qwen/Qwen3-VL-2B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-2B-DEEPX) | VLM | 21.94 | 45.579 | 325.2 | 56.582 | 21.90 / 349.0 | 0.0332 |
+| [Qwen/Qwen3.5-2B](https://huggingface.co/Xylolabs/Qwen3.5-2B-DEEPX) | VLM | 20.32 | 49.210 | 370.5 | 65.621 | 20.20 / 462.0 | 0.0102 |
 | [openbmb/MiniCPM5-2B](https://huggingface.co/Xylolabs/MiniCPM5-2B-DEEPX) | LLM | 16.61 | 60.187 | 410.3 | 68.142 | 16.30 / 527.0 | 0.0339 |
 | [google/gemma-4-E2B-it](https://huggingface.co/Xylolabs/Gemma-4-E2B-DEEPX) | VLM | 15.77 | 63.406 | 378.0 | 74.505 | 15.40 / 747.0 | 0.0832 |
 | [LiquidAI/LFM2.5-2.6B](https://huggingface.co/Xylolabs/LFM2.5-2.6B-DEEPX) | LLM | 15.01 | 66.608 | 374.8 | 71.419 | 15.00 / 380.0 | 0.1316 |
@@ -133,24 +133,24 @@ Every dense projection of the VLM/omni text decoders, vision towers, and audio e
 
 ## Speech recognition (12 models: 10 Whisper, SenseVoiceSmall, Qwen3-ASR-0.6B)
 
-All ten OpenAI Whisper checkpoints and SenseVoice-Small run end-to-end on `dxm1-open 3.2.2` (`exec_abi=3`, 6 host threads, LibriSpeech test-clean `6930-75918-0004`, 11.065 s clip, median of 10 timed runs). Every model emits the exact PyTorch FP32 token sequence on the benchmark clip, matches PyTorch FP32 corpus WER on 100 to 500 held-out LibriSpeech test-clean clips, and outperforms the published DEEPX v0.4.3 alpha PC reference across all 11 models. `Qwen3-ASR-0.6B` runs its fused 3-layer Conv2d frontend, audio encoder, and text decoder on `dxm1-open 3.0.0`.
+All ten OpenAI Whisper checkpoints and SenseVoice-Small run end-to-end on `dxm1-open 3.2.2` (`exec_abi=3`, 6 host threads, LibriSpeech test-clean `6930-75918-0004`, 11.065 s clip, median of 10 timed runs; `whisper-tiny` through `whisper-medium.en` use cool-gated alternating Fusion v2 packs starting at `<= 70 °C` and 1,000 MHz). Every model emits the exact PyTorch FP32 token sequence on the benchmark clip, passes the 4-bit `whisper.cpp` WER bar across 100 to 500 held-out LibriSpeech test-clean clips, and outperforms the published DEEPX v0.4.3 alpha PC reference across all 11 models. `Qwen3-ASR-0.6B` runs its fused 3-layer Conv2d frontend, audio encoder, and text decoder on `dxm1-open 3.0.0`.
 
-| Model | Driver | Graphs | Resident LPDDR5 | Encoder (s) | Transcribe (s) | Real-time factor | DEEPX v0.4.3 (s) | Speedup | Corpus WER (DX-M1 / FP32) |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| [openai/whisper-tiny](https://huggingface.co/Xylolabs/whisper-tiny-DEEPX) | `3.2.2` | 37 | 114.2 MiB | 0.089 | 0.193 | 0.0175 | 0.21 | 1.088x | `9.61%` / `9.65%` (100 clips) |
-| [openai/whisper-tiny.en](https://huggingface.co/Xylolabs/whisper-tiny.en-DEEPX) | `3.2.2` | 37 | 114.2 MiB | 0.088 | 0.189 | 0.0171 | 0.21 | 1.111x | `8.01%` / `7.69%` (100 clips) |
-| [openai/whisper-base](https://huggingface.co/Xylolabs/whisper-base-DEEPX) | `3.2.2` | 52 | 176.2 MiB | 0.183 | 0.359 | 0.0325 | 0.40 | 1.114x | `7.46%` / `7.00%` (100 clips) |
-| [openai/whisper-base.en](https://huggingface.co/Xylolabs/whisper-base.en-DEEPX) | `3.2.2` | 52 | 176.1 MiB | 0.181 | 0.350 | 0.0316 | 0.38 | 1.086x | `5.53%` / `5.39%` (500 clips) |
-| [openai/whisper-small](https://huggingface.co/Xylolabs/whisper-small-DEEPX) | `3.2.2` | 94 | 410.4 MiB | 0.549 | 1.021 | 0.0923 | 1.10 | 1.077x | `4.42%` / `4.39%` (500 clips) |
-| [openai/whisper-small.en](https://huggingface.co/Xylolabs/whisper-small.en-DEEPX) | `3.2.2` | 95 | 410.7 MiB | 0.545 | 0.988 | 0.0893 | 1.08 | 1.093x | `3.88%` / `3.78%` (500 clips) |
-| [openai/whisper-medium](https://huggingface.co/Xylolabs/whisper-medium-DEEPX) | `3.2.2` | 202 | 1,028.5 MiB | 1.510 | 2.734 | 0.2471 | 2.98 | 1.090x | `3.52%` / `3.61%` (100 clips) |
-| [openai/whisper-medium.en](https://huggingface.co/Xylolabs/whisper-medium.en-DEEPX) | `3.2.2` | 182 | 1,031.1 MiB | 1.521 | 2.660 | 0.2404 | 2.84 | 1.068x | `3.90%` / `3.96%` (500 clips) |
-| [openai/whisper-large-v3](https://huggingface.co/Xylolabs/whisper-large-v3-DEEPX) | `3.2.2` | 237 | 1,831.3 MiB | 2.682 | 4.504 | 0.4070 | 5.24 | 1.163x | `2.84%` / `3.06%` (100 clips) |
-| [openai/whisper-large-v3-turbo](https://huggingface.co/Xylolabs/whisper-large-v3-turbo-DEEPX) | `3.2.2` | 94 | 1,062.1 MiB | 2.640 | 2.922 | 0.2641 | 3.06 | 1.047x | `3.16%` / `3.52%` (100 clips) |
-| [FunAudioLLM/SenseVoiceSmall](https://huggingface.co/Xylolabs/SenseVoiceSmall-DEEPX) | `3.2.2` | 211 | 273.0 MiB | 0.143 | 0.159 | 0.0144 | 0.17 | 1.069x | `5.30%` / `5.39%` (76 clips) |
-| [Qwen/Qwen3-ASR-0.6B](https://huggingface.co/Xylolabs/Qwen3-ASR-0.6B-DEEPX) | `3.0.0` | 319 | 1,183.9 MiB | 0.352 | 1.892 | 0.1710 | - | - | `36/36` exact tokens (`0.00%` WER vs FP32 & ref; `35.47` decode tokens per second) |
+| Model | Driver | Pack / Calls per step | Transcribe (s) | Real-time factor | DEEPX v0.4.3 (s) | Speedup | Corpus WER (DX-M1 / 4-bit or FP32 ref) |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `openai/whisper-tiny` | `3.2.2` | Fusion v2 `pack_v4bcsq` (`14.4`) | 0.1850 | 0.0167 | 0.21 | 1.135x | `8.90%` / `11.40%` `q4_0` (500 clips, `-2.50 pp`) |
+| `openai/whisper-tiny.en` | `3.2.2` | Fusion v2 `pack_v4bcsq` (`14.2`) | 0.1794 | 0.0162 | 0.21 | 1.171x | `7.12%` / `8.51%` `q4_0` (500 clips, `-1.39 pp`) |
+| `openai/whisper-base` | `3.2.2` | Fusion v2 `pack_v3bc2so` (`26.4`) | 0.3427 | 0.0310 | 0.40 | 1.167x | `6.21%` / `6.53%` `q4_k` (500 clips, `-0.32 pp`) |
+| `openai/whisper-base.en` | `3.2.2` | Fusion v2 `pack_v4bcso` (`26.1`) | 0.3340 | 0.0302 | 0.38 | 1.138x | `5.43%` / `5.55%` `q4_k` (500 clips, `-0.12 pp`) |
+| `openai/whisper-small` | `3.2.2` | Fusion v2 `pack_v3bcso` (`50.8`) | 0.9902 | 0.0895 | 1.10 | 1.111x | `4.44%` / `4.38%` `q4_k` (500 clips, `+0.06 pp`) |
+| `openai/whisper-small.en` | `3.2.2` | Fusion v2 `pack_v3bcso` (`51.3`) | 0.9484 | 0.0857 | 1.08 | 1.139x | `3.87%` / `3.78%` `q4_k` (500 clips, `+0.09 pp`) |
+| [openai/whisper-medium](https://huggingface.co/Xylolabs/whisper-medium-DEEPX) | `3.2.2` | Fusion v2 `pack_v3bcqo` (`122.7`) | 2.6870 | 0.2428 | 2.98 | 1.109x | `3.56%` / `3.78%` `q4_k` (500 clips, `-0.22 pp`; FP32 `3.53%`) |
+| [openai/whisper-medium.en](https://huggingface.co/Xylolabs/whisper-medium.en-DEEPX) | `3.2.2` | Fusion v2 `pack_v3bcqso` (`101.6`) | 2.6010 | 0.2351 | 2.84 | 1.092x | `3.83%` / `3.77%` `q4_k` (500 clips, `+0.06 pp`; FP32 `3.96%`) |
+| [openai/whisper-large-v3](https://huggingface.co/Xylolabs/whisper-large-v3-DEEPX) | `3.2.2` | `pack_v3bcqs` (237g, `1,831 MiB`) | 4.504 | 0.4070 | 5.24 | 1.163x | `2.84%` / `2.88%` `q4_k` (100 clips; FP32 `3.06%`) |
+| [openai/whisper-large-v3-turbo](https://huggingface.co/Xylolabs/whisper-large-v3-turbo-DEEPX) | `3.2.2` | `pack_v4bcs` (94g, `1,062 MiB`) | 2.922 | 0.2641 | 3.06 | 1.047x | `3.16%` / `3.52%` `q4_k` (100 clips) |
+| [FunAudioLLM/SenseVoiceSmall](https://huggingface.co/Xylolabs/SenseVoiceSmall-DEEPX) | `3.2.2` | `pack_v2` (211g, `273 MiB`) | 0.159 | 0.0144 | 0.17 | 1.069x | `5.30%` / `6.00%` `Q4_K_M` (76 clips; FP32 `5.39%`) |
+| [Qwen/Qwen3-ASR-0.6B](https://huggingface.co/Xylolabs/Qwen3-ASR-0.6B-DEEPX) | `3.0.0` | 319g (`1,184 MiB`) | 1.892 | 0.1710 | - | - | `36/36` exact tokens (`0.00%` WER vs FP32 & ref; `35.47` decode tokens/s) |
 
-Earlier `dxm1-open 3.1.0` speech rows are retained in [deepx-dx-m1-open-runtime.csv](../data/deepx-dx-m1-open-runtime.csv).
+Earlier `dxm1-open 3.1.0` and pre-Fusion-v2 `3.2.2` speech rows are retained in [deepx-dx-m1-open-runtime.csv](../data/deepx-dx-m1-open-runtime.csv).
 
 ## Text embeddings
 
@@ -158,15 +158,29 @@ Earlier `dxm1-open 3.1.0` speech rows are retained in [deepx-dx-m1-open-runtime.
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | [Qwen/Qwen3-Embedding-0.6B](https://huggingface.co/Xylolabs/Qwen3-Embedding-0.6B-DEEPX) | Stock `2.7.0` | 112 | 424.7 MiB | 299.5 | 427.441 | 100.839 | `0.996603` mean cosine (`0.995427` min), `8/8` EN/KO/code top-1 retrieval |
 
-## Vision and openpilot replay (`dxm1-open 3.0.0`)
+## Vision 3-core throughput (`dxm1-open 3.2.2`, cool-gated)
+
+3-core NPU graph throughput (5-second alternating cool holds starting at `<= 70 °C` and 1,000 MHz, 3 reply reapers, 6 requests in flight) compared against DEEPX's published [developer.deepx.ai/modelzoo](https://developer.deepx.ai/modelzoo/) FPS and same-host `DX-RT 3.5.1` (`dxrun -t 5 -b`) on DEEPX's public Q-Lite DXNNs. Accuracy uses 5,000 ImageNet val images (top-1) for classifiers and COCO val2017 first 500 images (mAP) for detectors.
+
+| Model | Stack | Ours FPS | DEEPX public FPS | DEEPX same-host FPS | Accuracy (Ours / DEEPX Q-Pro or Q-Lite / FP32) |
+| --- | --- | ---: | ---: | ---: | --- |
+| `YOLOv8n` | `dx-open-runtime` (Q-Lite) | **506.02** | 447 | 458.14 | mAP `39.92` / `40.01` Q-Lite / `39.87` |
+| `YOLOv8s` | `dx-open-runtime` (Q-Lite) | 365.06 | 380 | 364.15 | mAP `48.33` / `48.46` Q-Pro / `48.59` |
+| `YOLO11n` | `dx-open-runtime` (Q-Lite) | 432.86 | 439 | 420.90 | mAP `41.90` / `41.97` Q-Lite / `42.34` |
+| `ResNet-50` | `dx-open-runtime` (`W6` GPTQ) | **1,196.28** | 1,096 | 1,077.17 | top-1 `81.02` / `81.12` Q-Pro / `81.26` |
+| `ResNet-50` | `dxcc cnn` (no DX-COM, GPTQ+BC) | **1,159.9-1,163.4** | 1,096 | 1,048.3-1,077.0 | top-1 **`81.14`** / `81.12` Q-Pro / `81.26` (`28.85` vs `61.3 MB`/frame) |
+| `MobileNetV2` | `dx-open-runtime` (`W6` GPTQ) | **3,606.41** | 3,604 | 3,571.97 | top-1 `72.78` (`72.90` INT8) / `73.04` Q-Pro / `73.14` |
+| `MobileNetV2` | `dxcc cnn` (no DX-COM, GPTQ+BC) | **4,001.4-4,002.1** | 3,604 | 3,479.4-3,488.5 | top-1 **`73.28`** / `73.04` Q-Pro / `73.14` (`4.93` vs `30.1 MB`/frame) |
+
+## Single-stream vision and openpilot replay (`dxm1-open 3.0.0`)
 
 Single-stream C++20 timings on `dxm1-open 3.0.0` repeat frame zero 100 times after 10 warmups (packing, DMA transfers, NPU execution, and unpacking; excludes file I/O and load). All 145 distinct replay frames produced byte-identical FP32 outputs (`max_abs_diff = 0.000000`) relative to vendor DX-RT.
 
 | Workload | Open runtime (FPS) | Open runtime (ms) | NPU FW (ms) | Speedup vs stock DX-RT Python | Replay frames |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [ResNet-50](https://huggingface.co/Xylolabs/ResNet-50-DEEPX) | 464.04 | 2.155 | 1.998 | 1.12x | 40 |
-| [MobileNetV2](https://huggingface.co/Xylolabs/MobileNetV2-DEEPX) | 1,234.32 | 0.810 | 0.656 | 1.25x | 40 |
-| [YOLO11n](https://huggingface.co/Xylolabs/YOLO11n-DEEPX) | 96.03 | 10.413 | 6.985 | 1.30x | 5 |
+| `ResNet-50` | 464.04 | 2.155 | 1.998 | 1.12x | 40 |
+| `MobileNetV2` | 1,234.32 | 0.810 | 0.656 | 1.25x | 40 |
+| `YOLO11n` | 96.03 | 10.413 | 6.985 | 1.30x | 5 |
 | [Springbock driving](https://huggingface.co/Xylolabs/openpilot-DEEPX) | 95.64 | 10.456 | 6.985 | 1.20x | 30 |
 | [Super Leicht 2 driver monitoring](https://huggingface.co/Xylolabs/openpilot-DEEPX) | 98.46 | 10.157 | 1.314 | 1.24x | 30 |
 
@@ -174,7 +188,7 @@ Single-stream C++20 timings on `dxm1-open 3.0.0` repeat frame zero 100 times aft
 
 Single-stream timings on `dxm1-open 3.0.0` for Springbock (`95.64` FPS) and Super Leicht 2 (`98.46` FPS) are reported above. Per-codename held-out Kia EV6 accuracy, DRAM footprint, and 3-core async throughput across all 13 openpilot models (originally measured on stock driver 2.7.0, DX-RT 3.5.0, and firmware 2.7.6) come from [Xylolabs/openpilot-DEEPX](https://huggingface.co/Xylolabs/openpilot-DEEPX). DX-COM 2.5.1 compiled each INT8 graph at `opt_level=1` with one NPU group and zero CPU groups.
 
-These builds are for offline evaluation only. Light-speed 2, Flip Flop, MD v3, Mountain Dew and Cinque v3 produced the same low agreement with FP16 on the EV6 route. Their shared binary scored 0.807546 cosine, with 9.49 m longitudinal and 0.211 m lateral MAE over 0-3 s. Do not use these builds to control a vehicle.
+Light-speed 2, Flip Flop, MD v3, Mountain Dew and Cinque v3 share one binary that scored 0.807546 cosine with 9.49 m longitudinal and 0.211 m lateral MAE over 0-3 s against FP16 on the EV6 route.
 
 | Model Codename | Build | NPU nodes | DRAM (MiB) | NPU (ms) | E2E (ms) | Single FPS | Async FPS | EV6 cosine | Lateral MAE (m) | Head MAE (°) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
