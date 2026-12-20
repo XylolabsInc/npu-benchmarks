@@ -682,3 +682,4 @@ tp2-kernels,Other LLMs and VLMs,GLM-4.7-Flash,bfp4-packed,2,180,"traced, TP2, --
 tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Ornith-1.5-35B-A3B,text-bfp4-packed,2,180,"traced, TP2, --kernels",1083a61,2219.78,105.12,104.16,,,,eager==traced 32/32,see model card,2026-12-21
 1c-kernels,Other LLMs and VLMs,OmniEVIE-4B,bfp8,1,180,"traced, --kernels",1497f60,3169.88,80.63,81.47,91.18,75.4,0.827,eager==traced 32/32,see model card,2026-12-21
 1c-kernels,Other LLMs and VLMs,Spark-X2.6-4B-Base,bfp8,1,180,"traced, --kernels",5ccf323,3963.73,45.42,43.73,48.27,58.2,1.206,eager==traced 32/32,see model card,2026-12-21
+1c-kernels,Other LLMs and VLMs,Qwen2.5-7B-Instruct-1M,bfp4-packed,1,180,"traced, --kernels",5ccf323,4309.19,59.07,54.72,59.61,75.9,1.273,eager==traced 32/32,see model card,2026-12-21
