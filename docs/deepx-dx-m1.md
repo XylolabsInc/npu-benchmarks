@@ -2,7 +2,7 @@
 
 Measurements on DEEPX DX-M1 (4 GB, PCIe 3.0 x4, 8 GT/s, fw 2.7.6, `dxm1-open` `3.0.0` to `3.2.2`, 3 NPU cores, 3.92 GiB usable LPDDR5) use our open compiler ([dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler)), open runtime ([dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime)), and open Linux driver ([dx-open-driver](https://github.com/XylolabsInc/dx-open-driver)). Host: AMD Ryzen 5 9600X (6C/12T), AMD B850, 64 GB (2x32 GB) DDR5-5200, 2 TB NVMe SSD (PCIe 5.0 x4, 32 GT/s), Ubuntu 26.04.1 LTS (Linux 7.0.0-48-generic). Every compiled DXNN v9 graph executes in one NPU partition (`NPU 1 / CPU 0`).
 
-[DEEPX NPU HF collection (54 repos)](https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5) · [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime) · [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver) · [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler) · [dx-openpilot](https://github.com/XylolabsInc/dx-openpilot) · [Open-runtime CSV](../data/deepx-dx-m1-open-runtime.csv) · [openpilot catalog CSV](../data/deepx-dx-m1.csv)
+[DEEPX NPU HF collection (43 repos)](https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5) · [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime) · [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver) · [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler) · [dx-openpilot](https://github.com/XylolabsInc/dx-openpilot) · [Open-runtime CSV](../data/deepx-dx-m1-open-runtime.csv) · [openpilot catalog CSV](../data/deepx-dx-m1.csv)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/dx-m1-runtime-comparison-dark.png">
@@ -18,18 +18,18 @@ Measurements on DEEPX DX-M1 (4 GB, PCIe 3.0 x4, 8 GT/s, fw 2.7.6, `dxm1-open` `3
 
 ## Open compiler (`dxcc`) INT8 LLM and VLM scoreboard (17 models, `dxm1-open 3.2.2`)
 
-Open-source `dxcc` graphs (native FP32 K-split, SRAM residual+RMSNorm fusion, `S = 16` to `128` fused FFN prefill, `conv-mega`, `lfm-chain` multi-layer super-graphs, `gemma4-mega`, and `mega`) running on `dx-open-runtime` (`FAST_CAPS_V2` 4 MiB coherent window, `SpinKvPool`, and `zoo_llm_mega`) outperform the published DEEPX v0.4.3 alpha reference on both TTFT and decode throughput across all 17 INT8 models (128-in / 128-out greedy, median of 10 cool-board trials starting at `<= 70 C` and 1,000 MHz). `Qwen3-4B` INT8 (`3.76 GiB` bank-swapped in the baseline table below) exceeds the 3.50 GiB single-bank device limit where DEEPX ran 6-bit weights.
+Open-source `dxcc` fused INT8 graphs (native FP32 K-split, SRAM residual+RMSNorm fusion, `S = 16` to `128` fused FFN prefill, `conv-mega`, `lfm-chain` multi-layer super-graphs, `gemma4-mega`, and `mega`) running on `dx-open-runtime` (`FAST_CAPS_V2` 4 MiB coherent window, `SpinKvPool`, and `zoo_llm_mega`, `dxm1-open 3.2.2`) outperform the published DEEPX v0.4.3 alpha reference on both TTFT and decode throughput across all 17 INT8 models (128-in / 128-out greedy, median of 10 cool-board trials starting at `<= 70 C` and 1,000 MHz). `Qwen3-4B` INT8 (`3.76 GiB` bank-swapped in the baseline table below) exceeds the 3.50 GiB single-bank device limit where DEEPX ran 6-bit weights. Where a linked Hugging Face repo ships a newer W6 packed graph set (faster than INT8, e.g. `Qwen3.5-0.8B` `45.0` tok/s, `MiniCPM5-1B` `44.5` tok/s, `LFM3-1.7B` `24.94` tok/s, `Qwen3-1.7B` `23.9` tok/s, `LFM3-VL-2B` `23.3` tok/s, `Qwen3-VL-2B` `22.3` tok/s, `Qwen3.5-2B` `21.2` tok/s, `MiniCPM5-2B` `18.0` tok/s on `dxm1-open 3.2.2`) or the earlier unfused baseline graph set (`Qwen3-0.6B` `42.26` tok/s on `dxm1-open 3.2.2` / `39.44` on `3.1.0`, `Gemma-4-E2B` `12.02` on `3.1.0`, `LFM2.5-1.2B-I/T` `28.19`/`26.18`, `Llama-3.2-1B` `24.83`, `LFM2.5-2.6B` `11.52`, `Llama-3.2-3B` `10.05` on `3.2.2`), each Hugging Face card reports its shipped pack and driver version (matching the baseline table below and `data/deepx-dx-m1-open-runtime.csv`).
 
 | Model | Type | Decode (tokens/s) | TPOT (ms) | TTFT (ms) | NPU FW (ms) | DEEPX v0.4.3 TPS / TTFT (ms) | WikiText-2 KL |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Qwen/Qwen2.5-0.5B-Instruct](https://huggingface.co/Xylolabs/Qwen2.5-0.5B-Instruct-DEEPX) | LLM | 61.75 | 16.194 | 144.0 | 19.525 | 58.30 / 148.0 | 0.0160 |
-| [Qwen/Qwen3-0.6B](https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX) | LLM | 46.43 | 21.538 | 171.2 | 24.980 | 44.20 / 260.0 | 0.0230 |
+| `Qwen/Qwen2.5-0.5B-Instruct` | LLM | 61.75 | 16.194 | 144.0 | 19.525 | 58.30 / 148.0 | 0.0160 |
+| [Qwen/Qwen3-0.6B](https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX) (fused `dxcc mega`; HF 243g `42.26` on `3.2.2`) | LLM | 46.43 | 21.538 | 171.2 | 24.980 | 44.20 / 260.0 | 0.0230 |
 | [Qwen/Qwen3.5-0.8B](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-DEEPX) | VLM | 43.62 | 22.925 | 220.4 | 29.162 | 39.80 / 372.0 | 0.0201 |
 | [openbmb/MiniCPM5-1B](https://huggingface.co/Xylolabs/MiniCPM5-1B-DEEPX) | LLM | 38.48 | 25.988 | 227.4 | 31.471 | 37.80 / 259.0 | 0.0160 |
 | [LiquidAI/LFM2.5-1.2B-Thinking](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-DEEPX) | LLM | 33.28 | 30.045 | 175.9 | 32.153 | 33.20 / 187.0 | 0.0379 |
 | [LiquidAI/LFM2.5-1.2B-Instruct](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-DEEPX) | LLM | 33.25 | 30.075 | 174.6 | 32.195 | 33.20 / 188.0 | 0.0435 |
 | [meta-llama/Llama-3.2-1B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-DEEPX) | LLM | 31.07 | 32.190 | 173.8 | 42.408 | 30.80 / 249.0 | 0.0158 |
-| [Qwen/Qwen2.5-1.5B-Instruct](https://huggingface.co/Xylolabs/Qwen2.5-1.5B-Instruct-DEEPX) | LLM | 24.25 | 41.243 | 271.8 | 49.299 | 24.10 / 322.0 | 0.0328 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | LLM | 24.25 | 41.243 | 271.8 | 49.299 | 24.10 / 322.0 | 0.0328 |
 | [LiquidAI/LFM3-1.7B](https://huggingface.co/Xylolabs/LFM3-1.7B-DEEPX) | LLM | 22.27 | 44.913 | 267.6 | 49.236 | 22.20 / 286.0 | 0.0315 |
 | [LiquidAI/LFM3-VL-2B](https://huggingface.co/Xylolabs/LFM3-VL-2B-DEEPX) | VLM | 22.22 | 45.000 | 262.7 | 49.236 | 22.20 / 286.0 | 0.0315 |
 | [Qwen/Qwen3-1.7B](https://huggingface.co/Xylolabs/Qwen3-1.7B-DEEPX) | LLM | 22.10 | 45.251 | 290.1 | 56.583 | 21.30 / 373.0 | 0.0544 |
@@ -94,15 +94,15 @@ All linear projections and vocabulary LM-head shards stay resident in DX-M1 LPDD
 
 | Model | Driver | Graphs | Resident LPDDR5 | Decode (tokens/s) | Decode (ms) | TTFT (ms) | NPU FW (ms) | FP32 / `Q4_K_M` parity |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| [SmolLM2-135M-Instruct](https://huggingface.co/Xylolabs/SmolLM2-135M-Instruct-DEEPX) | `3.0.0` | 126 | 131.8 MiB | 63.69 | 15.701 | - | 4.641 | `1.77x` DX-RT (`max_abs_diff = 0`); FP32 cos `0.995979` (`46/49` top-1) |
-| [Qwen/Qwen2.5-0.5B-Instruct](https://huggingface.co/Xylolabs/Qwen2.5-0.5B-Instruct-DEEPX) | `3.2.2` | 211 | 0.80 GiB (`0.46` dec) | 51.28 | 19.502 | 155.22 | 17.174 | Wiki KL `0.02094` (`0.49x` `Q4_K_M`), Chat `0.05716` (`0.19x`), `19/33` AC (BF16 `18/33`) |
+| `SmolLM2-135M-Instruct` | `3.0.0` | 126 | 131.8 MiB | 63.69 | 15.701 | - | 4.641 | `1.77x` DX-RT (`max_abs_diff = 0`); FP32 cos `0.995979` (`46/49` top-1) |
+| `Qwen/Qwen2.5-0.5B-Instruct` | `3.2.2` | 211 | 0.80 GiB (`0.46` dec) | 51.28 | 19.502 | 155.22 | 17.174 | Wiki KL `0.02094` (`0.49x` `Q4_K_M`), Chat `0.05716` (`0.19x`), `19/33` AC (BF16 `18/33`) |
 | [Qwen/Qwen3-0.6B](https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX) | `3.2.2` | 243 | 0.97 GiB (`0.56` dec) | 42.26 | 23.661 | 308.55 | 20.443 | Wiki KL `0.01591` (`0.13x` `Q4_K_M`), Chat `0.04170` (`0.15x`), `21/33` AC (BF16 `21/33`) |
 | [Qwen/Qwen3.5-0.8B](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-DEEPX) | `3.1.0` | 224 | 1.18 GiB (`0.71` dec) | 32.79 | 30.49 | 518.6 | 30.72 | Wiki KL `0.00984` (`0.32x` `Q4_K_M`), Chat `0.00814` (`0.18x`), `21/33` AC (BF16 `22/33`) |
 | [openbmb/MiniCPM5-1B](https://huggingface.co/Xylolabs/MiniCPM5-1B-DEEPX) | `3.2.2` | 208 | 1.46 GiB (`0.82` dec) | 32.38 | 30.887 | 224.39 | 31.994 | Wiki KL `0.05396` (`0.54x` `Q4_K_M`), Chat `0.05835` (`0.26x`), `22/33` AC (BF16 `20/33`) |
 | [LiquidAI/LFM2.5-1.2B-Instruct](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-DEEPX) (`k=8`) | `3.2.2` | 136 | 2.06 GiB (`1.10` dec) | 28.19 | 35.472 | 428.83 | 34.887 | Wiki KL `0.01501` (`0.18x` `Q4_K_M`), Chat `0.05048` (`0.37x`), `23/33` AC (BF16 `23/33`) |
 | [LiquidAI/LFM2.5-1.2B-Thinking](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-DEEPX) (`k=8`) | `3.2.2` | 136 | 2.06 GiB (`1.10` dec) | 26.18 | 38.198 | 451.67 | 38.381 | Wiki KL `0.02003` (`0.15x` `Q4_K_M`), Chat `0.02484` (`0.32x`), `22/33` AC (BF16 `21/33`) |
 | [meta-llama/Llama-3.2-1B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-DEEPX) | `3.2.2` | 144 | 2.07 GiB (`1.16` dec) | 24.83 | 40.277 | 266.33 | 46.062 | Wiki KL `0.04779` (`1.22x` `Q4_K_M`), Chat `0.12428` (`0.45x`), `23/33` AC (BF16 `23/33`) |
-| [Qwen/Qwen2.5-1.5B-Instruct](https://huggingface.co/Xylolabs/Qwen2.5-1.5B-Instruct-DEEPX) | `3.2.2` | 243 | 2.67 GiB (`1.45` dec) | 18.91 | 52.890 | 422.58 | 53.892 | Wiki KL `0.05340` (`1.04x` `Q4_K_M`), Chat `0.29001` (`0.51x`), `25/33` AC (BF16 `24/33`) |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `3.2.2` | 243 | 2.67 GiB (`1.45` dec) | 18.91 | 52.890 | 422.58 | 53.892 | Wiki KL `0.05340` (`1.04x` `Q4_K_M`), Chat `0.29001` (`0.51x`), `25/33` AC (BF16 `24/33`) |
 | [Qwen/Qwen3-1.7B](https://huggingface.co/Xylolabs/Qwen3-1.7B-DEEPX) (`k=8`) | `3.2.2` | 243 | 2.93 GiB (`1.61` dec) | 18.67 | 53.555 | 638.12 | 55.680 | Wiki KL `0.01008` (`0.088x` `Q4_K_M`), Chat `0.00884` (`0.049x`), `29/33` AC (BF16 `29/33`) |
 | [LiquidAI/LFM3-1.7B](https://huggingface.co/Xylolabs/LFM3-1.7B-DEEPX) (trace / greedy) | `3.0.0` | 114 | 1.62 GiB | 17.77 | 56.279 | - | 54.05 | `1.43x` DX-RT (`max_abs_diff = 0`); FP32 cos `0.996870` (`278/302` top-1) |
 | [Qwen/Qwen3.5-2B](https://huggingface.co/Xylolabs/Qwen3.5-2B-DEEPX) | `3.1.0` | 224 | 3.05 GiB (`1.77` dec) | 16.45 | 60.79 | 800.7 | 71.38 | Wiki KL `0.01288` (`0.61x` `Q4_K_M`), Chat `0.00892` (`0.52x`), `20/33` AC (BF16 `21/33`) |
@@ -167,6 +167,7 @@ Earlier `dxm1-open 3.1.0` and pre-Fusion-v2 `3.2.2` speech rows are retained in 
 | `YOLOv8n` | `dx-open-runtime` (Q-Lite) | **506.02** | 447 | 458.14 | mAP `39.92` / `40.01` Q-Lite / `39.87` |
 | `YOLOv8s` | `dx-open-runtime` (Q-Lite) | 365.06 | 380 | 364.15 | mAP `48.33` / `48.46` Q-Pro / `48.59` |
 | `YOLO11n` | `dx-open-runtime` (Q-Lite) | 432.86 | 439 | 420.90 | mAP `41.90` / `41.97` Q-Lite / `42.34` |
+| `YOLO11n` | `dxcc cnn --resident` (`g0+g1`, 1-core bench) | 278.75 (NPU dev, 1c) | 439 (3c) | 420.90 (3c) | mAP **`41.97`** (`41.9678`) / `41.97` (`41.9692`) Q-Lite / `42.34` (`3.02` vs `7.33 MB`; bit-exact silicon vs `dxcc-sim`) |
 | `ResNet-50` | `dx-open-runtime` (`W6` GPTQ) | **1,196.28** | 1,096 | 1,077.17 | top-1 `81.02` / `81.12` Q-Pro / `81.26` |
 | `ResNet-50` | `dxcc cnn` (no DX-COM, GPTQ+BC) | **1,159.9-1,163.4** | 1,096 | 1,048.3-1,077.0 | top-1 **`81.14`** / `81.12` Q-Pro / `81.26` (`28.85` vs `61.3 MB`/frame) |
 | `MobileNetV2` | `dx-open-runtime` (`W6` GPTQ) | **3,606.41** | 3,604 | 3,571.97 | top-1 `72.78` (`72.90` INT8) / `73.04` Q-Pro / `73.14` |
