@@ -366,7 +366,7 @@ REFS = [
 ]
 
 
-UPSTREAM_REF = re.compile(r"mxfp4\s*(?:\+|and)\s*bf16|bf16(?:\s+dense)?\s*(?:\+|and)\s*(?:native\s+)?mxfp4|(?:against|vs\.?|to|reference:?|converted from)\s+(?:the\s+)?(?:upstream\s+)?[`]?[A-Za-z0-9-]+/[A-Za-z0-9._-]+", re.I)
+UPSTREAM_REF = re.compile(r"mxfp4\s*(?:\+|and)\s*bf16|bf16(?:\s+dense)?\s*(?:\+|and)\s*(?:native\s+)?mxfp4|(?:against|vs\.?|to|reference:?|converted from)\s+(?:the\s+)?(?:upstream\s+)?[`]?(?!(?:fp32|bf16|fp16|f32|f16)/)[A-Za-z0-9-]+/[A-Za-z0-9._-]+", re.I)
 
 
 def find_ref(*texts):
@@ -738,6 +738,8 @@ def parse_cell(cell, header):
                     elif classify(w, x[3]):
                         dsm = find_dataset(mainlab)
                         lab = w if (find_dataset(w) or not dsm) else f"{dsm} {w}"
+                    elif STAT_WORD.fullmatch(w.strip()):
+                        lab = f"{re.sub(r'\s+(?:min|max|med|median|mean|avg|average|p\d\d)$', '', mainlab, flags=re.I)} {w.strip()}"
                     else:
                         lab = f"{mainlab} {w}"
                 elif hsubs and not qual and k < len(hsubs):
@@ -827,6 +829,7 @@ def first_sentence(text, limit=240):
     return s if len(s) <= limit else ""
 
 
+SPLIT_HDR = re.compile(r"^(set|benchmark set|split|text|corpus|eval set|evaluation set|dataset)$", re.I)
 VARIANT_KEYED = re.compile(r"^(chips|mode|tp|context|batch|users|isl|osl|steps|k|width|dxnn|topology)$", re.I)
 
 
@@ -865,6 +868,40 @@ def variant_parts(header, colcls, cells, ncol):
             continue
         parts.append(f"{h} {v}" if keyed else v)
     return parts, skipped
+
+
+METRIC_WORDS = {
+    "kl": r"\bKL\b|divergence", "decision_kl": r"\bKL\b|decision", "top1": r"top-?1|agreement", "top5": r"top-?5",
+    "ppl": r"perplexity|\bPPL\b", "answer_check": r"answer|check|greedy|items?\b|questions?\b", "eval_score": r"score|benchmark",
+    "cosine": r"cosine", "pcc": r"\bPCC\b|correlation", "wer": r"\bWER\b|word error", "cer": r"\bCER\b", "mmlu": r"MMLU",
+    "mmlu_retention": r"MMLU|retention", "decode_tok_s": r"decode|tok/s|tokens per second|throughput|\btg\d",
+    "prefill_tok_s": r"prefill|\bpp\d|prompt processing", "spec_decode_tok_s": r"speculative|draft|MTP|DFlash",
+    "ttft": r"TTFT|first token", "tpot": r"TPOT|per (?:output )?token", "power_w": r"power|watts?\b|\bW\b",
+    "energy_j_per_tok": r"energy|J/tok", "latency": r"latency|wall|\bms\b|time", "memory": r"memory|DRAM|resident|RSS",
+    "rtf": r"RTF|real-time", "fps": r"FPS|frames? per second",
+}
+RIVAL_SENTENCE = re.compile(r"stock|llama\.cpp q\d|unsloth|bartowski|mradermacher|lmstudio|mlx-community|deepx v\d|deepx's|community\.deepx|"
+                            r"dx-rt|qbruntime|vendor|whisper\.cpp|published by|third[- ]party|rivals?\b|competitor", re.I)
+
+
+def row_conditions(paragraph, metric, label, variant):
+    """The first sentence of the table's own paragraph that names this row's metric and no other build; else blank."""
+    if not paragraph:
+        return ""
+    rx = METRIC_WORDS.get(metric.split("_p9")[0])
+    if not rx:
+        return ""
+    for sent in re.split(r"(?<=[.:])\s+(?=[A-Z`(])", paragraph):
+        sent = sent.strip()
+        if len(sent) > 300 or not re.search(rx, sent, re.I) or RIVAL_SENTENCE.search(sent):
+            continue
+        builds = re.findall(r"[\w./-]+\.(?:mxqpack|gguf|dxnn|basalt|strata)|\bglobal8\b|\b\d-core\b", sent, re.I)
+        if builds and not all(b.lower() in variant.lower() for b in builds):
+            continue
+        if re.search(r"\bprevious|\babove\b|\bon the same rows\b", sent, re.I):
+            continue
+        return sent.rstrip(":").strip()
+    return ""
 
 
 class Extractor:
@@ -1052,7 +1089,10 @@ class Extractor:
             if has_ours and (REF_ROW.match(re.sub(r"^xylolabs\s+", "", first, flags=re.I)) and not re.search(r"xylolabs", first, re.I)):
                 self.reject(target, "third-party or reference row", f"{repo} {first[:50]}")
                 continue
-            parts, _ = variant_parts(header, colcls, cells, ncol)
+            split_cols = [i for i in range(ncol) if SPLIT_HDR.match(header[i])]
+            split_name = " ".join(cells[i] for i in split_cols).strip()
+            vcells = [("" if i in split_cols else c) for i, c in enumerate(cells)]
+            parts, _ = variant_parts(header, colcls, vcells, ncol)
             for i in extra_cols:
                 v = clean_variant_cell(cells[i])
                 if v and v not in ("-", "—"):
@@ -1096,7 +1136,17 @@ class Extractor:
                     if not h:
                         continue
                 for lab, val, unit, frac, src in parse_cell(cells[ci], h):
-                    self.emit(repo, vrepo, target, fname, rev, lineno, section, sec_last, caption, variant, lab, val, unit, col_ds[ci], hint, caption_full, h, src)
+                    ds_hint = col_ds[ci]
+                    if split_name:
+                        sds = find_dataset(split_name)
+                        if sds and not find_dataset(lab):
+                            ds_hint = sds
+                        elif not sds:
+                            lab = f"{lab} ({split_name})"
+                    # A test named in the row's own build cell ("tg128, 54-tok prompt") replaces the header's test.
+                    if re.search(r"\btg\d+|\bpp\d+|-tok(?:en)? prompt", variant) and re.search(r"\([^)]*\b(?:tg|pp)\d+[^)]*\)", lab):
+                        lab = re.sub(r"\s*\([^)]*\b(?:tg|pp)\d+[^)]*\)", "", lab).strip()
+                    self.emit(repo, vrepo, target, fname, rev, lineno, section, sec_last, caption, variant, lab, val, unit, ds_hint, hint, caption_full, h, src)
 
     def emit(self, repo, vrepo, target, fname, rev, lineno, section, sec_last, caption, variant, label, val, unit, ds_hint, hint, caption_full="", col_header="", src="header"):
         label = re.sub(r"\s+", " ", label).strip()
@@ -1255,7 +1305,8 @@ class Extractor:
         self.records.append({
             "repo": vrepo, "card": repo, "target": self.targets.get(vrepo, target), "kind": kind, "section": section, "variant": variant,
             "label": label, "metric": metric, "value": val, "unit": unit, "reference": ref, "dataset": dataset,
-            "samples": samples, "hardware": hw, "conditions": caption, "file": fname, "revision": rev, "line": lineno,
+            "samples": samples, "hardware": hw, "conditions": row_conditions(getattr(self, "own_caption", ""), metric, label, variant),
+            "file": fname, "revision": rev, "line": lineno,
         })
 
 
