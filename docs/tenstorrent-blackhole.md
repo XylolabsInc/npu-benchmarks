@@ -304,9 +304,11 @@ Recorded on 2026-12-13 to 2026-12-15 on one Blackhole p300c chip (exact mode, pl
 | gemma-4-31B | `bfp4-packed` | 180 | `ce67aea` | 696.5 | 17.27 | 16.22 | 18.23 | 83.60 | 4.585 | greedy-32 32/32 |
 | gemma-4-31B | `bfp4` | 125 | `5fd3503+kernels` | 882.7 | 14.26 | 13.83 | 14.55 | 75.64 | 5.199 | greedy-32 32/32 |
 | GLM-4.6V-Flash | `bfp4-mix-packed` (eager) | 180 | `c9dc18b` | 3,933.7 | 11.57 | 11.58 | 12.79 | 50.00 | 3.931 | greedy-32 32/32 |
+| MiniCPM5-15B-A2.5B | `bfp8` | 180 | `1083a61` | 341.5 | 75.48 | 71.75 | - | - | - | eager==traced 32/32 |
 | MiniCPM5-15B-A2.5B | `bfp8` | 180 | `d4a3e84` | 132.9 | 11.44 | 11.56 | 11.84 | 39.90 | 3.368 | greedy-32 31+1/32 |
 | LFM3-Omni-2B | `bfp8` (eager) | 180 | `836ea8b` | 6,000.5 | 11.17 | 12.03 | 12.95 | 36.70 | 2.861 | greedy-32 31+1/32 |
 | LFM3-1.7B | `bfp8` (eager) | 180 | `836ea8b` | 3,380.2 | 10.50 | 8.97 | 10.38 | 37.70 | 3.641 | greedy-32 32/32 |
+| GLM-4.7-Flash | `bfp4-packed` (traced) | 180 | `1083a61` | 350.8 | 44.23 | 38.67 | - | - | - | eager==traced 32/32 |
 | GLM-4.7-Flash | `bfp4-packed` (eager) | 180 | `ce67aea` | 352.7 | 8.53 | 7.22 | 10.12 | 39.30 | 3.885 | layer 0/23/46 PCC 0.999957 |
 | LFM3-1.7B | `bfp4` (eager) | 180 | `836ea8b` | 4,544.8 | 8.48 | 10.89 | 10.83 | 37.30 | 3.465 | greedy-32 31+1/32 |
 | GigaChat4-37B-A4B | `bfp4-experts-gptq` (eager) | 180 | `ce67aea` | 101.5 | 3.78 | 2.86 | 4.81 | 37.40 | 7.881 | eager |
@@ -502,6 +504,19 @@ Measured on one Blackhole p300c chip through `tensix-runner image` (2026-12-12).
 | Z-Image-Turbo | `bfp8` | 256 x 256 (9 steps, seed 42) | RGB PSNR 23.80 dB vs BF16 (2-step CPU reference: latent PCC 0.9997, RGB PSNR 43.4 dB) |
 | Z-Image-Turbo | `bfp8` | 1024 x 1024 (9 steps, seed 42) | All 136 VAE stages PCC >= 0.9999 with 8-row strips; full-pipeline PSNR 24.84 dB vs BF16 (host BFP8: 28.2 dB) |
 | Ming-Image-0.2-Design | `bfp8` | 256 x 256 | RGBA PSNR 36.6 dB vs CPU reference |
+
+## Robotics policy inference on Blackhole p300c (GR00T VLA)
+
+Measured live on one Tenstorrent Blackhole p300c chip (TT-QuietBox 2, `ttnn 0.83.0`, `tensix-runner debe090`, 2026-12-21, median of 5 warm runs, 4 Hz TT-KMD `hwmon` chip power).
+
+| Model | Format | Mode | Action chunk | Median latency (ms) | Throughput (Hz) | Load (s) | Chip power (W) |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: |
+| GR00T-N1.7-3B | `bfp8` | traced (128 MiB trace) | `1x40x132` | 150.96 | 6.62 | 5.77 | 33.0 |
+| GR00T-N1.7-3B | `bfp4` | traced (128 MiB trace) | `1x40x132` | 150.70 | 6.64 | 4.06 | 34.0 |
+| GR00T-N1.6-3B | `bfp8` | eager | `1x50x128` | 171.87 | 5.82 | 4.40 | 37.0 |
+| GR00T-N1.6-3B | `bfp4` | eager | `1x50x128` | 208.98 | 4.79 | 4.12 | 36.0 |
+| GR00T-N1.5-3B | `bfp8` | eager | `1x16x32` | 146.37 | 6.83 | 2.88 | 36.0 |
+| GR00T-N1.5-3B | `bfp4` | eager | `1x16x32` | 143.24 | 6.98 | 4.22 | 36.0 |
 
 ## Robotics policy quantization-grid simulation (GR00T-N1.7-3B, MuJoCo LIBERO)
 

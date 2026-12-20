@@ -671,3 +671,8 @@ tp2-kernels,Nemotron-H,Nemotron-Labs-Cascade-3-30B-A3B,bfp4-packed,2,180,"traced
 tp4-kernels,Nemotron-H,Nemotron-Labs-Cascade-3-30B-A3B,bfp4-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",13a8df9+be7b4e2,963.82,126.01,123.16,144.47,199.70,1.382,greedy-32 32/32; eager==traced 32/32 (min layer PCC 0.999939),EN KL 0.06920 / KO KL 0.07478 / 29/33+7/7,2026-12-20
 1c-kernels,Nemotron-H,Nemotron-Labs-Cascade-3-30B-A3B,bfp4-packed,1,180,"traced, --kernels",eabf478+be7b4e2,890.19,92.14,90.06,,,,eager==traced 32/32,EN KL 0.06920 / KO KL 0.07478 / 29/33+7/7,2026-12-20
 tp4-kernels,Nemotron-H,Nemotron-Labs-Cascade-3-30B-A3B,bfp8-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",eabf478+be7b4e2,1004.92,145.18,142.17,,,,eager==traced 32/32,EN KL 0.01752 / KO KL 0.01685 / 28/33+7/7,2026-12-20
+1c-kernels,Other LLMs and VLMs,MiniCPM5-15B-A2.5B,bfp8,1,180,"traced, --kernels",1083a61,341.50,75.48,71.75,,,,eager==traced 32/32,see model card,2026-12-21
+1c-kernels,Other LLMs and VLMs,GLM-4.7-Flash,bfp4-packed,1,180,"traced, --kernels",1083a61,350.83,44.23,38.67,,,,eager==traced 32/32,see model card,2026-12-21
+1c-kernels,Nemotron-H,Nemotron-Labs-Cascade-3-30B-A3B,bfp4-packed,1,180,"traced, --kernels",1083a61,795.63,109.15,107.76,,,,eager==traced 32/32,EN KL 0.06920 / KO KL 0.07478 / 29/33+7/7,2026-12-21
+tp2-kernels,Nemotron-H,Nemotron-Labs-Cascade-3-30B-A3B,bfp4-packed,2,180,"traced, TP2, --kernels",1083a61,967.07,153.52,150.68,,,,eager==traced 32/32,EN KL 0.06920 / KO KL 0.07478 / 29/33+7/7,2026-12-21
+tp4-kernels,Nemotron-H,Nemotron-Labs-Cascade-3-30B-A3B,bfp4-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",1083a61,1026.60,157.67,154.32,,,,eager==traced 32/32,EN KL 0.06920 / KO KL 0.07478 / 29/33+7/7,2026-12-21
