@@ -606,7 +606,7 @@ def parse_cell(cell, header):
                 out.append((lab, x[2], x[3], x[4], "paren"))
                 k += 1
     units = {o[2] for o in out if o[2] and not o[3]}
-    same_family = len({(classify(o[0], next(iter(units))) or ("?",))[0] for o in out}) == 1 if units else False
+    same_family = len({(classify(o[0], o[2]) or ("?",))[0] for o in out}) == 1 if units else False
     if len(units) == 1 and len(parts) > 1 and (not paired or same_family):
         u = next(iter(units))
         out = [(a, b, (c or (u if not d else "")), d, e) for a, b, c, d, e in out]
@@ -902,7 +902,7 @@ class Extractor:
         if metric in ("answer_check", "eval_score") and "/" not in val and unit != "%":
             self.reject(target, "score without a count or percent", f"{label[:50]} = {val}")
             return
-        if metric == "top1" and not unit and "/" not in val and float(val) <= 1.0:
+        if metric == "top1" and "/" not in val and float(val) < 1.5:
             self.reject(target, "ambiguous top-1 value", f"{label[:50]} = {val}")
             return
         if metric == "answer_check" and unit not in ("", "%"):
@@ -1033,7 +1033,9 @@ def dedupe(records):
         if not dup and not frac:
             kb = (r["repo"], r["kind"], r["metric"], r["dataset"], r["unit"], r["value"])
             sig = len(re.sub(r"[^0-9]", "", r["value"]).lstrip("0"))
-            prev = by_value.get(kb)
+            prev = by_value.get(kb) or by_value.get((r["repo"], r["kind"], r["metric"], "", r["unit"], r["value"]))
+            if not prev and not r["dataset"]:
+                prev = next((v for k, v in by_value.items() if k[:3] == kb[:3] and k[4:] == kb[4:]), None)
             if prev and prev[0] != table:
                 if (sig >= 3 and prev[1] != (r["card"], r["file"])) or sig >= 4:
                     dup = True
