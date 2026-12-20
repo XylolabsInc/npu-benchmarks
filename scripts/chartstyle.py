@@ -649,8 +649,9 @@ def trend_chart(th: Theme, dates: Sequence[str], values: Sequence[float], hollow
         lambda v, _p: date_fmt(_date.fromordinal(base.toordinal() + int(round(v))).isoformat())))
     ax.xaxis.set_minor_locator(FixedLocator(range(0, span + 1)))
     ax.set_xlim(-0.25, span + 0.25)
-    ax.annotate(f"{value_fmt(values[-1])} on {date_fmt(dates[-1])}", (days[-1], values[-1]), xytext=(-10, 11),
-                textcoords="offset points", ha="right", va="bottom", color=th.ink, fontsize=SMALL_SIZE + 1.4,
-                fontweight=500, zorder=6)
+    if POINT_LABELS:
+        ax.annotate(f"{value_fmt(values[-1])} on {date_fmt(dates[-1])}", (days[-1], values[-1]), xytext=(-10, 11),
+                    textcoords="offset points", ha="right", va="bottom", color=th.ink, fontsize=SMALL_SIZE + 1.4,
+                    fontweight=500, zorder=6)
     finish(th, fig, ax, title_text=title_text, tag=tag, source=source)
     return fig, ax
