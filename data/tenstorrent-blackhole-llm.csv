@@ -653,3 +653,5 @@ tp4-kernels,Qwen3,Qwen3-0.6B,bfp4-packed,4,180,"traced, TP4, --kernels, FABRIC_1
 1c-kernels,Other LLMs and VLMs,LFM3-1.7B,bfp4,1,180,"traced, 1-chip, --kernels",06c98a6+2dae43e,8339.50,94.50,87.31,100.66,45.80,0.455,greedy-32 31+1/32 (min layer PCC 0.999975),see model card,2026-12-20
 1c-kernels,Other LLMs and VLMs,LFM3-1.7B,bfp8,1,180,"traced, 1-chip, --kernels",06c98a6+2dae43e,7270.85,82.97,79.94,89.46,56.00,0.626,greedy-32 31+1/32 (min layer PCC 0.999957),see model card,2026-12-20
 1c-kernels,Other LLMs and VLMs,LFM3-Omni-2B,bfp8,1,180,"traced, 1-chip, --kernels",06c98a6+2dae43e,7888.11,77.72,76.63,80.43,48.50,0.603,greedy-32 31+1/32 (min layer PCC 0.999969),see model card,2026-12-20
+tp4-kernels,Gemma 4 and MedGemma 2,gemma-4-12B-it,bfp8-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",06c98a6+2dae43e,3946.11,64.55,62.45,68.04,242.60,3.567,greedy-32 32/32 (min layer PCC 0.999984),see model card,2026-12-20
+tp4-kernels,Other LLMs and VLMs,phi-4,bfp8-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",06c98a6+2dae43e,4063.37,65.96,56.22,69.74,270.60,3.880,greedy-32 31+1/32 (min layer PCC 0.999993),see model card,2026-12-20
