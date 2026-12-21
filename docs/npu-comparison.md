@@ -71,15 +71,15 @@ Linear-scale comparison across the three edge NPUs (`Mobilint MLA100` 16 GiB LPD
 
 ### Vision and openpilot (synchronous 1-in-flight, batch 1, FPS)
 
-Blackhole `MobileNetV2` (`bf16`, `PCC 0.9985`), `ResNet-50` (`bfp8/bf16 LoFi`, `PCC 0.9940`, top-1 exact), and `YOLO11n` (`640x640`, `bf16 HiFi2`, `min PCC 0.9998` across all three detection heads) report full synchronous batch-1 E2E (`H2D + trace + D2H`, `39.8-47.1 W`; on-device traced sync reaches `614.2`, `518.6`, and `205.9` FPS). Blackhole `openpilot` runs the `v0.11.2` `bf16x2` 377-op Python eager interpreter (`min PCC 0.9999996` / `0.9999999` vs FP32, host-dispatch-bound at `36.7-37.3 W`), whereas DEEPX DX-M1 and QCS6490 run INT8 / W8A8 compiled `Super Leicht 2` and `Springbock` checkpoints.
+Blackhole `MobileNetV2` (`bf16`, `PCC 0.9985`), `ResNet-50` (`bfp8/bf16 LoFi`, `PCC 0.9940`, top-1 exact), and `YOLO11n` (`640x640`, `bf16 HiFi2`, `min PCC 0.9998` across all three detection heads) report full synchronous batch-1 E2E (`H2D + trace + D2H`, `39.8-47.1 W`; on-device traced sync reaches `614.2`, `518.6`, and `205.9` FPS). Blackhole `openpilot` cells (*) run the same checkpoints (`Super Leicht 2`, 201 nodes; `Crumbly Cheddar`, which has the `Springbock` weights, 440 nodes) through the `bf16x2` Python eager ONNX-node interpreter: one TT-NN dispatch or more per node, no trace capture, host round trips for ops without a device path, `1000 / median` over 25 warm frames (`min PCC 0.999999996` / `0.999999648` vs FP32). They are host-dispatch-bound and not comparable with the compiled INT8 / W8A8 graphs on DEEPX DX-M1 and QCS6490 DragonWing. QCS6490 cells use the published `openpilot-QC` W8A8 binaries on board 1 (median of 3 interleaved rounds, float32 I/O). The MLA100 openpilot packs keep depthwise convolutions and normalizations on the host CPU, so they are left out of this table; they run Super Leicht 2 at 12.2 FPS and the Springbock weights at 7.6 FPS ([MLA100 report](mobilint-mla100.md)).
 
 | Model | Input | Blackhole p300c (1c) | Mobilint MLA100 (1-in-flight) | DEEPX DX-M1 | QCS6490 DragonWing (HTP W8A8) |
 | --- | --- | ---: | ---: | ---: | ---: |
 | MobileNetV2 | 224x224 | 344.5 | - | 1,234.3 | 678.3 |
 | ResNet-50 | 224x224 | 315.1 | - | 464.0 | 346.7 |
-| YOLO11n | 640x640 | 165.4 | - | 96.0 | 68.7 |
-| openpilot Super Leicht 2* | Driver monitoring | 20.7 | - | 98.5 | 288.0 |
-| openpilot Springbock* | Driving policy | 17.1 | - | 95.6 | 157.5 |
+| YOLO11n | 640x640 | 165.4 | - | - | 68.7 |
+| openpilot Super Leicht 2* | Driver monitoring | 34.8 | - | 98.5 | 482.6 |
+| openpilot Springbock* | Driving (supercombo) | 13.5 | - | 95.6 | 246.4 |
 
 ### Speech recognition (end-to-end RTF, lower is better)
 

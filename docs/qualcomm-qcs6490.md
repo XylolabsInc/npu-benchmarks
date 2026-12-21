@@ -98,12 +98,14 @@ Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime
 
 ### Autonomous driving (100% HTP v68)
 
+The published `Xylolabs/openpilot-QC` binaries on board 1 (performance governor), `onnxruntime 1.32.0` + `onnxruntime-qnn 2.9.0` (QNN 2.53.0), `burst`, 2026-12-21. Latency is the median of 3 interleaved rounds of 5 warmups + 50 `sess.run` calls with float32 inputs and outputs, so it includes the host copy and FastRPC (about 0.8-1.1 ms of the camera graphs' wall time); after 100 warmups and 300 runs the same binaries sustain 251.3 / 479.4 FPS (Super Leicht 2) and 142.7 / 205.8 FPS (Springbock). Scarab has the same weights as Springbock.
+
 | Model | Precision / Artifact | Median latency (ms) | Throughput | Cosine vs FP32 | Parity | RSS (MB) | Temp (C) |
 | --- | --- | ---: | ---: | ---: | --- | ---: | ---: |
-| [`openpilot Super Leicht 2`](https://huggingface.co/Xylolabs/openpilot-QC) (DM) | `W8A16` per-channel (`5.95 MB`) | 5.927 | 168.73 FPS | 0.999370 | 30 EV6 frames (`0.0269` MAE) | 235.5 | 44.2 |
-| [`openpilot Super Leicht 2`](https://huggingface.co/Xylolabs/openpilot-QC) (DM) | `W8A8` per-channel (`5.73 MB`) | 3.472 | 287.99 FPS | 0.977452 | 30 EV6 frames (`0.1191` MAE) | 235.4 | 44.2 |
-| [`openpilot Springbock`](https://huggingface.co/Xylolabs/openpilot-QC) (Driving) | `W8A16` per-channel (`42.69 MB`) | 8.753 | 114.25 FPS | 0.999612 | 30 EV6 frames (`0.143m` x, `0.017m` y) | 184.2 | 46.9 |
-| [`openpilot Springbock`](https://huggingface.co/Xylolabs/openpilot-QC) (Driving) | `W8A8` per-channel (`42.47 MB`) | 6.349 | 157.50 FPS | 0.976225 | 30 EV6 frames (`2.868m` x, `0.150m` y) | 184.3 | 45.7 |
+| [`openpilot Super Leicht 2`](https://huggingface.co/Xylolabs/openpilot-QC) (DM) | `W8A16` per-channel (`5.95 MB`) | 3.257 | 307.0 FPS | 0.995365 | 4 held-out Kia EV6 frames | 130.2 | 46.5 |
+| [`openpilot Super Leicht 2`](https://huggingface.co/Xylolabs/openpilot-QC) (DM) | `W8A8` per-channel (`5.73 MB`) | 2.072 | 482.6 FPS | 0.986699 | 4 held-out Kia EV6 frames | 127.1 | 45.3 |
+| [`openpilot Springbock`](https://huggingface.co/Xylolabs/openpilot-QC) (Driving) | `W8A16` per-channel (`42.68 MB`) | 6.409 | 156.0 FPS | 0.999769 | 4 held-out Kia EV6 frames | 125.7 | 48.8 |
+| [`openpilot Springbock`](https://huggingface.co/Xylolabs/openpilot-QC) (Driving) | `W8A8` per-channel (`42.47 MB`) | 4.059 | 246.4 FPS | 0.974535 | 4 held-out Kia EV6 frames | 125.7 | 46.5 |
 
 ### Speech recognition and multimodal towers (100% HTP v68)
 

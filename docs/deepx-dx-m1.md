@@ -178,43 +178,37 @@ Earlier `dxm1-open 3.1.0` and pre-Fusion-v2 `3.2.2` speech rows are retained in 
 
 ## Single-stream vision and openpilot replay (`dxm1-open 3.0.0`)
 
-Single-stream C++20 timings on `dxm1-open 3.0.0` repeat frame zero 100 times after 10 warmups (packing, DMA transfers, NPU execution, and unpacking; excludes file I/O and load). All 145 distinct replay frames produced byte-identical FP32 outputs (`max_abs_diff = 0.000000`) relative to vendor DX-RT.
+Same `.dxnn` files, same host and firmware 2.7.6, 2026-12-14: frame 0 repeated 100 times after 10 warmups (packing, DMA, NPU execution and unpacking; file I/O and model load excluded). DEEPX's side is DX-RT 3.5.0 through its Python binding (`dx_engine`) on DEEPX's 2.7.0 driver. Our runtime ran twice: the C++ v2 build on the same 2.7.0 driver, which isolates the runtime, and the v3 build (`cpp-runtime-3.0.0`) on our `dxm1-open 3.0.0` driver. Every replay frame matched DX-RT bit for bit (`max_abs_diff = 0.000000`).
 
-| Workload | Open runtime (FPS) | Open runtime (ms) | NPU FW (ms) | Speedup vs stock DX-RT Python | Replay frames |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| `ResNet-50` | 464.04 | 2.155 | 1.998 | 1.12x | 40 |
-| `MobileNetV2` | 1,234.32 | 0.810 | 0.656 | 1.25x | 40 |
-| `YOLO11n` | 96.03 | 10.413 | 6.985 | 1.30x | 5 |
-| [Springbock driving](https://huggingface.co/Xylolabs/openpilot-DEEPX) | 95.64 | 10.456 | 6.985 | 1.20x | 30 |
-| [Super Leicht 2 driver monitoring](https://huggingface.co/Xylolabs/openpilot-DEEPX) | 98.46 | 10.157 | 1.314 | 1.24x | 30 |
+| Workload | DX-RT 3.5.0 Python, driver 2.7.0 (ms / FPS) | Open runtime v2, driver 2.7.0 (ms / FPS) | Open runtime v3, `dxm1-open 3.0.0` (ms / FPS) | NPU FW (ms) | v3 / DX-RT | Replay frames |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `ResNet-50` | 2.405 / 415.72 | 2.248 / 444.75 | 2.155 / 464.04 | 1.998 | 1.12x | 40 |
+| `MobileNetV2` | 1.013 / 987.04 | 0.950 / 1,052.82 | 0.810 / 1,234.32 | 0.656 | 1.25x | 40 |
+| [Springbock driving](https://huggingface.co/Xylolabs/openpilot-DEEPX) (`IQR-300`) | 12.582 / 79.48 | 12.000 / 83.33 | 10.456 / 95.64 | 6.985 | 1.20x | 30 |
+| [Super Leicht 2 driver monitoring](https://huggingface.co/Xylolabs/openpilot-DEEPX) (`EMA-300`) | 12.571 / 79.55 | 10.311 / 96.98 | 10.157 / 98.46 | 1.314 | 1.24x | 30 |
+
+`YOLO11n` matched DX-RT bit for bit over 5 replay frames, but its logged timing is withdrawn: the values recorded for it (10.413 ms, FW 6.985 ms) are those of the Springbock entry in the same session. A paired re-run is filed. DX-RT itself moved by up to 7% between the two sessions run that day, so treat the ratios as one session's numbers.
 
 ## openpilot codename catalog
 
-Single-stream timings on `dxm1-open 3.0.0` for Springbock (`95.64` FPS) and Super Leicht 2 (`98.46` FPS) are reported above. Per-codename held-out Kia EV6 accuracy, DRAM footprint, and 3-core async throughput across all 13 openpilot models (originally measured on stock driver 2.7.0, DX-RT 3.5.0, and firmware 2.7.6) come from [Xylolabs/openpilot-DEEPX](https://huggingface.co/Xylolabs/openpilot-DEEPX). DX-COM 2.5.1 compiled each INT8 graph at `opt_level=1` with one NPU group and zero CPU groups.
+Per-build held-out Kia EV6 accuracy, DRAM footprint and 3-core async throughput for the 13 builds measured on 2026-12-13 with DEEPX's stack (driver 2.7.0, DX-RT 3.5.0, firmware 2.7.6), from [Xylolabs/openpilot-DEEPX](https://huggingface.co/Xylolabs/openpilot-DEEPX). DX-COM 2.5.1 compiled each INT8 graph at `opt_level=1` with one NPU group and zero CPU groups. The rows are named by the `driving_supercombo.onnx` / `dmonitoring_model.onnx` release they compile; Springbock and Scarab ship the Crumbly Cheddar driving graph, and Cinque v3, Mountain Dew, MD v3, Flip Flop, Light-speed 2, Fairy Tale and Springbock changed only openpilot's Big Driving model (`big_driving_tinygrad.pkl`), which DX-M1 does not run.
 
-Light-speed 2, Flip Flop, MD v3, Mountain Dew and Cinque v3 share one binary that scored 0.807546 cosine with 9.49 m longitudinal and 0.211 m lateral MAE over 0-3 s against FP16 on the EV6 route.
-
-| Model Codename | Build | NPU nodes | DRAM (MiB) | NPU (ms) | E2E (ms) | Single FPS | Async FPS | EV6 cosine | Lateral MAE (m) | Head MAE (°) |
+| Driving graph (codenames that ship it) | Build | NPU nodes | DRAM (MiB) | NPU (ms) | E2E (ms) | Single FPS | Async FPS | EV6 cosine | Lateral MAE (m) | Head MAE (°) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Springbock | IQR-300 | 420 | 152.90 | 6.990 | 12.939 | 77.01 | 240.51 | 0.997109 | 0.0697 | - |
-| Springbock | MinMax-300 | 420 | 152.90 | 6.995 | 11.952 | 83.46 | 240.55 | 0.997062 | 0.0714 | - |
-| Crumbly Cheddar | IQR-300 | 420 | 152.90 | 6.990 | 12.939 | 77.01 | 240.51 | 0.997109 | 0.0697 | - |
-| Smoked Cheddar | IQR-300 | 420 | 152.90 | 6.994 | 11.933 | 83.59 | 240.44 | 0.997175 | 0.0682 | - |
-| Fairy Tale | IQR-300 | 420 | 152.90 | 6.994 | 11.990 | 83.19 | 240.86 | 0.991358 | 0.1181 | - |
-| Light-speed 2 | IQR-300 | 409 | 148.19 | 5.062 | 9.731 | 102.55 | 329.00 | 0.807546 | 0.2112 | - |
-| Flip Flop | IQR-300 | 409 | 148.19 | 5.062 | 9.731 | 102.55 | 329.00 | 0.807546 | 0.2112 | - |
-| MD v3 | IQR-300 | 409 | 148.19 | 5.062 | 9.731 | 102.55 | 329.00 | 0.807546 | 0.2112 | - |
-| Mountain Dew | IQR-300 | 409 | 148.19 | 5.062 | 9.731 | 102.55 | 329.00 | 0.807546 | 0.2112 | - |
-| Cinque v3 | IQR-300 | 409 | 148.19 | 5.062 | 9.731 | 102.55 | 329.00 | 0.807546 | 0.2112 | - |
-| Super Leicht 2 | EMA-300 | 248 | 162.14 | 1.314 | 12.983 | 76.76 | 130.20 | 0.991424 | - | 1.28 |
-| Super Leicht | EMA-300 | 248 | 162.14 | 1.314 | 13.155 | 75.82 | 133.09 | 0.991083 | - | 2.33 |
-| Le Mans GT3 | EMA-300 | 222 | 161.88 | 1.283 | 12.700 | 78.57 | 124.62 | 0.988466 | - | 1.30 |
+| Crumbly Cheddar, 2026-11-25 (Springbock) | IQR-300 | 420 | 152.90 | 6.990 | 12.939 | 77.01 | 240.51 | 0.997109 | 0.0697 | - |
+| Crumbly Cheddar, 2026-11-25 (Springbock) | MinMax-300 | 420 | 152.90 | 6.995 | 11.952 | 83.46 | 240.55 | 0.997062 | 0.0714 | - |
+| Smoked Cheddar, 2026-11-24 | IQR-300 | 420 | 152.90 | 6.994 | 11.933 | 83.59 | 240.44 | 0.997175 | 0.0682 | - |
+| Cheddar, 2026-11-17 (Fairy Tale) | IQR-300 | 420 | 152.90 | 6.994 | 11.990 | 83.19 | 240.86 | 0.991358 | 0.1181 | - |
+| v0.11.2 `65a08adc`, 2026-09-14 (Light-speed 2, Flip Flop, MD v3, Mountain Dew, Cinque v3) | IQR-300 | 409 | 148.19 | 5.062 | 9.731 | 102.55 | 329.00 | 0.807546 | 0.2112 | - |
+| Super Leicht 2, 2026-11-15 | EMA-300 | 248 | 162.14 | 1.314 | 12.983 | 76.76 | 130.20 | 0.991424 | - | 1.28 |
+| Super Leicht, 2026-09-18 | EMA-300 | 248 | 162.14 | 1.314 | 13.155 | 75.82 | 133.09 | 0.991083 | - | 2.33 |
+| Le Mans GT3, 2026-02-26 | EMA-300 | 222 | 161.88 | 1.283 | 12.700 | 78.57 | 124.62 | 0.988466 | - | 1.30 |
 
-Springbock and Crumbly Cheddar share one ONNX file. Light-speed 2, Flip Flop, MD v3, Mountain Dew and Cinque v3 share another. Each group uses one IQR binary and one set of measurements across its download paths.
+The DX-M1 ran 100 sequential and 200 asynchronous requests after 10 warmups per mode. NPU and E2E times are arithmetic means of the sequential requests. Single FPS is 100 divided by the wall time of the 100-request loop, so it sits 0.2-0.4% below 1000 / E2E. Async FPS is three-core throughput; it reaches about 56% of the NPU bound because host-side input packing limits it. DRAM is DX-RT's `NPU memory usage`. On the open runtime the same Crumbly Cheddar binary runs at 95.64 FPS and Super Leicht 2 at 98.46 FPS (table above).
 
-The DX-M1 ran 100 sequential requests and 200 asynchronous requests after 10 warmups per mode. NPU and end-to-end times are arithmetic means for sequential requests. Single FPS is the harmonic mean of the 100 per-request rates. Async FPS is the measured throughput across three cores. DRAM comes from the DX-RT task field `NPU memory usage`, converted from bytes to MiB.
+The v0.11.2 graph scores 0.807546 cosine with 9.49 m longitudinal and 0.211 m lateral plan error over 0-3 s. This is a graph-level quantization issue, not INT8 weights: in that export the policy reads the hidden state back out of the vision output `Concat`, whose inputs span a range ratio of about 737, so the hidden state gets a fraction of one INT8 step. A rewired graph that takes the hidden state before the `Concat` gives the same FP32 output.
 
-Each score compares 30 held-out Kia EV6 frames against the corresponding original FP16 graph in ONNX Runtime. Cosine uses the flattened outputs. Lateral MAE averages absolute plan y differences over the 18 trajectory samples at or before 3 s. Head MAE averages the absolute differences in the three left-hand-drive head angles. These metrics measure agreement with the source graph.
+Each score compares 30 held-out Kia EV6 frames against the original FP16 graph in ONNX Runtime. Cosine uses the flattened outputs. Lateral MAE averages absolute plan y differences over the 18 trajectory samples at or before 3 s. Head MAE averages the three left-hand-drive head angles.
 
 ## Springbock closed-loop replay (`springbock_minmax300.dxnn`)
 
