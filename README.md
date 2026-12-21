@@ -23,7 +23,7 @@ This repo measures inference speed, power, and accuracy on NPUs, with GPU and CP
 
 ## Quickstart (for agents)
 
-No NPU is involved. The two scripts read `data/*.csv` and the public Hugging Face cards. Check the host:
+No NPU is involved. The scripts read `data/*.csv` and the public Hugging Face cards. Check the host:
 
 ```sh
 uname -sm                     # Linux x86_64 (verified there; the scripts are pure Python)
@@ -42,7 +42,7 @@ uv venv .venv
 uv pip install --python .venv/bin/python -r scripts/requirements-charts.txt
 ```
 
-Smoke test, offline. It redraws all 20 charts from `data/*.csv` into `assets/charts` in about two and a half minutes. The PNGs carry no timestamp or version text, so the bytes match the committed files:
+Smoke test, offline. It redraws all 20 charts from `data/*.csv` into `assets/charts` in about four minutes on eight cores. The PNGs carry no timestamp or version text, so the bytes match the committed files:
 
 ```sh
 .venv/bin/python scripts/render_charts.py | sed -n 1p
@@ -51,7 +51,7 @@ git status --short assets/charts | wc -l
 # 0
 ```
 
-Chart check, offline. It renders into a temporary directory and compares bytes with `assets/charts`:
+Chart check, offline. It renders into a temporary directory and compares bytes with `assets/charts`, in about three minutes:
 
 ```sh
 .venv/bin/python scripts/check_charts.py; echo "exit $?"
@@ -59,7 +59,7 @@ Chart check, offline. It renders into a temporary directory and compares bytes w
 # exit 0
 ```
 
-Card check, online. It fetches about 1,400 card files, takes under a minute and exits 1 if any row fails. Each row pins its card by SHA-256 as well as by revision, so a revision that a later release squashed away is matched on `main` by the file's hash:
+Card check, online. It fetches about 1,400 card files, takes about a minute and a half and exits 1 if any row fails. Each row pins its card by SHA-256 as well as by revision, so a revision that a later release squashed away is matched on `main` by the file's hash:
 
 ```sh
 python3 scripts/check_model_card_data.py | grep -E '^(OK|FAIL)'
