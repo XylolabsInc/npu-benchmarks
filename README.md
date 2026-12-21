@@ -33,7 +33,7 @@ df -Pk . | awk 'NR==2 {print ($4 >= 1048576) ? "disk-ok" : "need 1 GiB"}'  # dis
 curl -sI https://huggingface.co | head -n 1  # HTTP/2 200 (only the card check needs the Hub)
 ```
 
-Clone `main`; the `v0.1.0` tag has no `scripts/chartstyle.py`, which the chart script imports. Install the pinned chart toolchain; the committed PNGs come from exactly these wheels on Linux x86_64:
+Clone `main`; the `v0.1.0` tag has no `scripts/chartstyle.py`, which the chart script imports. Install the pinned chart wheels:
 
 ```sh
 git clone --depth 1 https://github.com/XylolabsInc/npu-benchmarks.git
@@ -42,22 +42,15 @@ uv venv .venv
 uv pip install --python .venv/bin/python -r scripts/requirements-charts.txt
 ```
 
-Smoke test, offline. It redraws all 20 charts from `data/*.csv` into `assets/charts` in about four minutes on eight cores. The PNGs carry no timestamp or version text, so the bytes match the committed files:
-
-```sh
-.venv/bin/python scripts/render_charts.py | sed -n 1p
-# Rendered 20 charts into <clone>/assets/charts:
-git status --short assets/charts | wc -l
-# 0
-```
-
-Chart check, offline. It renders into a temporary directory and compares bytes with `assets/charts`, in about three minutes:
+Smoke test, offline. `check_charts.py` redraws all 20 charts from `data/*.csv` into a temporary directory and compares them with `assets/charts`, in two to three minutes:
 
 ```sh
 .venv/bin/python scripts/check_charts.py; echo "exit $?"
 # 20 of 20 charts byte-identical to a fresh render
 # exit 0
 ```
+
+The PNGs carry no timestamp or version text. On Linux x86_64 with these wheels it exits 0 under both Python 3.12.3 (zlib 1.3) and Python 3.14.0 (zlib 1.3.1).
 
 Card check, online. It fetches about 1,400 card files, takes about a minute and a half and exits 1 if any row fails. Each row pins its card by SHA-256 as well as by revision, so a revision that a later release squashed away is matched on `main` by the file's hash:
 
@@ -68,24 +61,24 @@ python3 scripts/check_model_card_data.py | grep -E '^(OK|FAIL)'
 
 Common failures:
 
-- `ModuleNotFoundError: No module named 'matplotlib'` → run the chart script with `.venv/bin/python`.
-- `BrokenPipeError: [Errno 32] Broken pipe` after `render_charts.py | head` → take the first line with `sed -n 1p`, which reads the whole stream.
-- `check_charts.py` exits 1 and lists charts whose pixels differ → the data changed after the last render; run `render_charts.py` and commit the PNGs. Exit 3 means only the bytes differ, from wheels other than `scripts/requirements-charts.txt`.
-- `Xylolabs/<repo>/BENCHMARKS.md changed since the pin` → the card changed after the CSVs were built; rebuild both CSVs with `build_model_card_data.py` and commit them.
-- `SKIP: 55 rows on 4 gated or private card files` → expected without a token, and the check still passes. To include them, save a token for an account with access in a file and pass `--token-file PATH` or set `HF_TOKEN_PATH`; both scripts also read `~/.cache/huggingface/token`.
+- `ModuleNotFoundError: No module named 'numpy'` (or `'matplotlib'`) → run the chart scripts with `.venv/bin/python`.
+- `check_charts.py` exits 1 with `pixels differ (stale, re-render and commit)` → the data changed after the last render; run `.venv/bin/python scripts/render_charts.py` and commit the PNGs.
+- `check_charts.py` exits 3 with `bytes differ, pixels match (different encoder build)` → the venv has other matplotlib, Pillow or zlib builds; reinstall from `scripts/requirements-charts.txt`.
+- `changed since the pin (revision <sha> squashed away); rebuild with build_model_card_data.py` → the card changed after the CSVs were built; rebuild both CSVs and commit them.
+- `SKIP: <N> rows on <M> gated or private card files` → expected without a token, and the check still passes. To include them, save a token for an account with access in a file and pass `--token-file PATH` or set `HF_TOKEN_PATH`; both scripts also read `~/.cache/huggingface/token`.
 
 Outputs:
 
-- `assets/charts/*.png`: 20 light and dark charts, overwritten by `render_charts.py`.
+- `assets/charts/*.png`: 20 light and dark charts, overwritten by `render_charts.py` (`--out DIR` writes elsewhere). `check_charts.py` renders into a temporary directory and deletes it.
 - `data/model-card-accuracy.csv` and `data/model-card-performance.csv`: overwritten by `build_model_card_data.py`, which caches the cards in `/tmp/npu-benchmarks-cards` (`--cache DIR`).
-- The checker writes no files. On Linux, matplotlib keeps its font cache in `~/.cache/matplotlib` unless `MPLCONFIGDIR` is set.
+- The card checker writes no files. On Linux, matplotlib keeps its font cache in `~/.cache/matplotlib` unless `MPLCONFIGDIR` is set.
 
 ### Slow start (for humans)
 
-The measurements are plain CSV files in `data/`, and the reports in `docs/` cite them. Nothing needs to be built, and neither script needs an NPU.
+The measurements are plain CSV files in `data/`, and the reports in `docs/` cite them. Nothing needs to be built, and no script here needs an NPU.
 
 1. Clone the repository.
-2. To redraw the charts, install matplotlib 3.11.2 in a virtual environment and run `scripts/render_charts.py`. It rebuilds every PNG in `assets/charts/` from `data/*.csv`.
+2. To redraw the charts, install `scripts/requirements-charts.txt` in a virtual environment and run `scripts/render_charts.py`. It rebuilds every PNG in `assets/charts/` from `data/*.csv`, and `scripts/check_charts.py` tells you whether the committed ones are current.
 3. To audit the copied card numbers, run `python3 scripts/check_model_card_data.py`. It downloads each Hugging Face card a row cites and looks for the value on the cited line.
 
 [methodology.md](docs/methodology.md) describes how the numbers were measured, and the table below links each platform's report and CSV.
