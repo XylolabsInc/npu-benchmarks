@@ -17,13 +17,70 @@
   <a href="docs/"><img src="https://img.shields.io/badge/docs-read-007ec6" alt="Documentation"></a>
 </p>
 
-This repo measures inference speed, power, and accuracy on NPUs, with GPU and CPU baselines. Run the checker to verify the CSV values copied from Hugging Face model cards.
-
-```sh
-python3 scripts/check_model_card_data.py
-```
+This repo measures inference speed, power, and accuracy on NPUs, with GPU and CPU baselines.
 
 [Hugging Face collection](https://huggingface.co/collections/Xylolabs/mobilint-npu-6b21e5f45f42de7cebea5038) · [Xylolabs](https://xylolabs.com)
+
+## Quickstart (for agents)
+
+No NPU is involved. The two scripts read `data/*.csv` and the public Hugging Face cards. Check the host:
+
+```sh
+uname -sm                     # Linux x86_64 (verified there; the scripts are pure Python)
+python3 -c 'import sys; print(sys.version_info >= (3, 11))'  # True (matplotlib 3.11.2 needs 3.11+)
+uv --version                  # any uv; verified with 0.9.8
+df -Pk . | awk 'NR==2 {print ($4 >= 1048576) ? "disk-ok" : "need 1 GiB"}'  # disk-ok
+curl -sI https://huggingface.co | head -n 1  # HTTP/2 200 (only the card check needs the Hub)
+```
+
+Clone `main`; the `v0.1.0` tag has no `scripts/chartstyle.py`, which the chart script imports. Install matplotlib 3.11.2, the version stamped in the committed PNGs:
+
+```sh
+git clone --depth 1 https://github.com/XylolabsInc/npu-benchmarks.git
+cd npu-benchmarks
+uv venv .venv
+uv pip install --python .venv/bin/python matplotlib==3.11.2
+```
+
+Smoke test, offline. It redraws all 20 charts from `data/*.csv` in about two and a half minutes:
+
+```sh
+.venv/bin/python scripts/render_charts.py | sed -n 1p
+# Rendered 20 charts into <clone>/assets/charts:
+git restore assets/charts
+```
+
+The script overwrites the PNGs in place, and the bytes come out different on another machine, so `git restore` puts the committed charts back.
+
+Card check, online. It fetches about 1,200 card files at their pinned revisions, takes about a minute and exits 1 if any row fails:
+
+```sh
+python3 scripts/check_model_card_data.py | grep -E '^(OK|FAIL)'
+# OK: every value appears in its source card
+```
+
+Common failures:
+
+- `ModuleNotFoundError: No module named 'matplotlib'` → run the chart script with `.venv/bin/python`.
+- `BrokenPipeError: [Errno 32] Broken pipe` after `render_charts.py | head` → take the first line with `sed -n 1p`, which reads the whole stream.
+- `cannot fetch Xylolabs/<repo>@<sha>/BENCHMARKS.md: HTTP Error 404: Not Found` → that card revision is gone from the Hub; rebuild both CSVs with `build_model_card_data.py` and commit them.
+- `urllib.error.HTTPError: HTTP Error 401: Unauthorized` from `build_model_card_data.py` → a gated card; export `HF_TOKEN` for an account with access (both scripts also read `~/.cache/huggingface/token`).
+
+Outputs:
+
+- `assets/charts/*.png`: 20 light and dark charts, overwritten by `render_charts.py`.
+- `data/model-card-accuracy.csv` and `data/model-card-performance.csv`: overwritten by `build_model_card_data.py`, which caches the cards in `/tmp/npu-benchmarks-cards` (`--cache DIR`).
+- The checker writes no files. On Linux, matplotlib keeps its font cache in `~/.cache/matplotlib` unless `MPLCONFIGDIR` is set.
+
+### Slow start (for humans)
+
+The measurements are plain CSV files in `data/`, and the reports in `docs/` cite them. Nothing needs to be built, and neither script needs an NPU.
+
+1. Clone the repository.
+2. To redraw the charts, install matplotlib 3.11.2 in a virtual environment and run `scripts/render_charts.py`. It rebuilds every PNG in `assets/charts/` from `data/*.csv`.
+3. To audit the copied card numbers, run `python3 scripts/check_model_card_data.py`. It downloads each Hugging Face card a row cites and looks for the value on the cited line.
+
+[methodology.md](docs/methodology.md) describes how the numbers were measured, and the table below links each platform's report and CSV.
 
 ## Platforms and data
 
