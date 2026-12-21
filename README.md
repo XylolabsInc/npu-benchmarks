@@ -27,30 +27,37 @@ No NPU is involved. The two scripts read `data/*.csv` and the public Hugging Fac
 
 ```sh
 uname -sm                     # Linux x86_64 (verified there; the scripts are pure Python)
-python3 -c 'import sys; print(sys.version_info >= (3, 11))'  # True (matplotlib 3.11.2 needs 3.11+)
+python3 -c 'import sys; print(sys.version_info >= (3, 12))'  # True (the pinned numpy 2.5.5 needs 3.12+)
 uv --version                  # any uv; verified with 0.9.8
 df -Pk . | awk 'NR==2 {print ($4 >= 1048576) ? "disk-ok" : "need 1 GiB"}'  # disk-ok
 curl -sI https://huggingface.co | head -n 1  # HTTP/2 200 (only the card check needs the Hub)
 ```
 
-Clone `main`; the `v0.1.0` tag has no `scripts/chartstyle.py`, which the chart script imports. Install matplotlib 3.11.2, the version stamped in the committed PNGs:
+Clone `main`; the `v0.1.0` tag has no `scripts/chartstyle.py`, which the chart script imports. Install the pinned chart toolchain; the committed PNGs come from exactly these wheels on Linux x86_64:
 
 ```sh
 git clone --depth 1 https://github.com/XylolabsInc/npu-benchmarks.git
 cd npu-benchmarks
 uv venv .venv
-uv pip install --python .venv/bin/python matplotlib==3.11.2
+uv pip install --python .venv/bin/python -r scripts/requirements-charts.txt
 ```
 
-Smoke test, offline. It redraws all 20 charts from `data/*.csv` in about two and a half minutes:
+Smoke test, offline. It redraws all 20 charts from `data/*.csv` into `assets/charts` in about two and a half minutes. The PNGs carry no timestamp or version text, so the bytes match the committed files:
 
 ```sh
 .venv/bin/python scripts/render_charts.py | sed -n 1p
 # Rendered 20 charts into <clone>/assets/charts:
-git restore assets/charts
+git status --short assets/charts | wc -l
+# 0
 ```
 
-The script overwrites the PNGs in place, and the bytes come out different on another machine, so `git restore` puts the committed charts back.
+Chart check, offline. It renders into a temporary directory and compares bytes with `assets/charts`:
+
+```sh
+.venv/bin/python scripts/check_charts.py; echo "exit $?"
+# 20 of 20 charts byte-identical to a fresh render
+# exit 0
+```
 
 Card check, online. It fetches about 1,400 card files, takes under a minute and exits 1 if any row fails. Each row pins its card by SHA-256 as well as by revision, so a revision that a later release squashed away is matched on `main` by the file's hash:
 
@@ -63,6 +70,7 @@ Common failures:
 
 - `ModuleNotFoundError: No module named 'matplotlib'` → run the chart script with `.venv/bin/python`.
 - `BrokenPipeError: [Errno 32] Broken pipe` after `render_charts.py | head` → take the first line with `sed -n 1p`, which reads the whole stream.
+- `check_charts.py` exits 1 and lists charts whose pixels differ → the data changed after the last render; run `render_charts.py` and commit the PNGs. Exit 3 means only the bytes differ, from wheels other than `scripts/requirements-charts.txt`.
 - `Xylolabs/<repo>/BENCHMARKS.md changed since the pin` → the card changed after the CSVs were built; rebuild both CSVs with `build_model_card_data.py` and commit them.
 - `SKIP: 55 rows on 4 gated or private card files` → expected without a token, and the check still passes. To include them, save a token for an account with access in a file and pass `--token-file PATH` or set `HF_TOKEN_PATH`; both scripts also read `~/.cache/huggingface/token`.
 
