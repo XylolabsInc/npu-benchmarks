@@ -689,3 +689,4 @@ tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Ornith-1.5-35B-A
 tp2-kernels,Other LLMs and VLMs,Qwen2.5-7B-Instruct-1M,bfp4-packed,2,180,"traced, TP2, --kernels",59fd6d0,7087.96,77.72,70.91,,,,eager==traced 32/32,see model card,2026-12-21
 tp2-kernels,Qwen3,Qwen3-4B,bfp4-mlp-packed,2,180,"traced, TP2, --kernels",59fd6d0,8484.96,146.73,121.95,,,,eager==traced 32/32,see model card,2026-12-21
 tp2-kernels,Other LLMs and VLMs,Qwen2.5-14B-Instruct-1M,bfp4-packed,2,180,"traced, TP2, --kernels",59fd6d0,1722.49,36.61,33.21,,,,eager==traced 32/32,see model card,2026-12-21
+1c-kernels,Other LLMs and VLMs,Tess-4.5-26B-A3B,bfp4,1,180,"traced, --kernels",ec82aea,4.20,4.83,,4.96,43.1,8.694,eager==traced 32/32,see model card,2026-12-21
