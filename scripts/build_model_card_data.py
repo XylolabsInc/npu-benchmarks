@@ -3,8 +3,10 @@
 # Copyright (c) 2026 Jiyong Youn (hletrd), Xylolabs Inc.
 """Build data/model-card-*.csv from the tables in public Xylolabs Hugging Face model cards.
 
-Every row is a number printed in a card table (README.md or BENCHMARKS.md) at a pinned
-revision. Rows for third-party quants, reference models (BF16/FP32), withheld candidates,
+Every row is a number printed in a card table (README.md or BENCHMARKS.md). A row pins the
+card by repo id, file name and the file's SHA-256 (``card_sha256``); the revision in ``source``
+is the one the build read. Our releases squash Hub history, so that revision can disappear;
+the checker then compares the SHA-256 of the card on ``main`` instead. Rows for third-party quants, reference models (BF16/FP32), withheld candidates,
 per-prompt outputs, file sizes and checksums are left out. Run check_model_card_data.py
 to confirm that every value still appears on its source line.
 
@@ -14,11 +16,13 @@ import argparse
 import collections
 import concurrent.futures
 import csv
+import hashlib
 import html
 import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 
 # ------------------------------------------------------------------ text helpers
@@ -1408,12 +1412,27 @@ def fetch_card(repo, revision, fname, token):
     return body
 
 
-def hf_token():
-    tok = os.environ.get("HF_TOKEN")
-    p = os.path.expanduser("~/.cache/huggingface/token")
-    if not tok and os.path.exists(p):
-        tok = open(p).read().strip()
-    return tok or None
+def hf_token(token_file=None):
+    """Hub token from a file (``--token-file``, else ``$HF_TOKEN_PATH``, else the hub's default
+    ``~/.cache/huggingface/token``) or from ``$HF_TOKEN``. Never pass the token itself as an argument."""
+    for p in (token_file, os.environ.get("HF_TOKEN_PATH"), os.path.expanduser("~/.cache/huggingface/token")):
+        if p and os.path.exists(os.path.expanduser(p)):
+            tok = open(os.path.expanduser(p)).read().strip()
+            if tok:
+                return tok
+    return os.environ.get("HF_TOKEN") or None
+
+
+def http_status(exc):
+    """HTTP status of a urllib error, or None."""
+    return getattr(exc, "code", None)
+
+
+def access_reason(code, token):
+    """Why a gated or private card was skipped."""
+    if token:
+        return f"HTTP {code}: gated or private card, and this token has no access"
+    return f"HTTP {code}: gated or private card; set --token-file, $HF_TOKEN_PATH or $HF_TOKEN to include it"
 
 
 def list_models(token):
@@ -1435,14 +1454,24 @@ def fetch_cards(cache, token):
         names = {s["rfilename"] for s in m.get("siblings", [])}
         d = os.path.join(cache, m["id"].replace("/", "__"), m["sha"])
         os.makedirs(d, exist_ok=True)
+        skipped = {}
         # Only the two card text files, fetched through the Hub API.
         for fname in ("BENCHMARKS.md", "README.md"):
             p = os.path.join(d, fname)
             if fname in names and not os.path.exists(p):
-                body = fetch_card(m["id"], m["sha"], fname, token)
+                try:
+                    body = fetch_card(m["id"], m["sha"], fname, token)
+                except urllib.error.HTTPError as e:
+                    if e.code in (401, 403):
+                        skipped[fname] = access_reason(e.code, token)
+                        continue
+                    if e.code == 404:
+                        skipped[fname] = "HTTP 404: card file or revision is gone"
+                        continue
+                    raise
                 with open(p, "wb") as f:
                     f.write(body)
-        return {"id": m["id"], "sha": m["sha"], "dir": d}
+        return {"id": m["id"], "sha": m["sha"], "dir": d, "skipped": skipped}
 
     with concurrent.futures.ThreadPoolExecutor(16) as ex:
         index = list(ex.map(one, models))
@@ -1450,9 +1479,9 @@ def fetch_cards(cache, token):
 
 
 ACC_COLS = ["repo", "target", "variant", "metric", "label", "value", "unit", "reference", "dataset", "samples",
-            "section", "conditions", "source"]
+            "section", "conditions", "card_sha256", "source"]
 PERF_COLS = ["repo", "target", "variant", "metric", "label", "value", "unit", "hardware", "section", "conditions",
-             "source"]
+             "card_sha256", "source"]
 
 
 def source_url(r):
@@ -1473,22 +1502,29 @@ def main():
     ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data"))
     ap.add_argument("--rejects", help="write a JSON summary of skipped numbers here")
     ap.add_argument("--offline", action="store_true", help="reuse the card list from the last online run in --cache")
+    ap.add_argument("--token-file", help="read the Hub token from this file (gated cards); never pass the token itself")
     a = ap.parse_args()
     index_path = os.path.join(a.cache, "index.json")
     if a.offline:
         index = json.load(open(index_path))
     else:
-        index = fetch_cards(a.cache, hf_token())
+        index = fetch_cards(a.cache, hf_token(a.token_file))
         with open(index_path, "w") as f:
             json.dump(index, f)
+    skipped = sorted((m["id"], f, why) for m in index for f, why in (m.get("skipped") or {}).items())
     repos = [m["id"] for m in index]
     targets = {r: target_of(r) for r in repos}
     ex = Extractor(repos, targets)
+    card_sha = {}
     for m in sorted(index, key=lambda m: m["id"]):
         for fname in ("BENCHMARKS.md", "README.md"):
             p = os.path.join(m["dir"], fname)
             if os.path.exists(p):
-                ex.card(m["id"], targets[m["id"]], fname, m["sha"], open(p, encoding="utf-8").read())
+                raw = open(p, "rb").read()
+                card_sha[(m["id"], fname)] = hashlib.sha256(raw).hexdigest()
+                ex.card(m["id"], targets[m["id"]], fname, m["sha"], raw.decode("utf-8"))
+    for r in ex.records:
+        r["card_sha256"] = card_sha[(r["card"], r["file"])]
     keep = [r for r in ex.records if not SKIP_REPO.search(" ".join((r["repo"], r["variant"], r["label"], r["section"])))]
     recs = dedupe(keep)
     recs.sort(key=lambda r: (r["target"], r["repo"].lower()))
@@ -1502,6 +1538,10 @@ def main():
                        for t, v in ex.rejects.items()}, f, indent=1, ensure_ascii=False)
     c = collections.Counter((r["target"], r["kind"]) for r in recs)
     print(f"{len(index)} cards, {len(acc)} accuracy rows, {len(perf)} performance rows")
+    if skipped:
+        print(f"{len(skipped)} card files skipped:")
+        for repo, fname, why in skipped:
+            print(f"  {repo}/{fname}: {why}")
     for k, v in sorted(c.items()):
         print(f"  {k[0]:20s} {k[1]:12s} {v}")
 

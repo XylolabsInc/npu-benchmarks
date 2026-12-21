@@ -3,25 +3,34 @@
 # Copyright (c) 2026 Jiyong Youn (hletrd), Xylolabs Inc.
 """Check data/model-card-*.csv against the Hugging Face cards they cite.
 
-For every row the script downloads the card at the pinned revision in `source`
-and asserts that `value` appears on the cited line. With --latest it also reports
-rows whose value no longer appears anywhere in the current card on `main`.
+Each row pins its card by repo id, file name and SHA-256 (`card_sha256`), and `source` names
+the revision and line the build read. The checker fetches that revision and asserts that
+`value` appears on the cited line. Our releases squash Hub history, so a pinned revision can
+vanish (HTTP 404); the checker then fetches the card on `main` and accepts it when its SHA-256
+still equals `card_sha256`. A card that changed since the build fails: rebuild both CSVs with
+build_model_card_data.py. Gated or private cards (HTTP 401/403) are skipped with the reason
+unless a token with access is available; the token is read from a file (`--token-file`,
+`$HF_TOKEN_PATH` or `~/.cache/huggingface/token`) or `$HF_TOKEN`, never from the command line.
 
-    python3 scripts/check_model_card_data.py [--latest]
+    python3 scripts/check_model_card_data.py [--latest] [--token-file PATH]
+
+Exit status: 0 when every checked row passes, 1 when any row fails.
 """
 import argparse
 import collections
 import concurrent.futures
 import csv
+import hashlib
 import os
 import re
 import sys
 
-from build_model_card_data import fetch_card, hf_token
+from build_model_card_data import access_reason, fetch_card, hf_token, http_status
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
 FILES = ("model-card-accuracy.csv", "model-card-performance.csv")
 SOURCE_RE = re.compile(r"^https://huggingface\.co/(Xylolabs/[A-Za-z0-9._-]+)/blob/([0-9a-f]{40})/(README\.md|BENCHMARKS\.md)#L(\d+)$")
+SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
 def normalize(text):
@@ -32,73 +41,114 @@ def normalize(text):
 
 
 def contains(line, value):
-    pat = r"(?<![\d.])" + re.escape(value).replace(r"\ \+\ ", r"\s*\+\s*") + r"(?![\d])"
+    pat = re.escape(value).replace(r"\ \+\ ", r"\s*\+\s*").replace(r"\-", r"\s*[-–]\s*")
+    pat = r"(?<![\d.])" + pat + r"(?![\d])"
     return re.search(pat, normalize(line)) is not None
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--latest", action="store_true", help="also report values missing from the card on main")
+    ap.add_argument("--token-file", help="read the Hub token from this file (gated cards); never pass the token itself")
     a = ap.parse_args()
     rows = []
     for name in FILES:
         with open(os.path.join(DATA, name), newline="") as f:
             for i, r in enumerate(csv.DictReader(f), start=2):
                 rows.append((name, i, r))
-    bad_source = [(n, i) for n, i, r in rows if not SOURCE_RE.match(r["source"])]
-    cards = {}
+    tok = hf_token(a.token_file)
+
+    def fetch(repo, rev, fname):
+        """(bytes, None) or (None, (status, message)) after up to four tries on transient errors."""
+        for attempt in range(4):
+            try:
+                return fetch_card(repo, rev, fname, tok), None
+            except Exception as e:  # noqa: BLE001 - report every fetch failure with its cause
+                code = http_status(e)
+                if code in (401, 403, 404) or attempt == 3:
+                    return None, (code, f"{repo}@{rev[:10]}/{fname}: {e}")
+
+    # One fetch per pinned card file; `main` only when the pin is gone (or with --latest).
+    pins = {}
     for n, i, r in rows:
         m = SOURCE_RE.match(r["source"])
         if m:
-            cards[(m.group(1), m.group(2), m.group(3))] = None
-            if a.latest:
-                cards[(m.group(1), "main", m.group(3))] = None
-    tok = hf_token()
+            pins[(m.group(1), m.group(2), m.group(3))] = None
 
-    def get(key):
+    def resolve(key):
         repo, rev, fname = key
-        for attempt in range(4):
-            try:
-                return key, fetch_card(repo, rev, fname, tok).decode("utf-8"), None
-            except Exception as e:
-                if attempt == 3:
-                    return key, "", f"{repo}@{rev}/{fname}: {e}"
+        body, err = fetch(repo, rev, fname)
+        if body is not None:
+            return key, {"text": body, "sha": hashlib.sha256(body).hexdigest(), "via": "pinned"}
+        if err[0] in (401, 403):
+            return key, {"skip": access_reason(err[0], tok)}
+        if err[0] != 404:
+            return key, {"error": err[1]}
+        main_body, main_err = fetch(repo, "main", fname)
+        if main_body is None:
+            if main_err[0] in (401, 403):
+                return key, {"skip": access_reason(main_err[0], tok)}
+            return key, {"error": f"pinned revision gone and {main_err[1]}"}
+        return key, {"text": main_body, "sha": hashlib.sha256(main_body).hexdigest(), "via": "main"}
 
-    fetch_errors = {}
     with concurrent.futures.ThreadPoolExecutor(16) as ex:
-        for key, text, err in ex.map(get, list(cards)):
-            cards[key] = text.split("\n")
-            if err:
-                fetch_errors[key] = err
+        for key, res in ex.map(resolve, list(pins)):
+            pins[key] = res
 
-    failures = []
-    drift = []
+    latest = {}
+    if a.latest:
+        wanted = sorted({(k[0], k[2]) for k in pins})
+        with concurrent.futures.ThreadPoolExecutor(16) as ex:
+            for (repo, fname), (body, err) in zip(wanted, ex.map(lambda k: fetch(k[0], "main", k[1]), wanted)):
+                latest[(repo, fname)] = body.decode("utf-8").split("\n") if body is not None else err[1]
+
+    failures, skipped, drift = [], [], []
     per_file = collections.Counter()
+    via_main = 0
     for n, i, r in rows:
         m = SOURCE_RE.match(r["source"])
         if not m:
+            failures.append(f"{n}:{i} malformed source URL")
             continue
         repo, rev, fname, line = m.group(1), m.group(2), m.group(3), int(m.group(4))
-        lines = cards[(repo, rev, fname)]
-        if (repo, rev, fname) in fetch_errors:
-            failures.append(f"{n}:{i} {r['repo']} cannot fetch {fetch_errors[(repo, rev, fname)]}")
+        want = r.get("card_sha256", "")
+        if not SHA_RE.match(want):
+            failures.append(f"{n}:{i} {r['repo']} missing card_sha256")
             continue
+        res = pins[(repo, rev, fname)]
+        if "skip" in res:
+            skipped.append(f"{n}:{i} {repo}/{fname}: {res['skip']}")
+            continue
+        if "error" in res:
+            failures.append(f"{n}:{i} {r['repo']} cannot fetch {res['error']}")
+            continue
+        if res["sha"] != want:
+            if res["via"] == "main":
+                failures.append(f"{n}:{i} {repo}/{fname} changed since the pin (revision {rev[:10]} squashed away); "
+                                "rebuild with build_model_card_data.py")
+            else:
+                failures.append(f"{n}:{i} {repo}/{fname}@{rev[:10]} SHA-256 differs from card_sha256")
+            continue
+        lines = res["text"].decode("utf-8").split("\n")
         if line > len(lines) or not contains(lines[line - 1], r["value"]):
             failures.append(f"{n}:{i} {r['repo']} {r['label']}={r['value']} not on {fname}#L{line} @ {rev[:10]}")
             continue
         per_file[n] += 1
+        via_main += res["via"] == "main"
         if a.latest:
-            cur = cards[(repo, "main", fname)]
-            if (repo, "main", fname) in fetch_errors:
-                drift.append(f"{n}:{i} {r['repo']} card no longer published: {fetch_errors[(repo, 'main', fname)]}")
-                continue
-            if not any(contains(l, r["value"]) for l in cur):
+            cur = latest[(repo, fname)]
+            if isinstance(cur, str):
+                drift.append(f"{n}:{i} {r['repo']} card on main not readable: {cur}")
+            elif not any(contains(l, r["value"]) for l in cur):
                 drift.append(f"{n}:{i} {r['repo']} {r['label']}={r['value']} no longer in {repo}/{fname} on main")
-    for n, i in bad_source:
-        failures.append(f"{n}:{i} malformed source URL")
     for name in FILES:
         print(f"{name}: {per_file[name]} values found on their cited card line")
-    print(f"{len(cards)} card files fetched")
+    print(f"{len(pins)} card files checked, {via_main} rows matched by SHA-256 on main after a squash")
+    if skipped:
+        by_card = collections.Counter(s_.split(" ", 1)[1] for s_ in skipped)
+        print(f"SKIP: {len(skipped)} rows on {len(by_card)} gated or private card files")
+        for card, k in sorted(by_card.items())[:20]:
+            print(f"  {k} rows: {card}")
     if drift:
         print(f"{len(drift)} values changed on main since the pinned revision:")
         for d in drift[:50]:

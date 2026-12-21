@@ -52,7 +52,7 @@ git restore assets/charts
 
 The script overwrites the PNGs in place, and the bytes come out different on another machine, so `git restore` puts the committed charts back.
 
-Card check, online. It fetches about 1,200 card files at their pinned revisions, takes about a minute and exits 1 if any row fails:
+Card check, online. It fetches about 1,400 card files, takes under a minute and exits 1 if any row fails. Each row pins its card by SHA-256 as well as by revision, so a revision that a later release squashed away is matched on `main` by the file's hash:
 
 ```sh
 python3 scripts/check_model_card_data.py | grep -E '^(OK|FAIL)'
@@ -63,8 +63,8 @@ Common failures:
 
 - `ModuleNotFoundError: No module named 'matplotlib'` → run the chart script with `.venv/bin/python`.
 - `BrokenPipeError: [Errno 32] Broken pipe` after `render_charts.py | head` → take the first line with `sed -n 1p`, which reads the whole stream.
-- `cannot fetch Xylolabs/<repo>@<sha>/BENCHMARKS.md: HTTP Error 404: Not Found` → that card revision is gone from the Hub; rebuild both CSVs with `build_model_card_data.py` and commit them.
-- `urllib.error.HTTPError: HTTP Error 401: Unauthorized` from `build_model_card_data.py` → a gated card; export `HF_TOKEN` for an account with access (both scripts also read `~/.cache/huggingface/token`).
+- `Xylolabs/<repo>/BENCHMARKS.md changed since the pin` → the card changed after the CSVs were built; rebuild both CSVs with `build_model_card_data.py` and commit them.
+- `SKIP: 55 rows on 4 gated or private card files` → expected without a token, and the check still passes. To include them, save a token for an account with access in a file and pass `--token-file PATH` or set `HF_TOKEN_PATH`; both scripts also read `~/.cache/huggingface/token`.
 
 Outputs:
 
@@ -96,7 +96,7 @@ x86 PCIe NPU host (DX-M1 and MLA100): AMD Ryzen 5 9600X (6C/12T), AMD B850, 64 G
 
 ## Model card numbers
 
-[model-card-performance.csv](data/model-card-performance.csv) and [model-card-accuracy.csv](data/model-card-accuracy.csv) copy the numbers from the tables in the public [Xylolabs Hugging Face](https://huggingface.co/Xylolabs) cards (`README.md` and `BENCHMARKS.md`). The first file has speed, TTFT, power and energy; the second has KL, top-1, perplexity, MMLU, cosine, WER and answer checks. A row gives the repo, the build or file, the reference (BF16 or FP32), the dataset and sample count when the card states them, and a `source` link to the card line at a pinned revision. Third-party quants, reference models, per-prompt outputs and file sizes are left out.
+[model-card-performance.csv](data/model-card-performance.csv) and [model-card-accuracy.csv](data/model-card-accuracy.csv) copy the numbers from the tables in the public [Xylolabs Hugging Face](https://huggingface.co/Xylolabs) cards (`README.md` and `BENCHMARKS.md`). The first file has speed, TTFT, power and energy; the second has KL, top-1, perplexity, MMLU, cosine, WER and answer checks. A row gives the repo, the build or file, the reference (BF16 or FP32), the dataset and sample count when the card states them, the SHA-256 of the card file (`card_sha256`), and a `source` link to the card line at the revision the build read. Third-party quants, reference models, per-prompt outputs and file sizes are left out.
 
 ```sh
 python3 scripts/build_model_card_data.py   # re-read the cards and rewrite both files
