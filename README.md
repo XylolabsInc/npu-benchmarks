@@ -42,11 +42,11 @@ uv venv .venv
 uv pip install --python .venv/bin/python -r scripts/requirements-charts.txt
 ```
 
-Smoke test, offline. `check_charts.py` redraws all 20 charts from `data/*.csv` into a temporary directory and compares them with `assets/charts`, in two to three minutes:
+Smoke test, offline. `check_charts.py` redraws all 30 charts from `data/*.csv` into a temporary directory and compares them with `assets/charts`, in about three minutes:
 
 ```sh
 .venv/bin/python scripts/check_charts.py; echo "exit $?"
-# 20 of 20 charts byte-identical to a fresh render
+# 30 of 30 charts byte-identical to a fresh render
 # exit 0
 ```
 
@@ -69,7 +69,7 @@ Common failures:
 
 Outputs:
 
-- `assets/charts/*.png`: 20 light and dark charts, overwritten by `render_charts.py` (`--out DIR` writes elsewhere). `check_charts.py` renders into a temporary directory and deletes it.
+- `assets/charts/*.png`: 30 light and dark charts, overwritten by `render_charts.py` (`--out DIR` writes elsewhere). `check_charts.py` renders into a temporary directory and deletes it.
 - `data/model-card-accuracy.csv` and `data/model-card-performance.csv`: overwritten by `build_model_card_data.py`, which caches the cards in `/tmp/npu-benchmarks-cards` (`--cache DIR`).
 - The card checker writes no files. On Linux, matplotlib keeps its font cache in `~/.cache/matplotlib` unless `MPLCONFIGDIR` is set.
 
@@ -107,6 +107,10 @@ python3 scripts/check_model_card_data.py   # confirm every value is on its cited
 ## Charts
 
 Generated from `data/*.csv` with [scripts/render_charts.py](scripts/render_charts.py). Scaling, edge NPU, vision/speech, bandwidth efficiency, and runtime comparison charts live in [docs/npu-comparison.md](docs/npu-comparison.md), [docs/cross-hardware.md](docs/cross-hardware.md), [docs/deepx-dx-m1.md](docs/deepx-dx-m1.md), and [docs/mobilint-mla100.md](docs/mobilint-mla100.md).
+
+## Our stacks vs the vendor stacks
+
+[docs/stock-vs-ours.md](docs/stock-vs-ours.md) runs the same models on the same cards with the vendor's compiler, runtime and driver and then with ours. On DEEPX DX-M1 our runtime decodes LLMs 1.43x to 1.77x faster on the same DXNN files, and our compiler adds 1.08x to 1.15x on ResNet-50, MobileNetV2 and two LLMs; on five detectors our builds range from 0.88x to 1.10x. Tenstorrent and QCS6490 DragonWing have no vendor-stack run yet; the Blackhole rows compare TT-NN's ops with our kernels inside our runner.
 
 ## Snapshot (batch 1, MTP off)
 
