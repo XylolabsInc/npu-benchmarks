@@ -97,53 +97,53 @@ W8A16 and W8A8 decoders for `meta-llama/Llama-3.2-1B-Instruct` (16L), `meta-llam
 
 ## `mxcc`-compiled `openpilot` driving and driver monitoring (`aries-open-compiler@5c629f6`/`15c10f6`/`292988b` + `aries-open-runtime@af742dc`/`4497e29`)
 
-43 `W8A16O16` `.mxqpack` (`onnx_pack_v1`) packs from 36 [commaai/openpilot](https://github.com/commaai/openpilot) checkpoints (27 driving, 16 driver monitoring), compiled from the unmodified multi-input ONNX graphs and measured on `/dev/aries0` (`aries-open-driver@13c3856`, firmware `1.2.8`, IOMMU `DMA`) in two windows on 2026-12-21: 15 packs at 05:05 KST (`af742dc`, 3 warm-up iterations) and 28 at 19:44 KST (`4497e29`, 2 warm-up iterations), with 25 timed iterations for DM and policies and 15 for the other driving packs. Dense convolutions and linear layers (`88.7%` to `99.8%` of MACs) run as resident GEMM subgraphs on the NPU; depthwise convolutions, elementwise activations, normalizations and N-D ops run on the host and take most of each camera frame. `FPS` is 1000 / mean frame time and `Med` the median; `NPU Call` includes per-row activation quantization and PCIe transfers on the host, `Wait` is the time blocked on the device, and `NPU Call + Host` is the mean frame time. NPU time follows the number of 64-row GEMM dispatches (about 48 µs each), which is why Falcon Punch, Moonrise, Hot Coffee, DM v0.9.7 and Quarter Pounder Deluxe, with their full-resolution early convs, are the slow rows. Accuracy is the mean cosine over 12 synthetic frames against ONNX Runtime FP32; power is one `hwmon` sample after each run. Published in [Xylolabs/openpilot-Mobilint-ARIES](https://huggingface.co/Xylolabs/openpilot-Mobilint-ARIES).
+43 `W8A16O16` `.mxqpack` (`onnx_pack_v1`) packs from 36 [commaai/openpilot](https://github.com/commaai/openpilot) checkpoints (27 driving, 16 driver monitoring), compiled from the unmodified multi-input ONNX graphs and measured on `/dev/aries0` (`aries-open-driver@13c3856`, firmware `1.2.8`, IOMMU `DMA`) in two windows on 2026-12-21: 15 packs at 05:05 KST (`af742dc`, 3 warm-up iterations) and 28 at 19:44 KST (`4497e29`, 2 warm-up iterations), with 25 timed iterations for DM and policies and 15 for the other driving packs. Dense convolutions and linear layers (`88.7%` to `99.8%` of MACs) run as resident GEMM subgraphs on the NPU; depthwise convolutions, elementwise activations, normalizations and N-D ops run on the host and take most of each camera frame. `FPS` is 1000 / mean frame time and `Med` the median; `NPU Call` includes per-row activation quantization and PCIe transfers on the host, `Wait` is the time blocked on the device, and `NPU Call + Host` is the mean frame time. NPU time follows the number of 64-row GEMM dispatches (about 48 µs each), which is why Falcon Punch, Moonrise, Hot Coffee, DM v0.9.7 and Quarter Pounder Deluxe, with their full-resolution early convs, are the slow rows. Accuracy is the mean cosine against ONNX Runtime FP32 over 12 synthetic frames and, in `EV6 Cos`, over 30 real Kia EV6 frames scored in the CPU simulator (which matches the card within 0.13); on real frames the split vision packs fall to 0.64-0.98 and the driver-monitoring packs from v0.9.8 on to 0.80-0.92. `global8` is the requested mode; 73-97 % of the NPU dispatches in each convolution model run single-core after the per-layer step-down; power is one `hwmon` sample after each run. Published in [Xylolabs/openpilot-Mobilint-ARIES](https://huggingface.co/Xylolabs/openpilot-Mobilint-ARIES).
 
-| Model | Task | DDR (MiB) | NPU SG | NPU MACs | FPS | Med (ms) | NPU Call / Wait (ms) | Host (ms) | FP32 Cos / PCC | Power (W) |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
-| Scarab (`2026-12-14`) | Driving | 89.7 | 106 | 95.5% | 7.97 | 124.71 | 25.73 / 13.71 | 99.74 | `0.999606` / `0.999605` | 16.88 |
-| Cheddar (`2026-11-17`) | Driving | 89.7 | 106 | 95.5% | 7.63 | 131.72 | 26.46 / 13.92 | 104.64 | `0.998855` / `0.998871` | 16.95 |
-| v0.11.2 (`65a08adc`, CD210 combined export) | Driving | 69.1 | 119 | 94.9% | 7.91 | 126.68 | 24.82 / 12.72 | 101.61 | `0.984426` / `0.984624` | 16.92 |
-| cd210 Policy (`v0.11.0 / v0.11.1`) | Driving | 18.5 | 22 | 99.8% | 355.91 | 2.80 | 1.48 / 0.97 | 1.32 | `0.999259` / `0.999386` | 11.89 |
-| cd210 Vision (`v0.11.0 / v0.11.1`) | Driving | 51.2 | 97 | 94.7% | 9.15 | 109.20 | 23.29 / 11.75 | 85.98 | `0.987236` / `0.986691` | 16.69 |
-| Falcon Punch (`v0.8.16`) | Driving | 60.1 | 149 | 91.7% | 6.72 | 148.41 | 73.66 / 36.92 | 75.19 | `0.999758` / `0.999766` | 16.75 |
-| Crumbly Cheddar (`v1.0`; also Springbock's small model) | Driving | 89.7 | 106 | 95.5% | 7.57 | 131.44 | 27.14 / 13.90 | 105.03 | `0.999199` / `0.999198` | 16.52 |
-| Smoked Cheddar (`master`) | Driving | 89.7 | 106 | 95.5% | 7.57 | 131.09 | 27.06 / 13.91 | 105.11 | `0.999604` / `0.999603` | 16.30 |
-| Rebellious Hope (`master`) | Driving | 116.5 | 111 | 95.9% | 8.22 | 121.74 | 28.51 / 14.56 | 93.20 | `0.999712` / `0.999715` | 16.94 |
-| Rebel Legion (`master`) | Driving | 116.5 | 111 | 95.9% | 8.51 | 117.06 | 27.50 / 14.43 | 89.95 | `0.999871` / `0.999873` | 17.01 |
-| POP Vision (`master`) | Driving | 51.2 | 97 | 94.7% | 9.41 | 106.29 | 22.79 / 11.53 | 83.51 | `0.983439` / `0.982930` | 16.81 |
-| POP Policy (`master`) | Driving | 18.5 | 22 | 99.8% | 351.91 | 2.84 | 1.57 / 0.97 | 1.27 | `0.999516` / `0.999516` | 13.13 |
-| Dark Souls 2 Vision (`v0.10.3`) | Driving | 51.2 | 97 | 94.7% | 10.01 | 99.84 | 22.81 / 11.55 | 77.09 | `0.937771` / `0.938877` | 16.66 |
-| Dark Souls 2 Policy (`v0.10.3`) | Driving | 18.5 | 22 | 99.8% | 362.89 | 2.76 | 1.57 / 0.98 | 1.19 | `0.996122` / `0.996263` | 15.12 |
-| The Cool Peoples Model Vision (`v0.10.1 / v0.10.2`) | Driving | 51.2 | 97 | 94.7% | 9.98 | 100.15 | 22.73 / 11.55 | 77.48 | `0.970120` / `0.970680` | 16.84 |
-| The Cool Peoples Model Policy (`v0.10.1 / v0.10.2`) | Driving | 18.5 | 22 | 99.8% | 360.19 | 2.78 | 1.58 / 0.98 | 1.19 | `0.998605` / `0.998614` | 14.07 |
-| Steam Powered Vision (`v0.10.0`) | Driving | 51.2 | 97 | 94.7% | 9.87 | 101.22 | 22.86 / 11.57 | 78.44 | `0.988819` / `0.988944` | 16.94 |
-| Steam Powered Policy (`v0.10.0`) | Driving | 15.7 | 18 | 99.7% | 415.38 | 2.41 | 1.29 / 0.79 | 1.12 | `0.976286` / `0.976238` | 11.94 |
-| Space Lab 2 Vision (`master`) | Driving | 51.2 | 97 | 94.7% | 9.99 | 100.02 | 22.83 / 11.55 | 77.29 | `0.984186` / `0.984818` | 16.78 |
-| Space Lab 2 Policy (`master`) | Driving | 19.3 | 28 | 99.7% | 345.50 | 2.89 | 1.73 / 1.07 | 1.16 | `0.999793` / `0.999797` | 11.74 |
-| Filet o Fish Vision (`v0.9.8 / v0.9.9`) | Driving | 37.8 | 67 | 94.6% | 14.53 | 68.76 | 21.51 / 10.73 | 47.33 | `0.999142` / `0.999080` | 16.87 |
-| Filet o Fish Policy (`v0.9.8 / v0.9.9`) | Driving | 21.6 | 52 | 99.7% | 232.54 | 4.30 | 2.50 / 1.49 | 1.80 | `0.999650` / `0.999653` | 11.94 |
-| North Dakota (`v0.9.7`) | Driving | 59.3 | 119 | 94.9% | 13.42 | 74.44 | 23.95 / 12.22 | 50.55 | `0.995299` / `0.995155` | 16.74 |
-| Certified Herbalist (`v0.9.6`) | Driving | 56.6 | 120 | 94.9% | 12.17 | 82.17 | 24.02 / 12.21 | 58.17 | `0.993171` / `0.993201` | 16.86 |
-| Farmville (`v0.9.5`) | Driving | 59.9 | 118 | 94.9% | 11.33 | 88.78 | 24.64 / 12.42 | 63.66 | `0.956841` / `0.958176` | 16.52 |
-| Moonrise (`v0.9.4`) | Driving | 59.0 | 158 | 91.7% | 6.15 | 161.86 | 74.68 / 36.96 | 87.84 | `0.995590` / `0.995605` | 16.80 |
-| Hot Coffee (`v0.9.3`) | Driving | 57.1 | 153 | 91.7% | 6.19 | 161.80 | 74.03 / 36.80 | 87.60 | `0.996894` / `0.996883` | 16.70 |
-| Super Leicht 2 (`v1.0`) | DM | 13.8 | 84 | 97.1% | 12.21 | 81.36 | 40.69 / 18.52 | 41.21 | `0.996150` / `0.996069` | 16.40 |
-| Super Leicht (`v0.11.2`) | DM | 13.8 | 84 | 97.1% | 12.87 | 76.57 | 39.65 / 18.32 | 38.06 | `0.997337` / `0.997270` | 16.95 |
-| v0.11.1 (`3e7b31df`) | DM | 13.3 | 84 | 97.1% | 13.17 | 75.88 | 39.32 / 18.18 | 36.63 | `0.994954` / `0.994878` | 16.96 |
-| Sleep Shadow Mode | DM | 13.3 | 84 | 97.1% | 13.17 | 75.94 | 39.25 / 18.19 | 36.67 | `0.997603` / `0.997552` | 16.91 |
-| Lancia Delta HF Integrale | DM | 12.7 | 76 | 97.1% | 13.20 | 75.75 | 38.93 / 18.02 | 36.85 | `0.996669` / `0.996627` | 16.87 |
-| Le Mans GT3 (`v0.11.0`) | DM | 12.7 | 76 | 97.1% | 13.20 | 75.71 | 38.89 / 18.03 | 36.85 | `0.996229` / `0.996183` | 16.94 |
-| Ford GT Le Mans | DM | 12.7 | 76 | 97.1% | 13.17 | 75.90 | 39.01 / 18.03 | 36.92 | `0.997716` / `0.997691` | 16.84 |
-| Ford GT | DM | 12.7 | 76 | 97.1% | 13.63 | 73.43 | 38.98 / 18.02 | 34.40 | `0.997644` / `0.997626` | 16.84 |
-| v0.8.2 (`d70becde`) | DM | 6.8 | 40 | 88.7% | 15.45 | 64.65 | 44.90 / 22.57 | 19.81 | `0.999926` / `0.999913` | 16.78 |
-| Zoom Zoom (`master`) | DM | 13.3 | 84 | 97.1% | 12.19 | 81.86 | 41.52 / 18.38 | 40.53 | `0.997182` / `0.997125` | 16.72 |
-| v0.10.2 / v0.10.3 (`v0.10.2 / v0.10.3`) | DM | 12.7 | 76 | 97.1% | 12.74 | 78.45 | 40.97 / 18.26 | 37.55 | `0.996240` / `0.996187` | 16.91 |
-| Medium Fanta (`v0.10.1`) | DM | 15.1 | 110 | 97.1% | 12.43 | 80.27 | 42.27 / 18.82 | 38.21 | `0.997798` / `0.997768` | 16.81 |
-| Large Donut (`master`) | DM | 15.1 | 110 | 97.1% | 13.15 | 75.21 | 41.06 / 18.60 | 34.98 | `0.995920` / `0.995888` | 16.75 |
-| v0.9.8 / v0.10.0 (`v0.9.8 / v0.9.9 / v0.10.0`) | DM | 15.1 | 111 | 97.1% | 13.35 | 74.80 | 40.83 / 18.58 | 34.06 | `0.984739` / `0.984675` | 16.85 |
-| v0.9.7 (`v0.9.7`) | DM | 15.5 | 113 | 91.7% | 5.54 | 180.61 | 125.79 / 63.64 | 54.82 | `0.960478` / `0.958155` | 16.84 |
-| Quarter Pounder Deluxe (`v0.9.6`) | DM | 15.5 | 113 | 91.7% | 5.50 | 181.83 | 126.34 / 63.71 | 55.49 | `0.978852` / `0.977742` | 16.85 |
+| Model | Task | DDR (MiB) | NPU SG | NPU MACs | FPS | Med (ms) | NPU Call / Wait (ms) | Host (ms) | Synthetic Cos / PCC | EV6 Cos | Power (W) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| Scarab (`2026-12-14`) | Driving | 89.7 | 106 | 95.5% | 7.97 | 124.71 | 25.73 / 13.71 | 99.74 | `0.999606` / `0.999605` | 0.9961 | 16.88 |
+| Cheddar (`2026-11-17`) | Driving | 89.7 | 106 | 95.5% | 7.63 | 131.72 | 26.46 / 13.92 | 104.64 | `0.998855` / `0.998871` | 0.9964 | 16.95 |
+| v0.11.2 (`65a08adc`, CD210 combined export) | Driving | 69.1 | 119 | 94.9% | 7.91 | 126.68 | 24.82 / 12.72 | 101.61 | `0.984426` / `0.984624` | 0.9514 | 16.92 |
+| cd210 Policy (`v0.11.0 / v0.11.1`) | Driving | 18.5 | 22 | 99.8% | 355.91 | 2.80 | 1.48 / 0.97 | 1.32 | `0.999259` / `0.999386` | 0.9988 | 11.89 |
+| cd210 Vision (`v0.11.0 / v0.11.1`) | Driving | 51.2 | 97 | 94.7% | 9.15 | 109.20 | 23.29 / 11.75 | 85.98 | `0.987236` / `0.986691` | 0.8922 | 16.69 |
+| Falcon Punch (`v0.8.16`) | Driving | 60.1 | 149 | 91.7% | 6.72 | 148.41 | 73.66 / 36.92 | 75.19 | `0.999758` / `0.999766` | 0.9901 | 16.75 |
+| Crumbly Cheddar (`v1.0`; also Springbock's small model) | Driving | 89.7 | 106 | 95.5% | 7.57 | 131.44 | 27.14 / 13.90 | 105.03 | `0.999199` / `0.999198` | 0.9971 | 16.52 |
+| Smoked Cheddar (`master`) | Driving | 89.7 | 106 | 95.5% | 7.57 | 131.09 | 27.06 / 13.91 | 105.11 | `0.999604` / `0.999603` | 0.9968 | 16.30 |
+| Rebellious Hope (`master`) | Driving | 116.5 | 111 | 95.9% | 8.22 | 121.74 | 28.51 / 14.56 | 93.20 | `0.999712` / `0.999715` | 0.9952 | 16.94 |
+| Rebel Legion (`master`) | Driving | 116.5 | 111 | 95.9% | 8.51 | 117.06 | 27.50 / 14.43 | 89.95 | `0.999871` / `0.999873` | 0.9922 | 17.01 |
+| POP Vision (`master`) | Driving | 51.2 | 97 | 94.7% | 9.41 | 106.29 | 22.79 / 11.53 | 83.51 | `0.983439` / `0.982930` | 0.9152 | 16.81 |
+| POP Policy (`master`) | Driving | 18.5 | 22 | 99.8% | 351.91 | 2.84 | 1.57 / 0.97 | 1.27 | `0.999516` / `0.999516` | 0.9978 | 13.13 |
+| Dark Souls 2 Vision (`v0.10.3`) | Driving | 51.2 | 97 | 94.7% | 10.01 | 99.84 | 22.81 / 11.55 | 77.09 | `0.937771` / `0.938877` | 0.9195 | 16.66 |
+| Dark Souls 2 Policy (`v0.10.3`) | Driving | 18.5 | 22 | 99.8% | 362.89 | 2.76 | 1.57 / 0.98 | 1.19 | `0.996122` / `0.996263` | 0.9997 | 15.12 |
+| The Cool Peoples Model Vision (`v0.10.1 / v0.10.2`) | Driving | 51.2 | 97 | 94.7% | 9.98 | 100.15 | 22.73 / 11.55 | 77.48 | `0.970120` / `0.970680` | 0.9487 | 16.84 |
+| The Cool Peoples Model Policy (`v0.10.1 / v0.10.2`) | Driving | 18.5 | 22 | 99.8% | 360.19 | 2.78 | 1.58 / 0.98 | 1.19 | `0.998605` / `0.998614` | 0.9997 | 14.07 |
+| Steam Powered Vision (`v0.10.0`) | Driving | 51.2 | 97 | 94.7% | 9.87 | 101.22 | 22.86 / 11.57 | 78.44 | `0.988819` / `0.988944` | 0.6395 | 16.94 |
+| Steam Powered Policy (`v0.10.0`) | Driving | 15.7 | 18 | 99.7% | 415.38 | 2.41 | 1.29 / 0.79 | 1.12 | `0.976286` / `0.976238` | 0.9997 | 11.94 |
+| Space Lab 2 Vision (`master`) | Driving | 51.2 | 97 | 94.7% | 9.99 | 100.02 | 22.83 / 11.55 | 77.29 | `0.984186` / `0.984818` | 0.9766 | 16.78 |
+| Space Lab 2 Policy (`master`) | Driving | 19.3 | 28 | 99.7% | 345.50 | 2.89 | 1.73 / 1.07 | 1.16 | `0.999793` / `0.999797` | 0.9997 | 11.74 |
+| Filet o Fish Vision (`v0.9.8 / v0.9.9`) | Driving | 37.8 | 67 | 94.6% | 14.53 | 68.76 | 21.51 / 10.73 | 47.33 | `0.999142` / `0.999080` | 0.9460 | 16.87 |
+| Filet o Fish Policy (`v0.9.8 / v0.9.9`) | Driving | 21.6 | 52 | 99.7% | 232.54 | 4.30 | 2.50 / 1.49 | 1.80 | `0.999650` / `0.999653` | 0.9991 | 11.94 |
+| North Dakota (`v0.9.7`) | Driving | 59.3 | 119 | 94.9% | 13.42 | 74.44 | 23.95 / 12.22 | 50.55 | `0.995299` / `0.995155` | 0.9930 | 16.74 |
+| Certified Herbalist (`v0.9.6`) | Driving | 56.6 | 120 | 94.9% | 12.17 | 82.17 | 24.02 / 12.21 | 58.17 | `0.993171` / `0.993201` | 0.9876 | 16.86 |
+| Farmville (`v0.9.5`) | Driving | 59.9 | 118 | 94.9% | 11.33 | 88.78 | 24.64 / 12.42 | 63.66 | `0.956841` / `0.958176` | 0.9868 | 16.52 |
+| Moonrise (`v0.9.4`) | Driving | 59.0 | 158 | 91.7% | 6.15 | 161.86 | 74.68 / 36.96 | 87.84 | `0.995590` / `0.995605` | 0.9930 | 16.80 |
+| Hot Coffee (`v0.9.3`) | Driving | 57.1 | 153 | 91.7% | 6.19 | 161.80 | 74.03 / 36.80 | 87.60 | `0.996894` / `0.996883` | 0.9957 | 16.70 |
+| Super Leicht 2 (`v1.0`) | DM | 13.8 | 84 | 97.1% | 12.21 | 81.36 | 40.69 / 18.52 | 41.21 | `0.996150` / `0.996069` | 0.8808 | 16.40 |
+| Super Leicht (`v0.11.2`) | DM | 13.8 | 84 | 97.1% | 12.87 | 76.57 | 39.65 / 18.32 | 38.06 | `0.997337` / `0.997270` | 0.8480 | 16.95 |
+| v0.11.1 (`3e7b31df`) | DM | 13.3 | 84 | 97.1% | 13.17 | 75.88 | 39.32 / 18.18 | 36.63 | `0.994954` / `0.994878` | 0.8835 | 16.96 |
+| Sleep Shadow Mode | DM | 13.3 | 84 | 97.1% | 13.17 | 75.94 | 39.25 / 18.19 | 36.67 | `0.997603` / `0.997552` | 0.8118 | 16.91 |
+| Lancia Delta HF Integrale | DM | 12.7 | 76 | 97.1% | 13.20 | 75.75 | 38.93 / 18.02 | 36.85 | `0.996669` / `0.996627` | 0.8011 | 16.87 |
+| Le Mans GT3 (`v0.11.0`) | DM | 12.7 | 76 | 97.1% | 13.20 | 75.71 | 38.89 / 18.03 | 36.85 | `0.996229` / `0.996183` | 0.8660 | 16.94 |
+| Ford GT Le Mans | DM | 12.7 | 76 | 97.1% | 13.17 | 75.90 | 39.01 / 18.03 | 36.92 | `0.997716` / `0.997691` | 0.9247 | 16.84 |
+| Ford GT | DM | 12.7 | 76 | 97.1% | 13.63 | 73.43 | 38.98 / 18.02 | 34.40 | `0.997644` / `0.997626` | 0.8988 | 16.84 |
+| v0.8.2 (`d70becde`) | DM | 6.8 | 40 | 88.7% | 15.45 | 64.65 | 44.90 / 22.57 | 19.81 | `0.999926` / `0.999913` | 0.9471 | 16.78 |
+| Zoom Zoom (`master`) | DM | 13.3 | 84 | 97.1% | 12.19 | 81.86 | 41.52 / 18.38 | 40.53 | `0.997182` / `0.997125` | 0.8910 | 16.72 |
+| v0.10.2 / v0.10.3 (`v0.10.2 / v0.10.3`) | DM | 12.7 | 76 | 97.1% | 12.74 | 78.45 | 40.97 / 18.26 | 37.55 | `0.996240` / `0.996187` | 0.8980 | 16.91 |
+| Medium Fanta (`v0.10.1`) | DM | 15.1 | 110 | 97.1% | 12.43 | 80.27 | 42.27 / 18.82 | 38.21 | `0.997798` / `0.997768` | 0.8788 | 16.81 |
+| Large Donut (`master`) | DM | 15.1 | 110 | 97.1% | 13.15 | 75.21 | 41.06 / 18.60 | 34.98 | `0.995920` / `0.995888` | 0.8745 | 16.75 |
+| v0.9.8 / v0.10.0 (`v0.9.8 / v0.9.9 / v0.10.0`) | DM | 15.1 | 111 | 97.1% | 13.35 | 74.80 | 40.83 / 18.58 | 34.06 | `0.984739` / `0.984675` | 0.8774 | 16.85 |
+| v0.9.7 (`v0.9.7`) | DM | 15.5 | 113 | 91.7% | 5.54 | 180.61 | 125.79 / 63.64 | 54.82 | `0.960478` / `0.958155` | 0.9880 | 16.84 |
+| Quarter Pounder Deluxe (`v0.9.6`) | DM | 15.5 | 113 | 91.7% | 5.50 | 181.83 | 126.34 / 63.71 | 55.49 | `0.978852` / `0.977742` | 0.9880 | 16.85 |
 
 ## Trademarks
 

@@ -206,7 +206,7 @@ Per-build held-out Kia EV6 accuracy, DRAM footprint and 3-core async throughput 
 
 The DX-M1 ran 100 sequential and 200 asynchronous requests after 10 warmups per mode. NPU and E2E times are arithmetic means of the sequential requests. Single FPS is 100 divided by the wall time of the 100-request loop, so it sits 0.2-0.4% below 1000 / E2E. Async FPS is three-core throughput; it reaches about 56% of the NPU bound because host-side input packing limits it. DRAM is DX-RT's `NPU memory usage`. On the open runtime the same Crumbly Cheddar binary runs at 95.64 FPS and Super Leicht 2 at 98.46 FPS (table above).
 
-The v0.11.2 graph scores 0.807546 cosine with 9.49 m longitudinal and 0.211 m lateral plan error over 0-3 s. This is a graph-level quantization issue, not INT8 weights: in that export the policy reads the hidden state back out of the vision output `Concat`, whose inputs span a range ratio of about 737, so the hidden state gets a fraction of one INT8 step. A rewired graph that takes the hidden state before the `Concat` gives the same FP32 output.
+The v0.11.2 graph scores 0.807546 cosine with 9.49 m longitudinal and 0.211 m lateral plan error over 0-3 s. The loss is specific to this graph's INT8 build: the prepared graph matches the original in FP32, the FP16 reference matches FP32, and the evaluation inputs reproduce openpilot's own rollout.
 
 Each score compares 30 held-out Kia EV6 frames against the original FP16 graph in ONNX Runtime. Cosine uses the flattened outputs. Lateral MAE averages absolute plan y differences over the 18 trajectory samples at or before 3 s. Head MAE averages the three left-hand-drive head angles.
 

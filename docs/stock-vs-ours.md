@@ -82,7 +82,7 @@ No run of Tenstorrent's own model stack (tt-transformers demos or vLLM) on our Q
 
 ## Not measured yet
 
-These vendor-stack runs are filed and will be added here when they land:
+Vendor-stack runs filed but not run yet:
 
 - DEEPX DX-M1: DX-RT's C++ API on the openpilot and vision DXNNs, 3-core runs of both openpilot graphs on both stacks, and DX-COM builds of Whisper-large-v3, Gemma 4 and Qwen3.5 under DX-RT on this host.
 - Mobilint MLA100: Qwen3-4B and Qwen3-8B public bundles under the same decode protocol, 8-bit builds from Mobilint's compiler against our W8A16 packs, and Mobilint's compiler on the openpilot ONNX graphs.
