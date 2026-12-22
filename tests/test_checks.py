@@ -1,0 +1,77 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Jiyong Youn (hletrd), Xylolabs Inc.
+"""Offline tests: python3 -m unittest discover -s tests"""
+import contextlib
+import email.message
+import io
+import pathlib
+import sys
+import unittest
+import urllib.error
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import check_model_card_data as cards  # noqa: E402
+import check_readme_counts as counts  # noqa: E402
+
+
+def http_error(code, retry_after=None):
+    h = email.message.Message()
+    if retry_after is not None:
+        h["Retry-After"] = str(retry_after)
+    return urllib.error.HTTPError("https://huggingface.co/api/x", code, "error", h, None)
+
+
+class Fetch(unittest.TestCase):
+    def run_fetch(self, outcomes):
+        waits, left = [], list(outcomes)
+
+        def get(*_):
+            o = left.pop(0)
+            if isinstance(o, Exception):
+                raise o
+            return o
+
+        return cards.fetch("org/repo", "a" * 40, "README.md", None, get=get, sleep=waits.append), waits
+
+    def test_rate_limit_is_retried_after_the_time_the_server_asks_for(self):
+        (body, err), waits = self.run_fetch([http_error(429, 7), http_error(503), b"card"])
+        self.assertEqual((body, err), (b"card", None))
+        self.assertEqual(waits[0], 7)
+        self.assertGreaterEqual(waits[1], 4)
+
+    def test_missing_card_is_not_retried(self):
+        (body, err), waits = self.run_fetch([http_error(404)])
+        self.assertIsNone(body)
+        self.assertEqual((err[0], waits), (404, []))
+
+    def test_gives_up_after_the_last_try(self):
+        (body, err), waits = self.run_fetch([http_error(429)] * cards.TRIES)
+        self.assertIsNone(body)
+        self.assertEqual((err[0], len(waits)), (429, cards.TRIES - 1))
+
+
+class Verdict(unittest.TestCase):
+    def status(self, *a):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = cards.verdict(*a)
+        return code, out.getvalue()
+
+    def test_exit_codes(self):
+        self.assertEqual(self.status([], [])[0], 0)
+        self.assertEqual(self.status(["row"], [])[0], 1)
+        code, text = self.status([], ["card"])
+        self.assertEqual(code, 3)
+        self.assertNotIn("FAIL", text)
+        self.assertEqual(self.status(["row"], ["card"])[0], 1)
+
+
+class ReadmeCounts(unittest.TestCase):
+    def test_platform_table_matches_the_csvs(self):
+        self.assertEqual(counts.problems(), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

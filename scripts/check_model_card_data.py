@@ -14,7 +14,11 @@ unless a token with access is available; the token is read from a file (`--token
 
     python3 scripts/check_model_card_data.py [--latest] [--token-file PATH]
 
-Exit status: 0 when every checked row passes, 1 when any row fails.
+A card that cannot be downloaded is not a wrong number: rate limits (HTTP 429), server errors and
+network errors are retried with a growing wait, and what still fails is listed as NOT CHECKED.
+
+Exit status: 0 when every checked row passes, 1 when any row fails, 3 when no row fails but some
+cards could not be downloaded.
 """
 import argparse
 import collections
@@ -22,10 +26,15 @@ import concurrent.futures
 import csv
 import hashlib
 import os
+import random
 import re
 import sys
+import time
 
 from build_model_card_data import access_reason, fetch_card, hf_token, http_status
+
+TRIES = 7
+MAX_WAIT = 120
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
 FILES = ("model-card-accuracy.csv", "model-card-performance.csv")
@@ -46,6 +55,44 @@ def contains(line, value):
     return re.search(pat, normalize(line)) is not None
 
 
+def retry_wait(exc, attempt):
+    """Seconds to wait before the next try: the server's Retry-After, else 2, 4, 8... with jitter."""
+    try:
+        after = float(exc.headers.get("Retry-After"))
+    except (AttributeError, TypeError, ValueError):
+        after = 2 ** (attempt + 1) + random.random()
+    return min(max(after, 0), MAX_WAIT)
+
+
+def fetch(repo, rev, fname, tok, get=fetch_card, sleep=time.sleep):
+    """(bytes, None), or (None, (status, message)) once retrying is pointless or used up."""
+    for attempt in range(TRIES):
+        try:
+            return get(repo, rev, fname, tok), None
+        except Exception as e:  # noqa: BLE001 - report every fetch failure with its cause
+            code = http_status(e)
+            if code in (401, 403, 404) or attempt == TRIES - 1:
+                return None, (code, f"{repo}@{rev[:10]}/{fname}: {e}")
+            sleep(retry_wait(e, attempt))
+
+
+def verdict(failures, unchecked):
+    """Print the result and return the exit status."""
+    if unchecked:
+        print(f"NOT CHECKED: {len(unchecked)} rows, because their card could not be downloaded; run the check again")
+        for card, k in sorted(collections.Counter(unchecked).items())[:20]:
+            print(f"  {k} rows: {card}")
+    if failures:
+        print(f"FAIL: {len(failures)} rows")
+        for f_ in failures[:100]:
+            print("  " + f_)
+        return 1
+    if unchecked:
+        return 3
+    print("OK: every value appears in its source card")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--latest", action="store_true", help="also report values missing from the card on main")
@@ -58,16 +105,6 @@ def main():
                 rows.append((name, i, r))
     tok = hf_token(a.token_file)
 
-    def fetch(repo, rev, fname):
-        """(bytes, None) or (None, (status, message)) after up to four tries on transient errors."""
-        for attempt in range(4):
-            try:
-                return fetch_card(repo, rev, fname, tok), None
-            except Exception as e:  # noqa: BLE001 - report every fetch failure with its cause
-                code = http_status(e)
-                if code in (401, 403, 404) or attempt == 3:
-                    return None, (code, f"{repo}@{rev[:10]}/{fname}: {e}")
-
     # One fetch per pinned card file; `main` only when the pin is gone (or with --latest).
     pins = {}
     for n, i, r in rows:
@@ -77,32 +114,32 @@ def main():
 
     def resolve(key):
         repo, rev, fname = key
-        body, err = fetch(repo, rev, fname)
+        body, err = fetch(repo, rev, fname, tok)
         if body is not None:
             return key, {"text": body, "sha": hashlib.sha256(body).hexdigest(), "via": "pinned"}
         if err[0] in (401, 403):
             return key, {"skip": access_reason(err[0], tok)}
         if err[0] != 404:
             return key, {"error": err[1]}
-        main_body, main_err = fetch(repo, "main", fname)
+        main_body, main_err = fetch(repo, "main", fname, tok)
         if main_body is None:
             if main_err[0] in (401, 403):
                 return key, {"skip": access_reason(main_err[0], tok)}
-            return key, {"error": f"pinned revision gone and {main_err[1]}"}
+            return key, {"error": f"{main_err[1]} (the pinned revision is gone)"}
         return key, {"text": main_body, "sha": hashlib.sha256(main_body).hexdigest(), "via": "main"}
 
-    with concurrent.futures.ThreadPoolExecutor(16) as ex:
+    with concurrent.futures.ThreadPoolExecutor(8) as ex:
         for key, res in ex.map(resolve, list(pins)):
             pins[key] = res
 
     latest = {}
     if a.latest:
         wanted = sorted({(k[0], k[2]) for k in pins})
-        with concurrent.futures.ThreadPoolExecutor(16) as ex:
-            for (repo, fname), (body, err) in zip(wanted, ex.map(lambda k: fetch(k[0], "main", k[1]), wanted)):
+        with concurrent.futures.ThreadPoolExecutor(8) as ex:
+            for (repo, fname), (body, err) in zip(wanted, ex.map(lambda k: fetch(k[0], "main", k[1], tok), wanted)):
                 latest[(repo, fname)] = body.decode("utf-8").split("\n") if body is not None else err[1]
 
-    failures, skipped, drift = [], [], []
+    failures, unchecked, skipped, drift = [], [], [], []
     per_file = collections.Counter()
     via_main = 0
     for n, i, r in rows:
@@ -120,7 +157,7 @@ def main():
             skipped.append(f"{n}:{i} {repo}/{fname}: {res['skip']}")
             continue
         if "error" in res:
-            failures.append(f"{n}:{i} {r['repo']} cannot fetch {res['error']}")
+            unchecked.append(res["error"])
             continue
         if res["sha"] != want:
             if res["via"] == "main":
@@ -153,13 +190,7 @@ def main():
         print(f"{len(drift)} values changed on main since the pinned revision:")
         for d in drift[:50]:
             print("  " + d)
-    if failures:
-        print(f"FAIL: {len(failures)} rows")
-        for f_ in failures[:100]:
-            print("  " + f_)
-        return 1
-    print("OK: every value appears in its source card")
-    return 0
+    return verdict(failures, unchecked)
 
 
 if __name__ == "__main__":
