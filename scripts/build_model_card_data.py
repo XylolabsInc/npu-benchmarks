@@ -173,11 +173,23 @@ UNIT_FOR = {"kl": ("",), "decision_kl": ("",), "top1": ("%", ""), "top5": ("%", 
             "ttft": ("ms", "s"), "tpot": ("ms", "ms/tok"), "latency": ("ms", "ms/tok", "s", "s/img", "s/step"), "prefill_time": ("ms", "s"),
             "memory": ("GiB", "MiB", "GB", "MB"), "fps": ("FPS", ""), "rtf": ("",), "spec_acceptance": ("%", ""),
             "throughput": ("img/min", "img/s", "it/s"), "energy_j_per_image": ("J/img",),
-            "answer_check": ("", "%"), "chrf": ("",), "rate_hz": ("Hz",), "eval_score": ("", "%"), "retrieval": ("", "%"), "fidelity": ("", "dB", "%")}
+            "answer_check": ("", "%"), "chrf": ("",), "rate_hz": ("Hz",), "eval_score": ("", "%"), "chinese_char_replies": ("%",), "retrieval": ("", "%"), "fidelity": ("", "dB", "%")}
 
 
 def unit_ok(cls, unit):
     return bool(cls) and unit in UNIT_FOR.get(cls[0], (unit,))
+
+
+# Share of a model's Korean replies that contain Chinese characters. The table names the benchmark whose questions were asked ("KoBALT-700"), so without
+# its own metric and label a share of 0.3 % reads like a benchmark score of 0.3 %. Only the column or the table's own heading decides: a table in a
+# subsection may hold accuracy.
+CHINESE_CHARS = re.compile(r"\bcjk\b|chinese characters?|output purity|language mixing", re.I)
+CHINESE_LABEL = "replies with Chinese characters (lower is better)"
+
+
+def chinese_char_label(label):
+    base = re.sub(r"\s*\b(?:cjk|chinese characters?)\b.*$", "", label, flags=re.I).strip(" ,:;(-↓")
+    return f"{base}: {CHINESE_LABEL}" if base else CHINESE_LABEL
 
 
 MEM_WORDS = r"npu dram|dram|rss|resident|peak mem|memory|vram|footprint|device mem|host mem|weights? in|ram\b|npu graphs|lpddr"
@@ -1145,6 +1157,8 @@ class Extractor:
         if re.fullmatch(r"[a-z]{2}-[a-z]{2}", label) and re.search(r"chrf", getattr(self, "own_caption", "") + " " + sec_last, re.I):
             label = f"chrF++ {label}"
         cls = classify(label, unit)
+        if unit == "%" and "/" not in val and CHINESE_CHARS.search(f"{label} {sec_last}"):
+            cls, label = ("chinese_char_replies", "accuracy"), chinese_char_label(label)
         if "/" in val:
             if re.search(r"ratio|\bwins?\b|delta|\bvs stock\b", label, re.I):
                 self.reject(target, "ratio or comparison", f"{label[:50]} = {val}")

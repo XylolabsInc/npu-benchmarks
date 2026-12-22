@@ -34,6 +34,23 @@ class CardTables(unittest.TestCase):
         for sep in ("|---|---:|", "|-|-:|", "| - | :-: |", "|:-|-|", "--- | ---", "|--|--|"):
             self.assertEqual(len(self.rows(sep)), 1, sep)
 
+    def test_chinese_character_shares_are_no_benchmark_scores(self):
+        def read(card):
+            ex = build.Extractor(["Xylolabs/M"], {"Xylolabs/M": "bf16"})
+            ex.card("Xylolabs/M", "bf16", "README.md", "0" * 40, card)
+            return [(r["metric"], r["label"], r["value"]) for r in ex.records]
+
+        name = "replies with Chinese characters (lower is better)"
+        table = "| Benchmark | M |\n|---|---:|\n| KoBALT-700 | 0.3% |\n| KMMLU-Pro 2026 | 4.9% |\n"
+        for title in ("Chinese characters in Korean output (lower is better)", "Korean Output Purity (CJK Leak Rate ↓)"):
+            self.assertEqual(read(f"# M\n\n## {title}\n\n{table}"), [
+                ("chinese_char_replies", f"KoBALT-700: {name}", "0.3"), ("chinese_char_replies", f"KMMLU-Pro 2026: {name}", "4.9")])
+        self.assertEqual([m for m, _, _ in read(f"# M\n\n## Korean benchmarks\n\n{table}")], ["eval_score", "mmlu"])
+        nested = ("# M\n\n## Chinese characters in Korean output (lower is better)\n\n### Held-out Korean sets\n\n"
+                  "| Benchmark | Metric | M | M CJK Leak ↓ |\n|---|---|---:|---:|\n| OfficeQA (N=120) | Accuracy | 99.2% | 0.0% |\n")
+        self.assertEqual([v for m, _, v in read(nested) if m == "chinese_char_replies"], ["0.0"])
+        self.assertEqual(build.chinese_char_label("Pine-1 CJK Leak ↓"), f"Pine-1: {name}")
+
     def test_a_row_that_starts_with_a_dash_is_no_separator(self):
         for line in ("| - | 83.3% |", "| -5 | 1 |", "- item"):
             self.assertEqual(self.rows(line), [], line)
