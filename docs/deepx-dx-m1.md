@@ -49,7 +49,7 @@ Four 4B models that exceed the 3.50 GiB single-bank limit at INT8 (`3.75-4.35 Gi
 | `Qwen/Qwen3-4B` (W6 MEGA v3, INT8 KV) | LLM | 56 | 2.83 GiB | 11.67 | 85.67 | 11.30 / 88.6 | 0.0153 (`95.3%` / `100.0%`) | 30/33 (FP32 29, 0 lost; `7/7` thinking) |
 | `Qwen/Qwen3-4B` (W6 MEGA v3, FP32 KV) | LLM | 56 | 2.83 GiB | 11.33 | 88.26 | 11.30 / 88.6 | 0.0126 (`95.8%` / `100.0%`) | 31/33 (FP32 29, 0 lost; `7/7` thinking) |
 | [Qwen/Qwen3.5-4B](https://huggingface.co/Xylolabs/Qwen3.5-4B-DEEPX) (compact FFN) | VLM | 128 | 2.96 GiB | 10.84 | 92.29 | 10.60 / 94.1 | 0.0100 (`96.4%` / `99.5%`) | 29/33 (FP32 29, 0 lost) |
-| [Qwen/Qwen3-VL-4B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX) (3-core sharded W6/W4) | VLM | 342 | 2.69 GiB | **11.67** | **85.70** | 11.40 / 87.7 | 0.0173 (`96.9%` / `100.0%`) | 29/33 (BF16 30; `8/8` chat) |
+| [Qwen/Qwen3-VL-4B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX) (3-core sharded W6/W4) | VLM | 342 | 2.69 GiB | **11.67** | **85.70** | 11.40 / 87.7 | 0.0235 (`94.7%`, `dxcc-sim`) | 29/33 (BF16 30) |
 | [google/gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) (compact FFN) | VLM | 243 | 3.27 GiB | **9.42** | **106.10** | 9.40 / 106.7 | 0.0173 (`93.8%` / `100.0%`) | 31/33 (FP32 31) |
 
 ## End-to-end multimodal execution on DX-M1 silicon (10 encoders, 8 models)
