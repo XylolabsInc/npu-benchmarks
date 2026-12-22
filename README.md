@@ -23,7 +23,7 @@ This repo measures inference speed, power, and accuracy on NPUs, with GPU and CP
 
 ## How to start with agents
 
-Start Claude Code, Codex, Gemini CLI or another coding agent in an empty folder and paste this:
+Start Claude Code, Codex, Antigravity or another coding agent in an empty folder and paste this:
 
 ```text
 Set up https://github.com/XylolabsInc/npu-benchmarks for me.
