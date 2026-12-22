@@ -528,7 +528,7 @@ REF_ROW = re.compile(
 )
 RIVAL_ROW = re.compile(
     r"unsloth|bartowski|mradermacher|lmstudio|mlx-community|byteshape|nace-ai|ggml-org|atomicchat|abiray|"
-    r"\bstock\b|vendor|official|\brtn\b|llama\.cpp|whisper\.cpp|deepx v\d|deepx's|dx-rt|qbruntime|community|jesdga|"
+    r"\bstock\b|vendor|official|\brtn\b|llama\.cpp|whisper\.cpp|deepx v\d|deepx's|dx-rt|qbruntime|^mobilint/|community|jesdga|"
     r"florian|redhat|neuralmagic|nvidia/|modelopt|intel/|autoround|gptqmodel|sglang|vllm|ollama|\bbefore\b|previous|"
     r"old pack|prior release|superseded|third[- ]party|rival|competitor|\bq4_k_m \(|tencent|\bpublished by\b",
     re.I,

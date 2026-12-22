@@ -5,7 +5,13 @@
 
 Each row runs the same model on the same card twice: once on the vendor's compiler, runtime and driver, once with ours swapped in. The "Changed" column says which parts differ. Rows where the two sides used different hosts, files or precisions stay out of the charts and are listed in [stock-vs-ours.csv](../data/stock-vs-ours.csv) with a `like_for_like` flag.
 
-The PCIe cards sit in one x86 host: AMD Ryzen 5 9600X (6C/12T), AMD B850, 64 GB (2x32 GB) DDR5-5200, 2 TB NVMe (PCIe 5.0 x4, 32 GT/s), Ubuntu 26.04.1 LTS, Linux 7.0.0-48-generic. DEEPX DX-M1 links at PCIe 3.0 x4 (8 GT/s) and Mobilint MLA100 at PCIe 4.0 x8 (16 GT/s).
+The DEEPX DX-M1 card sits in an x86 host: AMD Ryzen 5 9600X (6C/12T), AMD B850, 64 GB (2x32 GB) DDR5-5200, 2 TB NVMe (PCIe 5.0 x4, 32 GT/s), Ubuntu 26.04.1 LTS, Linux 7.0.0-48-generic. DEEPX DX-M1 links at PCIe 3.0 x4 (8 GT/s).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/stock-vs-ours-summary-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../assets/charts/stock-vs-ours-summary-light.png">
+  <img alt="Ratio of our stack to the vendor stack for every charted model on DEEPX DX-M1, QCS6490 DragonWing and Tenstorrent Blackhole" src="../assets/charts/stock-vs-ours-summary-light.png" width="100%">
+</picture>
 
 ## DEEPX DX-M1
 
@@ -87,7 +93,6 @@ No run of Tenstorrent's own model stack (tt-transformers demos or vLLM) on our Q
 Vendor-stack runs filed but not run yet:
 
 - DEEPX DX-M1: DX-RT's C++ API on the openpilot and vision DXNNs, and DX-COM builds of Whisper-large-v3, Gemma 4 and Qwen3.5 under DX-RT on this host.
-- Mobilint MLA100: Qwen3-4B and Qwen3-8B public bundles under the same decode protocol, 8-bit builds from Mobilint's compiler against our W8A16 packs, and Mobilint's compiler on the openpilot ONNX graphs.
 - QCS6490 DragonWing: Genie builds of Llama-3.2-1B and Qwen3 next to our ports.
 - Tenstorrent Blackhole: tt-transformers Llama-3.1-8B, Qwen3-32B and Mistral-7B at batch 1 next to our runner.
 

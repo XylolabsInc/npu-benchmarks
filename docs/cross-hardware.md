@@ -6,6 +6,30 @@ Third-party and vendor claims are excluded; every cell below comes from in-house
 Machine-readable data: [cross-hardware-llm.csv](../data/cross-hardware-llm.csv). NPU-only model-by-model tables: [npu-comparison.md](npu-comparison.md). Chart generator: [render_charts.py](../scripts/render_charts.py).
 
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/cross-hardware-same-model-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../assets/charts/cross-hardware-same-model-light.png">
+  <img alt="Same-model LLM decode throughput across hardware" src="../assets/charts/cross-hardware-same-model-light.png" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/npu-only-llm-by-model-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../assets/charts/npu-only-llm-by-model-light.png">
+  <img alt="NPU-only LLM and VLM decode throughput by model across all four dedicated NPUs" src="../assets/charts/npu-only-llm-by-model-light.png" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/npu-only-edge-llm-by-model-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../assets/charts/npu-only-edge-llm-by-model-light.png">
+  <img alt="Edge NPU-only LLM, VLM, and ASR decode throughput by model" src="../assets/charts/npu-only-edge-llm-by-model-light.png" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/npu-only-vision-speech-by-model-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../assets/charts/npu-only-vision-speech-by-model-light.png">
+  <img alt="NPU-only vision, driving, and speech recognition benchmarks by model" src="../assets/charts/npu-only-vision-speech-by-model-light.png" width="100%">
+</picture>
+
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/memory-bandwidth-efficiency-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="../assets/charts/memory-bandwidth-efficiency-light.png">
   <img alt="Batch-1 decode memory bandwidth efficiency as percentage of theoretical peak" src="../assets/charts/memory-bandwidth-efficiency-light.png" width="100%">
