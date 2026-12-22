@@ -45,7 +45,7 @@ Blackhole selection rule: each Blackhole column reports the highest-throughput e
 | Granite-4.2-30B | 10.2 (`bfp4`) | - | - | 5.6 | 27.2 | - | 87.5 |
 | Ornith-1.5-35B-A3B | 13.3 (`text-bfp4`) | - | - | 33.7 | 143.2 | 125.5 | - |
 
-Blackhole four-chip TP4 and updated single-chip `--kernels` runs (`ee757d8` / `cc93a672`) use a raised 180 W/chip TDP limit (`1,350 MHz`), except stock 125 W `Gemma-4-31B` (`35.6` d0; 180 W Ring reaches `37.9` sustained `tg256`).
+Blackhole four-chip TP4 and updated single-chip `--kernels` runs (`tensix-runner` before v0.2.0) use a raised 180 W/chip TDP limit (`1,350 MHz`), except stock 125 W `Gemma-4-31B` (`35.6` d0; 180 W Ring reaches `37.9` sustained `tg256`).
 
 ## Plain autoregressive LLM prompt prefill throughput (`pp512 @ d0`, tokens per second)
 
@@ -85,7 +85,7 @@ Blackhole four-chip TP4 and updated single-chip `--kernels` runs (`ee757d8` / `c
 
 | Model | Hardware | Precision | Runtime | pp512 (tok/s) | tg128 d0 (tok/s) | Date |
 | --- | --- | --- | --- | ---: | ---: | --- |
-| FLUNG-8B | Blackhole p300c (1 chip) | `bfp8` | `tensix-runner` (`9f98058`, eager) | 75.0 | 230.4 | 2026-12-12 |
+| FLUNG-8B | Blackhole p300c (1 chip) | `bfp8` | `tensix-runner` before v0.2.0 (eager) | 75.0 | 230.4 | 2026-12-12 |
 | FLUNG-8B | Apple M5 Max | MLX 4-bit | `flung_mlx.py`, MLX 0.32.5, Metal | 3,399.8 | 57.4 | 2026-12-06 |
 
 ## Decode power and energy per token (Blackhole chip Vcore vs NVIDIA H200 GPU board)
