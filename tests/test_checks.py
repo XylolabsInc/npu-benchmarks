@@ -2,6 +2,7 @@
 # Copyright (c) 2026 Jiyong Youn (hletrd), Xylolabs Inc.
 """Offline tests: python3 -m unittest discover -s tests"""
 import contextlib
+import csv
 import email.message
 import io
 import pathlib
@@ -66,6 +67,15 @@ class Verdict(unittest.TestCase):
         self.assertEqual(code, 3)
         self.assertNotIn("FAIL", text)
         self.assertEqual(self.status(["row"], ["card"])[0], 1)
+
+
+class CsvShape(unittest.TestCase):
+    def test_every_row_has_as_many_fields_as_the_header(self):
+        for path in sorted((ROOT / "data").glob("*.csv")):
+            with open(path, newline="", encoding="utf-8") as f:
+                rows = list(csv.reader(f))
+            bad = [i for i, r in enumerate(rows, 1) if len(r) != len(rows[0])]
+            self.assertEqual(bad, [], path.name)
 
 
 class ReadmeCounts(unittest.TestCase):
