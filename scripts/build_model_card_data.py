@@ -1496,6 +1496,10 @@ def write_csv(path, cols, rows):
             w.writerow([source_url(r) if c == "source" else r.get(c, "") for c in cols])
 
 
+# A card opens with this notice while its build gives poor or wrong output in vLLM; its accuracy values are not copied.
+VLLM_NOTICE = re.compile(r"^>\s*\*\*This (?:build|file|repo(?:sitory)?)\b[^*\n]*\bvLLM\b[^*\n]*\*\*", re.M)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--cache", default="/tmp/npu-benchmarks-cards", help="card download cache")
@@ -1516,19 +1520,23 @@ def main():
     targets = {r: target_of(r) for r in repos}
     ex = Extractor(repos, targets)
     card_sha = {}
+    noticed = set()
     for m in sorted(index, key=lambda m: m["id"]):
         for fname in ("BENCHMARKS.md", "README.md"):
             p = os.path.join(m["dir"], fname)
             if os.path.exists(p):
                 raw = open(p, "rb").read()
                 card_sha[(m["id"], fname)] = hashlib.sha256(raw).hexdigest()
-                ex.card(m["id"], targets[m["id"]], fname, m["sha"], raw.decode("utf-8"))
+                text = raw.decode("utf-8")
+                if fname == "README.md" and VLLM_NOTICE.search(text):
+                    noticed.add(m["id"])
+                ex.card(m["id"], targets[m["id"]], fname, m["sha"], text)
     for r in ex.records:
         r["card_sha256"] = card_sha[(r["card"], r["file"])]
     keep = [r for r in ex.records if not SKIP_REPO.search(" ".join((r["repo"], r["variant"], r["label"], r["section"])))]
     recs = dedupe(keep)
     recs.sort(key=lambda r: (r["target"], r["repo"].lower()))
-    acc = [r for r in recs if r["kind"] == "accuracy"]
+    acc = [r for r in recs if r["kind"] == "accuracy" and r["card"] not in noticed]
     perf = [r for r in recs if r["kind"] == "performance"]
     write_csv(os.path.join(a.out, "model-card-accuracy.csv"), ACC_COLS, acc)
     write_csv(os.path.join(a.out, "model-card-performance.csv"), PERF_COLS, perf)
@@ -1538,6 +1546,8 @@ def main():
                        for t, v in ex.rejects.items()}, f, indent=1, ensure_ascii=False)
     c = collections.Counter((r["target"], r["kind"]) for r in recs)
     print(f"{len(index)} cards, {len(acc)} accuracy rows, {len(perf)} performance rows")
+    if noticed:
+        print(f"{len(noticed)} cards carry a vLLM notice; their accuracy values are left out")
     if skipped:
         print(f"{len(skipped)} card files skipped:")
         for repo, fname, why in skipped:
