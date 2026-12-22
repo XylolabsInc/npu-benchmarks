@@ -21,6 +21,28 @@ This repo measures inference speed, power, and accuracy on NPUs, with GPU and CP
 
 [Hugging Face collection](https://huggingface.co/collections/Xylolabs/mobilint-npu-6b21e5f45f42de7cebea5038) · [Xylolabs](https://xylolabs.com)
 
+## How to start with agents
+
+Start Claude Code, Codex, Gemini CLI or another coding agent in an empty folder and paste this:
+
+```text
+Set up https://github.com/XylolabsInc/npu-benchmarks for me.
+1. Read its README.md and AGENTS.md, then follow "Quickstart (for agents)" in the README.
+2. Run the prerequisite checks and tell me what is missing before you install anything.
+3. Install the release its quickstart names. Note: the chart check takes about three minutes.
+4. Run the smoke test. It should end with:
+   32 of 32 charts byte-identical to a fresh render
+5. Show me the real output, say whether it matches, and list what you installed and where.
+Ask me before you download anything large.
+```
+
+Then ask for what you need, for example:
+
+- "Which of these NPUs runs Qwen3-4B fastest, and at how many joules per token? Cite the CSV rows."
+- "Plot decode speed against power for the models I name."
+
+Nothing here needs an NPU or root. The optional card check downloads about 1,400 files from Hugging Face. [AGENTS.md](AGENTS.md) has the build, test and safety rules for working on the code.
+
 ## Quickstart (for agents)
 
 No NPU is involved. The scripts read `data/*.csv` and the public Hugging Face cards. Check the host:
