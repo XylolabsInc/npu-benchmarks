@@ -31,7 +31,7 @@ Start Claude Code, Codex, Antigravity or another coding agent in an empty folder
 Set up https://github.com/XylolabsInc/npu-benchmarks for me.
 1. Read its README.md and AGENTS.md on GitHub first; the quickstart clones the repository itself.
 2. Run the prerequisite checks and tell me what is missing before you install anything.
-3. Follow "Quickstart (for agents)" in the README.
+3. Follow "Quickstart (for agents)" in the README with the release it names.
 4. Run the smoke test. It should end with:
    OK
 5. Show me the real output, say whether it matches, and list what you installed and where.
@@ -43,7 +43,7 @@ Then ask for what you need, for example:
 - "Which of these NPUs runs Qwen3-4B fastest, and at how many joules per token? Cite the CSV rows."
 - "Plot decode speed against power for the models I name."
 
-Nothing here needs an NPU or root. The chart check takes a few minutes, and the optional card check downloads about 1,400 files from Hugging Face. [AGENTS.md](AGENTS.md) has the rules for working on the code.
+Nothing here needs an NPU or root. The chart check takes a few minutes, and the optional card check downloads about 1,400 files from Hugging Face. While cloning a release, git may warn that the tag "is not a commit"; that is harmless. [AGENTS.md](AGENTS.md) has the rules for working on the code.
 
 ## Quickstart (for agents)
 
@@ -57,10 +57,10 @@ df -Pk . | awk 'NR==2 {print ($4 >= 1048576) ? "disk-ok" : "need 1 GiB"}'  # dis
 curl -sI https://huggingface.co | head -n 1  # HTTP/2 200 (only the card check needs the Hub)
 ```
 
-Clone the repository and install the pinned chart wheels:
+Clone the `v0.3.0` tag and install the pinned chart wheels:
 
 ```sh
-git clone --depth 1 https://github.com/XylolabsInc/npu-benchmarks.git
+git clone --branch v0.3.0 --depth 1 https://github.com/XylolabsInc/npu-benchmarks.git
 cd npu-benchmarks
 uv venv .venv
 uv pip install --python .venv/bin/python -r scripts/requirements-charts.txt
