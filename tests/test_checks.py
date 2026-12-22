@@ -13,6 +13,7 @@ import urllib.error
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import build_model_card_data as build  # noqa: E402
 import check_doc_tables as tables  # noqa: E402
 import check_model_card_data as cards  # noqa: E402
 import check_readme_counts as counts  # noqa: E402
@@ -23,6 +24,19 @@ def http_error(code, retry_after=None):
     if retry_after is not None:
         h["Retry-After"] = str(retry_after)
     return urllib.error.HTTPError("https://huggingface.co/api/x", code, "error", h, None)
+
+
+class CardTables(unittest.TestCase):
+    def rows(self, separator, body="| AIME 2026 | 83.3% |"):
+        return [r for t in build.iter_tables(f"## Benchmarks\n\n| Benchmark | Ours |\n{separator}\n{body}\n") for _, r in t["rows"]]
+
+    def test_every_valid_separator_starts_a_table(self):
+        for sep in ("|---|---:|", "|-|-:|", "| - | :-: |", "|:-|-|", "--- | ---", "|--|--|"):
+            self.assertEqual(len(self.rows(sep)), 1, sep)
+
+    def test_a_row_that_starts_with_a_dash_is_no_separator(self):
+        for line in ("| - | 83.3% |", "| -5 | 1 |", "- item"):
+            self.assertEqual(self.rows(line), [], line)
 
 
 class Fetch(unittest.TestCase):

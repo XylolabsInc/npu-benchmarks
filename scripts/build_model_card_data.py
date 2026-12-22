@@ -801,6 +801,10 @@ def parse_cell(cell, header):
 
 # ------------------------------------------------------------------ card walking
 
+# One dash per column is valid Markdown ("|-|-:|"); with a single dash the whole line must be a separator, so a row that starts with "-" is not one.
+SEPARATOR = re.compile(r"^\s*\|?\s*:?-{2,}|^\s*\|\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$")
+
+
 def iter_tables(text):
     lines = text.split("\n")
     heads = []
@@ -815,7 +819,7 @@ def iter_tables(text):
             cur = []
             i += 1
             continue
-        if ln.lstrip().startswith("|") and i + 1 < len(lines) and re.match(r"^\s*\|?\s*:?-{2,}", lines[i + 1]):
+        if ln.lstrip().startswith("|") and i + 1 < len(lines) and SEPARATOR.match(lines[i + 1]):
             header = split_row(ln)
             rows = []
             j = i + 2
