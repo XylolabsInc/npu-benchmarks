@@ -1,6 +1,6 @@
 # Measurement methodology and hardware specifications
 
-Every table and CSV in `XylolabsInc/npu-benchmarks` records measurements collected directly on Xylolabs hardware (plus the explicitly labeled MuJoCo quantization-grid simulation for GR00T-N1.7-LIBERO). Vendor claims, theoretical projections, and third-party community numbers are omitted from data files.
+Every table and CSV in `XylolabsInc/npu-benchmarks` records measurements collected directly on Xylolabs hardware (plus the explicitly labeled MuJoCo quantization-grid simulation for GR00T-N1.7-LIBERO). One set of vendor-published numbers appears beside our own: DEEPX's figures for its DX-M1 LLM Software v0.4.3 alpha, from [DEEPX's community post](https://community.deepx.ai/t/dx-m1-llm-vlm-benchmark-results-alpha-dx-m1-llm-software-v0-4-3/88), measured by DEEPX on a different host. In `data/stock-vs-ours.csv` they are the `stock_value` of 51 rows whose `stock_stack` names v0.4.3, with `same_host` and `like_for_like` set to `no`, and they are not charted. In `data/deepx-dx-m1-open-runtime.csv`, 47 rows quote them in `conditions` as `DEEPX v0.4.3`; the measured columns hold only our results. Projections and community numbers are left out.
 
 ## Execution rules
 
