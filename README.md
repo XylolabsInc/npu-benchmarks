@@ -170,8 +170,8 @@ Full tables (power, TTFT, KL, vision, speech, openpilot, and GR00T MuJoCo simula
 | --- | --- | --- | ---: | --- |
 | Blackhole p300c (1c) | Llama-3.2-1B-Instruct | `bfp4-packed`, `--kernels` | 279.54 | `tg128 d0`, 65.6 W (0.205 J/tok) |
 | Blackhole p300c (4c TP4) | Qwen3.6-35B-A3B | `bfp4-packed`, `--kernels` | 97.86 | `tg128 d0`, 167.2 W (1.712 J/tok) |
-| Mobilint MLA100 | MiniCPM5-1B | W8A16 Global8, `mxcc` | 51.94 | `tg128`, 857 MiB DDR, 0.342 J/tok, Wiki KL 0.0029 |
-| Mobilint MLA100 | Qwen3.5-0.8B | W8A16 Global8, `mxcc` | 52.31 | `tg128`, 735 MiB DDR, 0.337 J/tok, Wiki KL 0.0017 |
+| Mobilint MLA100 | MiniCPM5-1B | W8A16 Global8, `mxcc` | 51.94 | `tg128`, 857 MiB DDR, 0.446 J/tok, Wiki KL 0.0029 |
+| Mobilint MLA100 | Qwen3.5-0.8B | W8A16 Global8, `mxcc` | 52.31 | `tg128`, 735 MiB DDR, 0.431 J/tok, Wiki KL 0.0017 |
 | DEEPX DX-M1 | Qwen2.5-0.5B-Instruct | INT8 DXNN v9, `dxcc` | 61.75 | TTFT 144.0 ms, Wiki KL 0.0160 |
 | DEEPX DX-M1 | Gemma-4-E2B-it | INT8 DXNN v9, `dxcc` | 15.77 | TTFT 378.0 ms, ViT + Audio on NPU |
 | QCS6490 DragonWing | MiniCPM5-1B | `W4A16`, HTP v68 | 22.04 | `tg32` (`pp128` 611.27), 176 MB RSS |

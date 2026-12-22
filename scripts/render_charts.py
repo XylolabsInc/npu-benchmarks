@@ -1202,17 +1202,17 @@ def render_chart_6_mla100_summary(mla: list[dict[str, str]], dark: bool) -> None
     fig, (ax1, ax2) = new_figure(th, (15.8, 10.4), 2)
     c_w8, c_mix = th.hw_color("mobilint", 0), th.hw_color("mobilint", 1)
 
-    # Global8 text decoders with card power, one point per build
-    w8: dict[str, tuple[float, float]] = {}
-    mix: dict[str, tuple[float, float]] = {}
+    # Global8 text decoders: (tokens/s, J/token), the energy None where the row has no power figure
+    w8: dict[str, tuple[float, float | None]] = {}
+    mix: dict[str, tuple[float, float | None]] = {}
     for r in mla:
         name, build = _mla_split(r["model"])
-        if r["category"] != "llm-mxcc" or r["mode"] != "global8" or not r["power_w"]:
+        if r["category"] != "llm-mxcc" or r["mode"] != "global8":
             continue
         tg = float(r["decode_tok_s"])
         side = w8 if build.startswith("W8A16") else mix
         if name not in side or tg > side[name][0]:
-            side[name] = (tg, float(r["power_w"]) / tg)
+            side[name] = (tg, float(r["power_w"]) / tg if r["power_w"] else None)
 
     order = sorted(w8, key=lambda m: -w8[m][0])
     groups = [(m, [(w8[m][0], c_w8, f"{w8[m][0]:.1f}")]
@@ -1224,7 +1224,8 @@ def render_chart_6_mla100_summary(mla: list[dict[str, str]], dark: bool) -> None
 
     cs.style_axes(th, ax2)
     for side, color, marker in ((w8, c_w8, "o"), (mix, c_mix, "^")):
-        ax2.plot([e for _, e in side.values()], [v for v, _ in side.values()], linestyle="None", marker=marker,
+        pts = [(e, v) for v, e in side.values() if e is not None]
+        ax2.plot([e for e, _ in pts], [v for _, v in pts], linestyle="None", marker=marker,
                  markersize=8, color=color, markeredgecolor=th.surface, markeredgewidth=0.8, zorder=4)
     ax2.set_xscale("log")
     ax2.set_yscale("log")
@@ -1239,14 +1240,14 @@ def render_chart_6_mla100_summary(mla: list[dict[str, str]], dark: bool) -> None
     axis_titles(th, ax2, x="Total card energy per token, J/token, log scale (lower is better)",
                 y="Decode tokens/s, log scale (higher is better)")
 
-    watts = [e * v for side in (w8, mix) for v, e in side.values()]
+    watts = [e * v for side in (w8, mix) for v, e in side.values() if e is not None]
     compose(
         th, fig, [ax1, ax2], fig_no=6, ratios=[1.1, 1.0],
         title="Mobilint MLA100 (ARIES) LLM decode and card energy, our compiler, runtime and driver",
         panel_titles=["Decode by model", "Throughput against total card energy"],
         key=[swatch(c_w8, "W8A16"), swatch(c_mix, "W4A16 (some layers W8) or W6A16")],
         source=[
-            f"Batch 1, greedy, MTP off, all 8 cores (Global8). Card power {min(watts):.0f}-{max(watts):.0f} W, total card, from the driver's hwmon, averaged over the run or its steady decode part.",
+            f"Batch 1, greedy, MTP off, all 8 cores (Global8). Card power {min(watts):.0f}-{max(watts):.0f} W, total card, from the driver's hwmon over the steady decode part. Right panel: builds with a power figure.",
             "128 generated tokens; 32 on gemma-4-E2B, 12B, and the W8A16 E2B-it and 12B-it builds; 9 to 13 on Llama-3.2-3B-Instruct and the W8A16 Qwen3.5-4B and 9B, which reached their end token. Source: data/mobilint-mla100.csv (MLA100 PCIe 4.0 x8, fw 1.2.8).",
         ],
     )

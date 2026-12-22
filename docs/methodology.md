@@ -17,7 +17,7 @@ Power scopes differ across platforms and are tagged per row in `cross-hardware-l
 | Platform | Power scope | Telemetry source | Sampling & calculation |
 | --- | --- | --- | --- |
 | Tenstorrent Blackhole p300c | Chip Vcore (`chip_vcore_hwmon_4hz`) | TT-KMD `hwmon` `power1_input` summed across active chips | Polled at 4 Hz over dedicated steady-state decode windows (`1,536` tokens via `--pp 32 --tg 512 --repeat 3` on 1c/2c/stock-4c; `768` tokens via `tg256 --repeat 3` on 4c `--kernels`); `Chip power (W) = total_energy_j / decode_seconds`, `Chip energy (J/token) = total_energy_j / tokens` |
-| Mobilint MLA100 (ARIES) | Card total (`card_total_hwmon`) | `aries_open` / driver `hwmon` 12V rail telemetry | Polled at 10 Hz; averaged over the whole run, model load included, or over its steady decode part; for openpilot, over the timed run |
+| Mobilint MLA100 (ARIES) | Card total (`card_total_hwmon`) | `aries_open` / driver `hwmon` 12V rail telemetry | Polled at 10 Hz. LLM rows average the steady decode part, vision and audio rows the steady part of the run (for most rows, the samples within 5% of the run's highest reading), and openpilot rows the timed run; each row's `conditions` says which. `window_unknown` marks runs whose averaging window was not recorded, and their power and energy are blank |
 | NVIDIA H200 | Full GPU board (`gpu_board_nvml_10hz`) | `nvidia-smi power.draw.instant` (NVML, active GPU only) | Polled at 100 ms (10 Hz) during `llama-bench` steady-state decode (`-p 0 -n 128 -d 0 -r 10`) and prefill windows; `Board energy (J/token) = mean_power_w / tok_s` |
 | DEEPX DX-M1 | Not measured (`not_measured`) | NPU thermal sensor & NPU DRAM | Driver/runtime reports allocated NPU DRAM in bytes, converted to MiB. Temperature is included where available. |
 | QCS6490 DragonWing | Not measured (`not_measured`) | SoC thermal zones & RSS | Thermal peak (C) and process resident set size (GB) recorded where available; board power not instrumented |
@@ -77,6 +77,8 @@ Active decoder weight bytes come from published safetensors headers and GGUF siz
 | Qualcomm Snapdragon 8 Elite Gen 5 | 64-bit LPDDR5X-10667 | 84.8 |
 | DEEPX DX-M1 | 64-bit LPDDR5-5600 | 44.8 |
 | QCS6490 DragonWing | 32-bit LPDDR5-6400 | 25.6 |
+
+Some `-Mobilint-ARIES` cards still show power and energy averaged over the whole run or over an unrecorded window. `data/model-card-performance.csv` copies the cards, so it repeats those values until the cards are updated.
 
 ## Numbers that are not in the CSV
 
