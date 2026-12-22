@@ -1332,8 +1332,8 @@ def dedupe(records):
         for prev_table, prev_val in by_variant[ka]:
             if prev_table == table:
                 continue
-            if frac or prev_val.count("/"):
-                dup = prev_val == r["value"]
+            if frac or "/" in prev_val or RANGE_RE.match(prev_val) or RANGE_RE.match(r["value"]):
+                dup = prev_val == r["value"]   # fractions and ranges have no single number to compare
             else:
                 a, b = float(prev_val), float(r["value"])
                 d = min(decimals(prev_val), decimals(r["value"]))
