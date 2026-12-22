@@ -19,7 +19,7 @@
 
 This repo measures inference speed, power, and accuracy on NPUs, with GPU and CPU baselines.
 
-On Mobilint MLA100, Qwen3.5-0.8B built with our compiler (W8A16) decodes at [52.31 tokens/s](docs/mobilint-mla100.md#mxcc-compiled-2026-edge-llms-qwen35-minicpm5-and-kanana-2-global8-m64) with 128 generated tokens, at 0.337 J per token for the whole card.
+On Mobilint MLA100, Qwen3.5-0.8B built with our compiler (W8A16) decodes at [52.31 tokens/s](docs/mobilint-mla100.md#mxcc-compiled-2026-edge-llms-qwen35-minicpm5-and-kanana-2-global8-m64) with 128 generated tokens.
 
 [Hugging Face collection](https://huggingface.co/collections/Xylolabs/mobilint-npu-6b21e5f45f42de7cebea5038) · [Xylolabs](https://xylolabs.com)
 

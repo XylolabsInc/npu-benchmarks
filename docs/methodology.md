@@ -17,7 +17,7 @@ Power scopes differ across platforms and are tagged per row in `cross-hardware-l
 | Platform | Power scope | Telemetry source | Sampling & calculation |
 | --- | --- | --- | --- |
 | Tenstorrent Blackhole p300c | Chip Vcore (`chip_vcore_hwmon_4hz`) | TT-KMD `hwmon` `power1_input` summed across active chips | Polled at 4 Hz over dedicated steady-state decode windows (`1,536` tokens via `--pp 32 --tg 512 --repeat 3` on 1c/2c/stock-4c; `768` tokens via `tg256 --repeat 3` on 4c `--kernels`); `Chip power (W) = total_energy_j / decode_seconds`, `Chip energy (J/token) = total_energy_j / tokens` |
-| Mobilint MLA100 (ARIES) | Card total (`card_total_hwmon`) | `aries_open` / driver `hwmon` 12V rail telemetry | Polled at 10 Hz and averaged over the decode phase or, for openpilot, the timed run |
+| Mobilint MLA100 (ARIES) | Card total (`card_total_hwmon`) | `aries_open` / driver `hwmon` 12V rail telemetry | Polled at 10 Hz; averaged over the whole run, model load included, or over its steady decode part; for openpilot, over the timed run |
 | NVIDIA H200 | Full GPU board (`gpu_board_nvml_10hz`) | `nvidia-smi power.draw.instant` (NVML, active GPU only) | Polled at 100 ms (10 Hz) during `llama-bench` steady-state decode (`-p 0 -n 128 -d 0 -r 10`) and prefill windows; `Board energy (J/token) = mean_power_w / tok_s` |
 | DEEPX DX-M1 | Not measured (`not_measured`) | NPU thermal sensor & NPU DRAM | Driver/runtime reports allocated NPU DRAM in bytes, converted to MiB. Temperature is included where available. |
 | QCS6490 DragonWing | Not measured (`not_measured`) | SoC thermal zones & RSS | Thermal peak (C) and process resident set size (GB) recorded where available; board power not instrumented |
@@ -90,7 +90,7 @@ These table values are known to appear only on a page.
 | [DX-M1](deepx-dx-m1.md), Springbock closed-loop replay | Not in the CSV: frame 199 cosine (0.99406) and the `lead` and `lane_lines` cosines (0.99806 / 0.97257) | Our 200-frame replay of 2026-12-13 |
 | [DX-M1](deepx-dx-m1.md), single-stream vision and openpilot replay | Not in the CSV: the driver 2.7.0 times for DX-RT 3.5.0 and our v2 runtime | Our runs of 2026-12-14 |
 | [NPU comparison](npu-comparison.md), vision | Not in the CSV: QCS6490 `W8A8` rates for MobileNetV2 (678.3 FPS), ResNet-50 (346.7 FPS) and YOLO11n (68.7 FPS) | Our December 2026 runs on the QCS6490 board |
-| [NPU comparison](npu-comparison.md), LLM decode | Not in the CSV: QCS6490 decode of `Qwen2.5-0.5B-Instruct` (25.5 tokens/s) | Our December 2026 run on the QCS6490 board |
+| [NPU comparison](npu-comparison.md), LLM decode | Not in the CSV: QCS6490 decode of `Qwen2.5-0.5B-Instruct` (25.5 tokens/s), `SmolLM2-135M-Instruct` (57.4) and the `Qwen3-ASR-0.6B` decoder (17.3) | Our December 2026 runs on the QCS6490 board |
 | [Cross-hardware](cross-hardware.md), speech recognition | Not in the CSV: English RTF of 0.3969 for Whisper-large-v3 on an Apple M4 | Our `whisper.cpp` run of 2026-11-23 |
 
 `scripts/check_doc_tables.py` compares the Blackhole speed and speech tables with their CSVs row by row. The other pages have had one looser pass, which looked for each decimal anywhere in the CSVs, so a chance match can hide another such value.
