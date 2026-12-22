@@ -1244,9 +1244,9 @@ def render_chart_6_mla100_summary(mla: list[dict[str, str]], dark: bool) -> None
         th, fig, [ax1, ax2], fig_no=6, ratios=[1.1, 1.0],
         title="Mobilint MLA100 (ARIES) LLM decode and card energy, our compiler, runtime and driver",
         panel_titles=["Decode by model", "Throughput against total card energy"],
-        key=[swatch(c_w8, "W8A16"), swatch(c_mix, "W4A16 or W6A16, some layers W8")],
+        key=[swatch(c_w8, "W8A16"), swatch(c_mix, "W4A16 (some layers W8) or W6A16")],
         source=[
-            f"Batch 1, greedy, MTP off, all 8 cores (Global8). Card power {min(watts):.0f}-{max(watts):.0f} W, total card, from the driver's hwmon.",
+            f"Batch 1, greedy, MTP off, all 8 cores (Global8). Card power {min(watts):.0f}-{max(watts):.0f} W, total card, from the driver's hwmon, averaged over the run or its steady decode part.",
             "128 generated tokens; 32 on gemma-4-E2B, 12B, and the W8A16 E2B-it and 12B-it builds; 9 to 13 on Llama-3.2-3B-Instruct and the W8A16 Qwen3.5-4B and 9B, which reached their end token. Source: data/mobilint-mla100.csv (MLA100 PCIe 4.0 x8, fw 1.2.8).",
         ],
     )
@@ -1363,21 +1363,24 @@ def render_chart_7_npu_only_llm_by_model(
         ("Llama-3.2-3B-Instruct", "Llama-3.2-3B-Instruct", ("meta-llama/Llama-3.2-3B-Instruct",), ("meta-llama/Llama-3.2-3B-Instruct",), ("meta-llama/Llama-3.2-3B-Instruct",)),
         ("MiniCPM5-2B", "MiniCPM5-2B", ("openbmb/MiniCPM5-2B",), ("openbmb/MiniCPM5-2B",), ("openbmb/MiniCPM5-2B",)),
         ("Qwen2.5-1.5B-Instruct", "Qwen2.5-1.5B-Instruct", (), ("Qwen/Qwen2.5-1.5B-Instruct",), ()),
-        ("Qwen3-4B", "Qwen3-4B", ("Qwen/Qwen3-4B",), ("Qwen/Qwen3-4B",), ()),
+        ("Qwen3-4B", "Qwen3-4B", ("Qwen/Qwen3-4B",), ("Qwen/Qwen3-4B",), ("Qwen/Qwen3-4B (",)),
         ("Gemma-4-E2B-it", "gemma-4-E2B-it", ("google/gemma-4-E2B-it",), ("google/gemma-4-E2B-it",), ("google/gemma-4-E2B-it",)),
         ("Gemma-4-E4B-it", "gemma-4-E4B-it", ("google/gemma-4-E4B-it",), ("google/gemma-4-E4B-it (W6 GPTQ compact FFN single-bank, FP32 spin-pool KV)", "google/gemma-4-E4B-it (W6 GPTQ compact FFN single-bank, PLE + GeGLU)", "google/gemma-4-E4B-it (W6 GPTQ single-bank, PLE + GeGLU)"), ("google/gemma-4-E4B-it",)),
         ("LFM3-1.7B", "LFM3-1.7B", ("LiquidAI/LFM3-1.7B",), ("LiquidAI/LFM3-1.7B",), ("LiquidAI/LFM3-1.7B",)),
-        ("Qwen2.5-3B-Instruct", "Qwen2.5-3B-Instruct", (), (), ("Qwen/Qwen2.5-3B-Instruct",)),
+        ("Qwen2.5-3B-Instruct", "Qwen2.5-3B-Instruct", (), ("Qwen/Qwen2.5-3B-Instruct (full-W8, dxcc mega)",), ("Qwen/Qwen2.5-3B-Instruct",)),
         ("Nanbeige4.3-3B (44L)", "Nanbeige4.3-3B", (), ("Nanbeige/Nanbeige4.3-3B (22Lx2 Looped)",), ("Nanbeige/Nanbeige4.3-3B",)),
     ]
 
-    # Panel B: Qwen3.5 and the 8B-12B class
+    # Panel B: Qwen3.5, Qwen3-VL and the 7B-12B class
     specs_b = [
-        ("Qwen3.5-0.8B", "Qwen3.5-0.8B", ("Qwen/Qwen3.5-0.8B",), ("Qwen/Qwen3.5-0.8B",), ()),
-        ("Qwen3.5-2B", "Qwen3.5-2B", ("Qwen/Qwen3.5-2B",), ("Qwen/Qwen3.5-2B",), ()),
-        ("Qwen3-8B", "Qwen3-8B", ("Qwen/Qwen3-8B",), (), ()),
-        ("Llama-3.1-8B-Instruct", "Llama-3.1-8B-Instruct", ("meta-llama/Llama-3.1-8B-Instruct",), (), ()),
-        ("Gemma-4-12B-it", "gemma-4-12B-it", ("google/gemma-4-12B-it",), (), ()),
+        ("Qwen3.5-0.8B", "Qwen3.5-0.8B", ("Qwen/Qwen3.5-0.8B",), ("Qwen/Qwen3.5-0.8B",), ("Qwen/Qwen3.5-0.8B (",)),
+        ("Qwen3.5-2B", "Qwen3.5-2B", ("Qwen/Qwen3.5-2B",), ("Qwen/Qwen3.5-2B",), ("Qwen/Qwen3.5-2B (",)),
+        ("Qwen3-VL-4B-Instruct", "Qwen3-VL-4B-Instruct", (), ("Qwen/Qwen3-VL-4B-Instruct (3-core sharded W6/W4 single-bank, v5b)",), ("Qwen/Qwen3-VL-4B-Instruct",)),
+        ("Qwen3-8B", "Qwen3-8B", ("Qwen/Qwen3-8B",), (), ("Qwen/Qwen3-8B (",)),
+        ("Qwen3-VL-8B-Instruct", "Qwen3-VL-8B-Instruct", (), (), ("Qwen/Qwen3-VL-8B-Instruct",)),
+        ("Llama-3.1-8B-Instruct", "Llama-3.1-8B-Instruct", ("meta-llama/Llama-3.1-8B-Instruct",), (), ("meta-llama/Llama-3.1-8B-Instruct",)),
+        ("Qwen2.5-7B-Instruct", "Qwen2.5-7B-Instruct", (), (), ("Qwen/Qwen2.5-7B-Instruct (",)),
+        ("Gemma-4-12B-it", "gemma-4-12B-it", ("google/gemma-4-12B-it",), (), ("google/gemma-4-12B-it",)),
     ]
 
     rows_a = build_rows(specs_a)
@@ -1396,13 +1399,13 @@ def render_chart_7_npu_only_llm_by_model(
     labels = {
         "bh": "Tenstorrent Blackhole p300c (1 chip, traced --kernels)",
         "mla": "Mobilint MLA100 (ARIES, mxcc + aries-open-runtime)",
-        "dx": "DEEPX DX-M1 (dxm1-open / dxcc INT8)",
+        "dx": "DEEPX DX-M1 (dxm1-open / dxcc, INT8 or W6)",
         "qc": "QCS6490 DragonWing (Hexagon HTP v68 NPU)",
     }
     compose(
         th, fig, [ax1, ax2], fig_no=7, ratios=[1.18, 1.0],
         title="NPU-only LLM and VLM decode by model across all four dedicated NPUs",
-        panel_titles=["0.135B–4B models", "Qwen3.5 and 8B–12B models"],
+        panel_titles=["0.135B–4B models", "Qwen3.5, Qwen3-VL and 7B–12B models"],
         key=[swatch(hw(th, k), labels[k]) for k in by_vendor(list(labels), lambda k: k)],
         source=[
             "Batch 1, MTP off.",
@@ -1420,7 +1423,7 @@ def render_chart_8_npu_only_edge_llm_by_model(
     dark: bool,
 ) -> None:
     th = cs.setup(dark)
-    fig, (ax1, ax2) = new_figure(th, (16.2, 10.4), 2)
+    fig, (ax1, ax2) = new_figure(th, (16.2, 13.0), 2)
 
     def build_edge(
         specs: list[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]]],
@@ -1446,6 +1449,7 @@ def render_chart_8_npu_only_edge_llm_by_model(
 
     # Panel A: Fast sub-2B edge models (0-60 linear)
     specs_a = [
+        ("Qwen3.5-0.8B", ("Qwen/Qwen3.5-0.8B",), ("Qwen/Qwen3.5-0.8B",), ("Qwen/Qwen3.5-0.8B (",)),
         ("Llama-3.2-1B-Instruct", ("meta-llama/Llama-3.2-1B-Instruct",), ("meta-llama/Llama-3.2-1B-Instruct",), ("meta-llama/Llama-3.2-1B-Instruct",)),
         ("Qwen3-1.7B", ("Qwen/Qwen3-1.7B",), ("Qwen/Qwen3-1.7B",), ("Qwen/Qwen3-1.7B",)),
         ("MiniCPM5-1B", ("openbmb/MiniCPM5-1B",), ("openbmb/MiniCPM5-1B",), ("openbmb/MiniCPM5-1B",)),
@@ -1453,10 +1457,12 @@ def render_chart_8_npu_only_edge_llm_by_model(
         ("LFM2.5-1.2B-Thinking", ("LiquidAI/LFM2.5-1.2B-Thinking",), ("LiquidAI/LFM2.5-1.2B-Thinking",), ("LiquidAI/LFM2.5-1.2B-Thinking",)),
     ]
 
-    # Panel B: 1.3B-4B models and a 2B VLM (0-36 linear)
+    # Panel B: 1.3B-12B models (0-36 linear)
     specs_b = [
+        ("Qwen3.5-2B", ("Qwen/Qwen3.5-2B",), ("Qwen/Qwen3.5-2B",), ("Qwen/Qwen3.5-2B (",)),
+        ("Qwen2.5-3B-Instruct", (), ("Qwen/Qwen2.5-3B-Instruct (full-W8, dxcc mega)",), ("Qwen/Qwen2.5-3B-Instruct",)),
         ("Llama-3.2-3B-Instruct", ("meta-llama/Llama-3.2-3B-Instruct",), ("meta-llama/Llama-3.2-3B-Instruct",), ("meta-llama/Llama-3.2-3B-Instruct",)),
-        ("Qwen3-4B", ("Qwen/Qwen3-4B",), ("Qwen/Qwen3-4B",), ()),
+        ("Qwen3-4B", ("Qwen/Qwen3-4B",), ("Qwen/Qwen3-4B",), ("Qwen/Qwen3-4B (",)),
         ("LFM3-1.7B", ("LiquidAI/LFM3-1.7B",), ("LiquidAI/LFM3-1.7B",), ("LiquidAI/LFM3-1.7B",)),
         ("Qwen3-VL-2B-Instruct", (), ("Qwen/Qwen3-VL-2B-Instruct",), ("Qwen/Qwen3-VL-2B-Instruct",)),
         ("Kanana-2-o-1.3B", (), ("kakaocorp/kanana-2-o-1.3b",), ("kakaocorp/kanana-2-o-1.3b",)),
@@ -1465,6 +1471,10 @@ def render_chart_8_npu_only_edge_llm_by_model(
         ("Gemma-4-E4B-it", ("google/gemma-4-E4B-it",), ("google/gemma-4-E4B-it (W6 GPTQ compact FFN single-bank, FP32 spin-pool KV)", "google/gemma-4-E4B-it (W6 GPTQ compact FFN single-bank, PLE + GeGLU)", "google/gemma-4-E4B-it (W6 GPTQ single-bank, PLE + GeGLU)"), ("google/gemma-4-E4B-it",)),
         ("LFM2.5-2.6B", ("LiquidAI/LFM2.5-2.6B",), ("LiquidAI/LFM2.5-2.6B",), ("LiquidAI/LFM2.5-2.6B",)),
         ("Nanbeige4.3-3B (44L)", (), ("Nanbeige/Nanbeige4.3-3B (22Lx2 Looped)",), ("Nanbeige/Nanbeige4.3-3B",)),
+        ("Qwen3-VL-4B-Instruct", (), ("Qwen/Qwen3-VL-4B-Instruct (3-core sharded W6/W4 single-bank, v5b)",), ("Qwen/Qwen3-VL-4B-Instruct",)),
+        ("Llama-3.1-8B-Instruct", ("meta-llama/Llama-3.1-8B-Instruct",), (), ("meta-llama/Llama-3.1-8B-Instruct",)),
+        ("Qwen3-8B", ("Qwen/Qwen3-8B",), (), ("Qwen/Qwen3-8B (",)),
+        ("Gemma-4-12B-it", ("google/gemma-4-12B-it",), (), ("google/gemma-4-12B-it",)),
     ]
 
     rows_a = build_edge(specs_a)
@@ -1482,16 +1492,16 @@ def render_chart_8_npu_only_edge_llm_by_model(
 
     labels = {
         "mla": "Mobilint MLA100 (16 GiB LPDDR4X, mxcc + aries-open-runtime)",
-        "dx": "DEEPX DX-M1 (4 GiB LPDDR5, dxm1-open / dxcc INT8)",
+        "dx": "DEEPX DX-M1 (4 GiB LPDDR5, dxm1-open / dxcc, INT8 or W6)",
         "qc": "QCS6490 DragonWing (Hexagon HTP v68 NPU, W4A16/W8A16)",
     }
     compose(
         th, fig, [ax1, ax2], fig_no=8, ratios=[1.05, 1.0],
         title="Edge NPU-only decode by model: Mobilint MLA100, DEEPX DX-M1 and QCS6490 DragonWing",
-        panel_titles=["Fast sub-2B models", "1.3B–4B models and a 2B VLM (zoomed scale)"],
+        panel_titles=["Fast sub-2B models", "1.3B–12B models (zoomed scale)"],
         key=[swatch(hw(th, k), labels[k]) for k in by_vendor(list(labels), lambda k: k)],
         source=[
-            "Source: Xylolabs data/mobilint-mla100.csv, deepx-dx-m1-open-runtime.csv, qualcomm-qcs6490.csv (models that run on at least two of the three; batch 1, MTP off, Kryo CPU rows excluded). Split linear scales keep both fast sub-2B and 1.3B–4B rows legible.",
+            "Source: Xylolabs data/mobilint-mla100.csv, deepx-dx-m1-open-runtime.csv, qualcomm-qcs6490.csv (models that run on at least two of the three; batch 1, MTP off, Kryo CPU rows excluded). Split linear scales keep both fast sub-2B and larger rows legible.",
             "MLA100: our fastest mxcc build of each model on aries-open-runtime and aries-open-driver (fw 1.2.8), 128 generated tokens (Llama-3.2-3B-Instruct stopped after 9).",
         ],
     )
