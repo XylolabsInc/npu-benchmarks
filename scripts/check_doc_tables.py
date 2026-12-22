@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Jiyong Youn (hletrd), Xylolabs Inc.
-"""Check the speed tables in docs/tenstorrent-blackhole.md against data/tenstorrent-blackhole-llm.csv.
+"""Check the tables in docs/tenstorrent-blackhole.md against the two Blackhole CSVs.
 
 Every table row with a model, a variant and pp512 / tg128 columns must equal a CSV row of the same
 model and variant, so a new measurement cannot reach the CSV and miss the page. The CSV itself must
-not repeat a row.
+not repeat a row. The speech recognition and text-to-speech tables must hold the newest CSV row of
+every configuration, and nothing else.
 
     python3 scripts/check_doc_tables.py
 
@@ -20,6 +21,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOC = ROOT / "docs" / "tenstorrent-blackhole.md"
 CSV = ROOT / "data" / "tenstorrent-blackhole-llm.csv"
+TASKS = ROOT / "data" / "tenstorrent-blackhole-tasks.csv"
 COLUMNS = (("pp512", "pp512_tok_s"), ("tg128 d0", "tg128_d0_tok_s"), ("tg128 d4096", "tg128_d4096_tok_s"),
            ("chip power", "decode_power_w"))
 
@@ -82,7 +84,35 @@ def problems(doc=None, rows=None):
     return out
 
 
+def speech_problems(doc=None, rows=None):
+    """Compare the ASR and TTS tables with the newest CSV row of each (model, variant, mode)."""
+    text = DOC.read_text(encoding="utf-8") if doc is None else doc
+    if rows is None:
+        with open(TASKS, newline="", encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+    newest = {}
+    for r in rows:
+        key = r["model"], r["variant"], r["mode"]
+        if r["task"] in ("asr", "tts") and (key not in newest or r["date"] >= newest[key]["date"]):
+            newest[key] = r
+    want = {(r["model"], r["variant"], r["primary_value"], r["power_w"], r["date"]): r["mode"]
+            for r in newest.values()}
+    out, seen = [], set()
+    for n, row in tables(text):
+        rtf = row.get("warm rtf") or row.get("rtf")
+        if not rtf or not row.get("model") or not row.get("variant"):
+            continue
+        power = number(row.get("chip power (w)")) or ""
+        key = row["model"], row["variant"], rtf, power, row.get("date")
+        seen.add(key)
+        if key not in want:
+            out.append(f"{DOC.name}:{n} {row['model']} {row['variant']}: not the newest CSV row")
+    out += [f"{TASKS.name}: {k[0]} {k[1]} ({mode}, {k[4]}) is missing from {DOC.name}"
+            for k, mode in want.items() if k not in seen]
+    return out
+
+
 if __name__ == "__main__":
-    bad = problems()
-    print("\n".join(bad) or "OK: every speed row on the Blackhole page matches the CSV")
+    bad = problems() + speech_problems()
+    print("\n".join(bad) or "OK: every speed and speech row on the Blackhole page matches the CSVs")
     sys.exit(1 if bad else 0)

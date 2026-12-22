@@ -108,6 +108,16 @@ class DocTables(unittest.TestCase):
         self.assertEqual(len(tables.problems(self.PAGE % ("341.5", "75.48"), [self.ROW])), 1)
         self.assertEqual(len(tables.problems(self.PAGE % ("419.7", "87.11"), [self.ROW, dict(self.ROW)])), 1)
 
+    def test_speech_tables_hold_the_newest_rows(self):
+        self.assertEqual(tables.speech_problems(), [])
+        old = {"task": "asr", "model": "M", "variant": "v", "mode": "eager", "primary_value": "0.05",
+               "power_w": "40.1", "date": "2026-12-12"}
+        new = dict(old, primary_value="0.04", date="2026-12-19")
+        page = "| Model | Variant | RTF | Chip power (W) | Date |\n|---|---|---|---|---|\n| M | `v` | %s | 40.1 | %s |"
+        self.assertEqual(tables.speech_problems(page % ("0.04", "2026-12-19"), [old, new]), [])
+        # A stale row is reported twice: the page's row, and the newest row the page lacks.
+        self.assertEqual(len(tables.speech_problems(page % ("0.05", "2026-12-12"), [old, new])), 2)
+
 
 class ReadmeCounts(unittest.TestCase):
     def test_platform_table_matches_the_csvs(self):
