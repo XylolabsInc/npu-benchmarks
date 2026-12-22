@@ -13,6 +13,7 @@ import urllib.error
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import check_doc_tables as tables  # noqa: E402
 import check_model_card_data as cards  # noqa: E402
 import check_readme_counts as counts  # noqa: E402
 
@@ -76,6 +77,20 @@ class CsvShape(unittest.TestCase):
                 rows = list(csv.reader(f))
             bad = [i for i, r in enumerate(rows, 1) if len(r) != len(rows[0])]
             self.assertEqual(bad, [], path.name)
+
+
+class DocTables(unittest.TestCase):
+    ROW = {"model": "M-1B", "variant": "bfp8", "pp512_tok_s": "419.68", "tg128_d0_tok_s": "87.11",
+           "tg128_d4096_tok_s": "", "decode_power_w": ""}
+    PAGE = "| Model | Variant | pp512 (tok/s) | tg128 d0 (tok/s) |\n| --- | --- | ---: | ---: |\n| M-1B | `bfp8` | %s | %s |"
+
+    def test_blackhole_page_matches_the_csv(self):
+        self.assertEqual(tables.problems(), [])
+
+    def test_stale_and_repeated_rows_are_reported(self):
+        self.assertEqual(tables.problems(self.PAGE % ("419.7", "87.11"), [self.ROW]), [])
+        self.assertEqual(len(tables.problems(self.PAGE % ("341.5", "75.48"), [self.ROW])), 1)
+        self.assertEqual(len(tables.problems(self.PAGE % ("419.7", "87.11"), [self.ROW, dict(self.ROW)])), 1)
 
 
 class ReadmeCounts(unittest.TestCase):
