@@ -167,13 +167,13 @@ Cross-hardware speech recognition, audio encoding, and speech synthesis speeds c
 | Model | Hardware | Engine | Precision | Runtime | Dataset / audio length | RTF | Quality / fidelity | Date |
 | --- | --- | --- | --- | --- | --- | ---: | --- | --- |
 | Whisper-large-v3-turbo | Tenstorrent Blackhole p300c (1 chip) | NPU | `bfp4-packed` | `tensix-runner` + `tensix-kernels` (traced) | 2 warm 30 s windows | 0.0200 | exact token IDs vs eager (41.7 W chip) | 2026-12-13 |
-| Whisper-large-v3-turbo | Tenstorrent Blackhole p300c (1 chip) | NPU | `bfp8-packed` | `tensix-runner` (eager) | 40 LibriSpeech test-clean clips (362 s EN) | 0.0239 | WER 1.38% | 2026-12-12 |
+| Whisper-large-v3-turbo | Tenstorrent Blackhole p300c (1 chip) | NPU | `bfp8-packed` | `tensix-runner` (eager) | 40 LibriSpeech test-clean clips (362 s EN) | 0.0229 | WER 1.38% | 2026-12-19 |
 | Whisper-large-v3-turbo | Apple M5 Max | GPU | FP16 | `mlx-audio` 0.6.5 | English ASR test set | 0.0231 | WER 2.84% | 2026-12-07 |
 | Whisper-large-v3-turbo | Apple M5 Max | GPU | FP16 | `mlx-audio` 0.6.5 | Korean ASR test set | 0.0179 | CER 2.47% | 2026-12-07 |
 | Whisper-large-v3-turbo | Apple M4 | GPU | FP16 | `whisper.cpp` Metal | Korean / English ASR sets | 0.1751 / 0.2444 | CER 2.24% / WER 2.27% | 2026-11-23 |
 | Whisper-large-v3-turbo | QCS6490 DragonWing | NPU (HTP v68) | AI Hub `w8a16` (vendor-prebuilt) | `onnxruntime-qnn` 2.6.0 (`burst`) | 40 Korean utterances (~1.7 s mean) | 0.90 | CER 3.1% (63 C) | 2026-10-04 |
 | Whisper-large-v3 | Tenstorrent Blackhole p300c (1 chip) | NPU | `bfp8-packed` | `tensix-runner` + `tensix-kernels` (traced) | 2 warm 30 s windows | 0.0723 | exact token IDs vs eager (42.8 W chip) | 2026-12-13 |
-| Whisper-large-v3 | Tenstorrent Blackhole p300c (1 chip) | NPU | `bfp4-packed` | `tensix-runner` (eager) | 40 LibriSpeech test-clean clips (362 s EN) | 0.0779 | WER 1.16% | 2026-12-12 |
+| Whisper-large-v3 | Tenstorrent Blackhole p300c (1 chip) | NPU | `bfp4-packed` | `tensix-runner` (eager) | 40 LibriSpeech test-clean clips (362 s EN) | 0.0751 | WER 1.16% | 2026-12-19 |
 | Whisper-large-v3 | Apple M4 | GPU | FP16 | `whisper.cpp` Metal | Korean / English ASR sets | 0.3107 / 0.3969 | CER 1.35% / WER 2.84% | 2026-11-23 |
 | Kanana-2-o-1.3b Audio Tower v2 | QCS6490 DragonWing | NPU (HTP v68) | Custom QNN `W8A16` | `onnxruntime-qnn` 2.9.0 (QNN 2.53.0) | 5.12 s audio window | 0.0125 | cosine 0.9907 vs FP32 (63.9 ms, 48.9 C) | 2026-12-13 |
 | SenseVoice-Small | QCS6490 DragonWing | Kryo CPU (4 big) | INT8 | `sherpa-onnx` 1.13.8 | 40 Korean utterances (~1.7 s mean) | 0.046 | CER 8.9% (79 ms) | 2026-10-04 |

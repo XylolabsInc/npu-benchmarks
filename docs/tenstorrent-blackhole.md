@@ -408,22 +408,34 @@ Experimental runs on 4 x Blackhole p300c (`TP4+EP4` or `TP4` over `1x4 FABRIC_1D
 
 ## Speech recognition (ASR)
 
-Single Blackhole p300c chip. LibriSpeech runs evaluate 40 `test-clean` clips (362.0 s total English audio). Whisper traced `--kernels` rows measure warm 2-window decode latency (30 s encoder windows) with 4 Hz chip power; Parakeet TDT and Granite Speech rows report pass-2 steady-state cached execution (pass 1 warms variable-length program cache) with `hwmon` chip power.
+Single Blackhole p300c chip. LibriSpeech runs evaluate 40 `test-clean` clips (362.0 s total English audio). Each configuration shows its newest run. Whisper `traced --kernels (40-clip)` rows time the 40 clips; plain `traced --kernels` rows time a warm decode of 30 s windows with 4 Hz chip power. Parakeet TDT and Granite Speech rows report pass-2 steady-state cached execution (pass 1 warms variable-length program cache) with `hwmon` chip power.
 
 | Model | Variant | Mode | RTF | WER (%) | Load (s) | Chip power (W) | Date | Conditions |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- |
-| parakeet-tdt-0.6b-v3 | `fp32-rne9` | 1-chip steady state | 0.0099 | 2.00 | 10.9 | 44.9 | 2026-12-15 | 40 LibriSpeech test-clean clips (362.0 s); pass 2 warm cached (pass 1 cold-compile 1.0797) |
+| parakeet-tdt-0.6b-v3 | `fp32-rne9` | 1-chip steady state | 0.0093 | 2.00 | 6.55 | 41.8 | 2026-12-20 | 40 LibriSpeech test-clean clips (362.0 s); pass 2 warm cached (pass 1 with cold compile 1.1089) |
 | Cohere-Transcribe-2.0-Nano | `components-bfp8` | 1-chip steady state | 0.0174 | 1.16 | 0.26 | 38.9 | 2026-12-17 | 40 LibriSpeech test-clean clips (362.0 s); 6.31 s warm wall (57.36x RT, 0.678 J/audio-s) |
 | Cohere-Transcribe-2.0 | `components-bfp8` | 1-chip steady state | 0.0304 | 1.69 | 0.78 | 38.6 | 2026-12-17 | 40 LibriSpeech test-clean clips (362.0 s); 11.00 s warm wall (32.89x RT, 1.172 J/audio-s) |
-| granite-speech-4.1-2b | `bfp8` | 1-chip steady state | 0.0708 | 1.69 | 10.5 | 45.4 | 2026-12-15 | 40 LibriSpeech test-clean clips (362.0 s); pass 2 warm cached (pass 1 0.0741) |
-| whisper-large-v3 | `bfp4-packed` | eager baseline | 0.0779 | 1.16 | 15.5 | not measured | 2026-12-12 | 40 LibriSpeech test-clean clips (362.0 s) |
-| whisper-large-v3 | `bfp8-packed` | eager baseline | 0.0782 | 1.16 | 9.6 | not measured | 2026-12-12 | 40 LibriSpeech test-clean clips (362.0 s) |
-| whisper-large-v3-turbo | `bfp4-packed` | eager baseline | 0.0266 | 1.48 | 6.6 | not measured | 2026-12-12 | 40 LibriSpeech test-clean clips (362.0 s) |
-| whisper-large-v3-turbo | `bfp8-packed` | eager baseline | 0.0239 | 1.38 | 4.2 | not measured | 2026-12-12 | 40 LibriSpeech test-clean clips (362.0 s) |
+| granite-speech-4.1-2b | `bfp8` | 1-chip steady state | 0.0641 | 1.69 | 17.64 | 47.4 | 2026-12-20 | 40 LibriSpeech test-clean clips (362.0 s); pass 2 warm cached (pass 1 with cold compile 1.2796) |
+| whisper-tiny | `bfp8-packed` | traced --kernels (40-clip) | 0.0136 | 5.50 | 14.97 | 38.0 | 2026-12-16 | 40 LibriSpeech test-clean clips (362.0 s); 4.93 s wall; token IDs match eager |
+| whisper-base | `bfp8-packed` | traced --kernels (40-clip) | 0.0182 | 3.70 | 197.11 | 38.3 | 2026-12-16 | 40 LibriSpeech test-clean clips (362.0 s); 6.58 s wall; token IDs match eager |
+| whisper-large-v3-turbo | `bfp4-packed` | traced --kernels (40-clip) | 0.0257 | 1.38 | 5.92 | 63.0 | 2026-12-20 | 40 LibriSpeech test-clean clips (362.0 s); 9.29 s wall; warm 30 s window RTF of 0.0140 (0.420 s); token IDs match eager |
+| whisper-large-v3-turbo | `bfp8-packed` | traced --kernels (40-clip) | 0.0265 | 1.38 | 5.82 | 59.9 | 2026-12-20 | 40 LibriSpeech test-clean clips (362.0 s); 9.58 s wall; warm 30 s window RTF of 0.0144 (0.433 s); token IDs match eager |
+| whisper-small | `bfp8-packed` | traced --kernels (40-clip) | 0.0377 | 2.54 | 576.41 | 41.9 | 2026-12-16 | 40 LibriSpeech test-clean clips (362.0 s); 13.63 s wall; token IDs match eager |
+| whisper-medium | `bfp8-packed` | traced --kernels (40-clip) | 0.0707 | 1.80 | 1250.4 | 44.0 | 2026-12-16 | 40 LibriSpeech test-clean clips (362.0 s); 25.59 s wall; token IDs match eager |
+| whisper-large-v3 | `bfp4-packed` | traced --kernels (40-clip) | 0.0850 | 1.16 | 16.46 | 49.1 | 2026-12-20 | 40 LibriSpeech test-clean clips (362.0 s); 30.78 s wall; warm 30 s window RTF of 0.0649 (1.947 s); token IDs match eager |
+| whisper-large-v3 | `bfp8-packed` | traced --kernels (40-clip) | 0.0869 | 1.16 | 16.34 | 45.0 | 2026-12-20 | 40 LibriSpeech test-clean clips (362.0 s); 31.44 s wall; warm 30 s window RTF of 0.0651 (1.953 s); token IDs match eager |
+| whisper-large-v3-turbo | `bfp4-packed` | eager baseline | 0.0227 | 1.48 | 3.3 | 39.5 | 2026-12-19 | 40 LibriSpeech test-clean clips (362.0 s) |
+| whisper-large-v3-turbo | `bfp8-packed` | eager baseline | 0.0229 | 1.38 | 3.6 | 47.0 | 2026-12-19 | 40 LibriSpeech test-clean clips (362.0 s) |
+| whisper-large-v3 | `bfp4-packed` | eager baseline | 0.0751 | 1.16 | 6.6 | 44.7 | 2026-12-19 | 40 LibriSpeech test-clean clips (362.0 s) |
+| whisper-large-v3 | `bfp8-packed` | eager baseline | 0.0764 | 1.16 | 5.8 | 45.5 | 2026-12-19 | 40 LibriSpeech test-clean clips (362.0 s) |
+| whisper-tiny | `bfp8-packed` | traced --kernels | 0.0078 | - | - | 38.0 | 2026-12-16 | 0.234 s warm (96 tokens); token IDs match eager |
+| whisper-base | `bfp8-packed` | traced --kernels | 0.0112 | - | - | 38.3 | 2026-12-16 | 0.336 s warm (89 tokens); token IDs match eager |
 | whisper-large-v3-turbo | `bfp4-packed` | traced --kernels | 0.0200 | - | - | 41.7 | 2026-12-13 | 0.594 s warm (95 tokens); exact token IDs across 2 windows |
 | whisper-large-v3-turbo | `bfp8-packed` | traced --kernels | 0.0209 | - | - | 43.7 | 2026-12-13 | 0.620 s warm (95 tokens); exact token IDs across 2 windows |
-| whisper-large-v3 | `bfp4-packed` | traced --kernels | 0.0757 | - | - | 44.0 | 2026-12-13 | 2.243 s warm (94 tokens); exact token IDs across 2 windows |
+| whisper-small | `bfp8-packed` | traced --kernels | 0.0239 | - | - | 41.9 | 2026-12-16 | 0.716 s warm (93 tokens); token IDs match eager |
+| whisper-medium | `bfp8-packed` | traced --kernels | 0.0468 | - | - | 44.0 | 2026-12-16 | 1.403 s warm (94 tokens); token IDs match eager |
 | whisper-large-v3 | `bfp8-packed` | traced --kernels | 0.0723 | - | - | 42.8 | 2026-12-13 | 2.143 s warm (94 tokens); exact token IDs across 2 windows |
+| whisper-large-v3 | `bfp4-packed` | traced --kernels | 0.0757 | - | - | 44.0 | 2026-12-13 | 2.243 s warm (94 tokens); exact token IDs across 2 windows |
 
 ## Text-to-speech (Qwen3-TTS)
 
@@ -431,33 +443,33 @@ Single Blackhole p300c chip. Eager baseline runs synthesize 4 English sentences;
 
 ### Eager baseline (4 English sentences)
 
-| Model | Variant | Warm RTF | First audio (s) | Load (s) | Audio (s) | First-run RTF | Date |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Qwen3-TTS-12Hz-0.6B-Base | `bfp4` | 2.3170 | 10.51 | 0.87 | 18.16 | 2.4513 | 2026-12-12 |
-| Qwen3-TTS-12Hz-0.6B-Base | `bfp8` | 1.9650 | 8.08 | 0.82 | 16.48 | 9.9090 | 2026-12-12 |
-| Qwen3-TTS-12Hz-0.6B-CustomVoice | `bfp4` | 2.1847 | 13.48 | 1.72 | 24.72 | 7.6096 | 2026-12-12 |
-| Qwen3-TTS-12Hz-0.6B-CustomVoice | `bfp8` | 1.6932 | 10.11 | 1.26 | 23.92 | 6.4135 | 2026-12-12 |
-| Qwen3-TTS-12Hz-1.7B-Base | `bfp4` | 2.1770 | 9.79 | 1.88 | 18.00 | 9.2019 | 2026-12-12 |
-| Qwen3-TTS-12Hz-1.7B-Base | `bfp8` | 1.5456 | 6.67 | 1.74 | 17.28 | 11.1801 | 2026-12-12 |
-| Qwen3-TTS-12Hz-1.7B-CustomVoice | `bfp4` | 1.5447 | 7.81 | 1.59 | 20.24 | 6.7677 | 2026-12-12 |
-| Qwen3-TTS-12Hz-1.7B-CustomVoice | `bfp8` | 2.1722 | 11.16 | 2.23 | 20.56 | 7.6854 | 2026-12-12 |
-| Qwen3-TTS-12Hz-1.7B-VoiceDesign | `bfp4` | 1.5098 | 7.09 | 1.63 | 18.80 | 6.3136 | 2026-12-12 |
-| Qwen3-TTS-12Hz-1.7B-VoiceDesign | `bfp8` | 1.5500 | 7.31 | 1.88 | 18.88 | 9.0333 | 2026-12-12 |
+| Model | Variant | Warm RTF | First audio (s) | Load (s) | Audio (s) | First-run RTF | Chip power (W) | Date |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Qwen3-TTS-12Hz-0.6B-Base | `bfp4` | 1.4915 | 6.47 | 0.39 | 17.36 | 8.3412 | 36.3 | 2026-12-19 |
+| Qwen3-TTS-12Hz-0.6B-Base | `bfp8` | 1.4749 | 6.34 | 0.44 | 17.20 | 1.6995 | 41.4 | 2026-12-19 |
+| Qwen3-TTS-12Hz-0.6B-CustomVoice | `bfp4` | 1.4555 | 9.57 | 0.44 | 26.32 | 1.5532 | 42.5 | 2026-12-19 |
+| Qwen3-TTS-12Hz-0.6B-CustomVoice | `bfp8` | 1.4877 | 9.84 | 0.44 | 26.48 | 5.3409 | 36.4 | 2026-12-19 |
+| Qwen3-TTS-12Hz-1.7B-Base | `bfp4` | 1.4730 | 6.48 | 1.10 | 17.60 | 1.5964 | 36.9 | 2026-12-19 |
+| Qwen3-TTS-12Hz-1.7B-Base | `bfp8` | 1.4751 | 6.31 | 1.22 | 17.12 | 1.5874 | 43.3 | 2026-12-19 |
+| Qwen3-TTS-12Hz-1.7B-CustomVoice | `bfp4` | 1.6598 | 8.59 | 1.27 | 20.72 | 6.2792 | 40.2 | 2026-12-19 |
+| Qwen3-TTS-12Hz-1.7B-CustomVoice | `bfp8` | 1.5193 | 8.08 | 1.56 | 21.28 | 1.5470 | 42.0 | 2026-12-19 |
+| Qwen3-TTS-12Hz-1.7B-VoiceDesign | `bfp4` | 1.4426 | 7.06 | 1.26 | 19.60 | 1.6071 | 42.7 | 2026-12-19 |
+| Qwen3-TTS-12Hz-1.7B-VoiceDesign | `bfp8` | 1.5697 | 7.71 | 1.57 | 19.68 | 8.0501 | 39.4 | 2026-12-19 |
 
 ### Eager tile-packed exports (4 English sentences)
 
 | Model | Variant | Warm RTF | First audio (s) | Load (s) | Audio (s) | First-run RTF | Chip power (W) | Date |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Qwen3-TTS-12Hz-0.6B-Base | `bfp4-packed` | 2.6544 | 11.51 | 8.08 | 17.36 | 21.0947 | 34.5 | 2026-12-15 |
-| Qwen3-TTS-12Hz-0.6B-Base | `bfp8-packed` | 3.1379 | 13.48 | 11.43 | 17.20 | 13.8715 | 41.1 | 2026-12-15 |
-| Qwen3-TTS-12Hz-0.6B-CustomVoice | `bfp4-packed` | 2.6908 | 17.69 | 7.71 | 26.32 | 9.8318 | 41.6 | 2026-12-15 |
-| Qwen3-TTS-12Hz-0.6B-CustomVoice | `bfp8-packed` | 2.4564 | 16.24 | 8.01 | 26.48 | 10.2783 | 35.0 | 2026-12-15 |
-| Qwen3-TTS-12Hz-1.7B-Base | `bfp4-packed` | 1.9303 | 8.49 | 11.53 | 17.60 | 17.4084 | 40.0 | 2026-12-15 |
-| Qwen3-TTS-12Hz-1.7B-Base | `bfp8-packed` | 2.3414 | 10.01 | 18.66 | 17.12 | 10.2876 | 41.6 | 2026-12-15 |
-| Qwen3-TTS-12Hz-1.7B-CustomVoice | `bfp4-packed` | 2.0024 | 10.36 | 15.79 | 20.72 | 9.9891 | 35.2 | 2026-12-15 |
-| Qwen3-TTS-12Hz-1.7B-CustomVoice | `bfp8-packed` | 2.0894 | 11.11 | 16.43 | 21.28 | 9.2072 | 36.8 | 2026-12-15 |
-| Qwen3-TTS-12Hz-1.7B-VoiceDesign | `bfp4-packed` | 2.3149 | 11.33 | 14.32 | 19.60 | 8.0482 | 41.8 | 2026-12-15 |
-| Qwen3-TTS-12Hz-1.7B-VoiceDesign | `bfp8-packed` | 2.6258 | 12.91 | 11.80 | 19.68 | 9.5127 | 35.2 | 2026-12-15 |
+| Qwen3-TTS-12Hz-0.6B-Base | `bfp4-packed` | 1.6465 | 7.14 | 3.27 | 17.36 | 7.6858 | 38.2 | 2026-12-19 |
+| Qwen3-TTS-12Hz-0.6B-Base | `bfp8-packed` | 1.6171 | 6.95 | 2.73 | 17.20 | 8.0889 | 36.4 | 2026-12-19 |
+| Qwen3-TTS-12Hz-0.6B-CustomVoice | `bfp4-packed` | 1.5170 | 9.97 | 3.30 | 26.32 | 5.2366 | 34.1 | 2026-12-19 |
+| Qwen3-TTS-12Hz-0.6B-CustomVoice | `bfp8-packed` | 1.5383 | 10.17 | 3.06 | 26.48 | 1.6094 | 34.1 | 2026-12-19 |
+| Qwen3-TTS-12Hz-1.7B-Base | `bfp4-packed` | 1.5419 | 6.78 | 10.06 | 17.60 | 4.6701 | 35.0 | 2026-12-19 |
+| Qwen3-TTS-12Hz-1.7B-Base | `bfp8-packed` | 1.5432 | 6.60 | 11.10 | 17.12 | 6.3718 | 34.6 | 2026-12-19 |
+| Qwen3-TTS-12Hz-1.7B-CustomVoice | `bfp4-packed` | 1.5348 | 7.94 | 9.74 | 20.72 | 5.3755 | 39.5 | 2026-12-19 |
+| Qwen3-TTS-12Hz-1.7B-CustomVoice | `bfp8-packed` | 1.5066 | 8.01 | 8.29 | 21.28 | 4.0454 | 38.0 | 2026-12-19 |
+| Qwen3-TTS-12Hz-1.7B-VoiceDesign | `bfp4-packed` | 1.5057 | 7.37 | 8.95 | 19.60 | 6.4808 | 35.5 | 2026-12-19 |
+| Qwen3-TTS-12Hz-1.7B-VoiceDesign | `bfp8-packed` | 1.6132 | 7.93 | 8.77 | 19.68 | 7.6989 | 34.0 | 2026-12-19 |
 
 ### Traced dual-stack with `--kernels`
 
