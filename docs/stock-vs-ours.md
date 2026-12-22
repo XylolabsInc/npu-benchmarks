@@ -9,7 +9,7 @@ The PCIe cards sit in one x86 host: AMD Ryzen 5 9600X (6C/12T), AMD B850, 64 GB 
 
 ## DEEPX DX-M1
 
-DEEPX side: DX-COM 2.5.1 graphs on DX-RT 3.5.x. Firmware 2.7.6 on both sides. The 1-stream and LLM same-DXNN rows ran DX-RT on DEEPX's 2.7.0 driver and our runtime on `dxm1-open 3.0.0`, and the outputs matched bit for bit. The 3-core rows ran DX-RT 3.5.1 `dxrun -t 5 -b` on DEEPX's public Q-Lite DXNNs against our builds, both on our `dxm1-open 3.2.2` driver, alternating sides from a cool start (`<= 70 C`, 1,000 MHz).
+DEEPX side: DX-COM 2.5.1 graphs on DX-RT 3.5.x. Firmware 2.7.6 on both sides. The 1-stream and LLM same-DXNN rows ran DX-RT on DEEPX's 2.7.0 driver and our runtime on `dxm1-open 3.0.0`, and the outputs matched bit for bit. The 3-core rows ran DX-RT 3.5.1 `dxrun -t 5 -b` on DEEPX's public Q-Lite DXNNs against our builds (the same DXNN on both sides for openpilot), both on our `dxm1-open 3.2.2` driver, alternating sides from a cool start (`<= 70 C`, 1,000 MHz).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/stock-vs-ours-dx-m1-dark.png">
@@ -28,6 +28,8 @@ DEEPX side: DX-COM 2.5.1 graphs on DX-RT 3.5.x. Firmware 2.7.6 on both sides. Th
 | YOLOv5n | 3 cores, FPS | own DX-COM build + runtime | 361.59 | 317.13 | 0.88x | COCO-500 mAP 31.43 / 31.30 |
 | openpilot Springbock | 1 stream, FPS | driver + runtime, same DXNN | 79.48 | 95.64 | 1.20x | bit-exact, 30 frames |
 | openpilot Super Leicht 2 | 1 stream, FPS | driver + runtime, same DXNN | 79.55 | 98.46 | 1.24x | bit-exact, 30 frames |
+| openpilot Springbock | 3 cores, FPS | runtime, same DXNN | 243.00 to 243.19 | 242.18 to 242.38 | 1.00x | same outputs as a synchronous run |
+| openpilot v0.11.2 | 3 cores, FPS | runtime, same DXNN | 335.35 to 336.47 | 336.76 to 336.92 | 1.00x | same outputs as a synchronous run |
 | ResNet-50 | 1 stream, FPS | driver + runtime, same DXNN | 415.72 | 464.05 | 1.12x | bit-exact, 40 frames |
 | MobileNetV2 | 1 stream, FPS | driver + runtime, same DXNN | 987.04 | 1,234.32 | 1.25x | bit-exact, 40 frames |
 | SmolLM2-135M-Instruct | decode, tok/s | driver + runtime, same DXNN | 35.94 | 63.69 | 1.77x | bit-exact logits |
@@ -38,7 +40,7 @@ DEEPX side: DX-COM 2.5.1 graphs on DX-RT 3.5.x. Firmware 2.7.6 on both sides. Th
 | LFM3-1.7B | decode 128 tokens, tok/s | compiler only (fused `dxcc` graphs) | 17.9 | 19.5 | 1.09x | Wiki KL 0.0488 / 0.0180 |
 | LFM3-1.7B layer-5 FFN | 128-row prefill block, 1 core, ms | compiler only (`dxcc ffn2`) | 4.80 | 10.77 | 0.45x | min row cosine 0.99954 |
 
-The 3-core ranges are two alternating rounds; the charts pair our slower round with DEEPX's faster one. On the 1-stream rows the DEEPX side is DX-RT's Python binding on DEEPX's 2.7.0 driver and ours is C++ on our 3.0.0 driver; our C++ runtime on DEEPX's own driver already gives 1.05x to 1.22x on the same four files, and the rest comes from the driver's execution path. The openpilot Springbock binary is the Crumbly Cheddar graph, which Scarab also ships with a 2-byte metadata change. YOLO11n's 1-stream timing is withdrawn because its log entry duplicates Springbock's. YOLOv5n loses because its output copy is limited by DRAM contention on our path. DX-M1 power was not measured on either side.
+openpilot gains only in single-stream use, where host work between requests matters: with three cores busy the NPU is the limit and both runtimes reach the same rate. Those two rows send inputs already in NPU layout. The 3-core ranges are two alternating rounds (three for openpilot); the charts pair our slower round with DEEPX's faster one. On the 1-stream rows the DEEPX side is DX-RT's Python binding on DEEPX's 2.7.0 driver and ours is C++ on our 3.0.0 driver; our C++ runtime on DEEPX's own driver already gives 1.05x to 1.22x on the same four files, and the rest comes from the driver's execution path. The openpilot Springbock binary is the Crumbly Cheddar graph, which Scarab also ships with a 2-byte metadata change. YOLO11n's 1-stream timing is withdrawn because its log entry duplicates Springbock's. YOLOv5n loses because its output copy is limited by DRAM contention on our path. DX-M1 power was not measured on either side.
 
 Against DEEPX's own published figures for its DX-M1 LLM Software v0.4.3 (measured on an Intel Core Ultra 7 265K host), our stack decodes 21 LLMs at 1.00x to 1.10x, reaches the first token 1.01x to 1.98x sooner on 17 of the 19 with a published TTFT, and transcribes 11 speech models 1.05x to 1.17x faster. Qwen3-VL-4B and Gemma-4-E4B take 11 to 13 times longer to the first token (9,959 and 11,894 ms against 751 and 1,093 ms). These rows are in the CSV and the [DX-M1 report](deepx-dx-m1.md), but the host, prompts and clips differ, so they are not charted.
 
@@ -84,7 +86,7 @@ No run of Tenstorrent's own model stack (tt-transformers demos or vLLM) on our Q
 
 Vendor-stack runs filed but not run yet:
 
-- DEEPX DX-M1: DX-RT's C++ API on the openpilot and vision DXNNs, 3-core runs of both openpilot graphs on both stacks, and DX-COM builds of Whisper-large-v3, Gemma 4 and Qwen3.5 under DX-RT on this host.
+- DEEPX DX-M1: DX-RT's C++ API on the openpilot and vision DXNNs, and DX-COM builds of Whisper-large-v3, Gemma 4 and Qwen3.5 under DX-RT on this host.
 - Mobilint MLA100: Qwen3-4B and Qwen3-8B public bundles under the same decode protocol, 8-bit builds from Mobilint's compiler against our W8A16 packs, and Mobilint's compiler on the openpilot ONNX graphs.
 - QCS6490 DragonWing: Genie builds of Llama-3.2-1B and Qwen3 next to our ports, and a transcript comparison of the two Whisper encoders.
 - Tenstorrent Blackhole: tt-transformers Llama-3.1-8B, Qwen3-32B and Mistral-7B at batch 1 next to our runner.
