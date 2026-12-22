@@ -26,6 +26,7 @@ tp4-kernels,Gemma 4 and MedGemma 2,gemma-4-31B,bfp4,4,180,"traced, TP4, --kernel
 tp4-kernels,Gemma 4 and MedGemma 2,gemma-4-31B,bfp8,4,125,"traced, TP4, --kernels, FABRIC_1D_RING",c8ea506,1537.38,29.99,27.39,29.71,249.00,8.380,eager==traced 32/32,see model card,2026-12-13
 tp4-kernels,Gemma 4 and MedGemma 2,gemma-4-31B-it-qat-q4_0-unquantized,bfp4-gateup-packed,4,180,"traced, --kernels",fd4b99b,977.50,34.10,35.08,40.03,274.3,6.853,greedy-32 32/32,see model card,2026-12-16
 tp4-kernels,Gemma 4 and MedGemma 2,gemma-4-31B-it-qat-q4_0-unquantized,bfp8-packed,4,180,"traced, --kernels",fd4b99b,598.22,28.90,28.18,34.59,273.9,7.920,greedy-32 32/32,see model card,2026-12-16
+tp4-kernels,Gemma 4 and MedGemma 2,gemma-4-31B,bfp4,4,125,"traced, TP4, --kernels, FABRIC_1D_RING",c8ea506,1517.9,35.65,32.02,35.37,248.0,7.010,eager==traced 32/32,see model card,2026-12-13
 tp4-stock,Gemma 4 and MedGemma 2,gemma-4-31B,bfp4,4,125,"traced, TP4",b14ffb5,1398.69,15.86,14.80,15.77,220.2,13.963,32/32 (min layer PCC 0.999990),at least as good (KL),2026-12-13
 tp4-stock,Gemma 4 and MedGemma 2,gemma-4-31B,bfp8,4,125,"traced, TP4",b14ffb5,1391.05,15.58,14.57,15.53,226.1,14.558,31+1/32 (min layer PCC 0.999991),at least as good (KL),2026-12-13
 tp2-kernels,Other,Nemotron-3-Nano-30B-A3B,bfp4,2,180,"traced, --kernels",ee757d8,,185.60,182.76,185.36,111.06,0.599,eager==traced 32/32,see model card,2026-12-13
@@ -138,9 +139,9 @@ tp2-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",AREX-2,bfp4-pack
 1c-kernels,Qwen3,Qwen3-1.7B,bfp4-packed,1,180,"traced, --kernels",ce67aea,10049.47,178.04,140.94,197.30,68.30,0.346,greedy-32 32/32 (min layer PCC 0.999990),see model card,2026-12-15
 1c-kernels,Qwen3,Qwen3-1.7B,bfp8-packed,1,180,"traced, --kernels",ce67aea,6411.89,158.44,131.13,172.67,69.60,0.403,greedy-32 31+1/32 (min layer PCC 0.999968),see model card,2026-12-15
 1c-kernels,Qwen3,Qwen3-4B,bfp4-packed,1,180,"traced, --kernels",59fd6d0,6016.70,116.60,95.22,131.09,78.7,0.600,eager==traced 32/32,see model card,2026-12-21
-1c-kernels,Qwen3,Qwen3-4B,bfp4-mlp-packed,1,180,"traced, --kernels",1497f60,5241.75,109.54,89.40,119.17,73.9,0.620,eager==traced 32/32,see model card,2026-12-21
+1c-kernels,Qwen3,Qwen3-4B,bfp4-mlp-packed,1,180,"traced, --kernels",1497f60,5927.99,105.03,85.92,118.06,77.8,0.659,eager==traced 32/32,see model card,2026-12-21
 1c-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-4B,bfp4-packed,1,180,"traced, --kernels",ce67aea,3759.64,87.10,83.13,92.52,69.60,0.752,greedy-32 32/32 (min layer PCC 0.999977),see model card,2026-12-15
-1c-kernels,Qwen3,Qwen3-4B,bfp8-packed,1,180,"traced, --kernels",1497f60,4843.37,86.22,72.31,93.50,75.1,0.803,eager==traced 32/32 (min layer PCC 0.999992),see model card,2026-12-21
+1c-kernels,Qwen3,Qwen3-4B,bfp8-packed,1,180,"traced, --kernels",1497f60,5070.12,85.68,72.58,93.22,75.1,0.806,eager==traced 32/32 (min layer PCC 0.999992),see model card,2026-12-21
 1c-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-4B,bfp8-packed,1,180,"traced, --kernels",ce67aea,2408.79,62.07,62.98,73.94,68.90,0.933,greedy-32 32/32 (min layer PCC 0.999985),see model card,2026-12-15
 1c-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-9B,bfp4-packed,1,180,"traced, --kernels",ce67aea,3038.46,60.48,58.23,61.19,74.30,1.214,greedy-32 32/32 (min layer PCC 0.999994),see model card,2026-12-15
 1c-kernels,"Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives",Qwen3.5-9B,bfp8-packed,1,180,"traced, --kernels",ce67aea,2711.90,41.37,41.63,45.94,74.70,1.625,greedy-32 32/32 (min layer PCC 0.999994),see model card,2026-12-15
@@ -238,7 +239,7 @@ exact-baseline,Qwen3,Qwen3-32B,bfp4,1,125,traced,70287df,1219,9.2,8.7,9.12,55.2,
 exact-baseline,Qwen3,Qwen3-4B,bfp4,1,125,traced,70287df,7206,39.8,36.8,39.19,58.5,1.49,32/32,"trails (0.0711 vs 0.06581, 89.30 vs 89.61%)",2026-12-11
 exact-baseline,Qwen3,Qwen3-4B,bfp4-mlp,1,125,traced,70287df,7263,40.4,37.2,39.43,58.6,1.49,32/32,at least as good,2026-12-11
 exact-baseline,Qwen3,Qwen3-4B,bfp4-mlp-packed,1,125,traced,f46e7e1,7197,44.9,40.9,43.72,64.3,1.47,32/32,at least as good,2026-12-12
-1c-kernels,Qwen3,Qwen3-4B,bfp4-packed,1,180,"traced, --kernels",59fd6d0,6016.70,116.60,95.22,131.09,78.7,0.600,eager==traced 32/32,see model card,2026-12-21
+exact-baseline,Qwen3,Qwen3-4B,bfp4-packed,1,125,traced,9f98058,7202,39.6,36.3,39.55,58.4,1.48,32/32,"trails (0.0711 vs 0.06581, 89.30 vs 89.61%)",2026-12-12
 exact-baseline,Qwen3,Qwen3-4B,bfp8,1,125,traced,70287df,7195,39.0,35.9,38.28,62.3,1.63,32/32,at least as good,2026-12-11
 exact-baseline,Qwen3,Qwen3-4B,bfp8-packed,1,125,traced,580d273,7216,39.2,36.1,38.71,61.7,1.59,32/32,at least as good,2026-12-12
 exact-baseline,Qwen3,Qwen3-4B-Base,bfp4,1,125,traced,580d273,7299,40.2,37.0,39.78,58.1,1.46,31+1/32,not measured,2026-12-12
@@ -672,7 +673,6 @@ tp2-kernels,Nemotron-H,Nemotron-Labs-Cascade-3-30B-A3B,bfp4-packed,2,180,"traced
 tp4-kernels,Nemotron-H,Nemotron-Labs-Cascade-3-30B-A3B,bfp4-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",13a8df9+be7b4e2,963.82,126.01,123.16,144.47,199.70,1.382,greedy-32 32/32; eager==traced 32/32 (min layer PCC 0.999939),EN KL 0.06920 / KO KL 0.07478 / 29/33+7/7,2026-12-20
 1c-kernels,Nemotron-H,Nemotron-Labs-Cascade-3-30B-A3B,bfp4-packed,1,180,"traced, --kernels",eabf478+be7b4e2,890.19,92.14,90.06,,,,eager==traced 32/32,EN KL 0.06920 / KO KL 0.07478 / 29/33+7/7,2026-12-20
 tp4-kernels,Nemotron-H,Nemotron-Labs-Cascade-3-30B-A3B,bfp8-packed,4,180,"traced, TP4, --kernels, FABRIC_1D_RING",eabf478+be7b4e2,1004.92,145.18,142.17,,,,eager==traced 32/32,EN KL 0.01752 / KO KL 0.01685 / 28/33+7/7,2026-12-20
-1c-kernels,Other LLMs and VLMs,MiniCPM5-15B-A2.5B,bfp8,1,180,"traced, --kernels",59fd6d0,419.68,87.11,81.79,87.94,54.1,0.615,eager==traced 32/32,see model card,2026-12-21
 1c-kernels,Other LLMs and VLMs,GLM-4.7-Flash,bfp4-packed,1,180,"traced, --kernels",1083a61,350.83,44.23,38.67,,,,eager==traced 32/32,see model card,2026-12-21
 1c-kernels,Nemotron-H,Nemotron-Labs-Cascade-3-30B-A3B,bfp4-packed,1,180,"traced, --kernels",1083a61,795.63,109.15,107.76,,,,eager==traced 32/32,EN KL 0.06920 / KO KL 0.07478 / 29/33+7/7,2026-12-21
 tp2-kernels,Nemotron-H,Nemotron-Labs-Cascade-3-30B-A3B,bfp4-packed,2,180,"traced, TP2, --kernels",1083a61,967.07,153.52,150.68,,,,eager==traced 32/32,EN KL 0.06920 / KO KL 0.07478 / 29/33+7/7,2026-12-21
