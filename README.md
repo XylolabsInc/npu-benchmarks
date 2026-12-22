@@ -52,10 +52,10 @@ Smoke test, offline. `check_charts.py` redraws all 32 charts from `data/*.csv` i
 
 The PNGs carry no timestamp or version text. On Linux x86_64 with these wheels it exits 0 under both Python 3.12.3 (zlib 1.3) and Python 3.14.0 (zlib 1.3.1).
 
-Card check, online. It fetches about 1,400 card files, takes about a minute and a half and exits 1 if any row fails. Each row pins its card by SHA-256 as well as by revision, so a revision that a later release squashed away is matched on `main` by the file's hash:
+Card check, online. It fetches about 1,400 card files, takes about a minute and a half and exits 1 if any row fails. Rate limits and network errors are retried; if some cards still can't be downloaded, it lists them as `NOT CHECKED` and exits 3. Each row pins its card by SHA-256 as well as by revision, so a revision that a later release squashed away is matched on `main` by the file's hash:
 
 ```sh
-python3 scripts/check_model_card_data.py | grep -E '^(OK|FAIL)'
+python3 scripts/check_model_card_data.py | grep -E '^(OK|FAIL|NOT CHECKED)'
 # OK: every value appears in its source card
 ```
 
@@ -64,6 +64,7 @@ Common failures:
 - `ModuleNotFoundError: No module named 'numpy'` (or `'matplotlib'`) → run the chart scripts with `.venv/bin/python`.
 - `check_charts.py` exits 1 with `pixels differ (stale, re-render and commit)` → the data changed after the last render; run `.venv/bin/python scripts/render_charts.py` and commit the PNGs.
 - `check_charts.py` exits 3 with `bytes differ, pixels match (different encoder build)` → the venv has other matplotlib, Pillow or zlib builds; reinstall from `scripts/requirements-charts.txt`.
+- `NOT CHECKED: <N> rows` and exit 3 → Hugging Face refused or dropped some downloads; run it again later, or with a token, which has a higher rate limit.
 - `changed since the pin (revision <sha> squashed away); rebuild with build_model_card_data.py` → the card changed after the CSVs were built; rebuild both CSVs and commit them.
 - `SKIP: <N> rows on <M> gated or private card files` → expected without a token, and the check still passes. To include them, save a token for an account with access in a file and pass `--token-file PATH` or set `HF_TOKEN_PATH`; both scripts also read `~/.cache/huggingface/token`.
 
@@ -89,10 +90,10 @@ x86 PCIe NPU host (DX-M1 and MLA100): AMD Ryzen 5 9600X (6C/12T), AMD B850, 64 G
 
 | Platform | Hardware | Dataset | Report | CSV |
 | --- | --- | --- | --- | --- |
-| Tenstorrent Blackhole | 4 x Blackhole p300c (128 GB GDDR6) | 680 LLM/VLM rows (1c/2c/4c, up to 422B) + 106 ASR/TTS/vision/VLA/classifier rows | [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md) | [llm](data/tenstorrent-blackhole-llm.csv), [tasks](data/tenstorrent-blackhole-tasks.csv) |
-| DEEPX DX-M1 | DX-M1 (4 GB LPDDR5, PCIe 3.0 x4 8 GT/s, fw 2.7.6, `dxm1-open 3.2.2`) | 144 open-stack rows across 43 `-DEEPX` repos (`dxcc` + `dx-com` LLMs, VLMs, ASR, TTS, vision) + 16 openpilot rows | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [open-runtime](data/deepx-dx-m1-open-runtime.csv), [deepx-dx-m1](data/deepx-dx-m1.csv) |
+| Tenstorrent Blackhole | 4 x Blackhole p300c (128 GB GDDR6) | 691 LLM/VLM rows (1c/2c/4c, up to 422B) + 106 ASR/TTS/vision/VLA/classifier rows | [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md) | [llm](data/tenstorrent-blackhole-llm.csv), [tasks](data/tenstorrent-blackhole-tasks.csv) |
+| DEEPX DX-M1 | DX-M1 (4 GB LPDDR5, PCIe 3.0 x4 8 GT/s, fw 2.7.6, `dxm1-open 3.2.2`) | 147 open-stack rows across 45 `-DEEPX` repos (`dxcc` + `dx-com` LLMs, VLMs, ASR, TTS, vision) + 16 openpilot rows | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [open-runtime](data/deepx-dx-m1-open-runtime.csv), [deepx-dx-m1](data/deepx-dx-m1.csv) |
 | Mobilint MLA100 (ARIES) | MLA100 (PCIe 4.0 x8 16 GT/s, 8 local + 2 global cores, 16 GiB LPDDR4X, fw `1.2.8`) | open-stack rows across 30 `-Mobilint-ARIES` repos (`aries-open-runtime` + `mxcc`, incl. 43 openpilot rows) | [mobilint-mla100.md](docs/mobilint-mla100.md) | [mobilint-mla100](data/mobilint-mla100.csv) |
-| Qualcomm (QCS6490 DragonWing) | Hexagon HTP v68 NPU + Kryo CPU | 124 rows across 34 `-QC` repos + Kryo CPU baselines | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490](data/qualcomm-qcs6490.csv) |
+| Qualcomm (QCS6490 DragonWing) | Hexagon HTP v68 NPU + Kryo CPU | 160 rows across 100 `-QC` repos + Kryo CPU baselines | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490](data/qualcomm-qcs6490.csv) |
 | Cross-hardware | NVIDIA H200, GB10, Apple Silicon, Arc B390, Snapdragon, Pi 5 | LLM rows + speech tables | [cross-hardware.md](docs/cross-hardware.md), [npu-comparison.md](docs/npu-comparison.md) | [cross-hardware-llm](data/cross-hardware-llm.csv) |
 
 ## Model card numbers
