@@ -79,6 +79,22 @@ class CsvShape(unittest.TestCase):
             self.assertEqual(bad, [], path.name)
 
 
+class ChartTolerance(unittest.TestCase):
+    def test_one_level_passes_and_two_do_not(self):
+        try:
+            import numpy as np
+            import check_charts
+        except ModuleNotFoundError:
+            self.skipTest("needs the chart wheels")
+        a = np.zeros((2, 2, 3), np.uint8)
+        b = a.copy()
+        b[0, 0, 0] = 1
+        self.assertTrue(check_charts.one_level_apart(a, b))
+        b[0, 0, 0] = 2
+        self.assertFalse(check_charts.one_level_apart(a, b))
+        self.assertFalse(check_charts.one_level_apart(a, a[:1]))
+
+
 class DocTables(unittest.TestCase):
     ROW = {"model": "M-1B", "variant": "bfp8", "pp512_tok_s": "419.68", "tg128_d0_tok_s": "87.11",
            "tg128_d4096_tok_s": "", "decode_power_w": ""}
