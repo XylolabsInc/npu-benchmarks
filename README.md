@@ -33,10 +33,10 @@ df -Pk . | awk 'NR==2 {print ($4 >= 1048576) ? "disk-ok" : "need 1 GiB"}'  # dis
 curl -sI https://huggingface.co | head -n 1  # HTTP/2 200 (only the card check needs the Hub)
 ```
 
-Clone `main`; the `v0.1.0` tag has no `scripts/chartstyle.py`, which the chart script imports. Install the pinned chart wheels:
+Clone the `v0.2.0` tag and install the pinned chart wheels:
 
 ```sh
-git clone --depth 1 https://github.com/XylolabsInc/npu-benchmarks.git
+git clone --branch v0.2.0 --depth 1 https://github.com/XylolabsInc/npu-benchmarks.git
 cd npu-benchmarks
 uv venv .venv
 uv pip install --python .venv/bin/python -r scripts/requirements-charts.txt
