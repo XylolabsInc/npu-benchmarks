@@ -1247,7 +1247,7 @@ def render_chart_6_mla100_summary(mla: list[dict[str, str]], dark: bool) -> None
         panel_titles=["Decode by model", "Throughput against total card energy"],
         key=[swatch(c_w8, "W8A16"), swatch(c_mix, "W4A16 (some layers W8) or W6A16")],
         source=[
-            f"Batch 1, greedy, MTP off, all 8 cores (Global8). Card power {min(watts):.0f}-{max(watts):.0f} W, total card, from the driver's hwmon over the steady decode part. Right panel: builds with a power figure.",
+            f"Batch 1, greedy, MTP off, all 8 cores (Global8). Card power {min(watts):.0f}-{max(watts):.0f} W, total card, from the driver's hwmon over decode without its first second. Right panel: builds with a power figure.",
             "128 generated tokens; 32 on gemma-4-E2B, 12B, and the W8A16 E2B-it and 12B-it builds; 9 to 13 on Llama-3.2-3B-Instruct and the W8A16 Qwen3.5-4B and 9B, which reached their end token. Source: data/mobilint-mla100.csv (MLA100 PCIe 4.0 x8, fw 1.2.8).",
         ],
     )
