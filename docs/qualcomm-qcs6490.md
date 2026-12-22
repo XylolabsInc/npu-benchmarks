@@ -111,7 +111,7 @@ The published `Xylolabs/openpilot-QC` binaries on board 1 (performance governor)
 
 | Model | Precision / Artifact | Encoder (ms) | Decode (tok/s) | RTF | RSS (MB) | Temp (C) | Date | Parity / input |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| [`openai/whisper-large-v3-turbo`](https://huggingface.co/Xylolabs/whisper-large-v3-turbo-QC) (32L + 4L) | `W8A16` + `UINT16` KV (`1.19 GB`) | 5,421.0 | 18.22 | 0.246 (30 s) | 204 | 48.1 | 2026-12-14 | 0.9994 cos vs FP32; exact LibriSpeech |
+| [`openai/whisper-large-v3-turbo`](https://huggingface.co/Xylolabs/whisper-large-v3-turbo-QC) (32L + 4L) | `W8A16` + `UINT16` KV (`1.09 GB`) | 1,480.2 | 27.24 | 0.105 (30 s) | 256 | 56.2 | 2026-12-22 | WER 2.39% on 207 LibriSpeech clips (FP32 2.28%); CER 3.12% on 100 Korean FLEURS clips (FP32 3.06%) |
 | [`distil-whisper/distil-large-v3.5`](https://huggingface.co/Xylolabs/distil-large-v3.5-QC) (32L + 2L) | `W8A16` + `UINT16` KV (`1.13 GB`) | 5,275.1 | 31.62 | 0.211 (30 s) | 171 | 48.5 | 2026-12-19 | 3/3 clean LibriSpeech transcripts |
 | [`openai/whisper-large-v3`](https://huggingface.co/Xylolabs/whisper-large-v3-QC) (32L + 32L) | `W8A16` + `UINT16` KV (`1.96 GB`, phased) | 5,695.1 | 3.79 | 0.5802 (30 s) | 682 | 51.9 | 2026-12-15 | Char-exact EN & KO vs FP32 |
 | [`Qwen/Qwen3-ASR-1.7B`](https://huggingface.co/Xylolabs/Qwen3-ASR-1.7B-QC) (Audio `8 s` + 28L) | `W8A16` + `UINT8` KV (`2.10 GB`, phased) | 204.2 | 7.92 | 0.4408 (8 s) | 207 | 49.6 | 2026-12-15 | Audio cos `0.9962`; exact KO & EN transcripts |

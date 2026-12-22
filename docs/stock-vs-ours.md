@@ -54,12 +54,12 @@ Same board (performance governor), same runtime on both sides (ONNX Runtime 1.32
   <img alt="QCS6490 DragonWing: Qualcomm AI Hub Whisper-large-v3-turbo encoder vs ours, latency" src="../assets/charts/stock-vs-ours-qcs6490-light.png" width="100%">
 </picture>
 
-| Build | Encoder latency (ms) | Cross-attention K/V cosine vs FP32 (full window / speech frames) |
+| Build | Encoder latency (ms) | Mean cross-attention K/V cosine vs FP32 (full window / speech frames) |
 | --- | ---: | --- |
-| Qualcomm AI Hub `whisper_large_v3_turbo_quantized` w8a16 (v0.63.0, QAIRT 2.50.0 context) | 1,261.9 | 0.908 / 0.980-0.994 |
-| [whisper-large-v3-turbo-QC](https://huggingface.co/Xylolabs/whisper-large-v3-turbo-QC) W8A16, two encoder shards | 5,399.1 | 0.962 / 0.985-0.997 |
+| Qualcomm AI Hub `whisper_large_v3_turbo_quantized` w8a16 (v0.63.0, QAIRT 2.50.0 context) | 1,293.0 | 0.908 / 0.988 |
+| [whisper-large-v3-turbo-QC](https://huggingface.co/Xylolabs/whisper-large-v3-turbo-QC) W8A16, two encoder shards | 1,484.6 | 0.964 / 0.994 |
 
-Qualcomm's build is 4.28x faster; ours tracks FP32 more closely, mostly on the zero-padded silence frames where the AI Hub encoder's uint8 K/V outputs lose the most. Our encoder is split into two shards with a float32 hand-off between them and returns 61 MB of float32 K/V against 15 MB of uint8, which accounts for part of the gap. No transcript comparison was run.
+Qualcomm's build is 1.15x faster; ours tracks FP32 more closely, mostly on the zero-padded silence frames where the AI Hub encoder's uint8 K/V outputs lose the most. Our encoder is split into two shards with a float32 hand-off between them and returns 61 MB of float32 K/V against 15 MB of uint8, which accounts for part of the gap. Our 2026-12-14 encoder took 5,473.4 ms in the same session: it ran LayerNorm and GELU as chains of smaller operations, and the 2026-12-22 build uses the native ones. With the same decoder (ours from 2026-12-14), the AI Hub encoder made 152 word errors and our new one 171 on 4,347 LibriSpeech words, and 246 against 240 character errors on 4,643 Korean FLEURS characters. With our recalibrated decoder, our released pair makes 104 and 145.
 
 For openpilot, Qualcomm's default ONNX Runtime QNN flow (`qnn_preprocess_model`, default QDQ config, then the QNN execution provider) does not run Springbock on the HTP: it rejects 18 (W8A8) or 28 (W8A16) node units and the session fails. The [openpilot-QC](https://huggingface.co/Xylolabs/openpilot-QC) graphs run because their export rewrites those ops first.
 
@@ -88,7 +88,7 @@ Vendor-stack runs filed but not run yet:
 
 - DEEPX DX-M1: DX-RT's C++ API on the openpilot and vision DXNNs, and DX-COM builds of Whisper-large-v3, Gemma 4 and Qwen3.5 under DX-RT on this host.
 - Mobilint MLA100: Qwen3-4B and Qwen3-8B public bundles under the same decode protocol, 8-bit builds from Mobilint's compiler against our W8A16 packs, and Mobilint's compiler on the openpilot ONNX graphs.
-- QCS6490 DragonWing: Genie builds of Llama-3.2-1B and Qwen3 next to our ports, and a transcript comparison of the two Whisper encoders.
+- QCS6490 DragonWing: Genie builds of Llama-3.2-1B and Qwen3 next to our ports.
 - Tenstorrent Blackhole: tt-transformers Llama-3.1-8B, Qwen3-32B and Mistral-7B at batch 1 next to our runner.
 
 ## Trademarks
