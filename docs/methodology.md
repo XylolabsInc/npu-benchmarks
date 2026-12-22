@@ -78,8 +78,6 @@ Active decoder weight bytes come from published safetensors headers and GGUF siz
 | DEEPX DX-M1 | 64-bit LPDDR5-5600 | 44.8 |
 | QCS6490 DragonWing | 32-bit LPDDR5-6400 | 25.6 |
 
-Some `-Mobilint-ARIES` cards still show power and energy averaged over more than the steady decode part. `data/model-card-performance.csv` copies the cards, so it repeats those values until the cards are updated.
-
 ## Numbers that are not in the CSV
 
 These table values are known to appear only on a page.
