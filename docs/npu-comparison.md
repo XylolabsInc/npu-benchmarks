@@ -3,16 +3,16 @@
 
 # NPU-only model-by-model comparison
 
-Side-by-side results collected by Xylolabs across four dedicated NPU platforms: Tenstorrent Blackhole p300c (1 chip), Mobilint MLA100 (ARIES, `fw 1.2.8`, batch 1), DEEPX DX-M1 (`dxm1-open 3.0.0` / `3.2.2`, INT8 DXNN v9), and QCS6490 DragonWing (Hexagon HTP v68 NPU only; Kryo CPU rows excluded). Every LLM/VLM decode row uses batch size 1 with multi-token prediction off.
+Side-by-side results collected by Xylolabs on dedicated NPUs: Tenstorrent Blackhole p300c (1 chip), Mobilint MLA100 (ARIES, `fw 1.2.8`, batch 1), DEEPX DX-M1 (`dxm1-open 3.0.0` / `3.2.2`, INT8 DXNN v9), and QCS6490 DragonWing (Hexagon HTP v68 NPU only; Kryo CPU rows excluded). Every LLM/VLM decode row uses batch size 1 with multi-token prediction off.
 
 Machine-readable CSVs: [tenstorrent-blackhole-llm.csv](../data/tenstorrent-blackhole-llm.csv), [tenstorrent-blackhole-tasks.csv](../data/tenstorrent-blackhole-tasks.csv), [mobilint-mla100.csv](../data/mobilint-mla100.csv), [deepx-dx-m1-open-runtime.csv](../data/deepx-dx-m1-open-runtime.csv), and [qualcomm-qcs6490.csv](../data/qualcomm-qcs6490.csv). Chart generator: [scripts/render_charts.py](../scripts/render_charts.py).
 
-## All 4 dedicated NPUs: LLM and VLM decode by model
+## NPU-only LLM and VLM decode by model
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/npu-only-llm-by-model-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="../assets/charts/npu-only-llm-by-model-light.png">
-  <img alt="NPU-only LLM and VLM decode throughput by model across all four dedicated NPUs" src="../assets/charts/npu-only-llm-by-model-light.png" width="100%">
+  <img alt="NPU-only LLM and VLM decode throughput by model" src="../assets/charts/npu-only-llm-by-model-light.png" width="100%">
 </picture>
 
 Measurement conditions: Blackhole p300c reports single-chip traced `--kernels` `tg128 @ d0` (two-chip TP2 reaches `109.8` on `Qwen3-8B` and `83.8` on `Llama-3.1-8B-Instruct`; four-chip TP4 reaches `106.0` on `Llama-3.1-8B-Instruct`); Mobilint MLA100 reports the fastest build of each model from our `mxcc` compiler, run with `aries-open-runtime` on `aries-open-driver` (`tg128`, except `Llama-3.2-3B-Instruct`, which reached its end token after 9; each build and its precision has a row in [mobilint-mla100.csv](../data/mobilint-mla100.csv)); DEEPX DX-M1 reports `dxcc` / `dxm1-open` decode, INT8 except `Gemma-4-E4B-it` (W6) and `Qwen3-VL-4B-Instruct` (W6/W4); QCS6490 DragonWing reports Hexagon HTP v68 `tg32` (`W4A16` / `W8A16`, `disable_cpu_ep_fallback=1`).
@@ -46,7 +46,7 @@ Measurement conditions: Blackhole p300c reports single-chip traced `--kernels` `
 
 ## Edge NPU-only decode by model
 
-Linear-scale comparison across the three edge NPUs (`Mobilint MLA100` 16 GiB LPDDR4X, `DEEPX DX-M1` 4 GiB LPDDR5, and `QCS6490 DragonWing` Hexagon HTP v68) across 25 LLM, VLM, and ASR decoder models, each measured on at least two of them (batch 1, MTP off).
+Linear-scale comparison across edge NPUs (`Mobilint MLA100` 16 GiB LPDDR4X, `DEEPX DX-M1` 4 GiB LPDDR5, and `QCS6490 DragonWing` Hexagon HTP v68) across 25 LLM, VLM, and ASR decoder models, each measured on at least two of them (batch 1, MTP off).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/npu-only-edge-llm-by-model-dark.png">

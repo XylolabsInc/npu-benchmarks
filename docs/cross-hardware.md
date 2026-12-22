@@ -14,7 +14,7 @@ Machine-readable data: [cross-hardware-llm.csv](../data/cross-hardware-llm.csv).
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/npu-only-llm-by-model-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="../assets/charts/npu-only-llm-by-model-light.png">
-  <img alt="NPU-only LLM and VLM decode throughput by model across all four dedicated NPUs" src="../assets/charts/npu-only-llm-by-model-light.png" width="100%">
+  <img alt="NPU-only LLM and VLM decode throughput by model" src="../assets/charts/npu-only-llm-by-model-light.png" width="100%">
 </picture>
 
 <picture>

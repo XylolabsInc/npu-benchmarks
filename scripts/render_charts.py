@@ -1405,7 +1405,7 @@ def render_chart_7_npu_only_llm_by_model(
     }
     compose(
         th, fig, [ax1, ax2], fig_no=7, ratios=[1.18, 1.0],
-        title="NPU-only LLM and VLM decode by model across all four dedicated NPUs",
+        title="NPU-only LLM and VLM decode by model",
         panel_titles=["0.135B–4B models", "Qwen3.5, Qwen3-VL and 7B–12B models"],
         key=[swatch(hw(th, k), labels[k]) for k in by_vendor(list(labels), lambda k: k)],
         source=[
