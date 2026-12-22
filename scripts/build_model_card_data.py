@@ -480,7 +480,7 @@ def chips_from(text):
 def chips_from_hardware_note(after, variant):
     for line in after.splitlines():
         note = strip_md(line).lstrip("-* ")
-        if not note.lower().startswith("hardware:"):
+        if not re.match(r"hardware:|TT-QuietBox 2 \(", note, re.I):  # cards may drop the label
             continue
         counts = {chips_from(m["chips"]) for m in re.finditer(
             rf"\b(?P<folder>[\w.-]+)/\s+on\s+(?P<chips>(?:{COUNT})\s+chips?)\b", note, re.I
