@@ -965,6 +965,10 @@ class Extractor:
         names = [h for _, h in heads]
         sec_last = names[-1] if names else ""
         section = " / ".join(names[1:] if len(names) > 1 and heads[0][0] == 1 else names)[-160:] or sec_last
+        if classify(header[0], header_unit(header[0])) and header_unit(header[0]) and all(
+                re.fullmatch(r"[\d.,]+", strip_md(raw[0]).strip()) for _, raw in tb["rows"] if raw):  # no row names: "TTFT (ms) | TPOT (ms)"
+            header = [""] + header
+            tb = {**tb, "rows": [(n, [""] + list(raw)) for n, raw in tb["rows"]]}
         ncol = len(header)
         nrows = len(tb["rows"])
         if ncol < 2 or nrows == 0:
@@ -972,7 +976,7 @@ class Extractor:
         if re.search(r"ablation|withheld|rejected|candidates?\b", sec_last, re.I):
             self.reject(target, "ablation or withheld-candidate section", f"{repo} {sec_last}")
             return
-        if any(re.match(r"older series\b", h, re.I) for _, h in heads if _ >= 2):  # earlier releases, kept on the card for comparison
+        if any(re.match(r"(earlier|older) series\b", h, re.I) for _, h in heads if _ >= 2):  # earlier releases, kept on the card for comparison
             self.reject(target, "older series", f"{repo} {sec_last}")
             return
         if any(SKIP_SECTION.search(h) for _, h in heads if _ >= 2) and not re.search(r"accuracy|benchmark|throughput|speed|kl\b", sec_last, re.I):
@@ -1179,6 +1183,9 @@ class Extractor:
                     self.emit(repo, vrepo, target, fname, rev, lineno, section, sec_last, conditions, variant, lab, val, unit, ds_hint, hint, h, src)
 
     def emit(self, repo, vrepo, target, fname, rev, lineno, section, sec_last, conditions, variant, label, val, unit, ds_hint, hint, col_header, src):
+        if re.match(r"(earlier|older) series\b", variant, re.I) or re.match(r"(earlier|older) series\b", label, re.I):
+            self.reject(target, "older series", f"{repo} {(variant or label)[:40]}")
+            return
         label = re.sub(r"\s+", " ", label).strip()
         if unit == "ms" and re.search(r"\bper (?:output )?tok(?:en)?\b", label, re.I):
             unit = "ms/tok"

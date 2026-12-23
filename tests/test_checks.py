@@ -105,6 +105,15 @@ class CardTables(unittest.TestCase):
                     f"| Quant | {cols} | Top-1 |\n|---|---:|---:|---:|---:|---:|\n| Xylolabs Q8_0 | 0.0013 | 0.0014 | 0.0012 | 0.0013 | 97.46% |\n")
             self.assertEqual([(r["value"], r["dataset"]) for r in ex.records if r["metric"] == "top1"], [("97.46", "")])
 
+    def test_table_without_row_names_and_earlier_series_heading(self):
+        ex = build.Extractor(["Xylolabs/M-DEEPX"], {"Xylolabs/M-DEEPX": "deepx-dx-m1"})
+        ex.card("Xylolabs/M-DEEPX", "deepx-dx-m1", "BENCHMARKS.md", "0" * 40, "# M\n\n## Speed\n\n### Current series\n\n"
+                "| TTFT (ms) | TPOT (ms) | Tokens per second |\n|---:|---:|---:|\n| 1,328.8 | 47.01 | 21.27 |\n\n### Earlier series\n\n"
+                "| Stack | TTFT (ms) |\n|---|---:|\n| This release | 828 |\n\n## Summary\n\n"
+                "| Metric | Value |\n|---|---:|\n| Earlier series, decode | 45.81 tok/s |\n| Decode | 46.69 tok/s |\n")
+        self.assertEqual([(r["variant"], r["metric"], r["value"]) for r in ex.records],
+                         [("", "ttft", "1328.8"), ("", "tpot", "47.01"), ("", "decode_tok_s", "21.27"), ("", "decode_tok_s", "46.69")])
+
     def test_a_row_that_starts_with_a_dash_is_no_separator(self):
         for line in ("| - | 83.3% |", "| -5 | 1 |", "- item"):
             self.assertEqual(self.rows(line), [], line)
