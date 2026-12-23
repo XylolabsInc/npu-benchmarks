@@ -1,7 +1,7 @@
 # Tenstorrent Blackhole
 
 Measured on a Tenstorrent system with four Blackhole p300c chips across two dual-chip boards (32 GB GDDR6 per chip, 128 GB total, 11 x 10 Tensix core grid per chip) on Ubuntu 24.04.5 LTS with TT-NN 0.83.0, TT-KMD 2.12.0, and firmware 19.15.0.
-All LLM rows use batch size 1 and plain autoregressive decode with multi-token prediction off (except `flung-8b`, a block-diffusion decoder flagged in its table). Fast-mode runs (`TENSIX_DECODE_PROGRAM=fast`) are excluded.
+All LLM rows use batch size 1 and plain autoregressive decode with multi-token prediction off (except `flung-8b`, a block-diffusion decoder flagged in its table). Fast-mode runs (`TENSIX_DECODE_PROGRAM=fast`) are excluded, except three marked rows of the experimental four-chip table.
 
 Machine-readable data: [tenstorrent-blackhole-llm.csv](../data/tenstorrent-blackhole-llm.csv) and [tenstorrent-blackhole-tasks.csv](../data/tenstorrent-blackhole-tasks.csv).
 
@@ -70,7 +70,7 @@ Chip Vcore power is sampled at 4 Hz from TT-KMD `hwmon` `power1_input` summed ac
 
 - `Qwen3.5-9B` (`bfp4-packed`) and `Mistral-7B-Instruct-v0.3` (`bfp4-packed`) independently averaged `124.11` at `tg128 d0` (`124.14, 123.94, 124.24` vs `124.82, 121.84, 125.66`) while diverging at `d4096` (`120.57` vs `119.51`) and `tg256` (`118.53` vs `126.84`).
 - `Qwen3-8B` (`bfp4-packed`) ramped across `d0` repeats (`81.06, 88.40, 89.91`, mean `86.46`), reaching `93.51` at `d4096` and `98.67` over `tg256`.
-- `Nemotron-3-Nano-30B-A3B` reaches `1,036.5` tokens per second on grouped prefill (`501.1` ungrouped).
+- `Nemotron-3-Nano-30B-A3B` (`bfp4`) reaches `1,036.5` tokens per second on grouped prefill (`501.1` ungrouped).
 
 ### Four-chip stock `tensix-runner` reference (no `--kernels`)
 
@@ -149,7 +149,7 @@ Recorded across two Blackhole p300c chips on one dual-chip board (`180 W` per-ch
 
 ## Single-chip custom-kernel LLM and MoE results (`--kernels`)
 
-Recorded on 2026-12-13 to 2026-12-15 on one Blackhole p300c chip (exact mode, plain decode, batch 1, MTP off; traced unless noted) with `tensix-runner` and custom `tensix-kernels`, both before v0.2.0, at 180 W TDP. The 125 W rows ran on an earlier build at the stock TDP. The `Qwen3-4B`, `MiniCPM5-15B-A2.5B` and `Hy-MT3-1.8B` `bfp8` rows and the traced `GLM-4.7-Flash` row were measured on 2026-12-21, and the `LFM3-1.7B` and `LFM3-Omni-2B` rows on 2026-12-20. `Chip energy (J/token)` comes from the `Power-run tg512` window (`1,536` tokens).
+Recorded on 2026-12-13 to 2026-12-21 on one Blackhole p300c chip (exact mode, plain decode except the block-diffusion decoder `flung-8b`, batch 1, MTP off; traced unless noted) with `tensix-runner` and custom `tensix-kernels`, both before v0.2.0, at 180 W TDP. The 125 W rows ran on an earlier build at the stock TDP. The CSV has the date of each row. The speeds of `flung-8b` are not comparable with those of the other models. `Chip energy (J/token)` comes from the `Power-run tg512` window (`1,536` tokens).
 
 | Model | Variant | TDP / chip (W) | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Power-run tg512 (tok/s) | Chip power (W) | Chip energy (J/token) | Parity |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -312,15 +312,9 @@ Recorded on 2026-12-13 to 2026-12-15 on one Blackhole p300c chip (exact mode, pl
 | GLM-4.7-Flash | `bfp4-packed` (eager) | 180 | 352.7 | 8.53 | 7.22 | 10.12 | 39.30 | 3.885 | layer 0/23/46 PCC 0.999957 |
 | GigaChat4-37B-A4B | `bfp4-experts-gptq` (eager) | 180 | 101.5 | 3.78 | 2.86 | 4.81 | 37.40 | 7.881 | eager |
 
-## Exact-mode single-chip and two-chip LLM and VLM catalog
+## Single chip with TT-NN's own ops (125 W)
 
-Recorded on 2026-12-11 and 2026-12-12 with stock `tensix-runner` before v0.2.0 (default exact Blackhole decode program, stock 125 W per-chip TDP limit, batch 1, plain decode, MTP off; `--kernels` enabled for MoE experts where listed). Two-chip tensor parallel uses one dual-chip p300c board (`--chips 2`).
-
-`Chip energy (J/token)` is collected during a separate `--pp 32 --tg 512 --repeat 3` (`1,536` tokens) power run, so `Chip energy (J/token) = Chip power (W) / Power-run tg512 (tok/s)`. On untraceable eager MoE runs (`gemma-4-26B-A4B`, `Ornith-1.5-35B-A3B`, `Qwen3.6-35B-A3B`, `Qwen4-35B-A3B`), host scheduling and concurrent neighbor activity between the two invocations produce different `tg128 d0` and `tg512` rates; both rates are shown below. On eager single-chip runs (`clairic-flash`, `Qwen3.5-4B-Base`), the same host-dispatch jitter can place a `d4096` sample slightly above `d0`.
-
-`Greedy-32` reports `a+b/32` (`a` exact top-1 matches plus `b` BF16 near-ties within one BF16 step over 32 teacher-forced steps relative to a CPU FP32 reference built from identical quantized weights). `KL vs Q4_K_M` reports `at least as good` when KL divergence relative to BF16 does not exceed GGUF Q4_K_M and `trails` when it is higher; full definitions are in [methodology.md](methodology.md#glossary).
-
-### Qwen3
+Reference runs without our kernels: `tensix-runner` before v0.2.0 with TT-NN's own ops, one Blackhole p300c chip at the stock 125 W TDP limit, exact mode, batch 1, plain decode, MTP off, 2026-12-11 to 2026-12-15. The `--kernels` runs above use a 180 W limit unless noted, so part of the difference comes from the power limit. `Chip energy (J/token)` is chip power divided by the speed of the separate `tg512` power run. The CSV has more models (`exact-baseline`).
 
 | Model | Variant | Chips | Mode | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Power-run tg512 (tok/s) | Chip power (W) | Chip energy (J/token) | Greedy-32 | KL vs Q4_K_M | Date |
 | --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |
@@ -348,45 +342,11 @@ Recorded on 2026-12-11 and 2026-12-12 with stock `tensix-runner` before v0.2.0 (
 | Qwen3-8B | `bfp8` | 1 | traced | 4,559 | 27.5 | 26.0 | 27.63 | 63.4 | 2.29 | 31/32 | not measured | 2026-12-12 |
 | Qwen3-8B-Base | `bfp4` | 1 | traced | 4,724 | 30.3 | 28.3 | 30.47 | 61.1 | 2.00 | 29+2/32 | not measured | 2026-12-12 |
 | Qwen3-8B-Base | `bfp8` | 1 | traced | 4,553 | 27.6 | 26.5 | 27.95 | 67.3 | 2.41 | 31+1/32 | not measured | 2026-12-12 |
-
-### Qwen3.5, Qwen3.6, Qwen3.8, Qwen4, and derivatives
-
-| Model | Variant | Chips | Mode | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Power-run tg512 (tok/s) | Chip power (W) | Chip energy (J/token) | Greedy-32 | KL vs Q4_K_M | Date |
-| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |
-
-### Gemma 4 and MedGemma 2
-
-| Model | Variant | Chips | Mode | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Power-run tg512 (tok/s) | Chip power (W) | Chip energy (J/token) | Greedy-32 | KL vs Q4_K_M | Date |
-| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |
 | gemma-4-E2B-it | `bfp4-mlp-packed` | 1 | traced | 7,725 | 43.7 | 42.5 | 43.18 | 45.9 | 1.063 | 32/32 | see model card | 2026-12-15 |
-
-`*` Unbatched MoE prefill fallback path (`33` tokens per second) before batched MoE prefill kernel support (compare `1,719` to `2,454` with batched MoE prefill enabled). `gemma-4-12B-it-qat-q4_0-unquantized` power-run `tg512` logs were overwritten by subsequent `-packed` runs and appear as `-`.
-
-### Llama 3.1 and Llama 3.2
-
-| Model | Variant | Chips | Mode | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Power-run tg512 (tok/s) | Chip power (W) | Chip energy (J/token) | Greedy-32 | KL vs Q4_K_M | Date |
-| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |
-
-### Mistral and Ministral
-
-| Model | Variant | Chips | Mode | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Power-run tg512 (tok/s) | Chip power (W) | Chip energy (J/token) | Greedy-32 | KL vs Q4_K_M | Date |
-| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |
-
-### Granite 3.0, 3.3, and 4.2
-
-| Model | Variant | Chips | Mode | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Power-run tg512 (tok/s) | Chip power (W) | Chip energy (J/token) | Greedy-32 | KL vs Q4_K_M | Date |
-| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |
-
-### Other LLMs and VLMs
-
-| Model | Variant | Chips | Mode | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Power-run tg512 (tok/s) | Chip power (W) | Chip energy (J/token) | Greedy-32 | KL vs Q4_K_M | Date |
-| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |
-
-`flung-8b` is a block-diffusion decoder (`block 128/128 pass`), not plain autoregressive decode; its throughput is not directly comparable to autoregressive token-by-token rows.
 
 ## Experimental four-chip runs (95B to 422B parameters)
 
-Experimental runs on 4 x Blackhole p300c (`TP4+EP4` or `TP4` over `1x4 FABRIC_1D_RING`, stock 125 W per-chip TDP limit unless noted; 180 W TDP for NemoChonk preview runs, batch 1, traced plain decode, all layers resident on device). The 2026-12-13 runs record layer and logits PCC against PyTorch FP32 references; the 2026-12-14/15 runs record 32/32 eager-to-traced parity and 8/8 multi-domain prompt checks; `hydra-1-flash` (2026-12-17) records full 45-layer FP32 parity and 10/10 live OpenAI server prompt checks; `NemoChonk-Nano-95B` and `NemoChonk-Flash-422B` (2026-12-18) record 3-text BAR KL (3,060 tokens vs native MXFP4) and 10/10 live OpenAI server prompt checks. Format abbreviations (`BFP4_R`, `INT4-b32 PLE`, `MCKP_2.60`) are defined in [methodology.md](methodology.md#glossary).
+Experimental runs on 4 x Blackhole p300c (`TP4+EP4` or `TP4` over `1x4 FABRIC_1D_RING`, stock 125 W per-chip TDP limit, batch 1, traced plain decode, all layers resident on device). The 2026-12-13 runs record layer and logits PCC against PyTorch FP32 references; the 2026-12-14/15 runs and `Devstral-2-123B-Instruct-2512` (2026-12-22) record 32/32 eager-to-traced parity and 8/8 multi-domain prompt checks; `hydra-1-flash` (2026-12-17) records full 45-layer FP32 parity and 10/10 live OpenAI server prompt checks; `NemoChonk-Nano-95B` and `NemoChonk-Flash-422B` record 3-text BAR KL (3,060 tokens vs native MXFP4) and 10/10 live OpenAI server prompt checks, both in separate runs. The three fast-mode rows use the default settings of their `tt-strata` runners; speeds are means of two runs, power is from `tg128 d0`, and for `tg128 d4096` only Devstral-2 prefills all 4,096 tokens. Format abbreviations (`BFP4_R`, `INT4-b32 PLE`, `MCKP_2.60`) are defined in [methodology.md](methodology.md#glossary).
 
 | Model | Format | DRAM / chip (GiB) | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Chip power (W) | Chip energy (J/token) | Parity | Date |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
@@ -396,15 +356,15 @@ Experimental runs on 4 x Blackhole p300c (`TP4+EP4` or `TP4` over `1x4 FABRIC_1D
 | Solar-Open-100B (100B, 48L) | `EP4 BFP4_R` | 14.68 | 419.29 | 32.35 | 31.12 | 177.0 | 5.47 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
 | GLM-4.5-Air (106B, 46L) | `EP4 BFP4_R` | 15.29 | 464.80 | 31.84 | 30.36 | 174.8 | 5.49 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
 | GLM-5.3-Flash (320B, 45L) | `EP4 MCKP_2.60 + BFP8 KDA/FlashMLA` | 28.19 | 220.23 | 27.18 | 26.64 | 196.4 | 7.22 | L44 PCC 0.992492; logits PCC 0.994958 (top-1 match, 5/5 overlap) | 2026-12-13 |
-| NemoChonk-Nano-95B-A7B-Preview (95B, 40B/72L) | `EP4 lossless BFP8 + BF16 trunk/LM head` | 24.96 | 550.48 | 26.12 | 21.34 | 169.7 | 6.50 | 3-text KL 0.006132 vs MXFP4 (96.44% top-1, 100.00% top-5, PCC 0.9958; rescored 2026-12-22 on device); 10/10 prompt checks | 2026-12-18 |
+| NemoChonk-Nano-95B-A7B-Preview (95B, 40B/72L) | `EP4 lossless BFP8 + BF16 trunk/LM head`, fast mode | 24.96 | 552.17 | 33.33 | 28.06 | 168.7 | 5.06 | 3-text KL 0.006132 vs MXFP4 (96.44% top-1, 100.00% top-5, PCC 0.9958; rescored 2026-12-22 on device); 10/10 prompt checks | 2026-12-22 |
 | hydra-1-flash (321B, 45L) | `EP4 MCKP_2.87 (s3_frac=0.62) + HiFi3/HiFi4 KDA/FlashMLA` | 30.25 | 216.26 | 25.65 | 25.51 | 199.6 | 7.78 | L44 PCC 0.994804; logits PCC 0.996162 (top-1 match, 4/5 overlap); 10/10 prompt checks | 2026-12-17 |
 | Step-3.7-Flash (196B, 45L) | `EP4 MCKP 3.25` | 20.00 | 280.87 | 18.72 | 18.71 | 171.6 | 9.16 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
 | Solar-Open2-250B (250B, 48L) | `EP4 MCKP 3.10 (36 KDA + 12 NoPE GQA)` | 24.50 | 221.35 | 17.00 | 16.94 | 173.0 | 10.17 | eager==traced 32/32; 8/8 prompt checks | 2026-12-15 |
 | NVIDIA-Nemotron-3-Super-120B-A12B (120B, 88L) | `EP4 BFP4_R (40 Mamba-2 + 40 LatentMoE + 8 GQA)` | 17.70 | 328.51 | 14.65 | 14.57 | 175.4 | 11.98 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
 | NVIDIA-Nemotron-3.5-Super-VL-120B-A12B (120B, 88L) | `EP4 BFP4_R (40 Mamba-2 + 40 LatentMoE + 8 GQA, text path)` | 17.70 | 325.02 | 14.62 | 14.58 | 170.1 | 11.63 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
-| NemoChonk-Flash-422B-A24B-Preview (422B, 52B/92L) | `EP4 Strata S2_K + gdp_bfp8 trunk` | 31.40 | 150.47 | 11.74 | 10.24 | 176.6 | 15.04 | 3-text KL 0.570260 vs MXFP4 (72.71% top-1, 93.14% top-5, PCC 0.8224); 10/10 prompt checks | 2026-12-18 |
+| NemoChonk-Flash-422B-A24B-Preview (422B, 52B/92L) | `EP4 Strata S2_K + gdp_bfp8 trunk`, fast mode | 31.40 | 168.37 | 14.12 | 12.68 | 176.6 | 12.50 | 3-text KL 0.570260 vs MXFP4 (72.71% top-1, 93.14% top-5, PCC 0.8224); 10/10 prompt checks | 2026-12-22 |
 | Qwen3-235B-A22B-Instruct-2507 (235B, 94L) | `EP4 MCKP 3.25` | 24.11 | 140.80 | 10.96 | 10.65 | 168.4 | 15.36 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
-| Devstral-2-123B-Instruct-2512 (123B, 88L) | `TP4 BFP4 (dense)` | 17.61 | 288.30 | 8.92 | 8.69 | 220.9 | 24.75 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
+| Devstral-2-123B-Instruct-2512 (123B, 88L) | `TP4 BFP4 (dense)`, fast mode | 17.61 | 671.33 | 13.34 | 12.81 | 252.1 | 18.90 | eager==traced 32/32; 8/8 prompt checks | 2026-12-22 |
 
 ## Speech recognition (ASR)
 
@@ -499,7 +459,7 @@ Single Blackhole p300c chip on AirPassengers (months 1 to 120 predicting months 
 
 ## Concurrent multi-chip isolation check
 
-Single-chip `Qwen3-4B` (`bfp4-mlp`) measured isolated versus running concurrently with three active neighbor chips on the same chassis (2026-12-12). Throughput shifted by +0.20% (`pp512`) and +1.02% (`tg128`) while chip decode power rose by +2.15% to +4.69%.
+Single-chip `Qwen3-4B` (`bfp4-mlp`) measured isolated versus running concurrently with three active neighbor chips on the same chassis (2026-12-12). With busy neighbors, throughput changed by at most 1.02% in either direction, while chip decode power rose by 2.15% to 4.69%.
 
 | Case | Active neighbors | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Chip power (W) | Chip energy (J/token) | Greedy-32 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
