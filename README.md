@@ -17,20 +17,26 @@
   <a href="docs/"><img src="https://img.shields.io/badge/docs-read-007ec6" alt="Documentation"></a>
 </p>
 
-This repo measures inference speed, power, and accuracy on NPUs, with GPU and CPU baselines.
-
-On Mobilint MLA100, Qwen3.5-0.8B built with our compiler (W8A16: 8-bit weights, 16-bit activations) decodes at [52.31 tokens/s](docs/mobilint-mla100.md#mxcc-compiled-2026-edge-llms-qwen35-minicpm5-and-kanana-2-global8-m64) with 128 generated tokens.
+Measured speed, power and accuracy of AI models on NPUs: Tenstorrent Blackhole, DEEPX DX-M1, Mobilint MLA100 and QCS6490 DragonWing, with GPU and CPU runs to compare. The numbers are CSV files, and the reports and charts are made from them.
 
 [Hugging Face collections](https://huggingface.co/Xylolabs/collections) · [Xylolabs](https://xylolabs.com)
 
-## Quickstart for humans
+## Quickstart with agents
+
+```sh
+claude "Set up https://github.com/XylolabsInc/npu-benchmarks by following its docs/agent-quickstart.md"
+```
+
+Codex and other coding agents take the same text.
+
+## Slowstart for humans
 
 The measurements are plain CSV files in [`data/`](data/), so you can read them here or in a spreadsheet without installing anything. The [table below](#platforms-and-data) links each platform's report and CSV.
 
 To draw the charts yourself on Ubuntu or Debian (Python 3.12 or newer, no NPU):
 
 ```sh
-sudo apt install -y git python3-venv
+sudo apt update && sudo apt install -y git python3-venv
 git clone --branch v0.3.0 --depth 1 https://github.com/XylolabsInc/npu-benchmarks.git
 cd npu-benchmarks
 python3 -m venv .venv && . .venv/bin/activate
@@ -44,20 +50,6 @@ ls my-charts | wc -l
 ```
 
 `my-charts/` now holds 28 PNG files, each chart in a light and a dark version. [methodology.md](docs/methodology.md) says how the numbers were measured.
-
-## Quickstart for agents
-
-Start Claude Code, Codex or another coding agent in an empty folder and paste this:
-
-```text
-Set up https://github.com/XylolabsInc/npu-benchmarks for me.
-Read README.md, AGENTS.md and docs/agent-quickstart.md there first, then follow
-docs/agent-quickstart.md. Show me the real output of the smoke test. It should end with:
-OK
-Ask me before you download anything large.
-```
-
-[docs/agent-quickstart.md](docs/agent-quickstart.md) has the host checks, install steps with fixed versions and fixes for common errors.
 
 ## Platforms and data
 
