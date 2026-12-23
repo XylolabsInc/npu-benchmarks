@@ -976,7 +976,7 @@ class Extractor:
         if re.search(r"ablation|withheld|rejected|candidates?\b", sec_last, re.I):
             self.reject(target, "ablation or withheld-candidate section", f"{repo} {sec_last}")
             return
-        if any(re.match(r"(earlier|older) series\b", h, re.I) for _, h in heads if _ >= 2):  # earlier releases, kept on the card for comparison
+        if any(re.match(r"(earlier|older) series\b|previous release\b", h, re.I) for _, h in heads if _ >= 2):  # earlier releases, kept on the card for comparison
             self.reject(target, "older series", f"{repo} {sec_last}")
             return
         if any(SKIP_SECTION.search(h) for _, h in heads if _ >= 2) and not re.search(r"accuracy|benchmark|throughput|speed|kl\b", sec_last, re.I):
@@ -1183,7 +1183,9 @@ class Extractor:
                     self.emit(repo, vrepo, target, fname, rev, lineno, section, sec_last, conditions, variant, lab, val, unit, ds_hint, hint, h, src)
 
     def emit(self, repo, vrepo, target, fname, rev, lineno, section, sec_last, conditions, variant, label, val, unit, ds_hint, hint, col_header, src):
-        if re.match(r"(earlier|older) series\b", variant, re.I) or re.match(r"(earlier|older) series\b", label, re.I):
+        if re.match(r"(earlier|older) series\b", variant, re.I) or re.match(r"(earlier|older) series\b", label, re.I) \
+                or re.search(r"\bprevious release$|^previous (?:\w+ )?release\b", label, re.I) \
+                or re.search(r"\bearlier series\b", variant, re.I):  # "1.56 s (previous release: 9.37 s)"
             self.reject(target, "older series", f"{repo} {(variant or label)[:40]}")
             return
         label = re.sub(r"\s+", " ", label).strip()

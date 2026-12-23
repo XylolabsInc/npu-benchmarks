@@ -121,6 +121,15 @@ class CardTables(unittest.TestCase):
                 "## Speed\n\n| Version | Plain (tok/s) |\n|---|---:|\n| this version | 45.2 |\n")
         self.assertEqual([(r["metric"], r["value"]) for r in ex.records], [("top1", "91.67"), ("decode_tok_s", "45.2")])
 
+    def test_previous_release_is_not_the_current_one(self):
+        ex = build.Extractor(["Xylolabs/M-DEEPX"], {"Xylolabs/M-DEEPX": "deepx-dx-m1"})
+        ex.card("Xylolabs/M-DEEPX", "deepx-dx-m1", "BENCHMARKS.md", "0" * 40, "# M\n\n## Benchmarks\n\n| Metric | Value |\n|---|---:|\n"
+                "| Time per pair | 1.56 s (previous release: 9.37 s) |\n| NPU memory | 3.38 GiB (previous release: 3.35 GiB) |\n"
+                "| Previous INT8 release, same rows: KL WikiText-2 / chat | 0.0194 / 0.0157 |\n\n"
+                "| Stack | Tokens per second |\n|---|---:|\n| This release, earlier series of 2026-12-15 | 24.9 |\n\n"
+                "## Previous release (2026-12-18)\n\n### Timing\n\n| Mode | Decode (tok/s) |\n|---|---:|\n| INT8 KV | 9.69 |\n")
+        self.assertEqual([(r["metric"], r["value"]) for r in ex.records], [("latency", "1.56"), ("memory", "3.38")])
+
     def test_a_row_that_starts_with_a_dash_is_no_separator(self):
         for line in ("| - | 83.3% |", "| -5 | 1 |", "- item"):
             self.assertEqual(self.rows(line), [], line)
