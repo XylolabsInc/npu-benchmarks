@@ -39,7 +39,7 @@ Machine-readable data: [cross-hardware-llm.csv](../data/cross-hardware-llm.csv).
 
 Blackhole selection rule: each Blackhole column reports the highest-throughput exact-mode variant whose KL divergence relative to BF16 does not trail GGUF Q4_K_M (where KL is recorded; otherwise the fastest exact-mode export). Precision tags appear in every Blackhole cell. Two-chip TP2 `--kernels` runs (`Nemotron-3-Nano-30B-A3B` at `185.6`, `gpt-oss-20b` at `183.6`, `Qwen4-35B-A3B` at `80.3`, `Gemma-4-12B` at `58.0`) are in [tenstorrent-blackhole.md](tenstorrent-blackhole.md) and `cross-hardware-llm.csv`. NVIDIA H200 and Apple M4 use `llama.cpp` GGUF Q4_K_M (`MXFP4` for `gpt-oss-20b` on Apple Silicon); Apple M5 Max reports both `llama.cpp` Metal GGUF Q4_K_M and `mlx-lm 0.32.3.dev27` 4-bit.
 
-| Model | Blackhole 1c (base) | Blackhole 1c (`--kernels`) | Blackhole 4c TP4 (`--kernels`) | Apple M4 (GGUF) | Apple M5 Max (GGUF) | Apple M5 Max (MLX 4-bit) | NVIDIA H200 (GGUF) |
+| Model | Blackhole 1c (TT-NN ops) | Blackhole 1c (`--kernels`) | Blackhole 4c TP4 (`--kernels`) | Apple M4 (GGUF) | Apple M5 Max (GGUF) | Apple M5 Max (MLX 4-bit) | NVIDIA H200 (GGUF) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Qwen3-4B | 44.9 (`bfp4-mlp-packed`) | - | - | 36.4 | 161.2 | 182.4 | 329.6 |
 | Qwen3-8B | 30.9 (`bfp4`) | 68.9 (`bfp4-packed`) | 86.5 (`bfp4-packed`) | 20.4 | 86.0 | 108.3 | 258.1 |
@@ -73,7 +73,7 @@ Blackhole four-chip TP4 runs (`tensix-runner` before v0.2.0) use a raised 180 W/
 
 ## Plain autoregressive LLM prompt prefill throughput (`pp512 @ d0`, tokens per second)
 
-| Model | Blackhole 1c (base) | Blackhole 1c (`--kernels`) | Blackhole 4c TP4 (`--kernels`) | Apple M4 (GGUF) | Apple M5 Max (GGUF) | Apple M5 Max (MLX 4-bit) | NVIDIA H200 (GGUF) |
+| Model | Blackhole 1c (TT-NN ops) | Blackhole 1c (`--kernels`) | Blackhole 4c TP4 (`--kernels`) | Apple M4 (GGUF) | Apple M5 Max (GGUF) | Apple M5 Max (MLX 4-bit) | NVIDIA H200 (GGUF) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Qwen3-4B | 7,197.0 (`bfp4-mlp-packed`) | - | - | 400.4 | 5,085.9 | 6,163.6 | - |
 | Qwen3-8B | 4,727.0 (`bfp4`) | 3,863.7 (`bfp4-packed`) | 7,859.3 (`bfp4-packed`) | 227.5 | 2,789.7 | 3,469.6 | - |

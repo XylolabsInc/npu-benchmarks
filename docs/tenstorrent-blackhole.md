@@ -72,9 +72,9 @@ Chip Vcore power is sampled at 4 Hz from TT-KMD `hwmon` `power1_input` summed ac
 - `Qwen3-8B` (`bfp4-packed`) ramped across `d0` repeats (`81.06, 88.40, 89.91`, mean `86.46`), reaching `93.51` at `d4096` and `98.67` over `tg256`.
 - `Nemotron-3-Nano-30B-A3B` (`bfp4`) reaches `1,036.5` tokens per second on grouped prefill (`501.1` ungrouped).
 
-### Four-chip stock `tensix-runner` reference (no `--kernels`)
+### Four chips with TT-NN's own ops (125 W)
 
-Recorded on 2026-12-13 with stock `tensix-runner` before v0.2.0 (`--chips 4 --trace`, stock 125 W per-chip TDP limit) using three 512-token decode windows (`1,536` tokens) for chip power telemetry.
+Recorded on 2026-12-13 with `tensix-runner` before v0.2.0 and TT-NN's own ops (`--chips 4 --trace`, stock 125 W per-chip TDP limit) using three 512-token decode windows (`1,536` tokens) for chip power telemetry.
 
 | Model | Variant | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Power-run tg512 (tok/s) | Chip power (W) | Chip energy (J/token) | Parity | Date |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
@@ -356,7 +356,7 @@ Experimental runs on 4 x Blackhole p300c (`TP4+EP4` or `TP4` over `1x4 FABRIC_1D
 | Solar-Open-100B (100B, 48L) | `EP4 BFP4_R` | 14.68 | 419.29 | 32.35 | 31.12 | 177.0 | 5.47 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
 | GLM-4.5-Air (106B, 46L) | `EP4 BFP4_R` | 15.29 | 464.80 | 31.84 | 30.36 | 174.8 | 5.49 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
 | GLM-5.3-Flash (320B, 45L) | `EP4 MCKP_2.60 + BFP8 KDA/FlashMLA` | 28.19 | 220.23 | 27.18 | 26.64 | 196.4 | 7.22 | L44 PCC 0.992492; logits PCC 0.994958 (top-1 match, 5/5 overlap) | 2026-12-13 |
-| NemoChonk-Nano-95B-A7B-Preview (95B, 40B/72L) | `EP4 lossless BFP8 + BF16 trunk/LM head`, fast mode | 24.96 | 552.17 | 33.33 | 28.06 | 168.7 | 5.06 | 3-text KL 0.006132 vs MXFP4 (96.44% top-1, 100.00% top-5, PCC 0.9958; rescored 2026-12-22 on device); 10/10 prompt checks | 2026-12-22 |
+| NemoChonk-Nano-95B-A7B-Preview (95B, 40B/72L) | `EP4 lossless BFP8 + BF16 trunk/LM head`, fast mode | 24.96 | 552.17 | 33.33 | 28.06 | 168.7 | 5.06 | 3-text KL 0.006132 vs MXFP4 (96.44% top-1, 100.00% top-5, PCC 0.9958; scored 2026-12-22 on device); 10/10 prompt checks | 2026-12-22 |
 | hydra-1-flash (321B, 45L) | `EP4 MCKP_2.87 (s3_frac=0.62) + HiFi3/HiFi4 KDA/FlashMLA` | 30.25 | 216.26 | 25.65 | 25.51 | 199.6 | 7.78 | L44 PCC 0.994804; logits PCC 0.996162 (top-1 match, 4/5 overlap); 10/10 prompt checks | 2026-12-17 |
 | Step-3.7-Flash (196B, 45L) | `EP4 MCKP 3.25` | 20.00 | 280.87 | 18.72 | 18.71 | 171.6 | 9.16 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
 | Solar-Open2-250B (250B, 48L) | `EP4 MCKP 3.10 (36 KDA + 12 NoPE GQA)` | 24.50 | 221.35 | 17.00 | 16.94 | 173.0 | 10.17 | eager==traced 32/32; 8/8 prompt checks | 2026-12-15 |
@@ -368,7 +368,7 @@ Experimental runs on 4 x Blackhole p300c (`TP4+EP4` or `TP4` over `1x4 FABRIC_1D
 
 ## Speech recognition (ASR)
 
-Single Blackhole p300c chip. LibriSpeech runs evaluate 40 `test-clean` clips (362.0 s total English audio). Each configuration shows its newest run. Whisper `traced --kernels (40-clip)` rows time the 40 clips; plain `traced --kernels` rows time a warm decode of 30 s windows with 4 Hz chip power. Parakeet TDT and Granite Speech rows report pass-2 steady-state cached execution (pass 1 warms variable-length program cache) with `hwmon` chip power.
+Single Blackhole p300c chip. LibriSpeech runs evaluate 40 `test-clean` clips (362.0 s total English audio). Whisper `traced --kernels (40-clip)` rows time the 40 clips; plain `traced --kernels` rows time a warm decode of 30 s windows with 4 Hz chip power. Parakeet TDT and Granite Speech rows report pass-2 steady-state cached execution (pass 1 warms variable-length program cache) with `hwmon` chip power.
 
 | Model | Variant | Mode | RTF | WER (%) | Load (s) | Chip power (W) | Date | Conditions |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- |

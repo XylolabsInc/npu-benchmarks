@@ -85,10 +85,6 @@ These table values are known to appear only on a page.
 | Page | Value | Source |
 | --- | --- | --- |
 | [Blackhole](tenstorrent-blackhole.md), multi-chip isolation check | Not in the CSV: the whole table (three `Qwen3-4B` rows) | Our Blackhole run of 2026-12-12 |
-| [DX-M1](deepx-dx-m1.md), multimodal decode | Not in the CSV: decoder TTFT with one-token prefill for `Qwen3.5-4B` (18,868.9 / 19,009.4 ms) and `Gemma-4-E4B` (28,346.6 / 28,524.4 ms image, 7,342.1 / 20,903.2 ms audio) | Our DX-M1 runs, added to the page on 2026-12-18 |
-| [DX-M1](deepx-dx-m1.md), text LLMs | Not in the CSV: TTFT of 9,763.5 ms for `kanana-2-3b-instruct` | Our DX-M1 run, added to the page on 2026-12-21 |
-| [DX-M1](deepx-dx-m1.md), Springbock closed-loop replay | Not in the CSV: frame 199 cosine (0.99406) and the `lead` and `lane_lines` cosines (0.99806 / 0.97257) | Our 200-frame replay of 2026-12-13 |
-| [DX-M1](deepx-dx-m1.md), single-stream vision and openpilot replay | Not in the CSV: the driver 2.7.0 times for DX-RT 3.5.0 and our v2 runtime | Our runs of 2026-12-14 |
 | [NPU comparison](npu-comparison.md), vision | Not in the CSV: QCS6490 `W8A8` rates for MobileNetV2 (678.3 FPS), ResNet-50 (346.7 FPS) and YOLO11n (68.7 FPS) | Our December 2026 runs on the QCS6490 board |
 | [NPU comparison](npu-comparison.md), LLM decode | Not in the CSV: QCS6490 decode of `Qwen2.5-0.5B-Instruct` (25.5 tokens/s), `SmolLM2-135M-Instruct` (57.4) and the `Qwen3-ASR-0.6B` decoder (17.3) | Our December 2026 runs on the QCS6490 board |
 | [Cross-hardware](cross-hardware.md), speech recognition | Not in the CSV: English RTF of 0.3969 for Whisper-large-v3 on an Apple M4 | Our `whisper.cpp` run of 2026-11-23 |
