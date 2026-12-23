@@ -85,19 +85,19 @@ Prompt speed is for a 128-token prompt, decode speed for 32 tokens after it, bat
 
 ### Speech recognition
 
-| Model | Precision / Artifact | Encoder (ms) | Decode (tok/s) | RTF | RSS (MB) | Temp (C) | Date | Parity / input |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| [`openai/whisper-large-v3-turbo`](https://huggingface.co/Xylolabs/whisper-large-v3-turbo-QC) (32L + 4L) | `W8A16` + `UINT16` KV (`1.09 GB`) | 1,480.2 | 27.24 | 0.105 (30 s) | 256 | 56.2 | 2026-12-22 | WER 2.39% on 207 LibriSpeech clips (FP32 2.28%); CER 3.12% on 100 Korean FLEURS clips (FP32 3.06%) |
-| [`distil-whisper/distil-large-v3.5`](https://huggingface.co/Xylolabs/distil-large-v3.5-QC) (32L + 2L) | `W8A16` + `UINT16` KV (`1.13 GB`) | 5,275.1 | 31.62 | 0.211 (30 s) | 171 | 48.5 | 2026-12-19 | 3/3 clean LibriSpeech transcripts |
-| [`openai/whisper-large-v3`](https://huggingface.co/Xylolabs/whisper-large-v3-QC) (32L + 32L) | `W8A16` + `UINT16` KV (`1.96 GB`, phased) | 5,695.1 | 3.79 | 0.5802 (30 s) | 682 | 51.9 | 2026-12-15 | Char-exact EN & KO vs FP32 |
-| [`Qwen/Qwen3-ASR-1.7B`](https://huggingface.co/Xylolabs/Qwen3-ASR-1.7B-QC) (Audio `8 s` + 28L) | `W8A16` + `UINT8` KV (`2.10 GB`, phased) | 204.2 | 7.92 | 0.4408 (8 s) | 207 | 49.6 | 2026-12-15 | Audio cos `0.9962`; exact KO & EN transcripts |
-| [`kakaocorp/kanana-2-o-1.3b`](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-QC), audio encoder | `W8A16` (`121.8 MB` QNN ctx) | 63.9 | - | 0.0125 (5.12 s) | - | 48.9 | 2026-12-13 | 0.9907 cos vs FP32 |
+| Model | Precision / Artifact | Encoder (ms) | Decode (tok/s) | RTF | RSS (MB) | Temp (C) | Parity / input |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| [`openai/whisper-large-v3-turbo`](https://huggingface.co/Xylolabs/whisper-large-v3-turbo-QC) (32L + 4L) | `W8A16` + `UINT16` KV (`1.09 GB`) | 1,480.2 | 27.24 | 0.105 (30 s) | 256 | 56.2 | WER 2.39% on 207 LibriSpeech clips (FP32 2.28%); CER 3.12% on 100 Korean FLEURS clips (FP32 3.06%) |
+| [`distil-whisper/distil-large-v3.5`](https://huggingface.co/Xylolabs/distil-large-v3.5-QC) (32L + 2L) | `W8A16` + `UINT16` KV (`1.13 GB`) | 5,275.1 | 31.62 | 0.211 (30 s) | 171 | 48.5 | 3/3 clean LibriSpeech transcripts |
+| [`openai/whisper-large-v3`](https://huggingface.co/Xylolabs/whisper-large-v3-QC) (32L + 32L) | `W8A16` + `UINT16` KV (`1.96 GB`, phased) | 5,695.1 | 3.79 | 0.5802 (30 s) | 682 | 51.9 | Char-exact EN & KO vs FP32 |
+| [`Qwen/Qwen3-ASR-1.7B`](https://huggingface.co/Xylolabs/Qwen3-ASR-1.7B-QC) (Audio `8 s` + 28L) | `W8A16` + `UINT8` KV (`2.10 GB`, phased) | 204.2 | 7.92 | 0.4408 (8 s) | 207 | 49.6 | Audio cos `0.9962`; exact KO & EN transcripts |
+| [`kakaocorp/kanana-2-o-1.3b`](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-QC), audio encoder | `W8A16` (`121.8 MB` QNN ctx) | 63.9 | - | 0.0125 (5.12 s) | - | 48.9 | 0.9907 cos vs FP32 |
 
 End-to-end omnimodal pipelines running 100% on HTP v68 (`50.0 to 51.6 C`): Vision+Text (`757.5 ms` vision + `122.8` tokens per second prefill), Audio+Text spoken Korean QA (`64.5 ms` audio + `107.6` tokens per second prefill), and Korean ASR (`66.1 ms` audio).
 
 ### Driving
 
-The published `Xylolabs/openpilot-QC` binaries on board 1 (performance governor), `onnxruntime 1.32.0` + `onnxruntime-qnn 2.9.0` (QNN 2.53.0), `burst`, 2026-12-21. Latency is the median of 3 interleaved rounds of 5 warmups + 50 `sess.run` calls with float32 inputs and outputs, so it includes the host copy and FastRPC (about 0.8-1.1 ms of the camera graphs' wall time); after 100 warmups and 300 runs the same binaries sustain 251.3 / 479.4 FPS (Super Leicht 2) and 142.7 / 205.8 FPS (Springbock). Scarab has the same weights as Springbock.
+The published `Xylolabs/openpilot-QC` binaries with the performance governor, `onnxruntime 1.32.0` + `onnxruntime-qnn 2.9.0` (QNN 2.53.0), `burst`, 2026-12-21. Latency is the median of 3 interleaved rounds of 5 warmups + 50 `sess.run` calls with float32 inputs and outputs, so it includes the host copy and FastRPC (about 0.8-1.1 ms of the camera graphs' wall time); after 100 warmups and 300 runs the same binaries sustain 251.3 / 479.4 FPS (Super Leicht 2) and 142.7 / 205.8 FPS (Springbock). Scarab has the same weights as Springbock.
 
 | Model | Precision / Artifact | Median latency (ms) | Throughput | Cosine vs FP32 | Parity | RSS (MB) | Temp (C) |
 | --- | --- | ---: | ---: | ---: | --- | ---: | ---: |
@@ -120,17 +120,17 @@ Kept strictly as a speech baseline alongside Kryo CPU runs (not a Xylolabs port;
 
 40 Korean utterances (6 voice variants, ~1.7 s mean, 2026-10-04), pinned to the four big Cortex-A78 cores (`taskset -c 4-7`); eight threads across all cores was slower and hotter for every model.
 
-| Model | Target | Precision | Runtime | Mean latency (ms) | RTF | CER (%) | RSS (GB) | Peak temp (C) | Date |
-| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| SenseVoice-Small (2024-07-17) | Kryo CPU (4 big cores) | int8 | `sherpa-onnx` 1.13.8 | 79 | 0.046 | 8.9 | 0.40 | 69 | 2026-10-04 |
-| Moonshine-tiny-ko | Kryo CPU (2 big cores) | quantized | `sherpa-onnx` 1.13.8 | 92 | 0.053 | 13.1 | 0.25 | 61 | 2026-10-04 |
-| Dolphin-base-CTC | Kryo CPU (4 big cores) | int8 | `sherpa-onnx` 1.13.8 | 64 | 0.037 | 18.3 | 0.24 | 76 | 2026-10-04 |
-| Zipformer-Korean-offline | Kryo CPU (2 big cores) | int8 | `sherpa-onnx` 1.13.8 | 72 | 0.042 | 30.7 | 0.22 | 66 | 2026-10-04 |
-| Qwen3-ASR-0.6B | Kryo CPU (4 big cores) | int8 | `sherpa-onnx` 1.13.8 | 996 | 0.58 | 5.1 | 1.60 | 83 | 2026-10-04 |
-| Qwen3-ASR-0.6B | Kryo CPU (4 big cores) | GGUF `Q4_K_M` | `llama.cpp` `11fe021` `llama-server` | 786 | 0.46 | 4.2 | 1.60 | 87 | 2026-10-04 |
-| Qwen3-ASR-0.6B | Kryo CPU (4 big cores) | GGUF `Q8_0` | `llama.cpp` `11fe021` `llama-server` | 860 | 0.50 | 3.1 | 2.10 | 85 | 2026-10-04 |
-| Whisper-base | Kryo CPU (4 big cores) | GGUF `q8_0` | `whisper.cpp` | 943 | 0.55 | 8.4 | 0.18 | 84 | 2026-10-04 |
-| Whisper-small | Kryo CPU (4 big cores) | GGUF `q8_0` | `whisper.cpp` | 3038 | 1.76 | 5.6 | 0.43 | 88 | 2026-10-04 |
+| Model | Target | Precision | Runtime | Mean latency (ms) | RTF | CER (%) | RSS (GB) | Peak temp (C) |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| SenseVoice-Small (2024-07-17) | Kryo CPU (4 big cores) | int8 | `sherpa-onnx` 1.13.8 | 79 | 0.046 | 8.9 | 0.40 | 69 |
+| Moonshine-tiny-ko | Kryo CPU (2 big cores) | quantized | `sherpa-onnx` 1.13.8 | 92 | 0.053 | 13.1 | 0.25 | 61 |
+| Dolphin-base-CTC | Kryo CPU (4 big cores) | int8 | `sherpa-onnx` 1.13.8 | 64 | 0.037 | 18.3 | 0.24 | 76 |
+| Zipformer-Korean-offline | Kryo CPU (2 big cores) | int8 | `sherpa-onnx` 1.13.8 | 72 | 0.042 | 30.7 | 0.22 | 66 |
+| Qwen3-ASR-0.6B | Kryo CPU (4 big cores) | int8 | `sherpa-onnx` 1.13.8 | 996 | 0.58 | 5.1 | 1.60 | 83 |
+| Qwen3-ASR-0.6B | Kryo CPU (4 big cores) | GGUF `Q4_K_M` | `llama.cpp` `11fe021` `llama-server` | 786 | 0.46 | 4.2 | 1.60 | 87 |
+| Qwen3-ASR-0.6B | Kryo CPU (4 big cores) | GGUF `Q8_0` | `llama.cpp` `11fe021` `llama-server` | 860 | 0.50 | 3.1 | 2.10 | 85 |
+| Whisper-base | Kryo CPU (4 big cores) | GGUF `q8_0` | `whisper.cpp` | 943 | 0.55 | 8.4 | 0.18 | 84 |
+| Whisper-small | Kryo CPU (4 big cores) | GGUF `q8_0` | `whisper.cpp` | 3038 | 1.76 | 5.6 | 0.43 | 88 |
 
 ## Kryo CPU real-time speech recognition (speaking pace)
 
@@ -157,24 +157,24 @@ Four-sentence Korean paragraph (12.4 s for Piper, 13.3 s for Supertonic 3) and a
 
 ## Kryo CPU local LLMs
 
-`llama.cpp` compiled for ARMv8.2-A `dotprod`, `fp16`, and KleidiAI (`llama.cpp` Hexagon backend requires HTP v73+; OpenCL does not support Adreno 643).
+`llama.cpp` compiled for ARMv8.2-A `dotprod`, `fp16`, and KleidiAI (`llama.cpp` Hexagon backend requires HTP v73+; OpenCL does not support Adreno 643). The `b13171` rows are from 2026-12-13 and 2026-12-14, the `b9acf13` rows from 2026-10-08.
 
-| Model | Precision | Target | Runtime | Test coordinate | Prefill (tok/s) | Decode (tok/s) | First token (ms) | Date | Conditions |
-| --- | --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
-| Kanana-2-o-1.3b | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 86.38 | 19.71 | - | 2026-12-13 | 4 big Cortex-A78 cores |
-| Nanbeige4.3-3B | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 18.57 | 4.24 | - | 2026-12-13 | 4 big Cortex-A78 cores |
-| MiniCPM5-1B | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 96.83 | 25.82 | - | 2026-12-14 | 4 big Cortex-A78 cores (`80.2 C`) |
-| MiniCPM5-2B | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 29.76 | 10.22 | - | 2026-12-14 | 4 big Cortex-A78 cores (`81.4 C`) |
-| LFM3-1.7B | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 25.41 | 12.00 | - | 2026-12-14 | 4 big Cortex-A78 cores (`82.2 C`) |
-| Qwen3-1.7B | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 65.22 | 14.07 | - | 2026-12-14 | 4 big Cortex-A78 cores (`78.7 C`) |
-| Llama-3.2-3B-Instruct | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 28.55 | 7.61 | - | 2026-12-14 | 4 big Cortex-A78 cores (`81.4 C`) |
-| Qwen3-4B | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 8.81 | 5.11 | - | 2026-12-14 | 4 big Cortex-A78 cores (`84.5 C`) |
-| gemma-4-E2B-it | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 105.14 | 8.01 | - | 2026-12-14 | 4 big Cortex-A78 cores (`70.5 C`) |
-| gemma-4-E4B-it | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 27.32 | 4.35 | - | 2026-12-14 | 4 big Cortex-A78 cores (`73.6 C`) |
-| Qwen3.5-0.8B | GGUF `Q4_0` | Kryo CPU (3 big cores) | `llama.cpp b9acf13` | `llama-bench` default tg / short-prompt pp | 124-154 | 18.90 | 270 | 2026-10-08 | 4 threads: 18.7; first spoken chunk 0.82 s |
-| Qwen3.5-2B | GGUF `Q4_0` | Kryo CPU (3 big cores) | `llama.cpp b9acf13` | `llama-bench` default tg / short-prompt pp | 61-78 | 8.80 | 500 | 2026-10-08 | 4 threads: 9.0; first spoken chunk 1.59 s |
-| Qwen3-1.7B | GGUF `Q4_0` | Kryo CPU (3 big cores) | `llama.cpp b9acf13` | `llama-bench` default tg | - | 9.00 | 440 | 2026-10-08 | Requantized from Q8_0; first spoken chunk 1.47 s |
-| Qwen3-1.7B | GGUF `Q8_0` | Kryo CPU (3 big cores) | `llama.cpp b9acf13` | `llama-bench` default tg | - | 5.00 | 550 | 2026-10-08 | First spoken chunk 2.64 s |
+| Model | Precision | Target | Runtime | Test coordinate | Prefill (tok/s) | Decode (tok/s) | First token (ms) | Conditions |
+| --- | --- | --- | --- | --- | ---: | ---: | ---: | --- |
+| Kanana-2-o-1.3b | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 86.38 | 19.71 | - | 4 big Cortex-A78 cores |
+| Nanbeige4.3-3B | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 18.57 | 4.24 | - | 4 big Cortex-A78 cores |
+| MiniCPM5-1B | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 96.83 | 25.82 | - | 4 big Cortex-A78 cores (`80.2 C`) |
+| MiniCPM5-2B | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 29.76 | 10.22 | - | 4 big Cortex-A78 cores (`81.4 C`) |
+| LFM3-1.7B | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 25.41 | 12.00 | - | 4 big Cortex-A78 cores (`82.2 C`) |
+| Qwen3-1.7B | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 65.22 | 14.07 | - | 4 big Cortex-A78 cores (`78.7 C`) |
+| Llama-3.2-3B-Instruct | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 28.55 | 7.61 | - | 4 big Cortex-A78 cores (`81.4 C`) |
+| Qwen3-4B | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 8.81 | 5.11 | - | 4 big Cortex-A78 cores (`84.5 C`) |
+| gemma-4-E2B-it | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 105.14 | 8.01 | - | 4 big Cortex-A78 cores (`70.5 C`) |
+| gemma-4-E4B-it | GGUF `Q4_K_M` | Kryo CPU (4 big cores) | `llama.cpp b13171` | `pp128 / tg32 d0` | 27.32 | 4.35 | - | 4 big Cortex-A78 cores (`73.6 C`) |
+| Qwen3.5-0.8B | GGUF `Q4_0` | Kryo CPU (3 big cores) | `llama.cpp b9acf13` | `llama-bench` default tg / short-prompt pp | 124-154 | 18.90 | 270 | 4 threads: 18.7; first spoken chunk 0.82 s |
+| Qwen3.5-2B | GGUF `Q4_0` | Kryo CPU (3 big cores) | `llama.cpp b9acf13` | `llama-bench` default tg / short-prompt pp | 61-78 | 8.80 | 500 | 4 threads: 9.0; first spoken chunk 1.59 s |
+| Qwen3-1.7B | GGUF `Q4_0` | Kryo CPU (3 big cores) | `llama.cpp b9acf13` | `llama-bench` default tg | - | 9.00 | 440 | Requantized from Q8_0; first spoken chunk 1.47 s |
+| Qwen3-1.7B | GGUF `Q8_0` | Kryo CPU (3 big cores) | `llama.cpp b9acf13` | `llama-bench` default tg | - | 5.00 | 550 | First spoken chunk 2.64 s |
 
 ## Same-set comparison against Raspberry Pi 5
 
