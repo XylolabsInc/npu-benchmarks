@@ -73,6 +73,15 @@ class CardTables(unittest.TestCase):
         got = {r["value"]: r["variant"].endswith("(rebuild, not the published file)") for r in ex.records}
         self.assertEqual(got, {"95.11": False, "0.997110": False, "90.98": True, "0.989617": True})
 
+    def test_current_speed_is_read_and_older_series_is_not(self):
+        ex = build.Extractor(["Xylolabs/M-DEEPX"], {"Xylolabs/M-DEEPX": "deepx-dx-m1"})
+        ex.card("Xylolabs/M-DEEPX", "deepx-dx-m1", "BENCHMARKS.md", "0" * 40, "# M\n\n## Speed\n\n"
+                "| Pack | TPOT (ms) | Tokens per second |\n|---|---:|---:|\n| W8 | 35.47 | 28.20 |\n| Previous release (INT8) | 37.69 | 26.53 |\n\n"
+                "## Older series: DEEPX's runtime and Q4_K_M\n\n"
+                "| Stack | TPOT (ms) | Decode (tokens per second) |\n|---|---:|---:|\n| `dx_open_llm` (Rust) | 40.28 | 24.83 |\n")
+        self.assertEqual([(r["variant"], r["metric"], r["value"], r["unit"]) for r in ex.records],
+                         [("W8", "tpot", "35.47", "ms"), ("W8", "decode_tok_s", "28.20", "tok/s")])
+
     def test_a_row_that_starts_with_a_dash_is_no_separator(self):
         for line in ("| - | 83.3% |", "| -5 | 1 |", "- item"):
             self.assertEqual(self.rows(line), [], line)

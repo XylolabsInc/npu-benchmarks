@@ -970,6 +970,9 @@ class Extractor:
         if re.search(r"ablation|withheld|rejected|candidates?\b", sec_last, re.I):
             self.reject(target, "ablation or withheld-candidate section", f"{repo} {sec_last}")
             return
+        if any(re.match(r"older series\b", h, re.I) for _, h in heads if _ >= 2):  # earlier releases, kept on the card for comparison
+            self.reject(target, "older series", f"{repo} {sec_last}")
+            return
         if any(SKIP_SECTION.search(h) for _, h in heads if _ >= 2) and not re.search(r"accuracy|benchmark|throughput|speed|kl\b", sec_last, re.I):
             self.reject(target, "conditions/layout/file section", f"{repo} {sec_last}")
             return
@@ -1027,6 +1030,9 @@ class Extractor:
                     if len(vals) > 1 and i not in extra_cols and not re.match(r"^(notes?|status|result|date|rule ?7|fit|runner)$", header[i], re.I):
                         extra_cols.append(i)
                         break
+        # Beside a time per token, a bare "Tokens per second" column is the decode speed.
+        if any(re.match(r"(tpot|decode)\b", h, re.I) for h in header):
+            header = [f"Decode ({h.lower()})" if re.fullmatch(r"tokens per second", h, re.I) else h for h in header]
         for lineno, raw in tb["rows"]:
             cells = [strip_md(x) for x in raw]
             cells += [""] * (ncol - len(cells))
