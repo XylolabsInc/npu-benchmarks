@@ -226,6 +226,8 @@ def classify(label, unit=""):
         if re.search(r"^audio\b(?!.*(?:encoder|tower|wall|latency|time|first))|audio length|duration|seconds of audio|khz audio|"
                      r"clip length|utterance length|\bof audio\b", l):
             return None
+        if re.search(r"\bswap\b", l):  # "swap after first token, 3.2 s" is the time of the swap
+            return None
         if re.search(r"ttft|first token|time to first", l):
             return ("ttft", "performance")
         if re.search(r"\bnpu\b|host|firmware|\bfw\b|dispatch|overhead|outside|\bcalls?\b|\bhead\b|\bbody\b|breakdown", l):
@@ -986,7 +988,10 @@ class Extractor:
         col0 = header[0]
         colcls = [classify(h, header_unit(h)) for h in header]
         vertical = bool(VERTICAL_COL0.match(col0)) and not any(colcls[1:])
-        if not vertical and DETAIL_COL0.match(col0) and not OURS_ROW.search(col0):
+        if re.match(r"(earlier|older) series\b", own_caption, re.I):  # the same build with an earlier runtime or firmware
+            self.reject(target, "older series", f"{repo} {sec_last}")
+            return
+        if not vertical and DETAIL_COL0.match(col0) and not OURS_ROW.search(col0) and not re.fullmatch(r"prompt read by", col0, re.I):
             self.reject(target, "per-item or per-layer table", f"{repo} {sec_last} [{col0}]")
             return
         table_text = " ".join(" ".join(r) for _, r in tb["rows"])

@@ -82,6 +82,15 @@ class CardTables(unittest.TestCase):
         self.assertEqual([(r["variant"], r["metric"], r["value"], r["unit"]) for r in ex.records],
                          [("W8", "tpot", "35.47", "ms"), ("W8", "decode_tok_s", "28.20", "tok/s")])
 
+    def test_prompt_modes_are_read_and_an_earlier_series_is_not(self):
+        ex = build.Extractor(["Xylolabs/M-DEEPX"], {"Xylolabs/M-DEEPX": "deepx-dx-m1"})
+        ex.card("Xylolabs/M-DEEPX", "deepx-dx-m1", "BENCHMARKS.md", "0" * 40, "# M\n\n## Speed\n\n"
+                "Current series.\n\n| Prompt read by | TTFT (ms) | Decode (tokens/s) |\n|---|---:|---:|\n| Prompt graphs | 1,635.7 | 11.45 |\n\n"
+                "Earlier series, 2026-12-21: older firmware.\n\n| Stack | Decode (tokens/s) |\n|---|---:|\n| Decode graphs (probe) | 11.73 |\n\n"
+                "| Metric | Main build |\n|---|---:|\n| Card memory with prompt graphs | swap after first token, 3.2 s |\n")
+        self.assertEqual([(r["variant"], r["metric"], r["value"]) for r in ex.records],
+                         [("Prompt graphs", "ttft", "1635.7"), ("Prompt graphs", "decode_tok_s", "11.45")])
+
     def test_a_row_that_starts_with_a_dash_is_no_separator(self):
         for line in ("| - | 83.3% |", "| -5 | 1 |", "- item"):
             self.assertEqual(self.rows(line), [], line)
