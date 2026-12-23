@@ -19,7 +19,7 @@ Measurements on DEEPX DX-M1 (4 GB, PCIe 3.0 x4, 8 GT/s, firmware 2.7.6 or 2.8.1,
   <img alt="Edge NPU benchmarks for DEEPX DX-M1 and QCS6490 DragonWing" src="../assets/charts/edge-npu-summary-light.png" width="100%">
 </picture>
 
-The tables show the packs that are in the Hugging Face repos now. Every other measurement, including builds that are no longer published, is in the [open-runtime CSV](../data/deepx-dx-m1-open-runtime.csv).
+The tables show the packs that are in the Hugging Face repos now. Other measurements, including builds that are no longer published, are in the [open-runtime CSV](../data/deepx-dx-m1-open-runtime.csv).
 
 ## Text models
 
