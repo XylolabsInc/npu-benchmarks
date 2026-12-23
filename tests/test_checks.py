@@ -114,6 +114,13 @@ class CardTables(unittest.TestCase):
         self.assertEqual([(r["variant"], r["metric"], r["value"]) for r in ex.records],
                          [("", "ttft", "1328.8"), ("", "tpot", "47.01"), ("", "decode_tok_s", "21.27"), ("", "decode_tok_s", "46.69")])
 
+    def test_plain_text_in_an_accuracy_table_is_no_speed(self):
+        ex = build.Extractor(["Xylolabs/M-Tenstorrent-Tensix"], {"Xylolabs/M-Tenstorrent-Tensix": "tenstorrent-tensix"})
+        ex.card("Xylolabs/M-Tenstorrent-Tensix", "tenstorrent-tensix", "BENCHMARKS.md", "0" * 40, "# M\n\n## Accuracy\n\nMean KL to the original.\n\n"
+                "| Version | English, plain | Top-1 |\n|---|---:|---:|\n| this version | 0.0919 | 91.67% |\n\n"
+                "## Speed\n\n| Version | Plain (tok/s) |\n|---|---:|\n| this version | 45.2 |\n")
+        self.assertEqual([(r["metric"], r["value"]) for r in ex.records], [("top1", "91.67"), ("decode_tok_s", "45.2")])
+
     def test_a_row_that_starts_with_a_dash_is_no_separator(self):
         for line in ("| - | 83.3% |", "| -5 | 1 |", "- item"):
             self.assertEqual(self.rows(line), [], line)

@@ -1267,6 +1267,10 @@ class Extractor:
             return
         if metric in ("top1", "mmlu", "wer", "cer", "retention", "mmlu_retention") and not unit and "/" not in val:
             unit = "%"
+        if metric == "decode_tok_s" and not unit and re.search(r"accuracy|\bkl\b", sec_last, re.I) and not re.search(
+                r"decode|\btg\d*\b|\bd\d+\b|generation|throughput|steady|sustained|speed", label, re.I):
+            self.reject(target, "plain text, not plain decode", f"{label[:50]} = {val}")  # a KL column "English, plain"
+            return
         if metric == "decode_tok_s" and unit not in ("tok/s", ""):
             self.reject(target, "unclassified label", f"{label[:50]} = {val}{unit}")
             return
