@@ -19,21 +19,45 @@
 
 This repo measures inference speed, power, and accuracy on NPUs, with GPU and CPU baselines.
 
-On Mobilint MLA100, Qwen3.5-0.8B built with our compiler (W8A16) decodes at [52.31 tokens/s](docs/mobilint-mla100.md#mxcc-compiled-2026-edge-llms-qwen35-minicpm5-and-kanana-2-global8-m64) with 128 generated tokens.
+On Mobilint MLA100, Qwen3.5-0.8B built with our compiler (W8A16: 8-bit weights, 16-bit activations) decodes at [52.31 tokens/s](docs/mobilint-mla100.md#mxcc-compiled-2026-edge-llms-qwen35-minicpm5-and-kanana-2-global8-m64) with 128 generated tokens.
 
-[Hugging Face collection](https://huggingface.co/collections/Xylolabs/mobilint-npu-6b21e5f45f42de7cebea5038) · [Xylolabs](https://xylolabs.com)
+[Hugging Face collections](https://huggingface.co/Xylolabs/collections) · [Xylolabs](https://xylolabs.com)
 
-## Quickstart
+## Quickstart for humans
 
-The measurements are plain CSV files in `data/`, and the reports in `docs/` cite them. Nothing needs to be built, and no script here needs an NPU.
+The measurements are plain CSV files in [`data/`](data/), so you can read them here or in a spreadsheet without installing anything. The [table below](#platforms-and-data) links each platform's report and CSV.
 
-1. Clone the repository: `git clone --branch v0.3.0 --depth 1 https://github.com/XylolabsInc/npu-benchmarks.git`.
-2. To redraw the charts, install `scripts/requirements-charts.txt` in a virtual environment and run `scripts/render_charts.py`. It rebuilds every PNG in `assets/charts/` from `data/*.csv`, and `scripts/check_charts.py` tells you whether the committed ones are current.
-3. To audit the copied card numbers, run `python3 scripts/check_model_card_data.py`. It downloads each Hugging Face card a row cites and looks for the value on the cited line.
+To draw the charts yourself on Ubuntu or Debian (Python 3.12 or newer, no NPU):
 
-[methodology.md](docs/methodology.md) describes how the numbers were measured, and the table below links each platform's report and CSV.
+```sh
+sudo apt install -y git python3-venv
+git clone --branch v0.3.0 --depth 1 https://github.com/XylolabsInc/npu-benchmarks.git
+cd npu-benchmarks
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r scripts/requirements-charts.txt
+python scripts/render_charts.py --out my-charts   # takes a few minutes
+ls my-charts | wc -l
+```
 
-[docs/agent-quickstart.md](docs/agent-quickstart.md) has a prompt for coding agents, the host checks and the common failures.
+```text
+28
+```
+
+`my-charts/` now holds 28 PNG files, each chart in a light and a dark version. [methodology.md](docs/methodology.md) says how the numbers were measured.
+
+## Quickstart for agents
+
+Start Claude Code, Codex or another coding agent in an empty folder and paste this:
+
+```text
+Set up https://github.com/XylolabsInc/npu-benchmarks for me.
+Read README.md, AGENTS.md and docs/agent-quickstart.md there first, then follow
+docs/agent-quickstart.md. Show me the real output of the smoke test. It should end with:
+OK
+Ask me before you download anything large.
+```
+
+[docs/agent-quickstart.md](docs/agent-quickstart.md) has the host checks, install steps with fixed versions and fixes for common errors.
 
 ## Platforms and data
 
