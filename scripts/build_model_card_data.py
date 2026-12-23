@@ -1110,6 +1110,8 @@ class Extractor:
             if not variant:
                 fm = re.search(r"([\w./-]+\.(?:mxqpack|gguf|dxnn|basalt|strata|safetensors))", sec_last)
                 variant = fm.group(1) if fm else ""
+            if re.fullmatch(r"rebuilds?", col0, re.I):  # the card says these rows are not the files in the repo
+                variant += " (rebuild, not the published file)"
             # cross-format rows (another Xylolabs format inside this card)
             if target in FORMAT_WORDS:
                 others = [t for t, rx in FORMAT_WORDS.items() if t != target and re.search(rx, variant, re.I)]

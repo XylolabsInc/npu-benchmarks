@@ -65,6 +65,14 @@ class CardTables(unittest.TestCase):
         self.assertEqual([v for m, _, v in read(nested) if m == "chinese_char_replies"], ["0.0"])
         self.assertEqual(build.chinese_char_label("Pine-1 CJK Leak ↓"), f"Pine-1: {name}")
 
+    def test_rebuilds_are_not_shown_as_published_files(self):
+        ex = build.Extractor(["Xylolabs/M-DEEPX"], {"Xylolabs/M-DEEPX": "deepx-dx-m1"})
+        ex.card("Xylolabs/M-DEEPX", "deepx-dx-m1", "BENCHMARKS.md", "0" * 40, "# M\n\n## Re-measured on 2026-12-22\n\n"
+                "| DXNN | FPS | EV6 Cosine |\n|---|---:|---:|\n| Springbock IQR-300 | 95.11 | 0.997110 |\n\n"
+                "| Rebuild | FPS | EV6 Cosine |\n|---|---:|---:|\n| Cheddar IQR-300 | 90.98 | 0.989617 |\n")
+        got = {r["value"]: r["variant"].endswith("(rebuild, not the published file)") for r in ex.records}
+        self.assertEqual(got, {"95.11": False, "0.997110": False, "90.98": True, "0.989617": True})
+
     def test_a_row_that_starts_with_a_dash_is_no_separator(self):
         for line in ("| - | 83.3% |", "| -5 | 1 |", "- item"):
             self.assertEqual(self.rows(line), [], line)
