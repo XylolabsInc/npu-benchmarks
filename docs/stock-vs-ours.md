@@ -3,7 +3,7 @@
 
 # Our stacks vs the vendor stacks
 
-Each row runs the same model on the same card twice: once on the vendor's compiler, runtime and driver, once with ours swapped in. The "Changed" column says which parts differ. Rows where the two sides used different hosts, files or precisions stay out of the charts and are listed in [stock-vs-ours.csv](../data/stock-vs-ours.csv) with a `like_for_like` flag.
+Each row runs the same model on the same card twice. The "Changed" column says which of the vendor's parts (compiler, runtime, driver) ours replaced on the second side; the Tenstorrent rows compare TT-NN's ops with our kernels in our own runner. Where the compiler or build changed, the compiled files differ. Rows whose two sides ran on different hosts stay out of the charts and are listed in [stock-vs-ours.csv](../data/stock-vs-ours.csv) with a `like_for_like` flag.
 
 The DEEPX DX-M1 card sits in an x86 host: AMD Ryzen 5 9600X (6C/12T), AMD B850, 64 GB (2x32 GB) DDR5-5200, 2 TB NVMe (PCIe 5.0 x4, 32 GT/s), Ubuntu 26.04.1 LTS, Linux 7.0.0-48-generic. DEEPX DX-M1 links at PCIe 3.0 x4 (8 GT/s).
 
@@ -15,7 +15,7 @@ The DEEPX DX-M1 card sits in an x86 host: AMD Ryzen 5 9600X (6C/12T), AMD B850, 
 
 ## DEEPX DX-M1
 
-DEEPX side: DX-COM 2.5.1 graphs on DX-RT 3.5.x. Firmware 2.7.6 on both sides. The 1-stream and LLM same-DXNN rows ran DX-RT on DEEPX's 2.7.0 driver and our runtime on `dxm1-open 3.0.0`, and the outputs matched bit for bit. The 3-core rows ran DX-RT 3.5.1 `dxrun -t 5 -b` on DEEPX's public Q-Lite DXNNs against our builds (the same DXNN on both sides for openpilot), both on our `dxm1-open 3.2.2` driver, alternating sides from a cool start (`<= 70 C`, 1,000 MHz).
+DEEPX side: DX-COM 2.5.1 graphs or DEEPX's public Q-Lite DXNNs, on DX-RT (3.5.x where recorded) except in the compiler-only rows, which use our runtime on both sides. Firmware 2.7.6 on both sides. The 1-stream and LLM same-DXNN rows ran DX-RT on DEEPX's 2.7.0 driver and our runtime on `dxm1-open 3.0.0`, and the outputs matched bit for bit. The 3-core rows ran DX-RT 3.5.1 `dxrun -t 5 -b` on DEEPX's public Q-Lite DXNNs against our builds (the same DXNN on both sides for openpilot), both on our `dxm1-open 3.2.2` driver, alternating sides from a cool start (`<= 70 C`, 1,000 MHz).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/stock-vs-ours-dx-m1-dark.png">
@@ -52,7 +52,7 @@ Against DEEPX's own published figures for its DX-M1 LLM Software v0.4.3 (measure
 
 ## QCS6490 DragonWing
 
-Same board (performance governor), same runtime on both sides (ONNX Runtime 1.32.0 with `onnxruntime-qnn` 2.9.0 / QNN 2.53.0, `burst`, CPU fallback off), one fixed 30 s log-mel window, encoder only, 3 alternating rounds of 1 warm-up and 5 calls:
+Same board (performance governor), same runtime on both sides (ONNX Runtime 1.32.0 with `onnxruntime-qnn` 2.9.0 / QNN 2.53.0, `burst`, CPU fallback off), one fixed 30 s log-mel window, encoder only, 3 rounds in rotating order of 1 warm-up and 10 calls:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/stock-vs-ours-qcs6490-dark.png">

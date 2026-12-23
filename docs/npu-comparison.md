@@ -3,7 +3,7 @@
 
 # NPU-only model-by-model comparison
 
-Side-by-side results collected by Xylolabs on dedicated NPUs: Tenstorrent Blackhole p300c (1 chip), Mobilint MLA100 (ARIES, `fw 1.2.8`, batch 1), DEEPX DX-M1 (`dxm1-open 3.0.0` / `3.2.2`, INT8 DXNN v9), and QCS6490 DragonWing (Hexagon HTP v68 NPU only; Kryo CPU rows excluded). Every LLM/VLM decode row uses batch size 1 with multi-token prediction off.
+Side-by-side results collected by Xylolabs on dedicated NPUs: Tenstorrent Blackhole p300c (1 chip), Mobilint MLA100 (ARIES, `fw 1.2.8`, batch 1), DEEPX DX-M1 (`dxm1-open 3.0.0` / `3.2.2`, DXNN v9, INT8 except two 4B models), and QCS6490 DragonWing (Hexagon HTP v68 NPU only; Kryo CPU rows excluded). Every LLM/VLM decode row uses batch size 1 with multi-token prediction off.
 
 Machine-readable CSVs: [tenstorrent-blackhole-llm.csv](../data/tenstorrent-blackhole-llm.csv), [tenstorrent-blackhole-tasks.csv](../data/tenstorrent-blackhole-tasks.csv), [mobilint-mla100.csv](../data/mobilint-mla100.csv), [deepx-dx-m1-open-runtime.csv](../data/deepx-dx-m1-open-runtime.csv), and [qualcomm-qcs6490.csv](../data/qualcomm-qcs6490.csv). Chart generator: [scripts/render_charts.py](../scripts/render_charts.py).
 
@@ -15,7 +15,7 @@ Machine-readable CSVs: [tenstorrent-blackhole-llm.csv](../data/tenstorrent-black
   <img alt="NPU-only LLM and VLM decode throughput by model" src="../assets/charts/npu-only-llm-by-model-light.png" width="100%">
 </picture>
 
-Measurement conditions: Blackhole p300c reports single-chip traced `--kernels` `tg128 @ d0` (two-chip TP2 reaches `109.8` on `Qwen3-8B` and `83.8` on `Llama-3.1-8B-Instruct`; four-chip TP4 reaches `106.0` on `Llama-3.1-8B-Instruct`); Mobilint MLA100 reports the fastest build of each model from our `mxcc` compiler, run with `aries-open-runtime` on `aries-open-driver` (`tg128`, except `Llama-3.2-3B-Instruct`, which reached its end token after 9; each build and its precision has a row in [mobilint-mla100.csv](../data/mobilint-mla100.csv)); DEEPX DX-M1 reports `dxcc` / `dxm1-open` decode, INT8 except `Gemma-4-E4B-it` (W6) and `Qwen3-VL-4B-Instruct` (W6/W4); QCS6490 DragonWing reports Hexagon HTP v68 `tg32` (`W4A16` / `W8A16`, `disable_cpu_ep_fallback=1`).
+Measurement conditions: Blackhole p300c reports single-chip traced `--kernels` `tg128 @ d0` (two-chip TP2 reaches `109.8` on `Qwen3-8B` and `83.8` on `Llama-3.1-8B-Instruct`; four-chip TP4 reaches `106.0` on `Llama-3.1-8B-Instruct`); Mobilint MLA100 reports the fastest build of each model from our `mxcc` compiler, run with `aries-open-runtime` on `aries-open-driver` (`tg128`, except `Llama-3.2-3B-Instruct`, which reached its end token after 9; each build and its precision has a row in [mobilint-mla100.csv](../data/mobilint-mla100.csv)); DEEPX DX-M1 reports `dxcc` / `dxm1-open` decode, INT8 except `Gemma-4-E4B-it` (W6) and `Qwen3-VL-4B-Instruct` (W6/W4); QCS6490 DragonWing reports Hexagon HTP v68 `tg32` (`W4A16` / `W8A16`, `disable_cpu_ep_fallback=1`). The DEEPX DX-M1 column shows the builds of the [open-compiler tables](deepx-dx-m1.md), which for several models are not the packs in the Hugging Face repos; those can be faster or slower ([current speeds](deepx-dx-m1.md#published-packs-on-firmware-281-9-models-2026-12-23-and-2026-12-24)).
 
 | Model | Overlap | Blackhole p300c (1c) | Mobilint MLA100 (b1) | DEEPX DX-M1 | QCS6490 DragonWing (HTP) |
 | --- | :---: | ---: | ---: | ---: | ---: |
@@ -82,7 +82,7 @@ Linear-scale comparison across edge NPUs (`Mobilint MLA100` 16 GiB LPDDR4X, `DEE
 | LFM2.5-2.6B | 20.2 | 15.0 | 9.6 |
 | Nanbeige4.3-3B (44L) | - | 4.3 | 2.8 |
 
-As in the table above, each MLA100 cell is our fastest `mxcc` build of the model.
+As in the table above, each MLA100 cell is our fastest `mxcc` build of the model, and the DEEPX DX-M1 cells are not always the published packs.
 
 ## Vision, driving, and speech recognition by model
 
@@ -94,7 +94,7 @@ As in the table above, each MLA100 cell is our fastest `mxcc` build of the model
 
 ### Vision and openpilot (synchronous 1-in-flight, batch 1, FPS)
 
-DEEPX DX-M1 (`dxm1-open 3.0.0`, INT8) and QCS6490 DragonWing (`HTP v68 W8A8`) run one request at a time. Blackhole `MobileNetV2` (`bf16`, `PCC 0.9985`), `ResNet-50` (`bfp8/bf16 LoFi`, `PCC 0.9940`, top-1 exact), and `YOLO11n` (`640x640`, `bf16 HiFi2`, `min PCC 0.9998` across all three detection heads) report full synchronous batch-1 E2E (`H2D + trace + D2H`, `39.8-47.1 W`; on-device traced sync reaches `614.2`, `518.6`, and `205.9` FPS). Blackhole `openpilot` cells (*) run the same checkpoints (`Super Leicht 2`, 201 nodes; `Crumbly Cheddar`, which has the `Springbock` weights, 440 nodes) through the `bf16x2` Python eager ONNX-node interpreter: one TT-NN dispatch or more per node, no trace capture, host round trips for ops without a device path, `1000 / median` over 25 warm frames (`min PCC 0.999999996` / `0.999999648` vs FP32). They are host-dispatch-bound and not comparable with the compiled INT8 / W8A8 graphs on DEEPX DX-M1 and QCS6490 DragonWing. QCS6490 cells use the published `openpilot-QC` W8A8 binaries on board 1 (median of 3 interleaved rounds, float32 I/O). The MLA100 openpilot packs keep depthwise convolutions and normalizations on the host CPU, so they are left out of this table; they run Super Leicht 2 at 12.99 FPS and Crumbly Cheddar, which has the Springbock weights, at 7.68 FPS ([MLA100 report](mobilint-mla100.md)).
+DEEPX DX-M1 (`dxm1-open 3.0.0`, INT8) and QCS6490 DragonWing (`HTP v68 W8A8`) run one request at a time. Blackhole `MobileNetV2` (`bf16`, `PCC 0.9985`), `ResNet-50` (`bfp8/bf16 LoFi`, `PCC 0.9940`, top-1 exact), and `YOLO11n` (`640x640`, `bf16 HiFi2`, `min PCC 0.9998` across all three detection heads) report full synchronous batch-1 E2E (`H2D + trace + D2H`, `39.8-47.1 W`; on-device traced sync reaches `614.2`, `518.6`, and `205.9` FPS). Blackhole `openpilot` cells (*) run the same checkpoints (`Super Leicht 2`, 201 nodes; `Crumbly Cheddar`, which has the `Springbock` weights, 440 nodes) through the `bf16x2` Python eager ONNX-node interpreter: one TT-NN dispatch or more per node, no trace capture, host round trips for ops without a device path, `1000 / median` over 25 warm frames (`min PCC 0.999999996` / `0.999999648` vs FP32). They are host-dispatch-bound and not comparable with the compiled INT8 / W8A8 graphs on DEEPX DX-M1 and QCS6490 DragonWing. The QCS6490 openpilot cells use the published `openpilot-QC` W8A8 binaries on board 1 (median of 3 interleaved rounds, float32 I/O). The MLA100 openpilot packs keep depthwise convolutions and normalizations on the host CPU, so they are left out of this table; they run Super Leicht 2 at 12.99 FPS and Crumbly Cheddar, which has the Springbock weights, at 7.68 FPS ([MLA100 report](mobilint-mla100.md)).
 
 | Model | Input | Blackhole p300c (1c) | DEEPX DX-M1 | QCS6490 DragonWing (HTP W8A8) |
 | --- | --- | ---: | ---: | ---: |
@@ -106,7 +106,7 @@ DEEPX DX-M1 (`dxm1-open 3.0.0`, INT8) and QCS6490 DragonWing (`HTP v68 W8A8`) ru
 
 ### Speech recognition (end-to-end RTF, lower is better)
 
-Audio clip durations differ by evaluation suite and must be read with the clip lengths noted: Blackhole p300c uses warm 30 s windows (`traced --kernels`; full 40-clip LibriSpeech `test-clean` `traced --kernels` reaches `0.0136` / `5.50%` WER on `tiny`, `0.0182` / `3.70%` WER on `base`, `0.0377` / `2.54%` WER on `small`, and `0.0707` / `1.80%` WER on `medium`, while eager reaches `0.0239` on `large-v3-turbo` and `0.0779` on `large-v3`), DEEPX DX-M1 uses an 11.065 s LibriSpeech clip (with full 30 s padded Whisper mel windows), and QCS6490 DragonWing uses 30 s Whisper windows (`whisper-medium.en` for medium), 10.44 s SenseVoice, and 10 s Qwen3-ASR clips.
+Audio clip durations differ by evaluation suite and must be read with the clip lengths noted: Blackhole p300c uses warm 30 s windows (`traced --kernels`; full 40-clip LibriSpeech `test-clean` `traced --kernels` reaches `0.0136` / `5.50%` WER on `tiny`, `0.0182` / `3.70%` WER on `base`, `0.0377` / `2.54%` WER on `small`, and `0.0707` / `1.80%` WER on `medium`, while eager reaches `0.0229` on `large-v3-turbo` (`bfp8-packed`) and `0.0751` on `large-v3` (`bfp4-packed`)), DEEPX DX-M1 uses an 11.065 s LibriSpeech clip (with full 30 s padded Whisper mel windows), and QCS6490 DragonWing uses 30 s Whisper windows (`whisper-medium.en` for medium), 10.44 s SenseVoice, and 10 s Qwen3-ASR clips.
 
 | Model | Blackhole p300c (1c) | DEEPX DX-M1 (3.2.2) | QCS6490 DragonWing (HTP W8A16) |
 | --- | ---: | ---: | ---: |

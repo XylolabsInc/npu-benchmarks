@@ -98,7 +98,7 @@ Generated from `data/*.csv` with [scripts/render_charts.py](scripts/render_chart
 
 ## Our stacks vs the vendor stacks
 
-[docs/stock-vs-ours.md](docs/stock-vs-ours.md) runs the same models on the same cards with the vendor's compiler, runtime and driver and then with ours. On DEEPX DX-M1 our runtime decodes LLMs 1.43x to 1.77x faster on the same DXNN files, and our compiler adds 1.08x to 1.15x on ResNet-50, MobileNetV2 and two LLMs; on five detectors our builds range from 0.88x to 1.10x. On QCS6490 DragonWing, Qualcomm AI Hub's Whisper-large-v3-turbo encoder is 1.15x faster than ours on the same board, while ours tracks FP32 more closely. Tenstorrent has no vendor-stack run yet; its rows compare TT-NN's ops with our kernels inside our runner.
+[docs/stock-vs-ours.md](docs/stock-vs-ours.md) runs the same models on the same cards with parts of the vendor's compiler, runtime and driver replaced by ours. On DEEPX DX-M1 our driver and runtime decode three LLMs 1.43x to 1.77x faster on the same DXNN files. Our compiler alone gives 1.09x and 1.10x on two LLMs, compiler and runtime together 1.08x to 1.15x on ResNet-50 and MobileNetV2; on five detectors our builds range from 0.88x to 1.10x. On QCS6490 DragonWing, Qualcomm AI Hub's Whisper-large-v3-turbo encoder is 1.15x faster than ours on the same board, while ours tracks FP32 more closely. Tenstorrent has no vendor-stack run yet; its rows compare TT-NN's ops with our kernels inside our runner.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/charts/stock-vs-ours-summary-dark.png">

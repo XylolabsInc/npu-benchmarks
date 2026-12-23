@@ -1,7 +1,7 @@
 # Cross-hardware comparison
 
-Side-by-side results collected directly by Xylolabs across Tenstorrent Blackhole, Mobilint MLA100 (ARIES), DEEPX DX-M1, NVIDIA H200, NVIDIA DGX Spark GB10, Apple Silicon (M5 Max, M4, iPad M5/M4), Intel Arc B390, Qualcomm Snapdragon 8 Elite Gen 5, QCS6490 DragonWing, and Raspberry Pi 5.
-Third-party and vendor claims are excluded; every cell below comes from in-house hardware runs at batch size 1 with plain autoregressive decode (multi-token prediction off), except where a non-autoregressive block decoder is separated below.
+Side-by-side results collected directly by Xylolabs across Tenstorrent Blackhole, NVIDIA H200, NVIDIA DGX Spark GB10, Apple Silicon (M5 Max, M4, iPad M5/M4), Intel Arc B390, Qualcomm Snapdragon 8 Elite Gen 5, QCS6490 DragonWing, and Raspberry Pi 5. Mobilint MLA100 (ARIES) and DEEPX DX-M1 appear in the NPU charts; their tables are in [npu-comparison.md](npu-comparison.md).
+Third-party and vendor claims are excluded; every cell below comes from in-house hardware runs. LLM decode is at batch size 1 with plain autoregressive decode (multi-token prediction off), except where a non-autoregressive block decoder is separated below.
 
 Machine-readable data: [cross-hardware-llm.csv](../data/cross-hardware-llm.csv). NPU-only model-by-model tables: [npu-comparison.md](npu-comparison.md). Chart generator: [render_charts.py](../scripts/render_charts.py).
 
@@ -69,7 +69,7 @@ Blackhole selection rule: each Blackhole column reports the highest-throughput e
 | Granite-4.2-30B | 10.2 (`bfp4`) | - | - | 5.6 | 27.2 | - | 87.5 |
 | Ornith-1.5-35B-A3B | 13.3 (`text-bfp4`) | - | - | 33.7 | 143.2 | 125.5 | - |
 
-Blackhole four-chip TP4 and updated single-chip `--kernels` runs (`tensix-runner` before v0.2.0) use a raised 180 W/chip TDP limit (`1,350 MHz`), except stock 125 W `Gemma-4-31B` (`35.6` d0; 180 W Ring reaches `37.9` sustained `tg256`).
+Blackhole four-chip TP4 runs (`tensix-runner` before v0.2.0) use a raised 180 W/chip TDP limit (`1,350 MHz`), except stock 125 W `Gemma-4-31B` (`35.6` d0; 180 W Ring reaches `37.9` sustained `tg256`). Of the single-chip `--kernels` runs, `Qwen3-8B`, `Qwen4-35B-A3B`, `Gemma-4-12B` and `gpt-oss-20b` use 180 W and the other seven 125 W.
 
 ## Plain autoregressive LLM prompt prefill throughput (`pp512 @ d0`, tokens per second)
 
@@ -156,7 +156,7 @@ Measured on single-node GB10 and dual-node GB10 x2 (tensor parallel) at batch si
 
 ## Mobile, tablet, embedded CPU, and integrated GPU baselines
 
-Measured by Xylolabs on Intel Arc B390 (`llama.cpp b12503` / `b13070` Vulkan), Apple iPad M4 and M5 (`PocketPal 1.24.0` `llama.rn` Metal), Qualcomm Snapdragon 8 Elite Gen 5 (`GenieX 0.10.0` `llama_cpp 19cce69` Hexagon NPU and Adreno GPU), and QCS6490 DragonWing (`llama.cpp b13171` and `b9acf13` Kryo CPU; power not instrumented).
+Measured by Xylolabs on Intel Arc B390 (`llama.cpp b12503` / `b13070` Vulkan), Apple iPad M4 and M5 (`PocketPal 1.24.0` `llama.rn` Metal), Qualcomm Snapdragon 8 Elite Gen 5 (`GenieX 0.10.0` `llama_cpp 19cce69` Hexagon NPU and Adreno GPU), and QCS6490 DragonWing (`llama.cpp b13171` and `b9acf13` Kryo CPU, `onnxruntime-qnn 2.9.0` Hexagon NPU; power not instrumented).
 
 | Model | Platform | Accelerator | Engine | Precision | Runtime | Test coordinate | Prefill (tok/s) | Decode (tok/s) | Date |
 | --- | --- | --- | --- | --- | --- | --- | ---: | ---: | --- |
