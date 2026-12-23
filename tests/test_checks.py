@@ -91,6 +91,20 @@ class CardTables(unittest.TestCase):
         self.assertEqual([(r["variant"], r["metric"], r["value"]) for r in ex.records],
                          [("Prompt graphs", "ttft", "1635.7"), ("Prompt graphs", "decode_tok_s", "11.45")])
 
+    def test_top1_after_a_mean_column_has_no_dataset(self):
+        ex = build.Extractor(["Xylolabs/M-GGUF"], {"Xylolabs/M-GGUF": "gguf"})
+        ex.card("Xylolabs/M-GGUF", "gguf", "BENCHMARKS.md", "0" * 40, "# M\n\n## Accuracy\n\n"
+                "KL and top-1 over WikiText-2, chat and held-out text.\n\n"
+                "| Quant | Chat KL | Top-1 | Held-out | Mean, 2 loops | Top-1, 2 loops |\n|---|---:|---:|---:|---:|---:|\n| Xylolabs Q8_0 | 0.0013 | 98.1% | 0.0014 | 0.0012 | 98.38% |\n")
+        self.assertEqual([(r["value"], r["dataset"]) for r in ex.records if r["metric"] == "top1"], [("98.1", "chat"), ("98.38", "")])
+
+    def test_one_top1_for_several_texts_has_no_dataset(self):
+        for cols in ("WikiText-2 KL | Chat KL | Held-out KL | Mean KL", "Wiki KL | Held KL | Mean | Chat KL"):
+            ex = build.Extractor(["Xylolabs/M-GGUF"], {"Xylolabs/M-GGUF": "gguf"})
+            ex.card("Xylolabs/M-GGUF", "gguf", "BENCHMARKS.md", "0" * 40, "# M\n\n## Accuracy\n\nThe importance matrix was computed on code and chat.\n\n"
+                    f"| Quant | {cols} | Top-1 |\n|---|---:|---:|---:|---:|---:|\n| Xylolabs Q8_0 | 0.0013 | 0.0014 | 0.0012 | 0.0013 | 97.46% |\n")
+            self.assertEqual([(r["value"], r["dataset"]) for r in ex.records if r["metric"] == "top1"], [("97.46", "")])
+
     def test_a_row_that_starts_with_a_dash_is_no_separator(self):
         for line in ("| - | 83.3% |", "| -5 | 1 |", "- item"):
             self.assertEqual(self.rows(line), [], line)

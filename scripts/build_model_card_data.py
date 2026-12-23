@@ -1002,16 +1002,22 @@ class Extractor:
         if not has_ours and re.search(r"third[- ]party|rival|competitor|other quantizers|community|published by", sec_last, re.I):
             self.reject(target, "third-party comparison table", f"{repo} {sec_last}")
             return
-        # dataset carry-over (e.g. "Chat KL | Top-1")
+        # dataset carry-over (e.g. "Chat KL | Top-1"); "-": the column covers several texts, so the caption must not name one either
+        plain_top1 = sum(1 for h, cc in zip(header, colcls) if cc and cc[0] in ("top1", "ppl") and not find_dataset(h))
+        after_mean, seen = False, set()
         col_ds, last = [], ""
         for h, cc in zip(header, colcls):
             ds = find_dataset(h)
             if ds:
-                last = ds
+                last, after_mean = ds, False
+                seen.add(ds)
+            elif cc and cc[0] in ("top1", "ppl") and len(seen) > 1 and (after_mean or plain_top1 == 1):
+                ds = "-"
             elif cc and cc[0] in ("top1", "ppl") and last:
                 ds = last
-            elif cc:
+            elif cc or re.search(r"\b(mean|average|avg|overall|all)\b", h, re.I):  # what follows a mean over several texts belongs to none of them
                 last = ""
+                after_mean = after_mean or not cc or bool(re.search(r"\b(mean|average|avg|overall|all)\b", h, re.I))
             col_ds.append(ds)
         # Rows whose names repeat (e.g. one build on 1, 2 and 4 chips) keep the left-out column that tells them apart.
         extra_cols = []
@@ -1304,7 +1310,8 @@ class Extractor:
         if kind == "accuracy":
             vds = {name for rx, name in DATASETS if re.search(rx, variant, re.I)}
             mixed = len(vds) > 1 or bool(re.search(r"\bmixed (?:texts?|corpus|splits?)\b|\bcombined (?:texts?|splits?)\b|\ball (?:three )?(?:texts|splits)\b", variant, re.I))
-            dataset = find_dataset(label) or ds_hint or ("mixed" if mixed else find_dataset(variant))
+            several = ds_hint == "-"
+            dataset = find_dataset(label) or ("" if several else ds_hint) or ("mixed" if mixed else find_dataset(variant))
             if metric not in ("kl", "top1", "top5", "ppl", "decision_kl") and not find_dataset(label):
                 dataset = ""
             pm = re.search(r"\b(\d+)-prompt\b", label + " " + variant)
@@ -1314,7 +1321,7 @@ class Extractor:
                 dataset = ""
             elif re.search(r"prompt|ev6|frames?|questions?|items?|suite|decision|choice", label, re.I) and not find_dataset(label):
                 dataset = ""
-            elif not dataset and metric in ("kl", "top1", "ppl"):
+            elif not dataset and not several and metric in ("kl", "top1", "ppl"):
                 found = {name for rx, name in DATASETS if re.search(rx, sec_last + " " + getattr(self, "own_caption", ""), re.I)}
                 dataset = next(iter(found)) if len(found) == 1 else ""
             if metric in ("mmlu", "mmlu_retention") and not dataset.startswith("MMLU"):
