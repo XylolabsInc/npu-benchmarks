@@ -62,8 +62,19 @@ Four 4B models that exceed the 3.50 GiB single-bank limit at INT8 (`3.75-4.35 Gi
 | `Qwen/Qwen3-4B` (W6 MEGA v3, INT8 KV) | LLM | 56 | 2.83 GiB | 11.67 | 85.67 | 11.30 / 88.6 | 0.0153 (`95.3%` / `100.0%`) | 30/33 (FP32 29, 0 lost; `7/7` thinking) |
 | `Qwen/Qwen3-4B` (W6 MEGA v3, FP32 KV) | LLM | 56 | 2.83 GiB | 11.33 | 88.26 | 11.30 / 88.6 | 0.0126 (`95.8%` / `100.0%`) | 31/33 (FP32 29, 0 lost; `7/7` thinking) |
 | [Qwen/Qwen3.5-4B](https://huggingface.co/Xylolabs/Qwen3.5-4B-DEEPX) (compact FFN) | VLM | 128 | 2.96 GiB | 10.84 | 92.29 | 10.60 / 94.1 | 0.0100 (`96.4%` / `99.5%`) | 29/33 (FP32 29, 0 lost) |
-| [Qwen/Qwen3-VL-4B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX) (3-core sharded W6/W4) | VLM | 342 | 2.69 GiB | **11.67** | **85.70** | 11.40 / 87.7 | 0.0273 (`94.1%`) | 29/33 (BF16 30) |
+| [Qwen/Qwen3-VL-4B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX) (3-core sharded W6/W4; earlier series, firmware 2.7.6) | VLM | 342 | 2.69 GiB | **11.67** | **85.70** | 11.40 / 87.7 | 0.0273 (`94.1%`) | 29/33 (BF16 30) |
 | [google/gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) (compact FFN) | VLM | 243 | 3.27 GiB | **9.42** | **106.10** | 9.40 / 106.7 | 0.0173 (`93.8%` / `100.0%`) | 31/33 (FP32 31) |
+
+### 4B packs with prompt graphs (2 models, 2026-12-24)
+
+Two published packs now include prompt graphs that read 16 tokens per call and share the weights of the decode graphs. Both ran with `dx-open-runtime` v0.6.0 (`dx_open_llm --prefill --fast --spin-us 2000 --fast-math --threads 4`) on `dxm1-open 3.2.2` and firmware 2.8.1: 128 tokens in, 128 greedy tokens out, median of 4 runs started at 70 °C or below.
+
+| Model | Graphs | NPU memory | Decode (tokens/s) | TPOT (ms) | TTFT (ms) | TTFT, token by token (ms) | WikiText-2 KL (top-1) | 33-item answers |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| [Qwen/Qwen3-VL-4B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX) | 666 | 2.78 GiB | 11.45 | 87.31 | 1,635.7 | 10,160.9 | 0.02729 (`94.08%`) | 29/33 (BF16 30) |
+| [Qwen/Qwen3-4B](https://huggingface.co/Xylolabs/Qwen3-4B-DEEPX) (`t6/`) | 666 | 2.91 GiB | 11.12 | 89.90 | 1,583.8 | 10,494.0 | 0.02956 (`92.98%`) | 29/33 (BF16 29) |
+
+DEEPX's published v0.4.3 alpha figures for Qwen3-4B, 88.6 ms per token and 803 ms to the first token, are lower than those of `t6/`. For Qwen3-VL-4B it gives 87.7 ms per token.
 
 ## End-to-end multimodal execution on DX-M1 silicon (10 encoders, 8 models)
 
