@@ -34,6 +34,20 @@ class CardTables(unittest.TestCase):
         for sep in ("|---|---:|", "|-|-:|", "| - | :-: |", "|:-|-|", "--- | ---", "|--|--|"):
             self.assertEqual(len(self.rows(sep)), 1, sep)
 
+    def test_each_benchmark_keeps_its_own_name(self):
+        names = lambda cell, header: [(a, b) for a, b, *_ in build.parse_cell(cell, header)]
+        self.assertEqual(names("79.8% / 70.2% / 55.1%", "CLIcK / KMMLU-Pro / KoBALT"), [("CLIcK", "79.8"), ("KMMLU-Pro", "70.2"), ("KoBALT", "55.1")])
+        self.assertEqual(names("83.6% / 64.8%", "MMLU-Pro / SuperGPQA"), [("MMLU-Pro", "83.6"), ("SuperGPQA", "64.8")])
+        self.assertEqual(names("82.2/71.4", "CLIcK / KMMLU-Pro"), [("CLIcK", "82.2"), ("KMMLU-Pro", "71.4")])
+        # a column that belongs to the dataset named first still gets its name
+        self.assertEqual(names("0.012 / 95.1%", "WikiText-2 KL / top-1")[1][0], "WikiText-2 top-1")
+        ex = build.Extractor(["Xylolabs/M"], {"Xylolabs/M": "bf16"})
+        ex.card("Xylolabs/M", "bf16", "README.md", "0" * 40, "# M\n\n## Benchmarks\n\n| Benchmark (%) | M |\n|-|-:|\n| CLIcK / KMMLU-Pro | 82.2/71.4 |\n")
+        self.assertEqual([(r["label"], r["value"], r["unit"], r["dataset"]) for r in ex.records], [("CLIcK", "82.2", "%", ""), ("KMMLU-Pro", "71.4", "%", "KMMLU-Pro")])
+        for text, want in (("KMMLU-Pro 2026", "KMMLU-Pro"), ("KMMLU", "KMMLU"), ("MMLU-Pro", "MMLU-Pro"), ("MMLU", "MMLU")):
+            self.assertEqual(build.find_dataset(text), want)
+        self.assertEqual([build.classify(x, "%")[0] for x in ("KMMLU-Pro", "MMLU-Pro")], ["eval_score", "mmlu"])
+
     def test_chinese_character_shares_are_no_benchmark_scores(self):
         def read(card):
             ex = build.Extractor(["Xylolabs/M"], {"Xylolabs/M": "bf16"})
@@ -45,7 +59,7 @@ class CardTables(unittest.TestCase):
         for title in ("Chinese characters in Korean output (lower is better)", "Korean Output Purity (CJK Leak Rate ↓)"):
             self.assertEqual(read(f"# M\n\n## {title}\n\n{table}"), [
                 ("chinese_char_replies", f"KoBALT-700: {name}", "0.3"), ("chinese_char_replies", f"KMMLU-Pro 2026: {name}", "4.9")])
-        self.assertEqual([m for m, _, _ in read(f"# M\n\n## Korean benchmarks\n\n{table}")], ["eval_score", "mmlu"])
+        self.assertEqual([m for m, _, _ in read(f"# M\n\n## Korean benchmarks\n\n{table}")], ["eval_score", "eval_score"])
         nested = ("# M\n\n## Chinese characters in Korean output (lower is better)\n\n### Held-out Korean sets\n\n"
                   "| Benchmark | Metric | M | M CJK Leak ↓ |\n|---|---|---:|---:|\n| OfficeQA (N=120) | Accuracy | 99.2% | 0.0% |\n")
         self.assertEqual([v for m, _, v in read(nested) if m == "chinese_char_replies"], ["0.0"])

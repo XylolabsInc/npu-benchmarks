@@ -257,7 +257,7 @@ def classify(label, unit=""):
         return ("ppl", "accuracy")
     if re.search(r"\bleak\b", l):
         return ("eval_score", "accuracy")
-    if re.search(r"mmlu", l):
+    if re.search(r"(?<!k)mmlu", l):
         if re.search(r"retention|retain|% of|of bf16|vs bf16 \(%\)|/ ?bf16", l):
             return ("mmlu_retention", "accuracy")
         return ("mmlu", "accuracy")
@@ -328,8 +328,10 @@ DATASETS = [
     # The prose held-out corpus only, not held-out images, frames, SVG or code sets.
     (r"held[- ]?out(?![- ](?:svg|code|images?|frames?|clips?|episodes?|sets?|splits?|questions?|prompts?|kia|ev6|samples?|tasks?|items?|pairs?|chat|decisions?|korean|\w+ (?:images?|decisions?|questions?|items?)))|\bheld\b(?!-)", "held-out text"),
     (r"\bchat\b", "chat"),
-    (r"mmlu-pro", "MMLU-Pro"),
-    (r"mmlu", "MMLU"),
+    (r"kmmlu-pro", "KMMLU-Pro"),  # Korean exams, not a translation of MMLU
+    (r"kmmlu", "KMMLU"),
+    (r"(?<!k)mmlu-pro", "MMLU-Pro"),
+    (r"(?<!k)mmlu", "MMLU"),
     (r"librispeech|test-clean", "LibriSpeech"),
     (r"fleurs", "FLEURS"),
     (r"kspon", "KsponSpeech"),
@@ -642,6 +644,9 @@ def sub_metric_label(hmain, sub):
     return (hmain + " " + sub).strip()
 
 
+# A name that stands for a benchmark of its own: in "CLIcK / KMMLU-Pro" the first name is no part of the second.
+BENCHMARK_NAME = re.compile(r"(?i)^(?:super ?gpqa|gpqa|click|kobalt|haerae|hae-rae|kobest|k?mmlu|mmmu|csat|aime|hmmt|hle|math-?500|hrm8k|gsm8k|livecodebench|lcb|humaneval|mbpp|"
+                            r"ifeval|ifbench|bfcl|automationbench|officeqa|aa-|c-eval|arc-|hellaswag|winogrande|truthfulqa|bbh|mgsm)")
 STAT_WORD = re.compile(r"(?i)(min|max|med|median|mean|avg|average|p\d\d)")
 # A word-only parenthesis right after a value qualifies it: "0.8918 (pooler)", "3.79 tok/s (EN)", "0.0087 (live)".
 QUALIFIER_AFTER = re.compile(r"^\s*\(([A-Za-z][A-Za-z +/\-]{0,30})\)")
@@ -673,6 +678,8 @@ def parse_cell(cell, header):
     hparts = split_top(header, (" / ",)) if " / " in re.sub(r"\([^()]*\)", "", header) else [header]
     hsubs = split_top(hparen, (" / ", ", ")) if hparen else []
     hunit = header_unit(header)
+    if len(hparts) > 1 and all(BENCHMARK_NAME.match(h) for h in hparts) and re.fullmatch(r"\d+\.\d+(?:/\d+\.\d+)+", c.strip()) and c.count("/") == len(hparts) - 1:
+        c = c.strip().replace("/", " / ")   # "82.2/71.4" under "CLIcK / KMMLU-Pro"
     parts = split_top(c, (" / ", "; ", ", ", " + ")) if len(find_values(c)[0]) > 1 else [c]
     if len(parts) > 1 and all(FRAC_RE.fullmatch(p.strip()) for p in parts) and " + " in c:
         parts = [c]
@@ -690,11 +697,11 @@ def parse_cell(cell, header):
                 alt = next((h for h in hparts if classify(h, "") and unit_ok(classify(h, ""), pu)), None)
                 if alt:
                     base = alt
-        if paired and i > 0 and len(base.split()) <= 2 and classify(base, hunit):
+        if paired and i > 0 and len(base.split()) <= 2 and classify(base, hunit) and not BENCHMARK_NAME.match(base):
             km0 = re.search(r"\s(\S+)$", hparts[0])
             if km0 and classify(km0.group(1), ""):
                 base = f"{hparts[0][:km0.start()]} {base}"
-        if paired and not find_dataset(base):
+        if paired and not find_dataset(base) and not BENCHMARK_NAME.match(base):
             dsp = next((find_dataset(h) for h in hparts if find_dataset(h)), "")
             if dsp:
                 base = f"{dsp} {base}"
@@ -1053,6 +1060,8 @@ class Extractor:
                     vrepo = self.variant_repo(repo, target, rawrow, variant) or repo
                     for lab, val, unit, frac, src in parse_cell(cells[ci], mlabel):
                         src = "inline" if src == "header" else src
+                        if not unit and "." in val and BENCHMARK_NAME.match(lab) and re.search(r"\(%\)", header[0]):
+                            unit = "%"   # the table says so once: "Benchmark (%)"
                         self.emit(repo, vrepo, target, fname, rev, lineno, section, sec_last, conditions, variant, lab, val, unit, "", hint, mlabel, src)
                 continue
             first = cells[0]
