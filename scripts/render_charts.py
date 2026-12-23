@@ -22,12 +22,14 @@ import zlib
 from pathlib import Path
 from typing import Callable, Sequence
 
+import blackhole_pick
 import chartstyle as cs
 import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image
 from matplotlib import patheffects
 from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 from matplotlib.ticker import AutoMinorLocator, FuncFormatter, NullFormatter, PercentFormatter
 from matplotlib.transforms import Bbox
 
@@ -149,6 +151,10 @@ def swatch(color: str, label: str) -> Line2D:
                   markeredgecolor="none", label=disp(label))
 
 
+def hatch_key(th: cs.Theme, color: str, label: str) -> Patch:
+    return Patch(facecolor=th.surface, edgecolor=color, hatch="////", linewidth=0.8, label=disp(label))
+
+
 def mark(th: cs.Theme, color: str, marker: str, label: str) -> Line2D:
     return Line2D([], [], marker=marker, linestyle="None", markersize=7, markerfacecolor=color,
                   markeredgecolor=th.surface, markeredgewidth=0.8, label=disp(label))
@@ -185,6 +191,14 @@ def log_axis(ax, lo: float, hi: float, ticks: Sequence[float], fmt: Callable[[fl
     ax.xaxis.set_minor_formatter(NullFormatter())
 
 
+class Hatched(str):
+    """A bar colour drawn as a hatched outline."""
+
+
+def hatched(color: str, mark: str) -> str:
+    return Hatched(color) if mark == blackhole_pick.NONE_PASSES else color
+
+
 def hbars(th: cs.Theme, ax, groups, *, bar_gap: float = 0.28, group_gap: float = 1.1,
           base: float = 0.0) -> None:
     """Grouped horizontal bars drawn top to bottom, values at bar ends in secondary ink.
@@ -201,7 +215,9 @@ def hbars(th: cs.Theme, ax, groups, *, bar_gap: float = 0.28, group_gap: float =
         start = y
         for value, color, text, *rest in entries:
             yc = -(y + 0.5)
-            ax.barh(yc, value - base, height=1.0, left=base, color=color, edgecolor="none", zorder=3)
+            style = (dict(facecolor=th.surface, edgecolor=str(color), hatch="////", linewidth=0.8)
+                     if isinstance(color, Hatched) else dict(color=color, edgecolor="none"))
+            ax.barh(yc, value - base, height=1.0, left=base, zorder=3, **style)
             if text:
                 ax.annotate(disp(text), (rest[0] if rest else value, yc), xytext=(4, 0), textcoords="offset points",
                             va="center", ha="left", fontsize=VALUE_SIZE, color=th.ink2, zorder=4,
@@ -548,11 +564,19 @@ def get_tt_best(
 # --------------------------------------------------------------------------- charts
 
 
+def get_bh_pick(tt: list[dict[str, str]], model: str, chips: int) -> tuple[float | None, str]:
+    """Blackhole decode speed under the rule of blackhole_pick.py, with its footnote sign."""
+    name = {"gemma-4-31b": "gemma-4-31b-it"}.get(model.lower(), model)
+    run, mark = blackhole_pick.pick(tt, blackhole_pick.load_kl(), name, chips)
+    return (float(run["tg128_d0_tok_s"]) if run else None), mark
+
+
 def render_chart_1_cross_hardware(
     ch: list[dict[str, str]],
     tt: list[dict[str, str]],
     dx: list[dict[str, str]],
     qc: list[dict[str, str]],
+    packs: list[dict[str, str]],
     dark: bool,
 ) -> None:
     th = cs.setup(dark)
@@ -585,26 +609,26 @@ def render_chart_1_cross_hardware(
         ("NVIDIA H200 (GGUF Q4)", "h200", lambda m: get_best_ch(ch, m, "NVIDIA H200 (1 GPU)")),
         ("Apple M5 Max (MLX 4-bit)", "m5", lambda m: get_best_ch(ch, m, "Apple M5 Max", "MLX 4-bit")),
         (
-            "Blackhole 4c TP4 (--kernels)",
+            "Blackhole 4 chips",
             "bh4",
-            lambda m: get_best_ch(ch, m, "Blackhole p300c (4 chips TP4, --kernels)"),
+            lambda m: get_bh_pick(tt, m, 4)[0],
         ),
         (
-            "Blackhole 1c (--kernels / base)",
+            "Blackhole 1 chip",
             "bh1",
-            lambda m: get_best_ch(ch, m, "Blackhole p300c (1 chip, --kernels)")
-            or get_best_ch(ch, m, "Blackhole p300c (1 chip)"),
+            lambda m: get_bh_pick(tt, m, 1)[0],
         ),
         ("DGX Spark GB10", "gb10", lambda m: get_best_ch(ch, m, "NVIDIA GB10")),
         ("Apple M4 (GGUF Q4)", "m4", lambda m: get_best_ch(ch, m, "Apple M4")),
-        ("Mobilint MLA100 (mxcc)", "mla", lambda m: get_best_ch(ch, m, "Mobilint MLA100 (ARIES, aries-open)")),
+        ("Mobilint MLA100 (mxcc)", "mla", lambda m: get_pack(packs, "Mobilint MLA100", m)),
     ]
     series_a = by_vendor(series_a, lambda s: s[1])
 
     groups_a = []
     for m, label in zip(models_a, labels_a):
         pts = [(lbl, key, fn(m)) for lbl, key, fn in series_a if fn(m) is not None]
-        groups_a.append((label, [(val, hw(th, key), f"{val:.1f}") for _, key, val in pts]))
+        marks = {"bh1": get_bh_pick(tt, m, 1)[1], "bh4": get_bh_pick(tt, m, 4)[1]}
+        groups_a.append((label, [(val, hatched(hw(th, key), marks.get(key, "")), f"{val:.1f}{marks.get(key, '')}") for _, key, val in pts]))
     hbars(th, ax1, groups_a, group_gap=1.0)
     ax1.set_xlim(0, 380)
     ax1.xaxis.set_minor_locator(AutoMinorLocator(2))
@@ -620,14 +644,14 @@ def render_chart_1_cross_hardware(
     qcs_q35_2b_cpu = next(
         float(r["decode_tok_s"]) for r in qc if r["model"] == "Qwen3.5-2B" and "Kryo" in r["target"]
     )
-    bh_q3_06b = get_tt_best(tt, "Qwen3-0.6B", 1, True)
-    dx_q3_06b = get_dx_llm(dx, "Qwen/Qwen3-0.6B", vendor=False)
-    dx_q3_4b = get_dx_llm(dx, "Qwen/Qwen3-4B", vendor=False)
-    dx_gemma4_e2b = get_dx_llm(dx, "google/gemma-4-E2B-it", vendor=False)
-    dx_q35_2b = get_dx_llm(dx, "Qwen/Qwen3.5-2B", vendor=False)
-    dx_lfm3 = get_dx_llm(dx, "LiquidAI/LFM3-1.7B", vendor=False)
+    bh_q3_06b = get_bh_pick(tt, "Qwen3-0.6B", 1)[0]
+    dx_q3_06b = get_pack(packs, "DEEPX DX-M1", "Qwen3-0.6B")
+    dx_q3_4b = get_pack(packs, "DEEPX DX-M1", "Qwen3-4B")
+    dx_gemma4_e2b = get_pack(packs, "DEEPX DX-M1", "gemma-4-E2B-it")
+    dx_q35_2b = get_pack(packs, "DEEPX DX-M1", "Qwen3.5-2B")
+    dx_lfm3 = get_pack(packs, "DEEPX DX-M1", "LFM3-1.7B")
     dx_lfm3_vendor = get_dx_llm(dx, "LiquidAI/LFM3-1.7B", vendor=True)
-    dx_kanana = get_dx_llm(dx, "kakaocorp/kanana-2-o-1.3b", vendor=False)
+    dx_kanana = get_pack(packs, "DEEPX DX-M1", "kanana-2-o-1.3b")
 
     panel_b_groups = [
         (
@@ -635,9 +659,9 @@ def render_chart_1_cross_hardware(
             [
                 ("NVIDIA H200 (GGUF Q4)", "h200", get_best_ch(ch, "Qwen3-4B", "NVIDIA H200 (1 GPU)")),
                 ("Apple M5 Max (MLX 4-bit)", "m5", get_best_ch(ch, "Qwen3-4B", "Apple M5 Max", "MLX 4-bit")),
-                ("Blackhole 1c", "bh1", get_best_ch(ch, "Qwen3-4B", "Blackhole p300c (1 chip)")),
+                ("Blackhole 1c", "bh1", get_bh_pick(tt, "Qwen3-4B", 1)[0]),
                 ("Apple M4 (GGUF Q4)", "m4", get_best_ch(ch, "Qwen3-4B", "Apple M4")),
-                ("Mobilint MLA100 (mxcc)", "mla", get_best_ch(ch, "Qwen3-4B", "Mobilint MLA100 (ARIES, aries-open)")),
+                ("Mobilint MLA100 (mxcc)", "mla", get_pack(packs, "Mobilint MLA100", "Qwen3-4B")),
                 ("Snapdragon 8 Elite Gen 5", "snap", get_best_ch(ch, "Qwen3-4B", "Snapdragon 8 Elite Gen 5 (SM8850)")),
                 ("DEEPX DX-M1 (open runtime)", "dx", dx_q3_4b),
             ],
@@ -647,9 +671,9 @@ def render_chart_1_cross_hardware(
             [
                 ("NVIDIA H200 (GGUF Q4)", "h200", get_best_ch(ch, "Gemma-4-E2B", "NVIDIA H200 (1 GPU)")),
                 ("Apple M5 Max (MLX 4-bit)", "m5", get_best_ch(ch, "Gemma-4-E2B", "Apple M5 Max", "MLX 4-bit")),
-                ("Blackhole 1c (--kernels)", "bh1", get_best_ch(ch, "Gemma-4-E2B", "Blackhole p300c (1 chip, --kernels)")),
+                ("Blackhole 1c (--kernels)", "bh1", get_bh_pick(tt, "gemma-4-E2B-it", 1)[0]),
                 ("Apple iPad M5 (GGUF Q4)", "ipad_m5", get_best_ch(ch, "Gemma-4-E2B", "Apple iPad M5")),
-                ("Mobilint MLA100 (mxcc)", "mla", get_best_ch(ch, "Gemma-4-E2B", "Mobilint MLA100 (ARIES, aries-open)")),
+                ("Mobilint MLA100 (mxcc)", "mla", get_pack(packs, "Mobilint MLA100", "gemma-4-E2B-it")),
                 ("DEEPX DX-M1 (open runtime)", "dx", dx_gemma4_e2b),
             ],
         ),
@@ -659,7 +683,7 @@ def render_chart_1_cross_hardware(
                 ("NVIDIA H200 (GGUF Q4)", "h200", get_best_ch(ch, "Qwen3.5-2B", "NVIDIA H200 (1 GPU)")),
                 ("Apple M5 Max (MLX 4-bit)", "m5", get_best_ch(ch, "Qwen3.5-2B", "Apple M5 Max", "MLX 4-bit")),
                 ("Apple M4 (GGUF Q4)", "m4", get_best_ch(ch, "Qwen3.5-2B", "Apple M4")),
-                ("Blackhole 1c", "bh1", get_best_ch(ch, "Qwen3.5-2B", "Blackhole p300c (1 chip)")),
+                ("Blackhole 1c", "bh1", get_bh_pick(tt, "Qwen3.5-2B", 1)[0]),
                 ("DEEPX DX-M1 (open runtime)", "dx", dx_q35_2b),
                 ("QCS6490 DragonWing (Kryo CPU)", "qc_cpu", qcs_q35_2b_cpu),
             ],
@@ -691,7 +715,8 @@ def render_chart_1_cross_hardware(
     groups_b = []
     for m, pts in panel_b_groups:
         pts = by_vendor([(l, k, v) for l, k, v in pts if v is not None], lambda p: p[1])
-        groups_b.append((m, [(v, hw(th, k), f"{v:.1f}") for _, k, v in pts]))
+        mark = get_bh_pick(tt, "gemma-4-E2B-it" if m == "Gemma-4-E2B" else m, 1)[1]
+        groups_b.append((m, [(v, hatched(hw(th, k), mark if k == "bh1" else ""), f"{v:.1f}{mark if k == 'bh1' else ''}") for _, k, v in pts]))
     hbars(th, ax2, groups_b, group_gap=1.0, base=4)
     log_axis(ax2, 4, 1150, [5, 10, 20, 50, 100, 200, 500], lambda v: f"{v:g}")
     axis_titles(th, ax2, x="Decode throughput, tokens/s, log scale (higher is better)")
@@ -714,12 +739,13 @@ def render_chart_1_cross_hardware(
         title="Same-model LLM decode throughput across hardware",
         panel_titles=["7B–35B models", "0.6B–4B and edge models"],
         panel_keys=[
-            [swatch(hw(th, k), lbl) for lbl, k, _ in series_a],
-            [swatch(hw(th, k), lbl) for lbl, k in by_vendor(legend_b_items, lambda it: it[1])],
+            [swatch(hw(th, k), lbl) for lbl, k, _ in series_a] + [hatch_key(th, hw(th, "bh1"), "‡ KL higher than Q4_K_M")],
+            [swatch(hw(th, k), lbl) for lbl, k in by_vendor(legend_b_items, lambda it: it[1])] + [hatch_key(th, hw(th, "bh1"), "‡ KL higher than Q4_K_M")],
         ],
         source=[
             "Batch 1, plain decode, MTP off. Left panel: 128 generated tokens from an empty context.",
-            "Source: Xylolabs npu-benchmarks (data/cross-hardware-llm.csv, tenstorrent-blackhole-llm.csv, deepx-dx-m1-open-runtime.csv, qualcomm-qcs6490.csv).",
+            "Blackhole: the fastest traced build whose KL to BF16 is no worse than GGUF Q4_K_M; † no Q4_K_M value on the card; ‡ (hatched) every build on this many chips has a higher KL, lowest KL shown. DX-M1 and MLA100: the pack in the model's Hugging Face repo.",
+            "Source: Xylolabs npu-benchmarks (data/cross-hardware-llm.csv, tenstorrent-blackhole-llm.csv, blackhole-kl.csv, published-packs.csv, deepx-dx-m1-open-runtime.csv, qualcomm-qcs6490.csv).",
         ],
     )
     save(fig, "cross-hardware-same-model", dark)
@@ -993,7 +1019,7 @@ def render_chart_3_blackhole_scaling_energy(
         ],
         source=[
             "128 generated tokens from an empty context.",
-            "Source: Xylolabs data/tenstorrent-blackhole-llm.csv (4× Blackhole p300c, batch 1, plain decode, MTP off; chip Vcore hwmon power).",
+            "Source: Xylolabs data/tenstorrent-blackhole-llm.csv (4× Blackhole p300c, batch 1, plain decode, MTP off; chip Vcore hwmon power; three 4-chip rows ran in fast mode).",
         ],
     )
     place_callouts(th, fig, ax2, labels_b)
@@ -1191,32 +1217,22 @@ def render_chart_5_dx_m1_runtime_comparison(
     save(fig, "dx-m1-runtime-comparison", dark)
 
 
-def _mla_split(model: str) -> tuple[str, str]:
-    """'org/Name (W8A16, Global8 M=64)' -> ('Name', 'W8A16, Global8 M=64')."""
-    name, _, build = model.partition(" (")
-    return name.split("/")[-1], build.rstrip(")")
-
-
-def render_chart_6_mla100_summary(mla: list[dict[str, str]], dark: bool) -> None:
+def render_chart_6_mla100_summary(packs: list[dict[str, str]], dark: bool) -> None:
     th = cs.setup(dark)
     fig, (ax1, ax2) = new_figure(th, (15.8, 10.4), 2)
     c_w8, c_mix = th.hw_color("mobilint", 0), th.hw_color("mobilint", 1)
 
-    # Global8 text decoders: (tokens/s, J/token), the energy None where the row has no power figure
+    # One published pack per model: (tokens/s, J/token), the energy None where the card has no power figure
     w8: dict[str, tuple[float, float | None]] = {}
     mix: dict[str, tuple[float, float | None]] = {}
-    for r in mla:
-        name, build = _mla_split(r["model"])
-        if r["category"] != "llm-mxcc" or r["mode"] != "global8":
-            continue
-        tg = float(r["decode_tok_s"])
-        side = w8 if build.startswith("W8A16") else mix
-        if name not in side or tg > side[name][0]:
-            side[name] = (tg, float(r["power_w"]) / tg if r["power_w"] else None)
+    for r in packs:
+        if r["npu"] == "Mobilint MLA100":
+            side = w8 if r["build"] in ("W8A16", "W8A16O16", "W8A16, W6 head") else mix
+            tg = float(r["decode_tok_s"])
+            side[r["model"]] = (tg, float(r["power_w"]) / tg if r["power_w"] else None)
 
-    order = sorted(w8, key=lambda m: -w8[m][0])
-    groups = [(m, [(w8[m][0], c_w8, f"{w8[m][0]:.1f}")]
-               + ([(mix[m][0], c_mix, f"{mix[m][0]:.1f}")] if m in mix else [])) for m in order]
+    both = {m: (v[0], c_w8) for m, v in w8.items()} | {m: (v[0], c_mix) for m, v in mix.items()}
+    groups = [(m, [(v, c, f"{v:.1f}")]) for m, (v, c) in sorted(both.items(), key=lambda it: -it[1][0])]
     hbars(th, ax1, groups, bar_gap=0.2, group_gap=0.7)
     ax1.set_xlim(0, 60)
     ax1.xaxis.set_minor_locator(AutoMinorLocator(2))
@@ -1245,65 +1261,43 @@ def render_chart_6_mla100_summary(mla: list[dict[str, str]], dark: bool) -> None
         th, fig, [ax1, ax2], fig_no=6, ratios=[1.1, 1.0],
         title="Mobilint MLA100 (ARIES) LLM decode and card energy, our compiler, runtime and driver",
         panel_titles=["Decode by model", "Throughput against total card energy"],
-        key=[swatch(c_w8, "W8A16"), swatch(c_mix, "W4A16 (some layers W8) or W6A16")],
+        key=[swatch(c_w8, "8-bit weights"), swatch(c_mix, "4- or 6-bit weights in most layers")],
         source=[
-            f"Batch 1, greedy, MTP off, all 8 cores (Global8). Card power {min(watts):.0f}-{max(watts):.0f} W, total card, from the driver's hwmon over decode without its first second. Right panel: builds with a power figure.",
-            "128 generated tokens; 32 on gemma-4-E2B, 12B, and the W8A16 E2B-it and 12B-it builds; 9 to 13 on Llama-3.2-3B-Instruct and the W8A16 Qwen3.5-4B and 9B, which reached their end token. Source: data/mobilint-mla100.csv (MLA100 PCIe 4.0 x8, fw 1.2.8).",
+            f"Batch 1, greedy, MTP off, the first file in each model's Hugging Face repo. Card power {min(watts):.0f}-{max(watts):.0f} W, total card, from the driver's hwmon during decode. Right panel: packs with a power figure.",
+            "Source: Xylolabs data/published-packs.csv.",
         ],
     )
     save(fig, "mobilint-mla100-summary", dark)
 
 
-def _get_bh_1c_decode(tt: list[dict[str, str]], model: str) -> float | None:
-    traced = [
-        float(r["tg128_d0_tok_s"])
-        for r in tt
-        if r["model"].lower() == model.lower()
-        and int(r["chips"]) == 1
-        and r["tg128_d0_tok_s"]
-        and "traced" in r["mode"]
-    ]
-    if traced:
-        return max(traced)
-    eager = [
-        float(r["tg128_d0_tok_s"])
-        for r in tt
-        if r["model"].lower() == model.lower() and int(r["chips"]) == 1 and r["tg128_d0_tok_s"]
-    ]
-    return max(eager) if eager else None
+def get_pack(packs: list[dict[str, str]], npu: str, model: str) -> float | None:
+    """Decode speed of the pack that is in the model's Hugging Face repo (data/published-packs.csv)."""
+    for r in packs:
+        if r["npu"] == npu and r["model"].lower() == model.lower():
+            return float(r["decode_tok_s"])
+    return None
 
 
-def _get_mla_decode(mla: list[dict[str, str]], names: tuple[str, ...]) -> float | None:
-    """MLA100 batch-1 decode of our fastest mxcc build of the model."""
-    vals = [
-        float(r["decode_tok_s"])
-        for r in mla
-        if r["category"] == "llm-mxcc" and r["model"].partition(" (")[0] in names and r["decode_tok_s"]
-    ]
-    return max(vals) if vals else None
+PACK_NPUS = (("mla", "Mobilint MLA100"), ("dx", "DEEPX DX-M1"), ("qc", "QCS6490 DragonWing"))
 
 
-def _get_dx_npu_decode(dx: list[dict[str, str]], names: tuple[str, ...]) -> float | None:
-    vals = [
-        float(r["decode_tok_s"])
-        for r in dx
-        if r["model"] in names
-        and r["decode_tok_s"]
-        and "Vendor" not in r["runtime_stack"]
-        and r["category"] in ("llm-decode", "vlm-decoder", "vlm-decode", "asr-end-to-end")
-    ]
-    return max(vals) if vals else None
-
-
-def _get_qc_htp_decode(qc: list[dict[str, str]], prefixes: tuple[str, ...]) -> float | None:
-    vals = [
-        float(r["decode_tok_s"])
-        for r in qc
-        if ("HTP" in r["target"] or "NPU" in r["target"])
-        and r["decode_tok_s"]
-        and any(r["model"].startswith(p) for p in prefixes)
-    ]
-    return max(vals) if vals else None
+def shared_models(packs: list[dict[str, str]], tt: list[dict[str, str]] | None = None) -> list[tuple[str, list[tuple[str, float]]]]:
+    """Models with a value on two or more NPUs, fastest first. With `tt`, only models with a Blackhole value."""
+    names: dict[str, str] = {}
+    for r in packs:
+        names.setdefault(r["model"].lower(), r["model"])
+    out = []
+    for name in names.values():
+        entries = [(k, v) for k, npu in PACK_NPUS if (v := get_pack(packs, npu, name)) is not None]
+        if tt is not None:
+            bh, mark = get_bh_pick(tt, name, 1)
+            if bh is None:
+                continue
+            name += mark
+            entries.insert(0, ("bh", bh))
+        if len(entries) >= 2:
+            out.append((name, entries))
+    return sorted(out, key=lambda it: -max(v for _, v in it[1]))
 
 
 NO_LABEL: Callable[[float], str] = lambda _v: ""
@@ -1312,199 +1306,63 @@ NO_LABEL: Callable[[float], str] = lambda _v: ""
 def _npu_groups(th: cs.Theme, rows: list[tuple[str, list[tuple[str, float]]]],
                 fmt: Callable[[float], str] = lambda v: f"{v:.1f}"):
     """(label, [(hw key, value)]) rows -> hbars groups in vendor order."""
-    return [(label, [(v, hw(th, k), fmt(v)) for k, v in by_vendor(entries, lambda e: e[0])])
+    return [(label, [(v, hatched(hw(th, k), label[-1] if k == "bh" else ""), fmt(v)) for k, v in by_vendor(entries, lambda e: e[0])])
             for label, entries in rows]
 
 
-def render_chart_7_npu_only_llm_by_model(
-    tt: list[dict[str, str]],
-    mla: list[dict[str, str]],
-    dx: list[dict[str, str]],
-    qc: list[dict[str, str]],
-    dark: bool,
-) -> None:
+def render_chart_7_npu_only_llm_by_model(tt: list[dict[str, str]], packs: list[dict[str, str]], dark: bool) -> None:
     th = cs.setup(dark)
-    fig, (ax1, ax2) = new_figure(th, (16.2, 13.2), 2)
-
-    def build_rows(
-        specs: list[tuple[str, str | None, tuple[str, ...], tuple[str, ...], tuple[str, ...]]],
-    ) -> list[tuple[str, list[tuple[str, float]]]]:
-        out: list[tuple[str, list[tuple[str, float]]]] = []
-        for label, bh_m, mla_m, dx_m, qc_m in specs:
-            entries: list[tuple[str, float]] = []
-            if bh_m:
-                v = _get_bh_1c_decode(tt, bh_m)
-                if v is not None:
-                    entries.append(("bh", v))
-            if mla_m:
-                v = _get_mla_decode(mla, mla_m)
-                if v is not None:
-                    entries.append(("mla", v))
-            if dx_m:
-                v = _get_dx_npu_decode(dx, dx_m)
-                if v is not None:
-                    entries.append(("dx", v))
-            if qc_m:
-                v = _get_qc_htp_decode(qc, qc_m)
-                if v is not None:
-                    entries.append(("qc", v))
-            assert len(entries) >= 2, f"Expected >=2 NPU entries for {label}, got {entries}"
-            out.append((label, entries))
-        return out
-
-    # Panel A: 0.135B-4B class
-    specs_a = [
-        ("SmolLM2-135M-Instruct", "SmolLM2-135M-Instruct", (), ("SmolLM2-135M-Instruct",), ("HuggingFaceTB/SmolLM2-135M-Instruct",)),
-        ("MiniCPM5-1B", "MiniCPM5-1B", ("openbmb/MiniCPM5-1B",), ("openbmb/MiniCPM5-1B",), ("openbmb/MiniCPM5-1B",)),
-        ("Llama-3.2-1B-Instruct", "Llama-3.2-1B-Instruct", ("meta-llama/Llama-3.2-1B-Instruct",), ("meta-llama/Llama-3.2-1B-Instruct",), ("meta-llama/Llama-3.2-1B-Instruct",)),
-        ("Qwen3-0.6B", "Qwen3-0.6B", (), ("Qwen/Qwen3-0.6B",), ()),
-        ("Qwen2.5-0.5B-Instruct", "Qwen2.5-0.5B-Instruct", (), ("Qwen/Qwen2.5-0.5B-Instruct",), ("Qwen/Qwen2.5-0.5B-Instruct",)),
-        ("Qwen3-1.7B", "Qwen3-1.7B", ("Qwen/Qwen3-1.7B",), ("Qwen/Qwen3-1.7B",), ("Qwen/Qwen3-1.7B",)),
-        ("Qwen3-VL-2B-Instruct", "Qwen3-VL-2B-Instruct", (), ("Qwen/Qwen3-VL-2B-Instruct",), ("Qwen/Qwen3-VL-2B-Instruct",)),
-        ("Llama-3.2-3B-Instruct", "Llama-3.2-3B-Instruct", ("meta-llama/Llama-3.2-3B-Instruct",), ("meta-llama/Llama-3.2-3B-Instruct",), ("meta-llama/Llama-3.2-3B-Instruct",)),
-        ("MiniCPM5-2B", "MiniCPM5-2B", ("openbmb/MiniCPM5-2B",), ("openbmb/MiniCPM5-2B",), ("openbmb/MiniCPM5-2B",)),
-        ("Qwen2.5-1.5B-Instruct", "Qwen2.5-1.5B-Instruct", (), ("Qwen/Qwen2.5-1.5B-Instruct",), ()),
-        ("Qwen3-4B", "Qwen3-4B", ("Qwen/Qwen3-4B",), ("Qwen/Qwen3-4B",), ("Qwen/Qwen3-4B (",)),
-        ("Gemma-4-E2B-it", "gemma-4-E2B-it", ("google/gemma-4-E2B-it",), ("google/gemma-4-E2B-it",), ("google/gemma-4-E2B-it",)),
-        ("Gemma-4-E4B-it", "gemma-4-E4B-it", ("google/gemma-4-E4B-it",), ("google/gemma-4-E4B-it (W6 GPTQ compact FFN single-bank, FP32 spin-pool KV)", "google/gemma-4-E4B-it (W6 GPTQ compact FFN single-bank, PLE + GeGLU)", "google/gemma-4-E4B-it (W6 GPTQ single-bank, PLE + GeGLU)"), ("google/gemma-4-E4B-it",)),
-        ("LFM3-1.7B", "LFM3-1.7B", ("LiquidAI/LFM3-1.7B",), ("LiquidAI/LFM3-1.7B",), ("LiquidAI/LFM3-1.7B",)),
-        ("Qwen2.5-3B-Instruct", "Qwen2.5-3B-Instruct", (), ("Qwen/Qwen2.5-3B-Instruct (full-W8, dxcc mega)",), ("Qwen/Qwen2.5-3B-Instruct",)),
-        ("Nanbeige4.3-3B (44L)", "Nanbeige4.3-3B", (), ("Nanbeige/Nanbeige4.3-3B (22Lx2 Looped)",), ("Nanbeige/Nanbeige4.3-3B",)),
-    ]
-
-    # Panel B: Qwen3.5, Qwen3-VL and the 7B-12B class
-    specs_b = [
-        ("Qwen3.5-0.8B", "Qwen3.5-0.8B", ("Qwen/Qwen3.5-0.8B",), ("Qwen/Qwen3.5-0.8B",), ("Qwen/Qwen3.5-0.8B (",)),
-        ("Qwen3.5-2B", "Qwen3.5-2B", ("Qwen/Qwen3.5-2B",), ("Qwen/Qwen3.5-2B",), ("Qwen/Qwen3.5-2B (",)),
-        ("Qwen3-VL-4B-Instruct", "Qwen3-VL-4B-Instruct", (), ("Qwen/Qwen3-VL-4B-Instruct (3-core sharded W6/W4 single-bank, v5b)",), ("Qwen/Qwen3-VL-4B-Instruct",)),
-        ("Qwen3-8B", "Qwen3-8B", ("Qwen/Qwen3-8B",), (), ("Qwen/Qwen3-8B (",)),
-        ("Qwen3-VL-8B-Instruct", "Qwen3-VL-8B-Instruct", (), (), ("Qwen/Qwen3-VL-8B-Instruct",)),
-        ("Llama-3.1-8B-Instruct", "Llama-3.1-8B-Instruct", ("meta-llama/Llama-3.1-8B-Instruct",), (), ("meta-llama/Llama-3.1-8B-Instruct",)),
-        ("Qwen2.5-7B-Instruct", "Qwen2.5-7B-Instruct", (), (), ("Qwen/Qwen2.5-7B-Instruct (",)),
-        ("Gemma-4-12B-it", "gemma-4-12B-it", ("google/gemma-4-12B-it",), (), ("google/gemma-4-12B-it",)),
-    ]
-
-    rows_a = build_rows(specs_a)
-    rows_b = build_rows(specs_b)
-
-    hbars(th, ax1, _npu_groups(th, rows_a, NO_LABEL), bar_gap=0.22, group_gap=1.6)
-    ax1.set_xlim(0, 355)
-    ax1.xaxis.set_minor_locator(AutoMinorLocator(2))
-    axis_titles(th, ax1, x="Decode throughput, tokens/s (higher is better)")
-
-    hbars(th, ax2, _npu_groups(th, rows_b, NO_LABEL), bar_gap=0.3, group_gap=3.0)
-    ax2.set_xlim(0, 265)
-    ax2.xaxis.set_minor_locator(AutoMinorLocator(2))
-    axis_titles(th, ax2, x="Decode throughput, tokens/s (higher is better)")
-
+    rows = shared_models(packs, tt)
+    fast = [r for r in rows if r[1][0][1] >= 100]
+    slow = [r for r in rows if r[1][0][1] < 100]
+    fig, (ax1, ax2) = new_figure(th, (16.2, 14.5), 2)
+    for ax, part, hi in ((ax1, fast, 300), (ax2, slow, 105)):
+        hbars(th, ax, _npu_groups(th, part, NO_LABEL), bar_gap=0.25, group_gap=1.3)
+        ax.set_xlim(0, hi)
+        ax.xaxis.set_minor_locator(AutoMinorLocator(2))
+        axis_titles(th, ax, x="Decode throughput, tokens/s (higher is better)")
     labels = {
-        "bh": "Tenstorrent Blackhole p300c (1 chip, traced --kernels)",
-        "mla": "Mobilint MLA100 (ARIES, mxcc + aries-open-runtime)",
-        "dx": "DEEPX DX-M1 (dxm1-open / dxcc, INT8 or W6)",
+        "bh": "Tenstorrent Blackhole p300c (1 chip, traced)",
+        "mla": "Mobilint MLA100 (ARIES)",
+        "dx": "DEEPX DX-M1",
         "qc": "QCS6490 DragonWing (Hexagon HTP v68 NPU)",
     }
     compose(
-        th, fig, [ax1, ax2], fig_no=7, ratios=[1.18, 1.0],
+        th, fig, [ax1, ax2], fig_no=7, ratios=[1.0, 1.0],
         title="NPU-only LLM and VLM decode by model",
-        panel_titles=["0.135B–4B models", "Qwen3.5, Qwen3-VL and 7B–12B models"],
-        key=[swatch(hw(th, k), labels[k]) for k in by_vendor(list(labels), lambda k: k)],
+        panel_titles=["100 tokens/s or more on Blackhole", "Below 100 tokens/s on Blackhole"],
+        key=[swatch(hw(th, k), labels[k]) for k in by_vendor(list(labels), lambda k: k)]
+        + [hatch_key(th, hw(th, "bh"), "‡ KL higher than Q4_K_M")],
         source=[
-            "Batch 1, MTP off.",
-            "Source: Xylolabs data/*.csv (100% dedicated NPU rows; GPUs & CPU-only rows excluded). Blackhole: 1 chip, 128 generated tokens from an empty context (TP2 reaches 109.8 on Qwen3-8B, TP4 reaches 106.0 on Llama-3.1-8B). QCS6490: HTP v68, 32 generated tokens.",
-            "MLA100: our fastest mxcc build of each model on aries-open-runtime and aries-open-driver (fw 1.2.8), 128 generated tokens (Llama-3.2-3B-Instruct stopped after 9).",
+            "Batch 1, MTP off. Blackhole: the fastest traced build on one chip whose KL to BF16 is no worse than GGUF Q4_K_M, 128 tokens from an empty context; † no Q4_K_M value on the card; ‡ every build on one chip has a higher KL, lowest KL shown.",
+            "MLA100, DX-M1 and QCS6490: the pack in the model's Hugging Face repo, without a KL rule. Source: Xylolabs data/published-packs.csv, tenstorrent-blackhole-llm.csv, blackhole-kl.csv.",
         ],
     )
     save(fig, "npu-only-llm-by-model", dark)
 
 
-def render_chart_8_npu_only_edge_llm_by_model(
-    mla: list[dict[str, str]],
-    dx: list[dict[str, str]],
-    qc: list[dict[str, str]],
-    dark: bool,
-) -> None:
+def render_chart_8_npu_only_edge_llm_by_model(packs: list[dict[str, str]], dark: bool) -> None:
     th = cs.setup(dark)
-    fig, (ax1, ax2) = new_figure(th, (16.2, 13.0), 2)
-
-    def build_edge(
-        specs: list[tuple[str, tuple[str, ...], tuple[str, ...], tuple[str, ...]]],
-    ) -> list[tuple[str, list[tuple[str, float]]]]:
-        out: list[tuple[str, list[tuple[str, float]]]] = []
-        for label, mla_m, dx_m, qc_m in specs:
-            entries: list[tuple[str, float]] = []
-            if mla_m:
-                v = _get_mla_decode(mla, mla_m)
-                if v is not None:
-                    entries.append(("mla", v))
-            if dx_m:
-                v = _get_dx_npu_decode(dx, dx_m)
-                if v is not None:
-                    entries.append(("dx", v))
-            if qc_m:
-                v = _get_qc_htp_decode(qc, qc_m)
-                if v is not None:
-                    entries.append(("qc", v))
-            assert len(entries) >= 2, f"Expected >=2 edge NPU entries for {label}, got {entries}"
-            out.append((label, entries))
-        return out
-
-    # Panel A: Fast sub-2B edge models (0-60 linear)
-    specs_a = [
-        ("Qwen3.5-0.8B", ("Qwen/Qwen3.5-0.8B",), ("Qwen/Qwen3.5-0.8B",), ("Qwen/Qwen3.5-0.8B (",)),
-        ("Llama-3.2-1B-Instruct", ("meta-llama/Llama-3.2-1B-Instruct",), ("meta-llama/Llama-3.2-1B-Instruct",), ("meta-llama/Llama-3.2-1B-Instruct",)),
-        ("Qwen3-1.7B", ("Qwen/Qwen3-1.7B",), ("Qwen/Qwen3-1.7B",), ("Qwen/Qwen3-1.7B",)),
-        ("MiniCPM5-1B", ("openbmb/MiniCPM5-1B",), ("openbmb/MiniCPM5-1B",), ("openbmb/MiniCPM5-1B",)),
-        ("LFM2.5-1.2B-Instruct", ("LiquidAI/LFM2.5-1.2B-Instruct",), ("LiquidAI/LFM2.5-1.2B-Instruct",), ("LiquidAI/LFM2.5-1.2B-Instruct",)),
-        ("LFM2.5-1.2B-Thinking", ("LiquidAI/LFM2.5-1.2B-Thinking",), ("LiquidAI/LFM2.5-1.2B-Thinking",), ("LiquidAI/LFM2.5-1.2B-Thinking",)),
-    ]
-
-    # Panel B: 1.3B-12B models (0-36 linear)
-    specs_b = [
-        ("Qwen3.5-2B", ("Qwen/Qwen3.5-2B",), ("Qwen/Qwen3.5-2B",), ("Qwen/Qwen3.5-2B (",)),
-        ("Qwen2.5-3B-Instruct", (), ("Qwen/Qwen2.5-3B-Instruct (full-W8, dxcc mega)",), ("Qwen/Qwen2.5-3B-Instruct",)),
-        ("Llama-3.2-3B-Instruct", ("meta-llama/Llama-3.2-3B-Instruct",), ("meta-llama/Llama-3.2-3B-Instruct",), ("meta-llama/Llama-3.2-3B-Instruct",)),
-        ("Qwen3-4B", ("Qwen/Qwen3-4B",), ("Qwen/Qwen3-4B",), ("Qwen/Qwen3-4B (",)),
-        ("LFM3-1.7B", ("LiquidAI/LFM3-1.7B",), ("LiquidAI/LFM3-1.7B",), ("LiquidAI/LFM3-1.7B",)),
-        ("Qwen3-VL-2B-Instruct", (), ("Qwen/Qwen3-VL-2B-Instruct",), ("Qwen/Qwen3-VL-2B-Instruct",)),
-        ("Kanana-2-o-1.3B", (), ("kakaocorp/kanana-2-o-1.3b",), ("kakaocorp/kanana-2-o-1.3b",)),
-        ("MiniCPM5-2B", ("openbmb/MiniCPM5-2B",), ("openbmb/MiniCPM5-2B",), ("openbmb/MiniCPM5-2B",)),
-        ("Gemma-4-E2B-it", ("google/gemma-4-E2B-it",), ("google/gemma-4-E2B-it",), ("google/gemma-4-E2B-it",)),
-        ("Gemma-4-E4B-it", ("google/gemma-4-E4B-it",), ("google/gemma-4-E4B-it (W6 GPTQ compact FFN single-bank, FP32 spin-pool KV)", "google/gemma-4-E4B-it (W6 GPTQ compact FFN single-bank, PLE + GeGLU)", "google/gemma-4-E4B-it (W6 GPTQ single-bank, PLE + GeGLU)"), ("google/gemma-4-E4B-it",)),
-        ("LFM2.5-2.6B", ("LiquidAI/LFM2.5-2.6B",), ("LiquidAI/LFM2.5-2.6B",), ("LiquidAI/LFM2.5-2.6B",)),
-        ("Nanbeige4.3-3B (44L)", (), ("Nanbeige/Nanbeige4.3-3B (22Lx2 Looped)",), ("Nanbeige/Nanbeige4.3-3B",)),
-        ("Qwen3-VL-4B-Instruct", (), ("Qwen/Qwen3-VL-4B-Instruct (3-core sharded W6/W4 single-bank, v5b)",), ("Qwen/Qwen3-VL-4B-Instruct",)),
-        ("Llama-3.1-8B-Instruct", ("meta-llama/Llama-3.1-8B-Instruct",), (), ("meta-llama/Llama-3.1-8B-Instruct",)),
-        ("Qwen3-8B", ("Qwen/Qwen3-8B",), (), ("Qwen/Qwen3-8B (",)),
-        ("Gemma-4-12B-it", ("google/gemma-4-12B-it",), (), ("google/gemma-4-12B-it",)),
-    ]
-
-    rows_a = build_edge(specs_a)
-    rows_b = build_edge(specs_b)
-
-    hbars(th, ax1, _npu_groups(th, rows_a, NO_LABEL), bar_gap=0.35, group_gap=1.4)
-    ax1.set_xlim(0, 60)
-    ax1.xaxis.set_minor_locator(AutoMinorLocator(2))
-    axis_titles(th, ax1, x="Decode throughput, tokens/s (higher is better)")
-
-    hbars(th, ax2, _npu_groups(th, rows_b, NO_LABEL), group_gap=1.0)
-    ax2.set_xlim(0, 35.5)
-    ax2.xaxis.set_minor_locator(AutoMinorLocator(2))
-    axis_titles(th, ax2, x="Decode throughput, tokens/s (higher is better)")
-
+    rows = shared_models(packs)
+    fast = [r for r in rows if max(v for _, v in r[1]) >= 20]
+    slow = [r for r in rows if max(v for _, v in r[1]) < 20]
+    fig, (ax1, ax2) = new_figure(th, (16.2, 12.0), 2)
+    for ax, part, hi in ((ax1, fast, 82), (ax2, slow, 20.5)):
+        hbars(th, ax, _npu_groups(th, part, NO_LABEL), bar_gap=0.3, group_gap=1.2)
+        ax.set_xlim(0, hi)
+        ax.xaxis.set_minor_locator(AutoMinorLocator(2))
+        axis_titles(th, ax, x="Decode throughput, tokens/s (higher is better)")
     labels = {
-        "mla": "Mobilint MLA100 (16 GiB LPDDR4X, mxcc + aries-open-runtime)",
-        "dx": "DEEPX DX-M1 (4 GiB LPDDR5, dxm1-open / dxcc, INT8 or W6)",
-        "qc": "QCS6490 DragonWing (Hexagon HTP v68 NPU, W4A16/W8A16)",
+        "mla": "Mobilint MLA100 (16 GiB LPDDR4X)",
+        "dx": "DEEPX DX-M1 (4 GiB LPDDR5)",
+        "qc": "QCS6490 DragonWing (Hexagon HTP v68 NPU)",
     }
     compose(
-        th, fig, [ax1, ax2], fig_no=8, ratios=[1.05, 1.0],
+        th, fig, [ax1, ax2], fig_no=8, ratios=[1.0, 1.0],
         title="Edge NPU-only decode by model: Mobilint MLA100, DEEPX DX-M1 and QCS6490 DragonWing",
-        panel_titles=["Fast sub-2B models", "1.3B–12B models (zoomed scale)"],
+        panel_titles=["20 tokens/s or more on the fastest", "Below 20 tokens/s (larger scale)"],
         key=[swatch(hw(th, k), labels[k]) for k in by_vendor(list(labels), lambda k: k)],
-        source=[
-            "Source: Xylolabs data/mobilint-mla100.csv, deepx-dx-m1-open-runtime.csv, qualcomm-qcs6490.csv (models that run on at least two of the three; batch 1, MTP off, Kryo CPU rows excluded). Split linear scales keep both fast sub-2B and larger rows legible.",
-            "MLA100: our fastest mxcc build of each model on aries-open-runtime and aries-open-driver (fw 1.2.8), 128 generated tokens (Llama-3.2-3B-Instruct stopped after 9).",
-        ],
+        source=["Batch 1, MTP off, the pack in each model's Hugging Face repo, models that run on at least two of the three NPUs. Source: Xylolabs data/published-packs.csv."],
     )
     save(fig, "npu-only-edge-llm-by-model", dark)
 
@@ -1704,17 +1562,17 @@ def main() -> None:
     tt_tasks = load_csv("tenstorrent-blackhole-tasks.csv")
     dx = load_csv("deepx-dx-m1-open-runtime.csv")
     qc = load_csv("qualcomm-qcs6490.csv")
-    mla = load_csv("mobilint-mla100.csv")
+    packs = load_csv("published-packs.csv")
 
     for dark in (False, True):
-        render_chart_1_cross_hardware(ch, tt, dx, qc, dark)
+        render_chart_1_cross_hardware(ch, tt, dx, qc, packs, dark)
         render_chart_2_bandwidth_efficiency(ch, dx, qc, dark)
         render_chart_3_blackhole_scaling_energy(tt, dark)
         render_chart_4_edge_npus(dx, qc, dark)
         render_chart_5_dx_m1_runtime_comparison(dx, dark)
-        render_chart_6_mla100_summary(mla, dark)
-        render_chart_7_npu_only_llm_by_model(tt, mla, dx, qc, dark)
-        render_chart_8_npu_only_edge_llm_by_model(mla, dx, qc, dark)
+        render_chart_6_mla100_summary(packs, dark)
+        render_chart_7_npu_only_llm_by_model(tt, packs, dark)
+        render_chart_8_npu_only_edge_llm_by_model(packs, dark)
         render_chart_9_npu_only_vision_speech_by_model(tt_tasks, dx, qc, dark)
 
     # Charts 10-14 (vendor stack vs our stack) share this module's helpers and OUT.

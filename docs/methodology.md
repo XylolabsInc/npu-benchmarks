@@ -86,7 +86,6 @@ These table values are known to appear only on a page.
 | --- | --- | --- |
 | [Blackhole](tenstorrent-blackhole.md), multi-chip isolation check | Not in the CSV: the whole table (three `Qwen3-4B` rows) | Our Blackhole run of 2026-12-12 |
 | [NPU comparison](npu-comparison.md), vision | Not in the CSV: QCS6490 `W8A8` rates for MobileNetV2 (678.3 FPS), ResNet-50 (346.7 FPS) and YOLO11n (68.7 FPS) | Our December 2026 runs on the QCS6490 board |
-| [NPU comparison](npu-comparison.md), LLM decode | Not in the CSV: QCS6490 decode of `Qwen2.5-0.5B-Instruct` (25.5 tokens/s), `SmolLM2-135M-Instruct` (57.4) and the `Qwen3-ASR-0.6B` decoder (17.3) | Our December 2026 runs on the QCS6490 board |
 | [Cross-hardware](cross-hardware.md), speech recognition | Not in the CSV: English RTF of 0.3969 for Whisper-large-v3 on an Apple M4 | Our `whisper.cpp` run of 2026-11-23 |
 
 `scripts/check_doc_tables.py` compares the Blackhole speed and speech tables with their CSVs row by row. The other pages have had one looser pass, which looked for each decimal anywhere in the CSVs, so a chance match can hide another such value.

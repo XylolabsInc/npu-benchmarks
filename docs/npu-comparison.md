@@ -3,11 +3,11 @@
 
 # NPU-only model-by-model comparison
 
-Side-by-side results collected by Xylolabs on dedicated NPUs: Tenstorrent Blackhole p300c (1 chip), Mobilint MLA100 (ARIES, `fw 1.2.8`, batch 1), DEEPX DX-M1 (`dxm1-open 3.0.0` / `3.2.2`, DXNN v9, INT8 except two 4B models), and QCS6490 DragonWing (Hexagon HTP v68 NPU only; Kryo CPU rows excluded). Every LLM/VLM decode row uses batch size 1 with multi-token prediction off.
+Side-by-side results on dedicated NPUs: Tenstorrent Blackhole p300c, Mobilint MLA100 (ARIES), DEEPX DX-M1 and QCS6490 DragonWing (Hexagon HTP v68 NPU).
 
-Machine-readable CSVs: [tenstorrent-blackhole-llm.csv](../data/tenstorrent-blackhole-llm.csv), [tenstorrent-blackhole-tasks.csv](../data/tenstorrent-blackhole-tasks.csv), [mobilint-mla100.csv](../data/mobilint-mla100.csv), [deepx-dx-m1-open-runtime.csv](../data/deepx-dx-m1-open-runtime.csv), and [qualcomm-qcs6490.csv](../data/qualcomm-qcs6490.csv). Chart generator: [scripts/render_charts.py](../scripts/render_charts.py).
+Data: [published-packs.csv](../data/published-packs.csv) for the language models on MLA100, DX-M1 and QCS6490, with a link to the card line of each value; [tenstorrent-blackhole-llm.csv](../data/tenstorrent-blackhole-llm.csv) for Blackhole. Reports per NPU: [Blackhole](tenstorrent-blackhole.md), [MLA100](mobilint-mla100.md), [DX-M1](deepx-dx-m1.md), [QCS6490](qualcomm-qcs6490.md).
 
-## NPU-only LLM and VLM decode by model
+## Language model decode by model
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/npu-only-llm-by-model-dark.png">
@@ -15,74 +15,62 @@ Machine-readable CSVs: [tenstorrent-blackhole-llm.csv](../data/tenstorrent-black
   <img alt="NPU-only LLM and VLM decode throughput by model" src="../assets/charts/npu-only-llm-by-model-light.png" width="100%">
 </picture>
 
-Measurement conditions: Blackhole p300c reports single-chip traced `--kernels` `tg128 @ d0` (two-chip TP2 reaches `109.8` on `Qwen3-8B` and `83.8` on `Llama-3.1-8B-Instruct`; four-chip TP4 reaches `106.0` on `Llama-3.1-8B-Instruct`); Mobilint MLA100 reports the fastest build of each model from our `mxcc` compiler, run with `aries-open-runtime` on `aries-open-driver` (`tg128`, except `Llama-3.2-3B-Instruct`, which reached its end token after 9; each build and its precision has a row in [mobilint-mla100.csv](../data/mobilint-mla100.csv)); DEEPX DX-M1 reports `dxcc` / `dxm1-open` decode, INT8 except `Gemma-4-E4B-it` (W6) and `Qwen3-VL-4B-Instruct` (W6/W4); QCS6490 DragonWing reports Hexagon HTP v68 `tg32` (`W4A16` / `W8A16`, `disable_cpu_ep_fallback=1`). For several models the DEEPX DX-M1 column shows a build that is not in the Hugging Face repo; [deepx-dx-m1.md](deepx-dx-m1.md#text-models) has the speeds of the published packs.
-
-| Model | Overlap | Blackhole p300c (1c) | Mobilint MLA100 (b1) | DEEPX DX-M1 | QCS6490 DragonWing (HTP) |
-| --- | :---: | ---: | ---: | ---: | ---: |
-| Llama-3.2-1B-Instruct | 4 NPUs | 279.5 | 36.9 | 31.1 | 14.5 |
-| Qwen2.5-0.5B-Instruct | 3 NPUs | 238.6 | - | 61.8 | 25.5 |
-| Qwen3-1.7B | 4 NPUs | 178.0 | 29.7 | 22.1 | 6.7 |
-| Qwen3-VL-2B-Instruct | 3 NPUs | 196.8 | - | 21.9 | 7.2 |
-| Llama-3.2-3B-Instruct | 4 NPUs | 155.0 | 17.6 | 12.6 | 5.7 |
-| SmolLM2-135M-Instruct | 3 NPUs | 301.4 | - | 63.7 | 57.4 |
-| MiniCPM5-1B | 4 NPUs | 280.2 | 51.9 | 38.5 | 22.0 |
-| Qwen3-0.6B | 2 NPUs | 285.5 | - | 46.4 | - |
-| MiniCPM5-2B | 4 NPUs | 151.5 | 22.5 | 16.6 | 10.5 |
-| Qwen2.5-1.5B-Instruct | 2 NPUs | 135.8 | - | 24.2 | - |
-| Qwen3-4B | 4 NPUs | 116.6 | 13.9 | 7.9 | 4.3 |
-| Gemma-4-E2B-it | 4 NPUs | 90.0 | 24.0 | 15.8 | 7.5 |
-| Gemma-4-E4B-it | 4 NPUs | 57.0 | 13.5 | 9.4 | 3.3 |
-| LFM3-1.7B | 4 NPUs | 97.8 | 30.4 | 22.3 | 10.5 |
-| Qwen2.5-3B-Instruct | 3 NPUs | 88.2 | - | 11.2 | 7.2 |
-| Nanbeige4.3-3B (44L) | 3 NPUs | 67.0 | - | 4.3 | 2.8 |
-| Qwen3.5-0.8B | 4 NPUs | 225.6 | 52.3 | 43.6 | 9.3 |
-| Qwen3.5-2B | 4 NPUs | 158.6 | 26.7 | 20.3 | 7.3 |
-| Qwen3-VL-4B-Instruct | 3 NPUs | 98.0 | - | 11.7 | 4.3 |
-| Qwen3-8B | 3 NPUs | 68.9 | 7.0 | - | 2.5 |
-| Qwen3-VL-8B-Instruct | 2 NPUs | 64.0 | - | - | 2.6 |
-| Llama-3.1-8B-Instruct | 3 NPUs | 60.7 | 7.2 | - | 2.6 |
-| Qwen2.5-7B-Instruct | 2 NPUs | 57.3 | - | - | 2.8 |
-| Gemma-4-12B-it | 3 NPUs | 45.5 | 6.1 | - | 1.2 |
-
-## Edge NPU-only decode by model
-
-Linear-scale comparison across edge NPUs (`Mobilint MLA100` 16 GiB LPDDR4X, `DEEPX DX-M1` 4 GiB LPDDR5, and `QCS6490 DragonWing` Hexagon HTP v68) across 25 LLM, VLM, and ASR decoder models, each measured on at least two of them (batch 1, MTP off).
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/npu-only-edge-llm-by-model-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="../assets/charts/npu-only-edge-llm-by-model-light.png">
   <img alt="Edge NPU-only LLM, VLM, and ASR decode throughput by model" src="../assets/charts/npu-only-edge-llm-by-model-light.png" width="100%">
 </picture>
 
-| Model | Mobilint MLA100 (b1) | DEEPX DX-M1 | QCS6490 DragonWing (HTP) |
-| --- | ---: | ---: | ---: |
-| Qwen2.5-0.5B-Instruct | - | 61.8 | 25.5 |
-| Llama-3.2-1B-Instruct | 36.9 | 31.1 | 14.5 |
-| SmolLM2-135M-Instruct | - | 63.7 | 57.4 |
-| Qwen3-1.7B | 29.7 | 22.1 | 6.7 |
-| MiniCPM5-1B | 51.9 | 38.5 | 22.0 |
-| Qwen3-ASR-0.6B (Dec) | - | 35.5 | 17.3 |
-| LFM2.5-1.2B-Instruct | 45.2 | 33.2 | 20.5 |
-| LFM2.5-1.2B-Thinking | 45.3 | 33.3 | 19.3 |
-| Llama-3.2-3B-Instruct | 17.6 | 12.6 | 5.7 |
-| Qwen3.5-0.8B | 52.3 | 43.6 | 9.3 |
-| Qwen3.5-2B | 26.7 | 20.3 | 7.3 |
-| Qwen2.5-3B-Instruct | - | 11.2 | 7.2 |
-| Qwen3-4B | 13.9 | 7.9 | 4.3 |
-| LFM3-1.7B | 30.4 | 22.3 | 10.5 |
-| Qwen3-VL-2B-Instruct | - | 21.9 | 7.2 |
-| Kanana-2-o-1.3B | - | 19.1 | 7.0 |
-| MiniCPM5-2B | 22.5 | 16.6 | 10.5 |
-| Gemma-4-E2B-it | 24.0 | 15.8 | 7.5 |
-| Gemma-4-E4B-it | 13.5 | 9.4 | 3.3 |
-| Qwen3-VL-4B-Instruct | - | 11.7 | 4.3 |
-| Llama-3.1-8B-Instruct | 7.2 | - | 2.6 |
-| Qwen3-8B | 7.0 | - | 2.5 |
-| Gemma-4-12B-it | 6.1 | - | 1.2 |
-| LFM2.5-2.6B | 20.2 | 15.0 | 9.6 |
-| Nanbeige4.3-3B (44L) | - | 4.3 | 2.8 |
+Decode in tokens per second, batch 1, MTP off, for the 44 models measured on at least two of these NPUs. Blackhole shows the fastest traced build whose KL divergence to BF16 is no worse than that of GGUF Q4_K_M on the same texts ([blackhole-kl.csv](../data/blackhole-kl.csv), from the model cards), on one chip and with 128 tokens from an empty context; MLA100, DX-M1 and QCS6490 show the pack in the linked Hugging Face repo (its main or first-listed build where there are several), and the KL rule does not apply to them. Their accuracy is in the reports per NPU.
 
-As in the table above, each MLA100 cell is our fastest `mxcc` build of the model, and the DEEPX DX-M1 cells are not always the published packs.
+| Model | Blackhole p300c (1 chip) | Mobilint MLA100 | DEEPX DX-M1 | QCS6490 DragonWing |
+| --- | ---: | ---: | ---: | ---: |
+| Qwen3-0.6B | 285.5† | - | [42.3](https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX) | - |
+| MiniCPM5-1B | 280.2† | [51.9](https://huggingface.co/Xylolabs/MiniCPM5-1B-Mobilint-ARIES) | [44.2](https://huggingface.co/Xylolabs/MiniCPM5-1B-DEEPX) | [22.0](https://huggingface.co/Xylolabs/MiniCPM5-1B-QC) |
+| Llama-3.2-1B-Instruct | 279.5† | [46.0](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-Mobilint-ARIES) | [28.2](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-DEEPX) | [14.5](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-QC) |
+| Qwen3.5-0.8B | 225.6† | [52.3](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-Mobilint-ARIES) | [45.5](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-DEEPX) | [9.3](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-QC) |
+| Qwen3-VL-2B-Instruct | 196.8† | - | [22.6](https://huggingface.co/Xylolabs/Qwen3-VL-2B-DEEPX) | [7.2](https://huggingface.co/Xylolabs/Qwen3-VL-2B-Instruct-QC) |
+| Qwen3-1.7B | 178.0 | [36.0](https://huggingface.co/Xylolabs/Qwen3-1.7B-Mobilint-ARIES) | [23.9](https://huggingface.co/Xylolabs/Qwen3-1.7B-DEEPX) | [6.7](https://huggingface.co/Xylolabs/Qwen3-1.7B-QC) |
+| Qwen3.5-2B | 158.6‡ | [26.7](https://huggingface.co/Xylolabs/Qwen3.5-2B-Mobilint-ARIES) | [21.3](https://huggingface.co/Xylolabs/Qwen3.5-2B-DEEPX) | [7.3](https://huggingface.co/Xylolabs/Qwen3.5-2B-QC) |
+| MiniCPM5-2B | 151.5† | [22.5](https://huggingface.co/Xylolabs/MiniCPM5-2B-Mobilint-ARIES) | [18.0](https://huggingface.co/Xylolabs/MiniCPM5-2B-DEEPX) | [10.5](https://huggingface.co/Xylolabs/MiniCPM5-2B-QC) |
+| Phi-4-mini-reasoning | 117.6‡ | - | [10.6](https://huggingface.co/Xylolabs/Phi-4-mini-reasoning-DEEPX) | - |
+| Phi-4-mini-instruct | 114.3 | - | [10.1](https://huggingface.co/Xylolabs/Phi-4-mini-instruct-DEEPX) | - |
+| Nemotron-Labs-Cascade-3-30B-A3B | 109.2† | [16.0](https://huggingface.co/Xylolabs/Nemotron-Labs-Cascade-3-30B-A3B-Mobilint-ARIES) | - | - |
+| Qwen3-4B | 105.0 | [17.1](https://huggingface.co/Xylolabs/Qwen3-4B-Mobilint-ARIES) | [7.9](https://huggingface.co/Xylolabs/Qwen3-4B-DEEPX) | [4.2](https://huggingface.co/Xylolabs/Qwen3-4B-QC) |
+| Llama-3.2-3B-Instruct | 103.0 | [17.6](https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-Mobilint-ARIES) | [11.4](https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-DEEPX) | [5.7](https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-QC) |
+| Qwen3-VL-4B-Instruct | 98.0 | - | [11.4](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX) | [4.3](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-QC) |
+| gemma-4-E2B-it | 90.0 | [24.0](https://huggingface.co/Xylolabs/gemma-4-E2B-it-Mobilint-ARIES) | [12.8](https://huggingface.co/Xylolabs/Gemma-4-E2B-DEEPX) | [7.5](https://huggingface.co/Xylolabs/gemma-4-E2B-it-QC) |
+| Qwen2.5-3B-Instruct | 88.2† | - | [11.0](https://huggingface.co/Xylolabs/Qwen2.5-3B-Instruct-DEEPX) | - |
+| LFM3-1.7B | 86.8 | [30.4](https://huggingface.co/Xylolabs/LFM3-1.7B-Mobilint-ARIES) | [24.9](https://huggingface.co/Xylolabs/LFM3-1.7B-DEEPX) | [10.5](https://huggingface.co/Xylolabs/LFM3-1.7B-QC) |
+| gemma-4-E2B | 86.7 | [21.2](https://huggingface.co/Xylolabs/gemma-4-E2B-Mobilint-ARIES) | - | - |
+| Qwen3-4B-Instruct-2507 | 84.1 | - | [9.3](https://huggingface.co/Xylolabs/Qwen3-4B-Instruct-2507-DEEPX) | [4.2](https://huggingface.co/Xylolabs/Qwen3-4B-Instruct-2507-QC) |
+| PaddleOCR-VL-1.8 | - | - | [79.0](https://huggingface.co/Xylolabs/PaddleOCR-VL-1.8-DEEPX) | [30.1](https://huggingface.co/Xylolabs/PaddleOCR-VL-1.8-QC) |
+| Qwen3-4B-Thinking-2507 | 78.8 | - | [9.8](https://huggingface.co/Xylolabs/Qwen3-4B-Thinking-2507-DEEPX) | [4.1](https://huggingface.co/Xylolabs/Qwen3-4B-Thinking-2507-QC) |
+| Qwen3-8B | 68.9 | [7.7](https://huggingface.co/Xylolabs/Qwen3-8B-Mobilint-ARIES) | - | [2.5](https://huggingface.co/Xylolabs/Qwen3-8B-QC) |
+| Nanbeige4.3-3B | 67.0† | - | [4.3](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-DEEPX) | [2.8](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-QC) |
+| Qwen3-VL-8B-Instruct | 64.0 | - | - | [2.5](https://huggingface.co/Xylolabs/Qwen3-VL-8B-Instruct-QC) |
+| Qwen3.5-4B | 62.1 | [12.9](https://huggingface.co/Xylolabs/Qwen3.5-4B-Mobilint-ARIES) | [10.8](https://huggingface.co/Xylolabs/Qwen3.5-4B-DEEPX) | [3.4](https://huggingface.co/Xylolabs/Qwen3.5-4B-QC) |
+| medgemma-2-E4B-it | 61.8† | [11.4](https://huggingface.co/Xylolabs/medgemma-2-E4B-it-Mobilint-ARIES) | - | [3.4](https://huggingface.co/Xylolabs/medgemma-2-E4B-it-QC) |
+| Llama-3.1-8B-Instruct | 60.7 | [7.9](https://huggingface.co/Xylolabs/Llama-3.1-8B-Instruct-Mobilint-ARIES) | - | [2.6](https://huggingface.co/Xylolabs/Llama-3.1-8B-Instruct-QC) |
+| Qwen3.5-9B | 60.5 | [7.3](https://huggingface.co/Xylolabs/Qwen3.5-9B-Mobilint-ARIES) | - | [2.5](https://huggingface.co/Xylolabs/Qwen3.5-9B-QC) |
+| gemma-4-E4B | 58.8 | [11.4](https://huggingface.co/Xylolabs/gemma-4-E4B-Mobilint-ARIES) | - | - |
+| gemma-4-E4B-it | 57.0 | [13.4](https://huggingface.co/Xylolabs/gemma-4-E4B-it-Mobilint-ARIES) | [9.4](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) | [3.3](https://huggingface.co/Xylolabs/gemma-4-E4B-it-QC) |
+| Qwen3-14B | 47.5† | - | - | [1.4](https://huggingface.co/Xylolabs/Qwen3-14B-QC) |
+| gemma-4-12B | 46.3 | [4.9](https://huggingface.co/Xylolabs/gemma-4-12B-Mobilint-ARIES) | - | - |
+| gemma-4-12B-it | 45.5 | [6.1](https://huggingface.co/Xylolabs/gemma-4-12B-it-Mobilint-ARIES) | - | [1.2](https://huggingface.co/Xylolabs/gemma-4-12B-it-QC) |
+| LFM2.5-1.2B-Thinking | - | [45.3](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-Mobilint-ARIES) | [26.2](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-DEEPX) | [19.3](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-QC) |
+| LFM2.5-1.2B-Instruct | - | [45.2](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-Mobilint-ARIES) | [27.9](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-DEEPX) | [20.5](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-QC) |
+| Mistral-7B-Instruct-v0.3 | 43.5 | - | - | [2.7](https://huggingface.co/Xylolabs/Mistral-7B-Instruct-v0.3-QC) |
+| granite-4.2-8b | 31.8 | [7.0](https://huggingface.co/Xylolabs/granite-4.2-8b-Mobilint-ARIES) | - | - |
+| Raon-1-nano | - | [24.4](https://huggingface.co/Xylolabs/Raon-1-nano-Mobilint-ARIES) | - | [5.3](https://huggingface.co/Xylolabs/Raon-1-nano-QC) |
+| granite-docling-v2-2b | - | - | [21.0](https://huggingface.co/Xylolabs/granite-docling-v2-2b-DEEPX) | [11.2](https://huggingface.co/Xylolabs/granite-docling-v2-2b-QC) |
+| LFM2.5-2.6B | - | [20.2](https://huggingface.co/Xylolabs/LFM2.5-2.6B-Mobilint-ARIES) | [13.3](https://huggingface.co/Xylolabs/LFM2.5-2.6B-DEEPX) | [9.6](https://huggingface.co/Xylolabs/LFM2.5-2.6B-QC) |
+| kanana-2-o-1.3b | - | - | [19.1](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-DEEPX) | [7.0](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-QC) |
+| kanana-2-3b-instruct | - | [17.2](https://huggingface.co/Xylolabs/kanana-2-3b-instruct-Mobilint-ARIES) | [11.2](https://huggingface.co/Xylolabs/kanana-2-3b-instruct-DEEPX) | [5.0](https://huggingface.co/Xylolabs/kanana-2-3b-instruct-QC) |
+| cellgemma-e4b | - | [11.4](https://huggingface.co/Xylolabs/cellgemma-e4b-Mobilint-ARIES) | - | [3.1](https://huggingface.co/Xylolabs/cellgemma-e4b-QC) |
+| MiMo-V2.6-Distill-Qwen-9B | - | [7.3](https://huggingface.co/Xylolabs/MiMo-V2.6-Distill-Qwen-9B-Mobilint-ARIES) | - | [2.3](https://huggingface.co/Xylolabs/MiMo-V2.6-Distill-Qwen-9B-QC) |
+
+† The card gives no Q4_K_M value, so the fastest traced build is shown. ‡ Every build on this many chips has a higher KL than Q4_K_M, so the speed is that of the build with the lowest KL; both KL values are in [blackhole-kl.csv](../data/blackhole-kl.csv).
 
 ## Vision, driving, and speech recognition by model
 
@@ -94,7 +82,7 @@ As in the table above, each MLA100 cell is our fastest `mxcc` build of the model
 
 ### Vision and openpilot (synchronous 1-in-flight, batch 1, FPS)
 
-DEEPX DX-M1 (`dxm1-open 3.0.0`, INT8) and QCS6490 DragonWing (`HTP v68 W8A8`) run one request at a time. Blackhole `MobileNetV2` (`bf16`, `PCC 0.9985`), `ResNet-50` (`bfp8/bf16 LoFi`, `PCC 0.9940`, top-1 exact), and `YOLO11n` (`640x640`, `bf16 HiFi2`, `min PCC 0.9998` across all three detection heads) report full synchronous batch-1 E2E (`H2D + trace + D2H`, `39.8-47.1 W`; on-device traced sync reaches `614.2`, `518.6`, and `205.9` FPS). Blackhole `openpilot` cells (*) run the same checkpoints (`Super Leicht 2`, 201 nodes; `Crumbly Cheddar`, which has the `Springbock` weights, 440 nodes) through the `bf16x2` Python eager ONNX-node interpreter: one TT-NN dispatch or more per node, no trace capture, host round trips for ops without a device path, `1000 / median` over 25 warm frames (`min PCC 0.999999996` / `0.999999648` vs FP32). They are host-dispatch-bound and not comparable with the compiled INT8 / W8A8 graphs on DEEPX DX-M1 and QCS6490 DragonWing. The QCS6490 openpilot cells use the published `openpilot-QC` W8A8 binaries on board 1 (median of 3 interleaved rounds, float32 I/O). The MLA100 openpilot packs keep depthwise convolutions and normalizations on the host CPU, so they are left out of this table; they run Super Leicht 2 at 12.99 FPS and Crumbly Cheddar, which has the Springbock weights, at 7.68 FPS ([MLA100 report](mobilint-mla100.md)).
+DEEPX DX-M1 (`dxm1-open 3.0.0`, INT8) and QCS6490 DragonWing (`HTP v68 W8A8`) run one request at a time. Blackhole `MobileNetV2` (`bf16`, `PCC 0.9985`), `ResNet-50` (`bfp8/bf16 LoFi`, `PCC 0.9940`, top-1 exact), and `YOLO11n` (`640x640`, `bf16 HiFi2`, `min PCC 0.9998` across all three detection heads) report full synchronous batch-1 E2E (`H2D + trace + D2H`, `39.8-47.1 W`; on-device traced sync reaches `614.2`, `518.6`, and `205.9` FPS). Blackhole `openpilot` cells (*) run the same checkpoints (`Super Leicht 2`, 201 nodes; `Crumbly Cheddar`, which has the `Springbock` weights, 440 nodes) through the `bf16x2` Python eager ONNX-node interpreter: one TT-NN dispatch or more per node, no trace capture, host round trips for ops without a device path, `1000 / median` over 25 warm frames (`min PCC 0.999999996` / `0.999999648` vs FP32). They are host-dispatch-bound and not comparable with the compiled INT8 / W8A8 graphs on DEEPX DX-M1 and QCS6490 DragonWing. The QCS6490 openpilot cells use the published `openpilot-QC` W8A8 binaries (median of 3 interleaved rounds, float32 I/O). The MLA100 openpilot packs keep depthwise convolutions and normalizations on the host CPU, so they are left out of this table; they run Super Leicht 2 at 12.99 FPS and Crumbly Cheddar, which has the Springbock weights, at 7.68 FPS ([MLA100 report](mobilint-mla100.md)).
 
 | Model | Input | Blackhole p300c (1c) | DEEPX DX-M1 | QCS6490 DragonWing (HTP W8A8) |
 | --- | --- | ---: | ---: | ---: |

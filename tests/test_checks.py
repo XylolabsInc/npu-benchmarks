@@ -13,6 +13,7 @@ import urllib.error
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import blackhole_pick as bh  # noqa: E402
 import build_model_card_data as build  # noqa: E402
 import check_doc_tables as tables  # noqa: E402
 import check_model_card_data as cards  # noqa: E402
@@ -129,6 +130,47 @@ class CardTables(unittest.TestCase):
                 "| Stack | Tokens per second |\n|---|---:|\n| This release, earlier series of 2026-12-15 | 24.9 |\n\n"
                 "## Previous release (2026-12-18)\n\n### Timing\n\n| Mode | Decode (tok/s) |\n|---|---:|\n| INT8 KV | 9.69 |\n")
         self.assertEqual([(r["metric"], r["value"]) for r in ex.records], [("latency", "1.56"), ("memory", "3.38")])
+
+    def test_comparison_table_matches_published_packs(self):
+        import csv
+        import re
+        root = pathlib.Path(__file__).resolve().parent.parent
+        with open(root / "data" / "published-packs.csv", newline="", encoding="utf-8") as f:
+            packs = {r["repo"]: float(r["decode_tok_s"]) for r in csv.DictReader(f)}
+        text = (root / "docs" / "npu-comparison.md").read_text(encoding="utf-8")
+        cells = re.findall(r"\[([\d.]+)\]\(https://huggingface\.co/(Xylolabs/[\w.-]+)\)", text)
+        self.assertGreater(len(cells), 50)
+        self.assertEqual([c for c in cells if c[0] != f"{packs[c[1]]:.1f}"], [])
+
+    def test_blackhole_pick_follows_the_kl_rule(self):
+        def run(variant, speed, chips="1", mode="traced"):
+            return {"model": "M", "variant": variant, "chips": chips, "mode": mode, "tg128_d0_tok_s": speed}
+        runs = [run("bfp4-packed", "90"), run("bfp8", "60"), run("bfp8-packed", "70", mode="eager"), run("bfp4-packed", "99", "4")]
+        kl = {("m", "bfp4-packed"): ("0.07", "0.06"), ("m", "bfp8-packed"): ("0.001", "0.06")}
+        picked, mark = bh.pick(runs, kl, "M", 1)
+        self.assertEqual((picked["tg128_d0_tok_s"], mark), ("60", ""))
+        four = [run("bfp4-packed", "99", "4"), run("bfp4-mlp-packed", "80", "4"), run("bfp4-mlp-packed", "85", "4")]
+        worse = {**kl, ("m", "bfp4-mlp-packed"): ("0.065", "0.06")}
+        self.assertEqual(bh.pick(four, worse, "M", 4), (four[2], bh.NONE_PASSES))
+        self.assertEqual(bh.pick(runs, kl, "M", 2), (None, ""))
+        no_reference = {("m", "bfp4-packed"): ("0.07", "")}
+        self.assertEqual(bh.pick(runs, no_reference, "M", 1), (runs[0], bh.NO_REFERENCE))
+
+    def test_comparison_page_blackhole_column_follows_the_kl_rule(self):
+        with open(ROOT / "data" / "tenstorrent-blackhole-llm.csv", newline="", encoding="utf-8") as f:
+            runs = list(csv.DictReader(f))
+        kl = bh.load_kl()
+        lines = (ROOT / "docs" / "npu-comparison.md").read_text(encoding="utf-8").split("\n")
+        start = next(i for i, line in enumerate(lines) if line.startswith("| Model | Blackhole p300c (1 chip) | Mobilint"))
+        checked = 0
+        for line in lines[start + 2:]:
+            if not line.startswith("|"):
+                break
+            model, cell = [c.strip() for c in line.strip("|").split("|")][:2]
+            picked, mark = bh.pick(runs, kl, model, 1)
+            self.assertEqual(cell, (f"{float(picked['tg128_d0_tok_s']):.1f}" if picked else "-") + mark, model)
+            checked += 1
+        self.assertGreater(checked, 40)
 
     def test_a_row_that_starts_with_a_dash_is_no_separator(self):
         for line in ("| - | 83.3% |", "| -5 | 1 |", "- item"):

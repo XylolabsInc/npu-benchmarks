@@ -34,7 +34,7 @@ The tables show the packs that are in the Hugging Face repos now. Other measurem
 | [LFM2.5-1.2B-Instruct](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-DEEPX) | 1.10 GiB | 27.91 | 35.83 | 418.7 | 0.01501 | 0.05048 | 23/33 | 33.20 / 188.0 |
 | [LFM2.5-1.2B-Thinking](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-DEEPX) | 2.06 GiB | 26.18 | 38.20 | 451.7 | 0.02003 | 0.02484 | 22/33 | 33.20 / 187.0 |
 | [LFM3-1.7B](https://huggingface.co/Xylolabs/LFM3-1.7B-DEEPX) | 2.41 GiB | 24.92 | 40.13 | 267.7 | 0.047 | 0.036 | - | 22.20 / 286.0 |
-| [Qwen3-1.7B](https://huggingface.co/Xylolabs/Qwen3-1.7B-DEEPX) (main build) | - | 23.9 | 41.82 | 634 | 0.0444 | 0.0333 | 30/33 | 21.30 / 373.0 |
+| [Qwen3-1.7B](https://huggingface.co/Xylolabs/Qwen3-1.7B-DEEPX) (main build) | - | 23.9 | 41.76 | 637 | 0.0444 | 0.0333 | 30/33 | 21.30 / 373.0 |
 | [kanana-2-o-1.3b](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-DEEPX) | 2.269 GiB | 19.12 | 52.30 | 840.7 | 0.005708 | 0.004941 | 28/33 | - |
 | [MiniCPM5-2B](https://huggingface.co/Xylolabs/MiniCPM5-2B-DEEPX) | 3.41 GiB | 17.97 | 55.65 | 894.1 | 0.0146 | 0.0098 | 25/33 | 16.30 / 527.0 |
 | [LFM2.5-2.6B](https://huggingface.co/Xylolabs/LFM2.5-2.6B-DEEPX) | 2.55 GiB | 13.30 | 75.20 | 1,201.6 | 0.00902 | 0.00677 | 22/33 | 15.00 / 380.0 |
@@ -58,17 +58,17 @@ The runs differ in firmware, runtime version and number of runs; each card names
 
 ## Vision-language models, text decoder
 
-Same workload as above, without a picture.
+Same workload as above, without a picture. The TTFT of `Qwen3.5-0.8B`, `Qwen3-VL-2B-Instruct`, `Qwen3.5-2B` and `gemma-4-E2B-it` is from `dx-open-runtime` v0.7.0, their decode speed from v0.5.0.
 
 | Model | NPU memory | Decode (tokens/s) | TPOT (ms) | TTFT (ms) | WikiText-2 KL | Chat KL | Answers | DEEPX v0.4.3 (tokens/s / TTFT ms) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [PaddleOCR-VL-1.8](https://huggingface.co/Xylolabs/PaddleOCR-VL-1.8-DEEPX) | 0.34 GiB | 78.95 | 12.67 | 1,167 | 0.00856 | - | - | - |
-| [Qwen3.5-0.8B](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-DEEPX) | 1.42 GiB | 45.0 | 22.24 | 315 | 0.0201 | 0.0174 | 20/33 | 39.80 / 372.0 |
+| [Qwen3.5-0.8B](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-DEEPX) | 1.42 GiB | 45.48 | 21.99 | 243.4 | 0.0201 | 0.0174 | 20/33 | 39.80 / 372.0 |
 | [LFM3-VL-2B](https://huggingface.co/Xylolabs/LFM3-VL-2B-DEEPX) | 2.61 GiB | 23.55 | 42.46 | 294.6 | 0.0323 | 0.0090 | 27/33 | 22.20 / 286.0 |
-| [Qwen3-VL-2B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-2B-DEEPX) | 2.43 GiB | 22.3 | 44.86 | 712 | 0.0332 | 0.0325 | 30/33 | 21.90 / 349.0 |
-| [Qwen3.5-2B](https://huggingface.co/Xylolabs/Qwen3.5-2B-DEEPX) | 2.72 GiB | 21.27 | 47.01 | 1,328.8 | 0.0102 | 0.0077 | 21/33 | 20.20 / 462.0 |
+| [Qwen3-VL-2B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-2B-DEEPX) | 2.43 GiB | 22.63 | 44.18 | 616.6 | 0.0332 | 0.0325 | 30/33 | 21.90 / 349.0 |
+| [Qwen3.5-2B](https://huggingface.co/Xylolabs/Qwen3.5-2B-DEEPX) | 2.72 GiB | 21.27 | 47.01 | 747.1 | 0.0102 | 0.0077 | 21/33 | 20.20 / 462.0 |
 | [granite-docling-v2-2b](https://huggingface.co/Xylolabs/granite-docling-v2-2b-DEEPX) | 1.62 GiB | 20.96 | 47.70 | 5,058 | 0.01234 | - | - | - |
-| [gemma-4-E2B-it](https://huggingface.co/Xylolabs/Gemma-4-E2B-DEEPX) | 2.68 GiB | 11.93 | 83.83 | 483.2 | 0.07926 | 0.03073 | 30/33 | 15.40 / 747.0 |
+| [gemma-4-E2B-it](https://huggingface.co/Xylolabs/Gemma-4-E2B-DEEPX) | 2.68 GiB | 12.81 | 78.07 | 433.1 | 0.07926 | 0.03073 | 30/33 | 15.40 / 747.0 |
 | [Qwen3-VL-4B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX) | 2.78 GiB | 11.45 | 87.31 | 1,635.7 | 0.02729 | 0.05189 | 29/33 | 11.40 / - |
 | [Qwen3.5-4B](https://huggingface.co/Xylolabs/Qwen3.5-4B-DEEPX) | 2.96 GiB | 10.85 | 92.19 | - | 0.00998 | - | 29/33 | 10.60 / - |
 | [gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) | 3.27 GiB | 9.42 | 106.10 | 11,890 | 0.01729 | - | 31/33 | 9.40 / - |
@@ -83,7 +83,7 @@ Time for one picture or clip, median of the runs on each card; cosine of the out
 | [Qwen3.5-2B](https://huggingface.co/Xylolabs/Qwen3.5-2B-DEEPX) | image, 448x448 | 99 | 189.9 | 1,265 to 1,273 | 0.9623 to 0.9698 |
 | [Qwen3.5-4B](https://huggingface.co/Xylolabs/Qwen3.5-4B-DEEPX) | image, 448x448 | 99 | 189.9 | 1,269 to 1,275 | 0.9859 to 0.9877 |
 | [Qwen3-VL-4B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX) | image, 448x448 | 105 | 202.3 | 1,316 to 1,323 | 0.9670 to 0.9844 |
-| [Qwen3-VL-2B-Vision](https://huggingface.co/Xylolabs/Qwen3-VL-2B-Vision-DEEPX) | image, 448x448 | 105 | 205 | 2,240 | 0.9939 |
+| [Qwen3-VL-2B-Vision](https://huggingface.co/Xylolabs/Qwen3-VL-2B-Vision-DEEPX) | image, 448x448 | 105 | 205 | 2,242 | 0.9939 |
 | [LFM3-VL-2B-Vision](https://huggingface.co/Xylolabs/LFM3-VL-2B-Vision-DEEPX) | image, 384x384 | 59 | 186.7 | 879 | 0.9966 |
 | [gemma-4-E2B-it](https://huggingface.co/Xylolabs/Gemma-4-E2B-DEEPX) | image, 448x448 | 114 | 251.3 | 3,866 to 4,739 | 0.9971 to 0.9980 |
 | [gemma-4-E2B-it](https://huggingface.co/Xylolabs/Gemma-4-E2B-DEEPX) | audio, 53 and 185 tokens | 123 | 41.7 / 125.0 | 164 / 474 | 0.9919 / 0.9773 |
