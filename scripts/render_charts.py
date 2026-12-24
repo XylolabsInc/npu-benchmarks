@@ -712,8 +712,13 @@ def render_chart_1_cross_hardware(
         ),
     ]
 
+    # Every NPU value we have for these models, so that a missing NPU bar means "no published pack"
+    pack_names = {"Gemma-4-E2B": "gemma-4-E2B-it", "Kanana-2-o-1.3B": "kanana-2-o-1.3b"}
     groups_b = []
     for m, pts in panel_b_groups:
+        name = pack_names.get(m, m)
+        npu = [("", "bh1", get_bh_pick(tt, name, 1)[0])] + [("", k, get_pack(packs, n, name)) for k, n in PACK_NPUS]
+        pts = pts + [p for p in npu if p[1] not in {k for _, k, _ in pts}]
         pts = by_vendor([(l, k, v) for l, k, v in pts if v is not None], lambda p: p[1])
         mark = get_bh_pick(tt, "gemma-4-E2B-it" if m == "Gemma-4-E2B" else m, 1)[1]
         groups_b.append((m, [(v, hatched(hw(th, k), mark if k == "bh1" else ""), f"{v:.1f}{mark if k == 'bh1' else ''}") for _, k, v in pts]))
