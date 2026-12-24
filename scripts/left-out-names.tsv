@@ -76,6 +76,7 @@ load time or memory label	NPU memory load	ok
 load time or memory label	Pack load prompt prefill	ok
 load time or memory label	Text decoder graphs	ok
 load time or memory label	Vision encoder (#x#, vision/, # graphs) # w	ok
+no value read from the cell	#-bit	open
 no value read from the cell	Active Parameters	ok
 no value read from the cell	Audio Encoder Parameters	open
 no value read from the cell	Benchmark clip tokens	ok
@@ -448,6 +449,7 @@ unclassified label	# loop	open
 unclassified label	# loops	open
 unclassified label	#+#	open
 unclassified label	#-Q	open
+unclassified label	#-bit	open
 unclassified label	#-part W#A# LM head binaries	ok
 unclassified label	#-token block denoise (# forwards, early stabili	open
 unclassified label	#-token block denoise (#-step fixed control) eff	open
@@ -721,6 +723,7 @@ unclassified label	Thinking off	open
 unclassified label	Thinking on	open
 unclassified label	This pack	open
 unclassified label	This repo	ok
+unclassified label	Tool requests	open
 unclassified label	Top-p	open
 unclassified label	Total KV (# GPU, Q#_#)	ok
 unclassified label	Total QNN context binaries (AR=#/AR=# + head)	ok
