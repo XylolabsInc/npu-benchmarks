@@ -3,7 +3,7 @@
 
 # DEEPX DX-M1
 
-Measurements on DEEPX DX-M1 (4 GB, PCIe 3.0 x4, 8 GT/s, firmware 2.7.6 or 2.8.1, `dxm1-open` `3.0.0` to `3.2.2`, 3 NPU cores, 3.92 GiB usable LPDDR5) use our open compiler ([dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler)), open runtime ([dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime)), and open Linux driver ([dx-open-driver](https://github.com/XylolabsInc/dx-open-driver)). Host: AMD Ryzen 5 9600X (6C/12T), AMD B850, 64 GB (2x32 GB) DDR5-5200, 2 TB NVMe SSD (PCIe 5.0 x4, 32 GT/s), Ubuntu 26.04.1 LTS (Linux 7.0.0-48-generic). Every compiled DXNN v9 graph executes in one NPU partition (`NPU 1 / CPU 0`).
+Measurements on DEEPX DX-M1 (4 GB, PCIe 3.0 x4, 8 GT/s, firmware 2.7.6 or 2.8.1, `dxm1-open` `3.0.0` to `3.2.3`, 3 NPU cores, 3.92 GiB usable LPDDR5) use our open compiler ([dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler)), open runtime ([dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime)), and open Linux driver ([dx-open-driver](https://github.com/XylolabsInc/dx-open-driver)). Host: AMD Ryzen 5 9600X (6C/12T), AMD B850, 64 GB (2x32 GB) DDR5-5200, 2 TB NVMe SSD (PCIe 5.0 x4, 32 GT/s), Ubuntu 26.04.1 LTS (Linux 7.0.0-48-generic). Every compiled DXNN v9 graph executes in one NPU partition (`NPU 1 / CPU 0`).
 
 [DEEPX NPU HF collection](https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5) · [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime) · [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver) · [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler) · [dx-openpilot](https://github.com/XylolabsInc/dx-openpilot) · [Open-runtime CSV](../data/deepx-dx-m1-open-runtime.csv) · [openpilot catalog CSV](../data/deepx-dx-m1.csv)
 
@@ -38,12 +38,12 @@ The tables show the packs that are in the Hugging Face repos now. Other measurem
 | [kanana-2-o-1.3b](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-DEEPX) | 2.269 GiB | 19.12 | 52.30 | 840.7 | 0.005708 | 0.004941 | 28/33 | - |
 | [MiniCPM5-2B](https://huggingface.co/Xylolabs/MiniCPM5-2B-DEEPX) | 3.41 GiB | 17.97 | 55.65 | 894.1 | 0.0146 | 0.0098 | 25/33 | 16.30 / 527.0 |
 | [LFM2.5-2.6B](https://huggingface.co/Xylolabs/LFM2.5-2.6B-DEEPX) | 2.55 GiB | 13.30 | 75.20 | 1,201.6 | 0.00902 | 0.00677 | 22/33 | 15.00 / 380.0 |
+| [Qwen2.5-3B-Instruct](https://huggingface.co/Xylolabs/Qwen2.5-3B-Instruct-DEEPX) | 2.90 GiB | 11.49 | 87.01 | 10,089.7 | 0.00167 | 0.01110 | 27/33 | - |
 | [Llama-3.2-3B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-DEEPX) | 3.03 GiB | 11.42 | 87.56 | 1,298.5 | 0.00132 | 0.00230 | 26/33 | 12.60 / 590.0 |
 | [kanana-2-3b-instruct](https://huggingface.co/Xylolabs/kanana-2-3b-instruct-DEEPX) | 2.98 GiB | 11.23 | 89.1 | 9,760 | 0.0011 | 0.0036 | 27/33 | - |
 | [Qwen3-4B](https://huggingface.co/Xylolabs/Qwen3-4B-DEEPX) (`t6/`) | 2.91 GiB | 11.12 | 89.90 | 1,583.8 | 0.02956 | 0.02037 | 29/33 | 11.30 / 803 |
 | [Qwen3-4B](https://huggingface.co/Xylolabs/Qwen3-4B-DEEPX) (main build) | 3.76 GiB | 7.94 | 125.90 | 1,434.4 | 0.00959 | 0.01233 | 29/33 | 11.30 / 803 |
 | [Qwen2.5-Coder-3B-Instruct](https://huggingface.co/Xylolabs/Qwen2.5-Coder-3B-Instruct-DEEPX) | 2.90 GiB | 11.10 | 90.1 | - | 0.0248 | 0.0124 | 27/33 | - |
-| [Qwen2.5-3B-Instruct](https://huggingface.co/Xylolabs/Qwen2.5-3B-Instruct-DEEPX) | 2.90 GiB | 11.04 | 90.6 | - | 0.0336 | 0.1373 | 27/33 | - |
 | [Nemotron-3-Nano-4B](https://huggingface.co/Xylolabs/Nemotron-3-Nano-4B-DEEPX) (`t6/`) | 2.53 GiB | 10.53 | 95.0 | 2,225 | 0.00894 | 0.00822 | 29/33 | - |
 | [Phi-4-mini-reasoning](https://huggingface.co/Xylolabs/Phi-4-mini-reasoning-DEEPX) | 3.22 GiB | 10.55 | 94.8 | - | 0.2173 | 0.3424 | - | - |
 | [Phi-4-mini-instruct](https://huggingface.co/Xylolabs/Phi-4-mini-instruct-DEEPX) | 3.22 GiB | 10.12 | 98.9 | - | 0.0064 | 0.0056 | 24/33 | - |
