@@ -923,7 +923,7 @@ LISTED_REASONS = {
     "unclassified label", "no value read from the cell", "cell read only in part", "non-metric column", "unitless number in text", "time without unit",
     "ambiguous top-1 value", "garbled label", "count stored as percent", "score without a count or percent",
     "per-item or per-layer table", "unit does not fit metric", "load time or memory label", "evaluation wall time",
-    "plain text, not plain decode",
+    "plain text, not plain decode", "text does not suit the model",
 }
 LEFT_OUT_NAMES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "left-out-names.tsv")
 

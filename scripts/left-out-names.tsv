@@ -418,6 +418,9 @@ score without a count or percent	answer_conditions prompts chat template default
 score without a count or percent	answer_conditions prompts chat template default th	ok
 score without a count or percent	total . Answer with intege	open
 score without a count or percent	² - #² - Answer	open
+text does not suit the model	Held-out perplexity	ok
+text does not suit the model	Held-out text perplexity	ok
+text does not suit the model	WikiText-# perplexity	ok
 time without unit	Image to first token, # (#b#d)	open
 time without unit	vision/, dx-open-runtime v#	open
 time without unit	warm_wall_s	open
