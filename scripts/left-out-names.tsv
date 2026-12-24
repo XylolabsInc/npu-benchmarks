@@ -7,7 +7,6 @@ ambiguous top-1 value	Mean top-#	open
 ambiguous top-1 value	Wiki top-#	open
 ambiguous top-1 value	WikiText-# top-#	open
 ambiguous top-1 value	top-#	open
-ambiguous top-1 value	top-# live	open
 cell read only in part	Backbone (# tok)	ok
 cell read only in part	Card memory, decode graphs	ok
 cell read only in part	Contents	ok
@@ -456,7 +455,6 @@ unclassified label	Calibration GPTQ tokens layer-wide prior	ok
 unclassified label	Card memory with prompt graphs swap after first to	open
 unclassified label	Chat	open
 unclassified label	Code	open
-unclassified label	Combined (#)	open
 unclassified label	Combined resident LPDDR# (audio + text decode + pr	open
 unclassified label	Common Crawl	ok
 unclassified label	Compiled graphs	ok
@@ -514,8 +512,6 @@ unclassified label	Frames	ok
 unclassified label	GB	ok
 unclassified label	GSM#K	ok
 unclassified label	GitHub Crawl	ok
-unclassified label	Goal	open
-unclassified label	Goal (#)	open
 unclassified label	Graph count	open
 unclassified label	Greedy # vs transformers non-tie diff	ok
 unclassified label	Greedy # vs transformers tie	ok
@@ -541,7 +537,6 @@ unclassified label	Kanana-#-#B-Think	ok
 unclassified label	Korean	open
 unclassified label	Korean errors (of # characters)	open
 unclassified label	Korean, chat	open
-unclassified label	L# (#)	open
 unclassified label	LMSYS-Chat-#M	ok
 unclassified label	Layer-#/# pack-probe (rows=#) exact	ok
 unclassified label	Layers	ok
@@ -604,7 +599,6 @@ unclassified label	Normal (#)	open
 unclassified label	Numerical comparison	open
 unclassified label	Numerical comparison film .#e-#	open
 unclassified label	NuminaMath CoT	ok
-unclassified label	Object	open
 unclassified label	Of these, endless loops	open
 unclassified label	On the card, with prompt graphs #-bit	open
 unclassified label	On the card, with prompt graphs mostly #-bit	open
@@ -685,8 +679,6 @@ unclassified label	Shoulder pan	open
 unclassified label	Skywork-OR#-RL-Data	ok
 unclassified label	Sliding Window tokens	ok
 unclassified label	Solar Mini #	ok
-unclassified label	Spatial	open
-unclassified label	Spatial (#)	open
 unclassified label	Squared-error reduction	ok
 unclassified label	Start / end °C (range)	open
 unclassified label	TDP (W)	ok
@@ -759,12 +751,9 @@ unclassified label	vision-shared/, v#	open
 unclassified label	warm_rtf	open
 unclassified label	weight_bytes	ok
 unclassified label	with and without --prefill	open
-unit does not fit metric	Chat cos	open
 unit does not fit metric	Decode vs W#	open
 unit does not fit metric	Parity vs FP#/BF#	open
 unit does not fit metric	Parity vs FP#/BF# Host RSS #	ok
-unit does not fit metric	Wiki PPL	open
-unit does not fit metric	Wiki cos	open
 unit does not fit metric	steps latent PCC	open
 unit does not fit metric	steps latent PCC and RGB PSNR	open
 unitless number in text	#-in/#-out decode, --async-reap	open

@@ -957,6 +957,8 @@ def plain_headers(header, about):
             h = {"pp": "Prefill (tok/s)", "tg": "Decode (tok/s)", "ttft": "TTFT (ms)"}.get(h.strip().lower(), h)
         elif re.fullmatch(r"WikiText-2|Held-out text", h) and re.search(r"\bperplexity\b", about, re.I) and not re.search(r"\bKL\b", " ".join(header)):
             h = f"{h} perplexity"
+        elif re.fullmatch(r"(Spatial|Object|Goal|L10|Combined)( \(\d+\))?", h) and re.search(r"\bLIBERO\b", about):
+            h = f"LIBERO {h}, success"
         elif h == "Hz":
             h = "Rate (Hz)"
         elif h == "ms" and "hz" in bare:
@@ -971,6 +973,24 @@ def answer_scores(cell, header):
         return ""
     m = re.fullmatch(r"(\d+/\d+)\s*[+,]\s*(\d+/\d+)\s*(?:\([^()]*\))?", cell.strip())
     return f"{m[1]} + {m[2]}" if m else ""
+
+
+def quality_scores(cell):
+    """The scores of a "Quality" cell: "Wiki KL 0.0026 (97.27% top-1), Chat KL 0.0035 (98.44% top-1), MMLU 69.3%, 33/33 QA"."""
+    out, rest = [], cell
+    for m in re.finditer(r"(?:(Wiki|Chat|Held-out) )?KL (\d+\.\d+) \((\d+\.\d+)%[^()]*\)", cell):
+        name = {"Wiki": "WikiText-2 ", "Chat": "Chat ", "Held-out": "Held-out "}.get(m[1], "")
+        out += [(f"{name}KL", m[2], "", False, "inline"), (f"{name}top-1", m[3], "%", False, "inline")]
+        rest = rest.replace(m[0], "")
+    m = re.search(r"^KL (\d+\.\d+) \((\d+\.\d+) live\), top-1 (\d+\.\d+)%", cell)
+    if m:
+        out += [("KL", m[1], "", False, "inline"), ("KL on the card", m[2], "", False, "inline"), ("top-1", m[3], "%", False, "inline")]
+        rest = rest.replace(m[0], "")
+    for pattern, label, unit in ((r"\bMMLU (\d+\.\d+)%", "MMLU", "%"), (r"(\d+/\d+) QA\b", "QA answers", "")):
+        m = re.search(pattern, rest)
+        if m and out:
+            out.append((label, m[1], unit, "/" in m[1], "inline"))
+    return out
 
 
 class Extractor:
@@ -992,6 +1012,11 @@ class Extractor:
             self.examples[(target, reason)].append(example)
 
     def read_cell(self, target, cell, header):
+        if header == "Quality" and quality_scores(cell):
+            return quality_scores(cell)
+        m = re.fullmatch(r"\d+(?:/\d+)? \((\d+(?:\.\d+)?)%\)", cell.strip()) if header.startswith("LIBERO ") else None
+        if m:  # "157/200 (78.5%)"
+            return [(header, m[1], "%", False, "inline")]
         both = answer_scores(cell, header)
         if both:
             return [(header, both, "", True, "header")]
