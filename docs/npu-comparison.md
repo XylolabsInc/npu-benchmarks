@@ -33,7 +33,7 @@ Decode in tokens per second, batch 1, MTP off, for the 44 models measured on at 
 | Qwen3-1.7B | 178.0 | [36.0](https://huggingface.co/Xylolabs/Qwen3-1.7B-Mobilint-ARIES) | [23.9](https://huggingface.co/Xylolabs/Qwen3-1.7B-DEEPX) | [6.7](https://huggingface.co/Xylolabs/Qwen3-1.7B-QC) |
 | Qwen3.5-2B | 158.6‡ | [26.7](https://huggingface.co/Xylolabs/Qwen3.5-2B-Mobilint-ARIES) | [21.3](https://huggingface.co/Xylolabs/Qwen3.5-2B-DEEPX) | [7.3](https://huggingface.co/Xylolabs/Qwen3.5-2B-QC) |
 | MiniCPM5-2B | 151.5† | [22.5](https://huggingface.co/Xylolabs/MiniCPM5-2B-Mobilint-ARIES) | [18.0](https://huggingface.co/Xylolabs/MiniCPM5-2B-DEEPX) | [10.5](https://huggingface.co/Xylolabs/MiniCPM5-2B-QC) |
-| Phi-4-mini-reasoning | 117.6‡ | - | [10.6](https://huggingface.co/Xylolabs/Phi-4-mini-reasoning-DEEPX) | - |
+| Phi-4-mini-reasoning | 117.6‡ | - | [9.8](https://huggingface.co/Xylolabs/Phi-4-mini-reasoning-DEEPX) | - |
 | Phi-4-mini-instruct | 114.3 | - | [10.1](https://huggingface.co/Xylolabs/Phi-4-mini-instruct-DEEPX) | - |
 | Nemotron-Labs-Cascade-3-30B-A3B | 109.2† | [16.0](https://huggingface.co/Xylolabs/Nemotron-Labs-Cascade-3-30B-A3B-Mobilint-ARIES) | - | - |
 | Qwen3-4B | 105.0 | [17.1](https://huggingface.co/Xylolabs/Qwen3-4B-Mobilint-ARIES) | [7.9](https://huggingface.co/Xylolabs/Qwen3-4B-DEEPX) | [4.2](https://huggingface.co/Xylolabs/Qwen3-4B-QC) |

@@ -45,9 +45,9 @@ The tables show the packs that are in the Hugging Face repos now. Other measurem
 | [Qwen3-4B](https://huggingface.co/Xylolabs/Qwen3-4B-DEEPX) (main build) | 3.76 GiB | 7.94 | 125.90 | 1,434.4 | 0.00959 | 0.01233 | 29/33 | 11.30 / 803 |
 | [Qwen2.5-Coder-3B-Instruct](https://huggingface.co/Xylolabs/Qwen2.5-Coder-3B-Instruct-DEEPX) | 2.90 GiB | 11.10 | 90.1 | - | 0.0248 | 0.0124 | 27/33 | - |
 | [Nemotron-3-Nano-4B](https://huggingface.co/Xylolabs/Nemotron-3-Nano-4B-DEEPX) (`t6/`) | 2.53 GiB | 10.53 | 95.0 | 2,225 | 0.00894 | 0.00822 | 29/33 | - |
-| [Phi-4-mini-reasoning](https://huggingface.co/Xylolabs/Phi-4-mini-reasoning-DEEPX) | 3.22 GiB | 10.55 | 94.8 | - | 0.2173 | 0.3424 | - | - |
 | [Phi-4-mini-instruct](https://huggingface.co/Xylolabs/Phi-4-mini-instruct-DEEPX) | 3.22 GiB | 10.12 | 98.9 | - | 0.0064 | 0.0056 | 24/33 | - |
 | [Qwen3-4B-Thinking-2507](https://huggingface.co/Xylolabs/Qwen3-4B-Thinking-2507-DEEPX) | 3.35 GiB | 9.77 | 102.3 | - | 0.0382 | 0.0485 | - | - |
+| [Phi-4-mini-reasoning](https://huggingface.co/Xylolabs/Phi-4-mini-reasoning-DEEPX) | 3.60 GiB | 9.76 | 102.42 | 11,088.3 | 0.05128 | 0.10610 | - | - |
 | [Qwen3-4B-Instruct-2507](https://huggingface.co/Xylolabs/Qwen3-4B-Instruct-2507-DEEPX) | 3.35 GiB | 9.34 | 107.1 | - | 0.0247 | - | 31/33 | - |
 | [Nemotron-3-Nano-4B](https://huggingface.co/Xylolabs/Nemotron-3-Nano-4B-DEEPX) (main build) | 3.36 GiB | 9.16 | 109.2 | 2,274 | 0.00295 | 0.00214 | 29/33 | - |
 | [Nanbeige4.3-3B](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-DEEPX) | 3.421 GiB | 4.28 | 233.487 | 27,281.1 | 0.01291 | 0.00674 | 31/33 | - |
