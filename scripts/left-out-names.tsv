@@ -1,0 +1,841 @@
+reason	name	status
+ambiguous top-1 value	Chat top-#	open
+ambiguous top-1 value	Gesture Cos / Top-# Match	open
+ambiguous top-1 value	Held top-#	open
+ambiguous top-1 value	Held-out top-#	open
+ambiguous top-1 value	Mean top-#	open
+ambiguous top-1 value	Wiki top-#	open
+ambiguous top-1 value	WikiText-# top-#	open
+ambiguous top-1 value	top-#	open
+ambiguous top-1 value	top-# live	open
+cell read only in part	#+#	open
+cell read only in part	Ans (#+#)	open
+cell read only in part	Answer check	open
+cell read only in part	Answers	open
+cell read only in part	Backbone (# tok)	ok
+cell read only in part	Card memory, decode graphs	ok
+cell read only in part	Contents	ok
+cell read only in part	Correct	open
+cell read only in part	Cosine	ok
+cell read only in part	Decode graphs	ok
+cell read only in part	Encoder mean cosine	open
+cell read only in part	Footprint	ok
+cell read only in part	Greedy # vs transformers	ok
+cell read only in part	Greedy-#	ok
+cell read only in part	Greedy-# vs transformers	ok
+cell read only in part	Host	ok
+cell read only in part	Kanana-#-#B-Think	ok
+cell read only in part	Live MLA#	open
+cell read only in part	Live MLA# (prefill / tg#)	open
+cell read only in part	Live MLA# Output	ok
+cell read only in part	Mi:dm K # Pro	ok
+cell read only in part	Model(s) used for generation	ok
+cell read only in part	Numerical comparison	ok
+cell read only in part	On the card, with prompt graphs	ok
+cell read only in part	Operands	ok
+cell read only in part	Output snippet	ok
+cell read only in part	Parity	ok
+cell read only in part	Parity vs FP#	ok
+cell read only in part	Parity vs FP#/BF#	ok
+cell read only in part	Pictures described correctly	open
+cell read only in part	Pine-#	open
+cell read only in part	Prompt -> generated	ok
+cell read only in part	QCS# DragonWing	open
+cell read only in part	QCS# DragonWing Performance	open
+cell read only in part	Quality	open
+cell read only in part	Quant / FP# PPL	open
+cell read only in part	Qwen#-#B-A#B	ok
+cell read only in part	Reasoning questions, thinking on	open
+cell read only in part	Recommended (--lazy-mode on, Engram in host RAM)	ok
+cell read only in part	Resident DX-M# memory	ok
+cell read only in part	Round-trip Whisper ASR (# EN/KO utterances)	open
+cell read only in part	Run on ttsim	ok
+cell read only in part	SciFact Recall@#	ok
+cell read only in part	SciFact nDCG@#	ok
+cell read only in part	Short questions, thinking off	open
+cell read only in part	Solar Mini #	ok
+cell read only in part	Text decoder graphs / resident LPDDR#	ok
+cell read only in part	Thinking off	open
+cell read only in part	Thinking on	open
+cell read only in part	This repo	ok
+cell read only in part	Within the limit over all # actions	open
+cell read only in part	raw_command	ok
+cell read only in part	software	ok
+count stored as percent	Recall@#, share of BF#	ok
+count stored as percent	nDCG@#, share of BF#	ok
+count stored as percent	top-# Matches	ok
+evaluation wall time	EEF drift (S)	ok
+garbled label	* ? Answer with the integer only. We need to answe	ok
+garbled label	--async-reap	ok
+garbled label	Host	ok
+garbled label	Live MLA# image to first token #.	ok
+garbled label	NPU	ok
+garbled label	Vision	ok
+garbled label	Wall	ok
+garbled label	conv_front.dxnn	ok
+garbled label	graphs	ok
+garbled label	host	ok
+garbled label	ms	ok
+garbled label	to	ok
+garbled label	wall	ok
+garbled label	× KL	ok
+load time or memory label	Combined resident LPDDR# (audio + text decode + pr	ok
+load time or memory label	Compiled graphs (decode + prefill)	ok
+load time or memory label	Compiled graphs (decode + prefill) NPU execution	ok
+load time or memory label	Compiled graphs (decode)	ok
+load time or memory label	Load time (lazy_prefill=True, #-PD)	ok
+load time or memory label	Model load time (decode + prefill)	ok
+load time or memory label	NPU firmware time (# S=# graphs)	ok
+load time or memory label	NPU footprint load	ok
+load time or memory label	NPU memory load	ok
+load time or memory label	Pack load prompt prefill	ok
+load time or memory label	Text decoder graphs	ok
+load time or memory label	Vision encoder (#x#, vision/, # graphs) # w	ok
+load time or memory label	Vision encoder (#x#, vision/, # graphs) #. w	ok
+no value read from the cell	Active Parameters	ok
+no value read from the cell	Answer check	open
+no value read from the cell	Answers	open
+no value read from the cell	Audio Encoder Parameters	open
+no value read from the cell	Benchmark clip tokens	ok
+no value read from the cell	Binaries (V + T)	ok
+no value read from the cell	Board power / temp / energy (tg#, decode without its first second)	open
+no value read from the cell	Chat KL	open
+no value read from the cell	Chat, #	open
+no value read from the cell	Chat-# KL vs FP#	open
+no value read from the cell	Context Length	ok
+no value read from the cell	Cosine	open
+no value read from the cell	Decode (ms)	open
+no value read from the cell	Decode RTF	open
+no value read from the cell	DeepStack #-# cosine	open
+no value read from the cell	Delta	ok
+no value read from the cell	Device DRAM (GiB)	ok
+no value read from the cell	Draft length #	ok
+no value read from the cell	Drafter	ok
+no value read from the cell	EN+KO Chat KL (off-device # / live #)	open
+no value read from the cell	Embedded MTP	open
+no value read from the cell	English Common Crawl	ok
+no value read from the cell	Env	ok
+no value read from the cell	Eval dtype	ok
+no value read from the cell	Eval mode	ok
+no value read from the cell	Fabric	ok
+no value read from the cell	Fidelity	open
+no value read from the cell	Footprint	ok
+no value read from the cell	GitHub Crawl	ok
+no value read from the cell	Held-out KL	open
+no value read from the cell	Latency / throughput	open
+no value read from the cell	Live MLA#	open
+no value read from the cell	Live NPU DRAM	ok
+no value read from the cell	Live silicon vs functional sim (decode#)	open
+no value read from the cell	Live silicon vs functional sim (wiki#)	open
+no value read from the cell	Live vs CPU ref	open
+no value read from the cell	Low effort (# prompts)	open
+no value read from the cell	MLM dense (cls.#)	open
+no value read from the cell	Machine	ok
+no value read from the cell	Masked-codon KL vs FP#	open
+no value read from the cell	Matrices	ok
+no value read from the cell	Mean CLIP gap	open
+no value read from the cell	Mean Rel-L#	open
+no value read from the cell	Mean WQL delta	ok
+no value read from the cell	Median decode TPOT / throughput	open
+no value read from the cell	Medium effort (# of them)	open
+no value read from the cell	Metric	open
+no value read from the cell	Min Output PCC	open
+no value read from the cell	Model(s) used for generation	ok
+no value read from the cell	Models	ok
+no value read from the cell	Multilingual Common Crawl	ok
+no value read from the cell	NPU DRAM	ok
+no value read from the cell	Output snippet	ok
+no value read from the cell	Packed storage	open
+no value read from the cell	Paired #% CI vs BF#	open
+no value read from the cell	Params	ok
+no value read from the cell	Parity	open
+no value read from the cell	Parity vs FP#/BF#	open
+no value read from the cell	Passed	open
+no value read from the cell	Peak RSS	ok
+no value read from the cell	Peak SoC temperature	ok
+no value read from the cell	Pine-#	open
+no value read from the cell	Pine-# CJK Leak ↓	open
+no value read from the cell	Prefill (pp#)	open
+no value read from the cell	Quality	open
+no value read from the cell	Qwen# CJK Leak ↓	ok
+no value read from the cell	Qwen#-#B-A#B	ok
+no value read from the cell	Reading	ok
+no value read from the cell	Resident DX-M# memory	open
+no value read from the cell	Resident DX-M# memory (decode only / decode + prefill)	open
+no value read from the cell	SciFact Recall@#	open
+no value read from the cell	SciFact nDCG@#	open
+no value read from the cell	Shape	ok
+no value read from the cell	Slowest prompt	ok
+no value read from the cell	Speed	ok
+no value read from the cell	Speed (steady)	open
+no value read from the cell	Sq-err delta	ok
+no value read from the cell	Subfolder	open
+no value read from the cell	Subsystem	ok
+no value read from the cell	Subsystem:Format	ok
+no value read from the cell	TPOT per run (ms)	ok
+no value read from the cell	Tensor precision map	ok
+no value read from the cell	Time per output token	open
+no value read from the cell	Time to first token, # / #-token prompt	open
+no value read from the cell	Total Parameters	ok
+no value read from the cell	Total RTF	open
+no value read from the cell	Use	ok
+no value read from the cell	Value	open
+no value read from the cell	Vision Encoder Parameters	ok
+no value read from the cell	Vision Precision	open
+no value read from the cell	Vision embedding cosine vs F#	open
+no value read from the cell	Vocabulary Size	ok
+no value read from the cell	W#A# QCS# DragonWing	open
+no value read from the cell	What differs	ok
+no value read from the cell	Wiki-# KL vs FP#	open
+no value read from the cell	WikiText-# / Chat KL	open
+no value read from the cell	WikiText-# KL	open
+no value read from the cell	WikiText-#, #	open
+no value read from the cell	Word edits	open
+no value read from the cell	answer_log_sha#	ok
+no value read from the cell	dx-open-runtime v# C++, driver #	open
+no value read from the cell	dx-open-runtime v# C++, dxm#-open #	open
+no value read from the cell	input_sha#	ok
+no value read from the cell	ms/frame	open
+no value read from the cell	result_log_sha#	ok
+no value read from the cell	weight_repo	ok
+no value read from the cell	weight_revision	ok
+non-metric column	#% interval	ok
+non-metric column	BF# items kept	ok
+non-metric column	BF# items lost	ok
+non-metric column	BF#-correct answers lost	ok
+non-metric column	BF#-correct lost	ok
+non-metric column	BPW	ok
+non-metric column	Binaries (AR#+head)	ok
+non-metric column	Binaries (shards+head)	ok
+non-metric column	Binaries (vision+shards)	ok
+non-metric column	Binaries (vision+shards+head)	ok
+non-metric column	Bits per weight	ok
+non-metric column	Block Denoise (#-# steps)	ok
+non-metric column	Broken text	ok
+non-metric column	Bytes	ok
+non-metric column	Calls	ok
+non-metric column	Chunks	ok
+non-metric column	Commit	ok
+non-metric column	Cut off at # tokens	ok
+non-metric column	Difference in points (#% interval)	ok
+non-metric column	DocLang tokens	ok
+non-metric column	Effective bpw	ok
+non-metric column	Embed / LM head / Norms / Vision	ok
+non-metric column	Exact greedy tokens	ok
+non-metric column	Expert layers	ok
+non-metric column	Experts	ok
+non-metric column	FLEURS fr test (# clips)	ok
+non-metric column	FP#-correct answers lost	ok
+non-metric column	Files	ok
+non-metric column	Files (GB)	ok
+non-metric column	GPU weights	ok
+non-metric column	GPU weights (GB)	ok
+non-metric column	Graphs	ok
+non-metric column	Headroom and notes	ok
+non-metric column	Its error / ours (#% interval)	ok
+non-metric column	Its size / ours	ok
+non-metric column	KL ratio	ok
+non-metric column	LPIPS (#% interval)	ok
+non-metric column	Latency / load (s)	ok
+non-metric column	LibriSpeech test-clean (# clips)	ok
+non-metric column	Linear layers	ok
+non-metric column	Load	ok
+non-metric column	Load (ms)	ok
+non-metric column	Load (s)	ok
+non-metric column	Load / Throughput	ok
+non-metric column	Load / swap	ok
+non-metric column	Load time	ok
+non-metric column	Loaded	ok
+non-metric column	Lost vs BF#	ok
+non-metric column	Mean relative L#, raw degrees	ok
+non-metric column	Mean steps	ok
+non-metric column	Minus whisper.cpp q#_k, pp (#% interval	ok
+non-metric column	NPU Duty	ok
+non-metric column	Output tokens	ok
+non-metric column	Packed LM size	ok
+non-metric column	Packed Size (GB)	ok
+non-metric column	Packed size	ok
+non-metric column	Packed size (folder, bytes)	ok
+non-metric column	Parameters	ok
+non-metric column	Peak Temp	ok
+non-metric column	Peak temp	ok
+non-metric column	RSS / Temp	ok
+non-metric column	Ratio	ok
+non-metric column	Ref-correct lost	ok
+non-metric column	Regressions vs BF#	ok
+non-metric column	Routed shards	ok
+non-metric column	Rows	ok
+non-metric column	SHA-#	ok
+non-metric column	Safetensors Bytes	ok
+non-metric column	Seed Dataset	ok
+non-metric column	Size	ok
+non-metric column	Size (GB)	ok
+non-metric column	Size (GB, files)	ok
+non-metric column	Size (GB, packed)	ok
+non-metric column	Size (GiB)	ok
+non-metric column	Size (MB)	ok
+non-metric column	Size (MB, packed)	ok
+non-metric column	Size (MiB)	ok
+non-metric column	Size (bytes)	ok
+non-metric column	Size (packed folder, bytes)	ok
+non-metric column	Size (packed weights, bytes)	ok
+non-metric column	Size (text weights)	ok
+non-metric column	Size (weights)	ok
+non-metric column	Size / DRAM	ok
+non-metric column	Speedup	ok
+non-metric column	Subgraphs	ok
+non-metric column	Temp (C)	ok
+non-metric column	Temperature	ok
+non-metric column	These files	ok
+non-metric column	Total size	ok
+non-metric column	Total size (GB)	ok
+non-metric column	Total weights	ok
+non-metric column	Trunk / Head	ok
+non-metric column	W#A# Size	ok
+non-metric column	Weight Bytes	ok
+non-metric column	Weight Size	ok
+non-metric column	Weight bytes	ok
+non-metric column	Weight file size	ok
+non-metric column	Weight files	ok
+non-metric column	bpw	ok
+non-metric column	bytes	ok
+non-metric column	chunks	ok
+non-metric column	vs Stock Q#_K_M	ok
+non-metric column	vs stock Q#_K_M	ok
+per-item or per-layer table	# Korean CSAT (#Q Text + Vision) [Subject / Track]	open
+per-item or per-layer table	#-clip emulation check (FP# reference vs INT#) [Clip ID]	ok
+per-item or per-layer table	#-core W#A# (w#a#/llama#_#b_w#a#_#core.mxqpack, #/#) [Item]	ok
+per-item or per-layer table	Accuracy (Scarab root) [File or output]	open
+per-item or per-layer table	Accuracy (Super Leicht # root) [File or output]	open
+per-item or per-layer table	Accuracy [Output]	open
+per-item or per-layer table	Accuracy [Path]	open
+per-item or per-layer table	Accuracy against PyTorch FP# [Text]	open
+per-item or per-layer table	Accuracy vs Hugging Face FP# [Prompt set]	open
+per-item or per-layer table	Accuracy vs PyTorch FP# and Q#_K_M [Prompt check (# EN/KO items, greedy thinking	open
+per-item or per-layer table	Accuracy vs PyTorch FP# and Q#_K_M [Prompt check (# EN/KO items, greedy)]	open
+per-item or per-layer table	Accuracy vs PyTorch FP# and Q#_K_M [Prompt check (# EN/KO items, greedy, --prefi	open
+per-item or per-layer table	BFP# KL to BF# [Text]	open
+per-item or per-layer table	BFP# experts (GPTQ) KL to BF# [Text]	open
+per-item or per-layer table	By seed [Seed]	ok
+per-item or per-layer table	Closed-loop LIBERO benchmark (nvidia/GR#T-N#-LIBERO) [Precision arm]	open
+per-item or per-layer table	Closed-loop LIBERO evaluation (lerobot/pi#_libero_finetuned_v#) [Precision arm]	open
+per-item or per-layer table	Closed-loop LIBERO evaluation (lerobot/smolvla_libero) [Precision arm]	open
+per-item or per-layer table	Comparison with # other models [Category]	open
+per-item or per-layer table	DEEPX's runtime and Q#_K_M [Prompt check (# EN/KO items, greedy)]	open
+per-item or per-layer table	Driver Monitoring Builds (# Rows) [Model Codename]	open
+per-item or per-layer table	Driver Monitoring Models (# Graphs) [Codename]	open
+per-item or per-layer table	Driving Builds (# Rows) [Model Codename]	open
+per-item or per-layer table	Driving Models (# Graphs) [Codename]	open
+per-item or per-layer table	Encoder output (#-layer TitanTransformer, per modality) [Modality]	open
+per-item or per-layer table	End-to-end omnimodal live silicon runs [Modality and test input]	open
+per-item or per-layer table	Folders [Text]	open
+per-item or per-layer table	Global# W#/W#A# (qwen#_#b_w#w#a#o#_global#.mxqpack, #/#, #-token cap) [Item]	ok
+per-item or per-layer table	Global# W#A# (llama#_#b_w#a#o#_global#_m#_h#.mxqpack, #/#, chat date # Dec #, #-	ok
+per-item or per-layer table	Global# W#A# (qwen#_#b_w#a#o#_global#.mxqpack, #/#, #-token cap) [Item]	ok
+per-item or per-layer table	Global# W#A# (qwen#_#b_w#a#o#_global#_m#_h#.mxqpack, #-token cap) [Item]	ok
+per-item or per-layer table	Global# W#A# (w#a#/llama#_#b_w#a#_global#.mxqpack, #/#, chat date # Dec #, #-tok	ok
+per-item or per-layer table	Global# W#A# upgrade (qwen#_#p#b_w#a#o#_global#.mxqpack) [Prompt set (# tok vs H	open
+per-item or per-layer table	Global# W#A# with W# head (llama#_#b_w#a#o#_w#head_global#.mxqpack, #/#, chat da	ok
+per-item or per-layer table	Greedy #-question check [Prompt]	ok
+per-item or per-layer table	Greedy answer check (reasoning_effort="low", max_new_tokens=#) [Prompt]	ok
+per-item or per-layer table	Greedy prompt evaluation [Prompt]	ok
+per-item or per-layer table	Greedy prompt results [Prompt]	ok
+per-item or per-layer table	Greedy synthesis round-trip ASR (openai/whisper-large-v#-turbo) [Utterance]	ok
+per-item or per-layer table	Hy-MT#-#B-NVFP# benchmarks [Text]	open
+per-item or per-layer table	KL and top-# on every row [Text]	open
+per-item or per-layer table	KL divergence [Text]	open
+per-item or per-layer table	Latest Checkpoints (# Total) [Codename]	open
+per-item or per-layer table	Live #-prompt outputs (#/# pass) [Prompt ID]	ok
+per-item or per-layer table	Live #-prompt outputs (gemma#_e#b_w#a#o#_global#.mxqpack, #/# pass) [Prompt ID]	ok
+per-item or per-layer table	Live Blackwell sm_# runtime check [Prompt]	ok
+per-item or per-layer table	Live Blackwell sm_# runtime check [Question]	ok
+per-item or per-layer table	Live DX-M# silicon (dx_open_llm, --ctx # --fast --spin-us #) [Prompt]	ok
+per-item or per-layer table	Live DX-M# silicon (dx_open_llm, --fast --spin-us #) [Logit prompt (\n)]	ok
+per-item or per-layer table	Live DX-M# silicon (dx_open_llm, --fast --spin-us #) [Logit prompt]	ok
+per-item or per-layer table	Live DX-M# silicon (dx_open_llm, --fast --spin-us #) [Thinking item]	ok
+per-item or per-layer table	Live DX-M# silicon reranking accuracy (# EN/KO pairs vs PyTorch FP#) [Pair]	ok
+per-item or per-layer table	Live HTP v# silicon outputs [Prompt]	ok
+per-item or per-layer table	Live HTP v# silicon transcriptions [Sample]	ok
+per-item or per-layer table	Live MLA# #-answer greedy check, #-core W#A# (#/#, chat date # Dec #) [Item]	ok
+per-item or per-layer table	Live MLA# #-answer greedy check, #-core W#A# (#/#, chat date # Jul #) [Item]	ok
+per-item or per-layer table	Live MLA# #-answer greedy check, Global# W#A# (#-token cap, chat date # Dec #) [	ok
+per-item or per-layer table	Live MLA# #-answer greedy check, Global# W#A# (#-token cap, chat date # Jul #) [	ok
+per-item or per-layer table	Live MLA# #-prompt greedy chat check (#/#) [Item]	ok
+per-item or per-layer table	Live MLA# #-prompt greedy chat outputs (--chat, max_tokens=#) [Prompt ID]	ok
+per-item or per-layer table	Live MLA# #-prompt greedy completion outputs (--no-chat, max_tokens=#) [Prompt I	ok
+per-item or per-layer table	Live MLA# #-prompt greedy completion outputs (max_tokens=#) [Prompt ID]	ok
+per-item or per-layer table	Live MLA# audio encoder sidecar (medgemma#_e#b_it_audio_global#_m#.mxqpack) [Cli	ok
+per-item or per-layer table	Live MLA# greedy chat outputs (#/#) [Item]	ok
+per-item or per-layer table	Live MLA# greedy completion outputs (--no-chat, max_tokens=#) [Item]	ok
+per-item or per-layer table	Live MLA# throughput, memory, and power [Part]	ok
+per-item or per-layer table	Live MLA# vision encoder sidecar (medgemma#_e#b_it_vision_global#_m#.mxqpack) [I	ok
+per-item or per-layer table	Live Prompt Verification [Prompt]	ok
+per-item or per-layer table	Live Silicon Transcripts [Prompt]	ok
+per-item or per-layer table	Live Silicon Verification [Prompt]	ok
+per-item or per-layer table	Live VLM Transcripts [Prompt]	ok
+per-item or per-layer table	Live Verification [Input]	ok
+per-item or per-layer table	Live Verification [Prompt]	ok
+per-item or per-layer table	Live decision probability parity vs HF BF# [Case]	ok
+per-item or per-layer table	MMEB-V# CIRR [Candidate]	ok
+per-item or per-layer table	Merged Benchmark Comparison (# Models) [Category]	open
+per-item or per-layer table	MiniCPM#-#B-NVFP# benchmarks [Text]	open
+per-item or per-layer table	Next token of FP# text [Prompt]	ok
+per-item or per-layer table	Not published: plain #-bit [Width]	ok
+per-item or per-layer table	Pack [Part]	ok
+per-item or per-layer table	Parity and Live Verification [Prompt]	ok
+per-item or per-layer table	Parity and live silicon outputs [Prompt]	ok
+per-item or per-layer table	Per-subsystem Hessian loss reduction (bfp#/ vs native [in, out] RTN) [Subsystem]	ok
+per-item or per-layer table	Per-utterance teacher-forced accuracy and round-trip ASR [Utterance]	ok
+per-item or per-layer table	Q#_K_M KL to BF# [Text]	open
+per-item or per-layer table	Quantized-Graph Parity [Prompt]	ok
+per-item or per-layer table	Qwen#-#B-NVFP# benchmarks [Text]	open
+per-item or per-layer table	Scores of # EN/KO pairs [Pair]	ok
+per-item or per-layer table	Silicon accuracy vs PyTorch FP# [Image ID]	open
+per-item or per-layer table	Speed [Prompt]	ok
+per-item or per-layer table	Stock Q#_K_M KL to BF# (same run) [Text]	open
+per-item or per-layer table	Stock Q#_K_M KL to BF# [Text]	open
+per-item or per-layer table	Stock Q#_K_M reference [Text]	open
+per-item or per-layer table	Teacher-forced accuracy vs PyTorch FP# (live DX-M# silicon) [Utterance]	ok
+per-item or per-layer table	Text decoder accuracy vs Hugging Face FP# [Prompt set]	open
+per-item or per-layer table	Throughput and Power [Regime]	open
+per-item or per-layer table	Transcription [Text model]	open
+per-item or per-layer table	Vision (vision/) and audio (audio/) encoders [Modality / sample]	open
+per-item or per-layer table	Vision Tower silicon parity and latency [Image ID]	open
+per-item or per-layer table	Vision encoder (vision/) [Held-out image]	open
+per-item or per-layer table	Vision encoder (vision/) and multimodal E#E [Held-out image]	open
+per-item or per-layer table	Vision encoder and base MTP [Module]	ok
+per-item or per-layer table	Vision encoder on live DX-M# [Input (#x#, # x #)]	ok
+per-item or per-layer table	W#A# (gemma#_e#b_w#a#o#_#core.mxqpack) [Item]	ok
+per-item or per-layer table	W#A# (llama#_#b_w#a#o#_hadamard_s#.mxqpack, #/#) [Item]	ok
+per-item or per-layer table	W#A# (qwen#_#b_w#a#_#core.mxqpack) [Item]	ok
+per-item or per-layer table	W#A# (qwen#_#p#b_w#a#o#_s#.mxqpack, #/#) [Item]	ok
+per-item or per-layer table	W#A# (w#a#/gemma#_e#b_w#a#_#core.mxqpack) [Item]	ok
+per-item or per-layer table	W#A# (w#a#/qwen#_#b_w#a#_#core.mxqpack) [Item]	ok
+per-item or per-layer table	W#A# (w#a#/qwen#_#p#b_w#a#_#core.mxqpack, #/#) [Item]	ok
+per-item or per-layer table	W#A# mixed (w#a#/gemma#_e#b_w#a#_#core.mxqpack) [Item]	ok
+per-item or per-layer table	W#A# mixed (w#a#/qwen#_#b_w#a#o#_mixedw#_s#.mxqpack) [Item]	ok
+per-item or per-layer table	W#A# mixed (w#a#/qwen#_#p#b_w#a#o#_mixedw#_s#.mxqpack, #/#, #-token cap) [Item]	ok
+per-item or per-layer table	W#A#O# Hadamard + GPTQ mixed-W# (qwen#_#b_w#a#o#_had_gptq_mixedw#_global#.mxqpac	open
+per-item or per-layer table	bfp#-mix-packed/ KL to BF# [Text]	open
+per-item or per-layer table	bfp#/ KL to BF# (same run) [Text]	open
+per-item or per-layer table	gemma#_#b_w#a#o#_global#.mxqpack (#/# pass) [Prompt ID]	ok
+per-item or per-layer table	gemma-#-E#B-NVFP# benchmarks [Text]	open
+per-item or per-layer table	openpilot Chestnut MLX: Full #-Model Index [Codename]	open
+per-item or per-layer table	openpilot Chestnut Tenstorrent Tensix: Full #-Model Index [Codename]	open
+per-item or per-layer table	openpilot Driver Monitoring Tenstorrent Tensix: Full #-Model Index [Codename]	open
+per-item or per-layer table	openpilot Driving Tenstorrent Tensix: Full #-Graph Index [Codename]	open
+per-item or per-layer table	qwen#_#p#b_w#a#o#_global#.mxqpack (#/#, #-token cap) [Item]	ok
+per-item or per-layer table	qwen#_#p#b_w#w#a#o#_global#.mxqpack (#/#, #-token cap) [Item]	ok
+per-item or per-layer table	w#a#/gemma#_#b_w#a#o#_mixedw#_global#.mxqpack (#/# pass) [Prompt ID]	ok
+plain text, not plain decode	English, plain	open
+plain text, not plain decode	Korean, plain	open
+score without a count or percent	Answers, # plain + # with thinking (#)	open
+score without a count or percent	Answers, # plain + # with thinking (BF#: #)	open
+score without a count or percent	Calculation - × ² - #² - Answer	open
+score without a count or percent	Decision parity across KO, EN, and multimodal case	ok
+score without a count or percent	Parity vs FP# ADE m	open
+score without a count or percent	Parity vs FP# FDE m	open
+score without a count or percent	Parity vs FP#/BF# #. deepstack	open
+score without a count or percent	Score↑	open
+score without a count or percent	answer_conditions all finished	open
+score without a count or percent	answer_conditions prompts chat template default	ok
+score without a count or percent	answer_conditions prompts chat template default th	ok
+score without a count or percent	answers_of_#	open
+score without a count or percent	total . Answer with intege	open
+score without a count or percent	² - #² - Answer	open
+time without unit	Image to first token, # (#b#d)	open
+time without unit	TTFT	open
+time without unit	warm_wall_s	open
+unclassified label	#	open
+unclassified label	# actions	open
+unclassified label	# items, thinking off none lost	ok
+unclassified label	# items, thinking on	ok
+unclassified label	# loop	open
+unclassified label	# loops	open
+unclassified label	#+#	open
+unclassified label	#-Q	open
+unclassified label	#-part W#A# LM head binaries	ok
+unclassified label	#-token block denoise (# forwards, early stabili	open
+unclassified label	#-token block denoise (#-step fixed control) eff	open
+unclassified label	#L backbone load (#-PD, # shards, W#A# + selecti	ok
+unclassified label	APIGen Function-Calling	ok
+unclassified label	Above BF#	ok
+unclassified label	Advanced Reasoning Benchmark, tigerbot-kaggle-leet	ok
+unclassified label	All	open
+unclassified label	Answers (# items) broken	ok
+unclassified label	Answers (# items) lost	ok
+unclassified label	Attention (q/k/v/o/gate_proj) layers	ok
+unclassified label	Audio (s)	ok
+unclassified label	Audio encoder (# graphs) # wall	open
+unclassified label	Audio encoder (# graphs) #. wall	open
+unclassified label	Audio encoder graphs LPDDR#	open
+unclassified label	Audio encoder load time	open
+unclassified label	BFP# rel L#	open
+unclassified label	Bespoke-Stratos-#k	ok
+unclassified label	Big-Math-RL-Verified	ok
+unclassified label	Binary size	ok
+unclassified label	Bits/weight	ok
+unclassified label	CC-NEWS	ok
+unclassified label	CMA free (after run)	open
+unclassified label	Calibration GPTQ tokens layer-wide prior	ok
+unclassified label	Card memory with prompt graphs swap after first to	open
+unclassified label	Chat	open
+unclassified label	Code	open
+unclassified label	Combined (#)	open
+unclassified label	Combined resident LPDDR# (audio + text decode + pr	open
+unclassified label	Common Crawl	ok
+unclassified label	Compiled graphs	ok
+unclassified label	Compressed KV (# GPU, F#)	ok
+unclassified label	Compressed KV (#-GPU mirrors, F#)	ok
+unclassified label	Contents	open
+unclassified label	Contents BFP# encoder-projection/CTC-head operands	open
+unclassified label	Contents SAN-M layers and the CTC head	ok
+unclassified label	Contents and	open
+unclassified label	Contents and latent frames	ok
+unclassified label	Contents block of the #-block audio/video transfo	open
+unclassified label	Contents frame buckets	open
+unclassified label	Context binaries (# shards + #-part head)	ok
+unclassified label	Context binary (text_encoder_w#a#_htpv#_ctx_qnn.	ok
+unclassified label	Cosine win	ok
+unclassified label	DDR (MiB)	ok
+unclassified label	Decode Binaries	ok
+unclassified label	Decode context binaries (# shards + #-split lm_hea	ok
+unclassified label	Decode context binaries (# shards + lm_head)	ok
+unclassified label	Decode graphs #-bit	open
+unclassified label	Decode graphs .#-bit	open
+unclassified label	Decoder Multi-PD load time (AR=#)	ok
+unclassified label	Decoder Multi-PD load time (AR=#+AR=#)	ok
+unclassified label	Decoder binaries (# shards, W#A# GPTQ + W# late M	ok
+unclassified label	Decoder binaries (# shards, W#A#)	ok
+unclassified label	Delta +/-	ok
+unclassified label	Device memory graphs	ok
+unclassified label	Difference, percentage points (#% CI)	ok
+unclassified label	Difference, percentage points (#% CI) #. to	ok
+unclassified label	Download	ok
+unclassified label	Download of it for the host	ok
+unclassified label	Download, graphs and pack	ok
+unclassified label	EEF drift (L#) cm	open
+unclassified label	EEF drift cm	open
+unclassified label	Eager vs traced greedy-#	open
+unclassified label	Eager vs traced greedy-# exact	open
+unclassified label	Elbow flex	open
+unclassified label	English	open
+unclassified label	English Common Crawl	ok
+unclassified label	English Common Crawl #	ok
+unclassified label	English errors (of # words)	open
+unclassified label	English, chat	open
+unclassified label	Errors	open
+unclassified label	Essential-Web	ok
+unclassified label	Exact tokens (incl. bins)	open
+unclassified label	Example	ok
+unclassified label	Example suite	open
+unclassified label	Expert Count active	open
+unclassified label	Expert Count total and	open
+unclassified label	Expert Count total and shared	ok
+unclassified label	FastChat	open
+unclassified label	FineWeb-#	ok
+unclassified label	Finished	open
+unclassified label	Frames	ok
+unclassified label	GB	ok
+unclassified label	GSM#K	ok
+unclassified label	GitHub Crawl	ok
+unclassified label	Goal	open
+unclassified label	Goal (#)	open
+unclassified label	Graph count	open
+unclassified label	Greedy # vs transformers non-tie diff	ok
+unclassified label	Greedy # vs transformers tie	ok
+unclassified label	Greedy # vs transformers ties	open
+unclassified label	Grip flip	open
+unclassified label	Gripper	open
+unclassified label	Held-out	open
+unclassified label	Held-out text	open
+unclassified label	HelpSteer#	ok
+unclassified label	Hits/queries	open
+unclassified label	Host KV-cache state (ctx=#)	ok
+unclassified label	Host KV/scratch allocation (ctx=#) bytes	ok
+unclassified label	Host KV/scratch allocation ctx=#	ok
+unclassified label	Host Ryzen #X PCIe Gen# x#	open
+unclassified label	Host embeddings (embed_tokens.fp#.npy, mmap)	ok
+unclassified label	Host tensors	ok
+unclassified label	HotpotQA	ok
+unclassified label	Hz	open
+unclassified label	Inputs	ok
+unclassified label	J/frame	open
+unclassified label	Japanese character error rate	open
+unclassified label	KV buffer	ok
+unclassified label	Kanana-# Think	ok
+unclassified label	Kanana-#-#B-Think	ok
+unclassified label	Korean	open
+unclassified label	Korean errors (of # characters)	open
+unclassified label	Korean, chat	open
+unclassified label	L# (#)	open
+unclassified label	LMSYS-Chat-#M	ok
+unclassified label	Layer-#/# pack-probe (rows=#) exact	ok
+unclassified label	Layers	ok
+unclassified label	Live MLA# Output	open
+unclassified label	Live MLA# Output Three quarters of is	open
+unclassified label	Live MLA# Output Working	open
+unclassified label	Live MLA# Output is	open
+unclassified label	Live MLA# audio encode tokens / WAV	open
+unclassified label	Live MLA# vs W#	open
+unclassified label	Live silicon pairwise	open
+unclassified label	Load time	ok
+unclassified label	Load time (#-PD)	ok
+unclassified label	Load time (AR=# default)	ok
+unclassified label	Load time (AR=# weight-shared)	ok
+unclassified label	Loops	open
+unclassified label	MLP (gate/up/down_proj) layers	ok
+unclassified label	Matrices	ok
+unclassified label	Max Prob Delta	ok
+unclassified label	Max abs diff vs BF#	open
+unclassified label	Max coordinate delta (of #)	ok
+unclassified label	Max nMSE (<=#)	open
+unclassified label	Max prob error	open
+unclassified label	Max unpack diff vs BF# grid	open
+unclassified label	Mean CLIP gap	open
+unclassified label	Mean Prob Delta	ok
+unclassified label	Mean WQL (FP#)	open
+unclassified label	Mean WQL (Live NPU)	open
+unclassified label	Mean WQL (NPU)	open
+unclassified label	Mean WQL (PyTorch FP#)	open
+unclassified label	Mean WQL Live NPU	open
+unclassified label	Mean WQL delta	ok
+unclassified label	Mean difference of P(yes) to FP#	ok
+unclassified label	Mean len	ok
+unclassified label	Mean, # loop	open
+unclassified label	Mean, # loops	open
+unclassified label	MetaMathQA	ok
+unclassified label	Mi:dm K # Pro	ok
+unclassified label	MoE decoder load time	ok
+unclassified label	Model load (# PDs)	ok
+unclassified label	Model load time	ok
+unclassified label	Model load time (decode)	ok
+unclassified label	Model load time (eval)	ok
+unclassified label	Models Mi dm K Pro	ok
+unclassified label	Models Solar Mini	ok
+unclassified label	Multi-PD load time	ok
+unclassified label	Multi-PD load time (# PDs)	ok
+unclassified label	Multi-PD load time (AR=#)	ok
+unclassified label	Multi-PD load time (AR=#+AR=#)	ok
+unclassified label	Multilingual Common Crawl	ok
+unclassified label	MultiverseMathHard	ok
+unclassified label	NLTK Words Lists	ok
+unclassified label	NPU MACs	ok
+unclassified label	NPU SG	ok
+unclassified label	NPU firmware time calls	open
+unclassified label	NPU footprint graphs	ok
+unclassified label	NPU memory graphs	ok
+unclassified label	NPU memory prompt graphs	ok
+unclassified label	NPU weights	ok
+unclassified label	News Commentary	ok
+unclassified label	Normal (#)	open
+unclassified label	Numerical comparison	open
+unclassified label	Numerical comparison film .#e-#	open
+unclassified label	NuminaMath CoT	ok
+unclassified label	Object	open
+unclassified label	Of these, endless loops	open
+unclassified label	On the card, with prompt graphs #-bit	open
+unclassified label	On the card, with prompt graphs mostly #-bit	open
+unclassified label	Only #- and #-bit right	open
+unclassified label	Only other right	open
+unclassified label	Only the first right	ok
+unclassified label	Only the second right	ok
+unclassified label	Open Textbook Library \- CC BY-SA & GNU subset and	ok
+unclassified label	OpenCodeReasoning-#	ok
+unclassified label	Operands BFP#	open
+unclassified label	Output snippet	ok
+unclassified label	Output snippet * The integer only	ok
+unclassified label	Output snippet * The integer only Let me verify ×	ok
+unclassified label	Output snippet to (no explanation)	ok
+unclassified label	Output snippet ✓ \boxed{	ok
+unclassified label	Over the first #	open
+unclassified label	PRM#K	ok
+unclassified label	Packed matrices	ok
+unclassified label	Packed payload	ok
+unclassified label	Packed storage	open
+unclassified label	Packed tensors (bfloat#_b)	ok
+unclassified label	Packed tensors (bfloat#_b) params	ok
+unclassified label	Parity WER diff vs FP#	open
+unclassified label	Parity tie	ok
+unclassified label	Parts	ok
+unclassified label	Peak SoC temperature	ok
+unclassified label	Pine-#	open
+unclassified label	Pine-# BF#	open
+unclassified label	Pointer L# Error	open
+unclassified label	Positions	ok
+unclassified label	Positions (#-text combined)	ok
+unclassified label	Positions (Bilingual EN)	ok
+unclassified label	Positions (Bilingual KO)	ok
+unclassified label	Post-run CmaFree	open
+unclassified label	Predicted Pointer x	open
+unclassified label	Predicted Pointer y	open
+unclassified label	Prediction error	open
+unclassified label	Prediction error, mean	open
+unclassified label	Prefill context binaries (# AR=# shards)	ok
+unclassified label	Problems in Elementary Mathematics for Home Study	ok
+unclassified label	QCS# DragonWing Performance load	ok
+unclassified label	QCS# DragonWing load	ok
+unclassified label	QCS# DragonWing median load	ok
+unclassified label	QCS# DragonWing step	open
+unclassified label	Quality Check FDE m	open
+unclassified label	Quality tok	open
+unclassified label	Quality verbatim ASR	open
+unclassified label	Qwen#-#B-A#B	ok
+unclassified label	Raw SWA buffer (F#)	open
+unclassified label	Recommended --lazy-mode on	open
+unclassified label	Rel L#	open
+unclassified label	Resident DX-M# memory of LPDDR#	open
+unclassified label	Root mean square	open
+unclassified label	Round-trip Whisper ASR (# EN/KO utterances) char o	open
+unclassified label	Round-trip Whisper ASR (# EN/KO utterances) exact	open
+unclassified label	Round-trip Whisper ASR (# EN/KO utterances) words	open
+unclassified label	Runs	open
+unclassified label	SQuAD#	ok
+unclassified label	SWE-Gym	ok
+unclassified label	Same choice	open
+unclassified label	Same decision as FP# (threshold #)	open
+unclassified label	Same top token as FP#, # tokens	open
+unclassified label	SciFact Recall@# #. + tie	ok
+unclassified label	SciFact Recall@# tie	ok
+unclassified label	SciFact Recall@# win	ok
+unclassified label	SciFact nDCG@# #. + tie	ok
+unclassified label	SciFact nDCG@# win	ok
+unclassified label	Self-Retrieval	open
+unclassified label	Shared-weight #-expert MoE binaries (# shards + l	ok
+unclassified label	Shared-weight W#A# vision binary (frame #x# +	ok
+unclassified label	Shared-weight decoder binaries (# shards)	ok
+unclassified label	Shared-weight decoder binaries (# shards, W#A# GP	ok
+unclassified label	Shared-weight decoder binaries (# shards, W#A#)	ok
+unclassified label	Shared-weight text binaries (# shard + lm_head)	ok
+unclassified label	Shared-weight text binaries (# shards + lm_head)	ok
+unclassified label	Shoulder lift	open
+unclassified label	Shoulder pan	open
+unclassified label	Skywork-OR#-RL-Data	ok
+unclassified label	Sliding Window tokens	ok
+unclassified label	Solar Mini #	ok
+unclassified label	Spatial	open
+unclassified label	Spatial (#)	open
+unclassified label	Squared-error reduction	ok
+unclassified label	Start / end °C (range)	open
+unclassified label	TDP (W)	ok
+unclassified label	TT-NN Exact	open
+unclassified label	TT-NN [in, out] Exact	open
+unclassified label	Text NPU footprint graphs	ok
+unclassified label	Text decoder load time	ok
+unclassified label	Thinking (#)	open
+unclassified label	Thinking off	open
+unclassified label	Thinking on	open
+unclassified label	This repo	ok
+unclassified label	Top-p	open
+unclassified label	Total KV (# GPU, Q#_#)	ok
+unclassified label	Total QNN context binaries (AR=#/AR=# + head)	ok
+unclassified label	Total QNN context binaries (shards + head)	ok
+unclassified label	Total QNN context binaries (vision + shards + head	ok
+unclassified label	Total QNN context binaries (vision + shards)	ok
+unclassified label	Trunk	ok
+unclassified label	Trunk (GB)	ok
+unclassified label	Value	open
+unclassified label	Vision context binaries (sam # MB + clip #.	ok
+unclassified label	Vision context binary (vision_w#a#_htpv#_ctx_qnn	ok
+unclassified label	Vision encoder (#x#, vision/graphs/)	open
+unclassified label	Vision encoder load	ok
+unclassified label	W#A# #-part LM head binaries	ok
+unclassified label	W#A# #-part output head binaries	ok
+unclassified label	W#A# LM head binary	ok
+unclassified label	W#A# QCS# DragonWing	open
+unclassified label	W#A# vision encoder binary (#x# -> # tokens)	ok
+unclassified label	WikiText-#	open
+unclassified label	Wikimedia	ok
+unclassified label	WildChat-#M	ok
+unclassified label	Within the limit over all # actions	open
+unclassified label	Word error rate	open
+unclassified label	Word error rate (%)	open
+unclassified label	Word errors	open
+unclassified label	Words	open
+unclassified label	WorkBench	ok
+unclassified label	Worst error	open
+unclassified label	Wrist flex	open
+unclassified label	Wrist roll	open
+unclassified label	Wrong characters, English pages	open
+unclassified label	Wrong characters, Korean pages	open
+unclassified label	arithmetic	ok
+unclassified label	bfp#/	open
+unclassified label	bfp#/ rel L#	open
+unclassified label	chat top-# (# rows, live DX-M#)	ok
+unclassified label	chat_kl	open
+unclassified label	en-ja	open
+unclassified label	en-ko	open
+unclassified label	en-zh	open
+unclassified label	finepdfs	ok
+unclassified label	first_audio_s	open
+unclassified label	glaive-function-calling-v#	ok
+unclassified label	held_kl	open
+unclassified label	ja-en	open
+unclassified label	kl_se	open
+unclassified label	ko-en	open
+unclassified label	median_forecast_s	open
+unclassified label	ms/frame	open
+unclassified label	ms/page↓	open
+unclassified label	opc-sft-stage#	ok
+unclassified label	p#	open
+unclassified label	packed.verify	open
+unclassified label	packed.verify problems	open
+unclassified label	pairs in the right order	open
+unclassified label	ppl_reference	open
+unclassified label	raw_command	ok
+unclassified label	raw_kl	open
+unclassified label	s/step	open
+unclassified label	scored_predictions	open
+unclassified label	simple-arithmetic-problems	ok
+unclassified label	size_GB	ok
+unclassified label	size_bytes	ok
+unclassified label	size_gb	ok
+unclassified label	software	ok
+unclassified label	software MLX mlx-lm CUDA bf# activations layer-st	ok
+unclassified label	tigerbot-kaggle-leetcodesolutions-en-#k	ok
+unclassified label	warm_rtf	open
+unclassified label	weight_bytes	ok
+unclassified label	wer_pct	open
+unclassified label	wiki_kl	open
+unclassified label	with and without --prefill	open
+unclassified label	zh-en	open
+unit does not fit metric	Chat cos	open
+unit does not fit metric	Decode vs W#	open
+unit does not fit metric	Parity vs FP#/BF#	open
+unit does not fit metric	Parity vs FP#/BF# Host RSS #	ok
+unit does not fit metric	Wiki PPL	open
+unit does not fit metric	Wiki cos	open
+unit does not fit metric	steps latent PCC	open
+unit does not fit metric	steps latent PCC and RGB PSNR	open
+unitless number in text	#-in/#-out decode, --async-reap	open
+unitless number in text	#-prompt chat mean	open
+unitless number in text	Audio encoder (audio/) # NPU	open
+unitless number in text	Chat cont/prefill vs FP#	open
+unitless number in text	Codec decode speed (# Hz codec, # ms/frame) fram	open
+unitless number in text	Contents BFP# encoder projections	open
+unitless number in text	GPTQ BFP# decoder matrices and	ok
+unitless number in text	GPTQ BFP# decoder matrices and BFP# matrices	ok
+unitless number in text	Matrix formats BFP# matrices and one BF# state-en	ok
+unitless number in text	Mean len (tok/step)	open
+unitless number in text	Mean rerank latency (avg # tok/pair) pair	open
+unitless number in text	Median latency (seq=#, # runs) emb	open
+unitless number in text	Median wall latency (# tokens) embeddings per se	open
+unitless number in text	Median wall latency (#x# -> # embeddings) im	open
+unitless number in text	Prompt -> generated	open
+unitless number in text	Prompt tok	open
+unitless number in text	Range (ms) to	open
+unitless number in text	Throughput (# tokens) embeddings	open
+unitless number in text	Throughput emb	open
+unitless number in text	Throughput forecasts	open
+unitless number in text	Throughput forecasts series	open
+unitless number in text	Throughput images	open
+unitless number in text	Total memory / VRAM # VRAM	open
+unitless number in text	decode	open
+unitless number in text	decoder	open
+unitless number in text	encoder and	open
+unitless number in text	encoder and decoder layers	ok
+unitless number in text	encoder and decoder layers and the head	ok
+unitless number in text	pp	open
+unitless number in text	pp#	open
+unitless number in text	tg	open
+unitless number in text	tg#	open

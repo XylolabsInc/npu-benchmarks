@@ -59,6 +59,15 @@ class CardTables(unittest.TestCase):
                           ("HumanEval+", "91.8", "eval_score"), ("IFEval EN", "88.4", "eval_score"), ("IFBench", "47.7", "eval_score"),
                           ("AutomationBench 1.0", "41.7", "eval_score"), ("BFCL", "80.6", "eval_score"), ("MMMU-Pro", "69.7", "eval_score"), ("HAE-RAE", "66.4", "eval_score")])
 
+    def test_every_left_out_name_is_recorded(self):
+        ex = build.Extractor(["Xylolabs/M"], {"Xylolabs/M": "bf16"})
+        ex.card("Xylolabs/M", "bf16", "README.md", "0" * 40, "# M\n\n## Benchmarks\n\n| Benchmark (%) | M |\n|-|-:|\n"
+                "| MATH-500 / NewBench 7 | 84.3/16.8 |\n| OtherBench | [1.2, 3.4] |\n")
+        self.assertEqual([r["value"] for r in ex.records], ["84.3"])
+        self.assertIn(("cell read only in part", "MATH-# / NewBench #"), ex.left_out)
+        self.assertIn(("no value read from the cell", "OtherBench"), ex.left_out)
+        self.assertEqual(set(build.read_left_out_names().values()), {"ok", "open"})
+
     def test_chinese_character_shares_are_no_benchmark_scores(self):
         def read(card):
             ex = build.Extractor(["Xylolabs/M"], {"Xylolabs/M": "bf16"})

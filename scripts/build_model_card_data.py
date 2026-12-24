@@ -917,8 +917,34 @@ def variant_parts(header, colcls, cells, ncol):
     return parts, skipped
 
 
+# Numbers of ours that are skipped for one of these reasons are listed by name, so that a result cannot go missing unseen.
+LISTED_REASONS = {
+    "unclassified label", "no value read from the cell", "cell read only in part", "non-metric column", "unitless number in text", "time without unit",
+    "ambiguous top-1 value", "garbled label", "count stored as percent", "score without a count or percent",
+    "per-item or per-layer table", "unit does not fit metric", "load time or memory label", "evaluation wall time",
+    "plain text, not plain decode",
+}
+LEFT_OUT_NAMES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "left-out-names.tsv")
+
+
+def left_out_name(example):
+    """The skipped name without its value and repo; numbers become '#', so that "top-1" and "top-5" stay one name."""
+    name = re.sub(r"^Xylolabs/\S+\s*", "", (example or "").split(" = ")[0])
+    return re.sub(r"\s+", " ", re.sub(r"\d+(?:[.,]\d+)*", "#", name)).strip()[:80]
+
+
+def read_left_out_names(path=LEFT_OUT_NAMES):
+    """{(reason, name): status}; "ok" is left out on purpose, "open" is a result the reader cannot read yet."""
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return {(c[0], c[1]): c[2] for c in (line.rstrip("\n").split("\t") for line in f) if len(c) == 3 and c[0] != "reason"}
+
+
 class Extractor:
     def __init__(self, repos, targets):
+        self.left_out = collections.defaultdict(collections.Counter)
+        self.card_name = ""
         self.repos = set(repos)
         self.targets = targets
         self.records = []
@@ -927,8 +953,18 @@ class Extractor:
 
     def reject(self, target, reason, example=None):
         self.rejects[target][reason] += 1
+        if reason in LISTED_REASONS:
+            self.left_out[(reason, left_out_name(example))][self.card_name] += 1
         if example and len(self.examples[(target, reason)]) < 3:
             self.examples[(target, reason)].append(example)
+
+    def read_cell(self, target, cell, header):
+        values = parse_cell(cell, header)
+        if not values and re.search(r"\d", cell):
+            self.reject(target, "no value read from the cell", f"{header} = {cell[:40]}")
+        elif len(values) < len(re.findall(r"(?<![\w.,/-])\d[\d,]*(?:\.\d+)?|(?<=\d/)\d+\.\d+", re.sub(r"\([^()]*\)", " ", cell))):
+            self.reject(target, "cell read only in part", f"{header} = {cell[:40]}")
+        return values
 
     def variant_repo(self, repo, target, rowraw, variant):
         links = re.findall(r"huggingface\.co/(Xylolabs/[A-Za-z0-9._-]+)", rowraw)
@@ -1084,7 +1120,7 @@ class Extractor:
                     self.row_hw = ""
                     hint = " ".join(cells[x] + " rows" for x in range(1, ncol) if re.match(r"^(rows|n|samples)$", header[x], re.I))
                     vrepo = self.variant_repo(repo, target, rawrow, variant) or repo
-                    for lab, val, unit, frac, src in parse_cell(cells[ci], mlabel):
+                    for lab, val, unit, frac, src in self.read_cell(target, cells[ci], mlabel):
                         src = "inline" if src == "header" else src
                         if not unit and "." in val and BENCHMARK_NAME.match(lab) and re.search(r"\(%\)", header[0]):
                             unit = "%"   # the table says so once: "Benchmark (%)"
@@ -1174,7 +1210,7 @@ class Extractor:
                     h = cells[ci - 1]
                     if not h:
                         continue
-                for lab, val, unit, frac, src in parse_cell(cells[ci], h):
+                for lab, val, unit, frac, src in self.read_cell(target, cells[ci], h):
                     ds_hint = col_ds[ci]
                     if split_name:
                         sds = find_dataset(split_name)
@@ -1362,6 +1398,7 @@ class Extractor:
 
 
     def card(self, repo, target, fname, rev, text):
+        self.card_name = repo
         for tb in iter_tables(clean_doc(text)):
             self.table(tb, repo, target, fname, rev)
 
@@ -1570,6 +1607,7 @@ def main():
     ap.add_argument("--cache", default="/tmp/npu-benchmarks-cards", help="card download cache")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data"))
     ap.add_argument("--rejects", help="write a JSON summary of skipped numbers here")
+    ap.add_argument("--accept-left-out", action="store_true", help="add new left-out names to left-out-names.tsv as open instead of stopping")
     ap.add_argument("--offline", action="store_true", help="reuse the card list from the last online run in --cache")
     ap.add_argument("--token-file", help="read the Hub token from this file (gated cards); never pass the token itself")
     a = ap.parse_args()
@@ -1596,6 +1634,20 @@ def main():
                 if fname == "README.md" and VLLM_NOTICE.search(text):
                     noticed.add(m["id"])
                 ex.card(m["id"], targets[m["id"]], fname, m["sha"], text)
+    known = read_left_out_names()
+    new = sorted(k for k in ex.left_out if k not in known)
+    if new and a.accept_left_out:
+        known.update((k, "open") for k in new)
+        with open(LEFT_OUT_NAMES, "w", encoding="utf-8") as f:
+            f.write("reason\tname\tstatus\n" + "".join(f"{k[0]}\t{k[1]}\t{v}\n" for k, v in sorted(known.items())))
+    elif new:
+        print(f"STOP: {len(new)} names the reader does not know. Teach it to read them, or add them to {os.path.basename(LEFT_OUT_NAMES)}:")
+        for k in new:
+            print(f"  {k[0]}: {k[1]!r}, {sum(ex.left_out[k].values())} values, e.g. in {next(iter(ex.left_out[k]))}")
+        raise SystemExit(3)
+    waiting = [k for k in ex.left_out if known.get(k) == "open"]
+    if waiting:
+        print(f"{sum(sum(ex.left_out[k].values()) for k in waiting)} values under {len(waiting)} names wait for the reader (status open)")
     for r in ex.records:
         r["card_sha256"] = card_sha[(r["card"], r["file"])]
     keep = [r for r in ex.records if not SKIP_REPO.search(" ".join((r["repo"], r["variant"], r["label"], r["section"])))]
