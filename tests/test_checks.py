@@ -73,6 +73,11 @@ class CardTables(unittest.TestCase):
         got, _ = self.read_table("## Accuracy", "| quant | wiki_kl | wiki_top1 | answers_of_7 |\n|---|---:|---:|---:|\n| Q8_0 | 0.0018 | 98.363 | 4 |\n")
         self.assertEqual([g[1:3] for g in got], [("WikiText-2 KL", "0.0018"), ("WikiText-2 top-1", "98.363"), ("Answers", "4/7")])
 
+    def test_builds_side_by_side_per_picture_are_read(self):
+        table = "| Per picture | `vision/`, dx-open-runtime v0.5.0 | `vision-shared/`, v0.6.0 |\n|---|---:|---:|\n| Wall time (ms) | 2,870 (2,858-2,883) | 1,590 (1,582-1,595) |\n| Graphs / calls | 114 / 2,036 | 66 / 1,172 |\n"
+        got, _ = self.read_table("## Speed", table, "Xylolabs/M-DEEPX", "deepx-dx-m1")
+        self.assertEqual(got, [("latency", "Wall time (ms)", "2870", "ms"), ("latency", "Wall time (ms)", "1590", "ms")])
+
     def test_error_rates_are_read(self):
         got, _ = self.read_table("## Speech", "| Quant | Word error rate | Japanese character error rate |\n|---|---:|---:|\n| Xylolabs Q8_0 | 7.21% | 6.50% |\n")
         self.assertEqual([(g[0], g[2]) for g in got], [("wer", "7.21"), ("cer", "6.50")])

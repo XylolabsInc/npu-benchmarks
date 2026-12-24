@@ -1112,7 +1112,8 @@ class Extractor:
         condition_cols = [i for i, h in enumerate(header) if CONDITIONS_HDR.fullmatch(h)]
         col0 = header[0]
         colcls = [classify(h, header_unit(h)) for h in header]
-        vertical = bool(VERTICAL_COL0.match(col0)) and not any(colcls[1:])
+        per_input = bool(re.fullmatch(r"per (?:picture|clip)", col0, re.I))  # columns are builds, rows are measurements
+        vertical = per_input or (bool(VERTICAL_COL0.match(col0)) and not any(colcls[1:]))
         if re.match(r"(earlier|older) series\b", own_caption, re.I):  # the same build with an earlier runtime or firmware
             self.reject(target, "older series", f"{repo} {sec_last}")
             return

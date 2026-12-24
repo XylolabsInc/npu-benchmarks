@@ -36,7 +36,6 @@ cell read only in part	QCS# DragonWing Performance	open
 cell read only in part	Quality	open
 cell read only in part	Quant / FP# PPL	open
 cell read only in part	Recommended (--lazy-mode on, Engram in host RAM)	ok
-cell read only in part	Replies	open
 cell read only in part	Resident DX-M# memory	ok
 cell read only in part	Round-trip Whisper ASR (# EN/KO utterances)	open
 cell read only in part	Run on ttsim	ok
@@ -170,9 +169,6 @@ no value read from the cell	dx-open-runtime v# C++, dxm#-open #	open
 no value read from the cell	input_sha#	ok
 no value read from the cell	ms/frame	open
 no value read from the cell	result_log_sha#	ok
-no value read from the cell	vision-shared/, dx-open-runtime c#b#d#	open
-no value read from the cell	vision-shared/, v#	open
-no value read from the cell	vision/, dx-open-runtime v#	open
 no value read from the cell	weight_repo	ok
 no value read from the cell	weight_revision	ok
 non-metric column	#% interval	ok
@@ -423,8 +419,6 @@ text does not suit the model	Held-out perplexity	ok
 text does not suit the model	Held-out text perplexity	ok
 text does not suit the model	WikiText-# perplexity	ok
 time without unit	Image to first token, # (#b#d)	open
-time without unit	vision-shared/, dx-open-runtime c#b#d#	open
-time without unit	vision/, dx-open-runtime v#	open
 time without unit	warm_wall_s	open
 unclassified label	#	open
 unclassified label	# actions	open
@@ -455,6 +449,7 @@ unclassified label	Binary size	ok
 unclassified label	Bits/weight	ok
 unclassified label	CC-NEWS	ok
 unclassified label	CMA free (after run)	open
+unclassified label	COCO #	open
 unclassified label	Calibration GPTQ tokens layer-wide prior	ok
 unclassified label	Card memory with prompt graphs swap after first to	open
 unclassified label	Chat	open
@@ -517,6 +512,7 @@ unclassified label	GB	ok
 unclassified label	GSM#K	ok
 unclassified label	GitHub Crawl	ok
 unclassified label	Graph count	open
+unclassified label	Graphs	open
 unclassified label	Greedy # vs transformers non-tie diff	ok
 unclassified label	Greedy # vs transformers tie	ok
 unclassified label	Greedy # vs transformers ties	open
@@ -652,7 +648,7 @@ unclassified label	Qwen#-#B-A#B	ok
 unclassified label	Raw SWA buffer (F#)	open
 unclassified label	Recommended --lazy-mode on	open
 unclassified label	Rel L#	open
-unclassified label	Replies finished	open
+unclassified label	Relative L# vs FP#, COCO #	open
 unclassified label	Resident DX-M# memory of LPDDR#	open
 unclassified label	Root mean square	open
 unclassified label	Round-trip Whisper ASR (# EN/KO utterances) char o	open
@@ -727,6 +723,7 @@ unclassified label	audio/ (# graphs) # wall	open
 unclassified label	audio/ (# graphs) #. wall	open
 unclassified label	bfp#/	open
 unclassified label	bfp#/ rel L#	open
+unclassified label	calls	open
 unclassified label	chat top-# (# rows, live DX-M#)	ok
 unclassified label	finepdfs	ok
 unclassified label	first_audio_s	open
@@ -752,7 +749,6 @@ unclassified label	size_gb	ok
 unclassified label	software	ok
 unclassified label	software MLX mlx-lm CUDA bf# activations layer-st	ok
 unclassified label	tigerbot-kaggle-leetcodesolutions-en-#k	ok
-unclassified label	vision-shared/, v#	open
 unclassified label	warm_rtf	open
 unclassified label	weight_bytes	ok
 unclassified label	with and without --prefill	open
