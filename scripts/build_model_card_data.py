@@ -998,6 +998,8 @@ def quality_scores(cell):
 
 # Even BF16 finds plain WikiText-2 and held-out text very unlikely with these chat models (perplexity in the hundreds to
 # tens of thousands), so a perplexity on it says nothing about a file.
+# Repos whose BENCHMARKS.md still holds accuracy scores that their card has withdrawn. Remove a repo once it has new scores.
+WITHDRAWN_ACCURACY = {"Xylolabs/Ling-3.2-air-GGUF"}
 PLAIN_TEXT_UNSUITED = re.compile(r"^Xylolabs/(?:gemma-4-(?:E2B|E4B|12B|26B-A4B|31B)-it|medgemma-2-(?:26B-A4B|E4B)-it|Speed-2-Decider(?:-Pro)?|Ora-BF16)-NVFP4$")
 
 
@@ -1742,7 +1744,7 @@ def main():
     keep = [r for r in ex.records if not SKIP_REPO.search(" ".join((r["repo"], r["variant"], r["label"], r["section"])))]
     recs = dedupe(keep)
     recs.sort(key=lambda r: (r["target"], r["repo"].lower()))
-    acc = [r for r in recs if r["kind"] == "accuracy" and r["card"] not in noticed]
+    acc = [r for r in recs if r["kind"] == "accuracy" and r["card"] not in noticed | WITHDRAWN_ACCURACY]
     perf = [r for r in recs if r["kind"] == "performance"]
     write_csv(os.path.join(a.out, "model-card-accuracy.csv"), ACC_COLS, acc)
     write_csv(os.path.join(a.out, "model-card-performance.csv"), PERF_COLS, perf)
