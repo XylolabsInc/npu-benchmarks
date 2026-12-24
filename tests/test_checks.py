@@ -103,6 +103,13 @@ class CardTables(unittest.TestCase):
                                  "| BF16 | 84.0% | 80.0% | 173/200 (86.5%) |\n| `bfloat4_b` (GPTQ) | 78.0% | 68.0% | 157/200 (78.5%) |\n", "Xylolabs/M-Tenstorrent-Tensix", "tenstorrent-tensix")
         self.assertEqual([(g[0], g[2]) for g in got], [("eval_score", "78.0"), ("eval_score", "68.0"), ("eval_score", "78.5")])
 
+    def test_a_count_is_found_with_its_column(self):
+        lines = ["| quant | answers_of_7 |", "|---|---:|", "| Q8_0 | 4 |"]
+        self.assertTrue(cards.counted(lines, 3, "4/7"))
+        self.assertFalse(cards.counted(lines, 3, "5/7"))
+        self.assertFalse(cards.counted(lines, 3, "4/33"))
+        self.assertTrue(cards.contains("| Q8_0 | 33/33, 7/7 |", "33/33 + 7/7"))
+
     def test_every_left_out_name_is_recorded(self):
         ex = build.Extractor(["Xylolabs/M"], {"Xylolabs/M": "bf16"})
         ex.card("Xylolabs/M", "bf16", "README.md", "0" * 40, "# M\n\n## Benchmarks\n\n| Benchmark (%) | M |\n|-|-:|\n"

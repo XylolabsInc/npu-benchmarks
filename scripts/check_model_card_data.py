@@ -45,14 +45,26 @@ SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 def normalize(text):
     t = text.replace("`", "").replace("**", "").replace("\\*", "*")
     t = re.sub(r"(?<=\d),(?=\d{3}\b)", "", t)
-    t = re.sub(r"\b(\d+) of (\d+)\b", r"\1/\2", t)
+    t = re.sub(r"\b(\d+) (?:of|/) (\d+)\b", r"\1/\2", t)
     return t
 
 
 def contains(line, value):
-    pat = re.escape(value).replace(r"\ \+\ ", r"\s*\+\s*").replace(r"\-", r"\s*[-–]\s*")
+    pat = re.escape(value).replace(r"\ \+\ ", r"\s*[+,]\s*").replace(r"\-", r"\s*[-–]\s*")
     pat = r"(?<![\d.])" + pat + r"(?![\d])"
     return re.search(pat, normalize(line)) is not None
+
+
+def counted(lines, line, value):
+    """True for "4/7" where the cited row has "4" in a column named "answers_of_7"."""
+    m = re.fullmatch(r"(\d+)/(\d+)", value)
+    if not m or not lines[line - 1].lstrip().startswith("|"):
+        return False
+    top = line - 1
+    while top > 0 and lines[top - 1].lstrip().startswith("|"):
+        top -= 1
+    cells = lambda text: [c.strip() for c in normalize(text).strip().strip("|").split("|")]
+    return any(h == f"answers_of_{m[2]}" and c == m[1] for h, c in zip(cells(lines[top]), cells(lines[line - 1])))
 
 
 def retry_wait(exc, attempt):
@@ -167,7 +179,7 @@ def main():
                 failures.append(f"{n}:{i} {repo}/{fname}@{rev[:10]} SHA-256 differs from card_sha256")
             continue
         lines = res["text"].decode("utf-8").split("\n")
-        if line > len(lines) or not contains(lines[line - 1], r["value"]):
+        if line > len(lines) or not (contains(lines[line - 1], r["value"]) or counted(lines, line, r["value"])):
             failures.append(f"{n}:{i} {r['repo']} {r['label']}={r['value']} not on {fname}#L{line} @ {rev[:10]}")
             continue
         per_file[n] += 1
