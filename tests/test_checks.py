@@ -99,6 +99,11 @@ class CardTables(unittest.TestCase):
                 "| Quant | KL, replies A | KL, WikiText-2 |\n|---|---:|---:|\n| Q4_K_M | 0.0460 | 0.1323 |\n")
         self.assertEqual([(r["value"], r["dataset"]) for r in ex.records], [("0.0460", ""), ("0.1323", "WikiText-2")])
 
+    def test_this_repo_is_not_part_of_the_variant(self):
+        ex = build.Extractor(["Xylolabs/M-MLX-8bit"], {"Xylolabs/M-MLX-8bit": "mlx"})
+        ex.card("Xylolabs/M-MLX-8bit", "mlx", "README.md", "0" * 40, "# M\n\n## Accuracy\n\n| Quant | KL |\n|---|---:|\n| 8-bit, this repo | 0.0098 |\n")
+        self.assertEqual([(r["variant"], r["value"]) for r in ex.records], [("8-bit", "0.0098")])
+
     def test_rows_of_files_outside_the_repo_are_skipped(self):
         got, _ = self.read_table("## Accuracy", "| Quant | KL |\n|---|---:|\n| Q4_K_M | 0.0098 |\n| Standard Q4_K_M, not in this repo | 0.6097 |\n")
         self.assertEqual([g[2] for g in got], ["0.0098"])

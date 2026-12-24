@@ -878,7 +878,7 @@ CONDITIONS_HDR = re.compile(r"^conditions?$", re.I)
 
 
 def clean_variant_cell(cell):
-    v = re.sub(r"^xylolabs\s+", "", cell, flags=re.I).strip()
+    v = re.sub(r"^xylolabs\s+|, this repo$", "", cell, flags=re.I).strip()
     v = re.sub(r"\s*\*+$", "", v).strip()
     v = re.sub(r"\s*\((?:[\d,.]+\s*(?:bytes|B)?)\)", "", v)
     # Strip printed sizes ("8.28 GB", "1,076.4 MB") but keep build names such as "256GB" or "512GB".
