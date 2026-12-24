@@ -383,6 +383,7 @@ per-item or per-layer table	Silicon accuracy vs PyTorch FP# [Image ID]	open
 per-item or per-layer table	Speed [Prompt tokens]	open
 per-item or per-layer table	Speed [Prompt]	ok
 per-item or per-layer table	Speed and power [Prompt -> generated]	open
+per-item or per-layer table	Start test [Prompt tokens]	open
 per-item or per-layer table	Stock Q#_K_M KL to BF# (same run) [Text]	open
 per-item or per-layer table	Stock Q#_K_M KL to BF# [Text]	open
 per-item or per-layer table	Stock Q#_K_M reference [Text]	open
