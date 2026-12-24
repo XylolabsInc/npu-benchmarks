@@ -544,7 +544,7 @@ REF_ROW = re.compile(
 )
 RIVAL_ROW = re.compile(
     r"unsloth|bartowski|mradermacher|lmstudio|mlx-community|byteshape|nace-ai|ggml-org|atomicchat|abiray|"
-    r"\bstock\b|vendor|official|\brtn\b|llama\.cpp|whisper\.cpp|deepx v\d|deepx's|dx-rt|qbruntime|^mobilint/|community|jesdga|"
+    r"\bstock\b|vendor|official|\brtn\b|llama\.cpp|whisper\.cpp|deepx v\d|deepx's|deepx dx-m1 llm software|dx-rt|qbruntime|^mobilint/|community|jesdga|"
     r"florian|redhat|neuralmagic|nvidia/|modelopt|intel/|autoround|gptqmodel|sglang|vllm|ollama|\bbefore\b|previous|"
     r"old pack|prior release|superseded|third[- ]party|rival|competitor|\bq4_k_m \(|tencent|\bpublished by\b",
     re.I,
@@ -804,7 +804,12 @@ def parse_cell(cell, header):
                 elif hsubs and not qual and k < len(hsubs):
                     lab = sub_metric_label(hmain, hsubs[k])
                 elif x[3] and x[3] != (outside[0][3] if outside else ""):
-                    lab = mainlab
+                    # "23.9 tokens/s (41.8 ms)": the time in brackets is the time per token
+                    # (speed times time is 1,000 ms), not the time of a whole prompt
+                    per_token = (outside and re.fullmatch(r"tok(?:en)?s?/s", outside[0][3] or "") and x[3] in ("ms", "ms/tok")
+                                 and re.fullmatch(r"[\d.]+", outside[0][2]) and re.fullmatch(r"[\d.]+", x[2])
+                                 and 970 < float(outside[0][2]) * float(x[2]) < 1030)
+                    lab = "TPOT" if per_token else mainlab
                 else:
                     k += 1
                     continue

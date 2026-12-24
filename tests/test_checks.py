@@ -92,6 +92,22 @@ class CardTables(unittest.TestCase):
         self.assertEqual([(r["variant"], r["metric"], r["value"]) for r in ex.records],
                          [("Prompt graphs", "ttft", "1635.7"), ("Prompt graphs", "decode_tok_s", "11.45")])
 
+    def test_speed_with_time_per_token_in_brackets(self):
+        ex = build.Extractor(["Xylolabs/M-DEEPX"], {"Xylolabs/M-DEEPX": "deepx-dx-m1"})
+        ex.card("Xylolabs/M-DEEPX", "deepx-dx-m1", "README.md", "0" * 40, "# M\n\n## Benchmarks\n\n"
+                "| Metric | Main build | `t5/` |\n|---|---:|---:|\n| Decode | 23.9 tokens/s (41.8 ms) | 24.5 tokens/s (40.8 ms) |\n")
+        self.assertEqual([(r["variant"], r["metric"], r["value"], r["unit"]) for r in ex.records],
+                         [("Main build", "decode_tok_s", "23.9", "tok/s"), ("Main build", "tpot", "41.8", "ms"),
+                          ("t5/", "decode_tok_s", "24.5", "tok/s"), ("t5/", "tpot", "40.8", "ms")])
+        self.assertNotIn("TPOT", [v[0] for v in build.parse_cell("85.1 tok/s (1,504.8 ms)", "Throughput")])  # a whole prompt
+
+    def test_deepx_published_figures_are_not_ours(self):
+        ex = build.Extractor(["Xylolabs/M-DEEPX"], {"Xylolabs/M-DEEPX": "deepx-dx-m1"})
+        ex.card("Xylolabs/M-DEEPX", "deepx-dx-m1", "BENCHMARKS.md", "0" * 40, "# M\n\n## Comparison with DEEPX's published figures\n\n"
+                "| Stack | TTFT (ms) | Decode (tokens per second) |\n|---|---:|---:|\n| `dx_open_llm` | 267.7 | 24.92 |\n"
+                "| DEEPX DX-M1 LLM Software v0.4.3 (alpha) | 286 | 22.2 |\n")
+        self.assertEqual([r["value"] for r in ex.records], ["267.7", "24.92"])
+
     def test_top1_after_a_mean_column_has_no_dataset(self):
         ex = build.Extractor(["Xylolabs/M-GGUF"], {"Xylolabs/M-GGUF": "gguf"})
         ex.card("Xylolabs/M-GGUF", "gguf", "BENCHMARKS.md", "0" * 40, "# M\n\n## Accuracy\n\n"
