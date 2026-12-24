@@ -144,13 +144,13 @@ Single-stream comparisons with DX-RT on the same files are in [stock-vs-ours.md]
 
 | Model | Graph | NPU (ms) | Speed | Agreement with the original model |
 | --- | --- | ---: | --- | --- |
-| [openpilot Springbock](https://huggingface.co/Xylolabs/openpilot-DEEPX) (driving) | IQR-300 | 6.996 | 95.11 FPS, one stream | cosine 0.997110 |
+| [openpilot Springbock](https://huggingface.co/Xylolabs/openpilot-DEEPX) (driving) | INT8, two-part | 7.662 | 105.54 FPS, one stream | cosine 0.999410 |
 | [openpilot v0.11.2](https://huggingface.co/Xylolabs/openpilot-DEEPX) (driving) | INT8, two-part | 5.685 | 134.07 FPS, one stream | cosine 0.996608 |
 | [openpilot Super Leicht 2](https://huggingface.co/Xylolabs/openpilot-DEEPX) (driver monitoring) | EMA-300 | 1.314 | 98.46 FPS, one stream | cosine 0.991424 |
 | [SmolVLA-base](https://huggingface.co/Xylolabs/SmolVLA-base-DEEPX) | two-plane (default) | 291 | 1,195 ms per 50 actions | first 15 actions pass in 64/64 cases |
 | [SmolVLA-base](https://huggingface.co/Xylolabs/SmolVLA-base-DEEPX) | fast | 164 | 999 ms per 50 actions | first 15 actions pass in 51/64 cases |
 
-The speed output of the openpilot driving builds is unreliable: in simulation it is off by up to 15 m/s for Springbock and up to 8.4 m/s for v0.11.2, although the cosines are high. The [card](https://huggingface.co/Xylolabs/openpilot-DEEPX) describes this and lists every other openpilot release.
+The speed output of the openpilot driving builds is unreliable: in simulation it is off by up to 7.2 m/s for Springbock and up to 8.4 m/s for v0.11.2, although the cosines are high. The [card](https://huggingface.co/Xylolabs/openpilot-DEEPX) describes this and lists every other openpilot release.
 
 ## Trademarks
 

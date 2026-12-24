@@ -1396,6 +1396,10 @@ def render_chart_9_npu_only_vision_speech_by_model(
         r = next(x for x in dx if x["model"] == model and x["single_fps"] and "Vendor" not in x["runtime_stack"])
         return float(r["single_fps"])
 
+    def dx_published_fps(dxnn: str) -> float:
+        with open(DATA / "deepx-dx-m1.csv", newline="", encoding="utf-8") as f:
+            return float(next(r["single_fps"] for r in csv.DictReader(f) if r["conditions"].endswith("/" + dxnn)))
+
     def qc_vision_fps(model: str, prec_substr: str = "W8A8") -> float:
         r = next(
             x
@@ -1436,7 +1440,7 @@ def render_chart_9_npu_only_vision_speech_by_model(
             "openpilot\nSpringbock*",
             [
                 ("qc", qc_vision_fps("commaai/openpilot Springbock (Driving)", "W8A8")),
-                ("dx", dx_fps("commaai/openpilot Springbock")),
+                ("dx", dx_published_fps("driving_springbock_iqr300.dxnn")),
                 ("bh", bh_vision_fps("openpilot-driving")),
             ],
         ),
@@ -1539,7 +1543,7 @@ def render_chart_9_npu_only_vision_speech_by_model(
 
     labels = {
         "bh": "Tenstorrent Blackhole p300c (1c traced --kernels)",
-        "dx": "DEEPX DX-M1 (dxm1-open 3.0.0 / 3.2.2 INT8)",
+        "dx": "DEEPX DX-M1 (dxm1-open 3.0.0 to 3.2.3, INT8)",
         "qc": "QCS6490 DragonWing (HTP v68 W8A8 Vision / W8A16 ASR)",
     }
     compose(
