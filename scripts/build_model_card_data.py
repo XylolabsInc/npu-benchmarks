@@ -999,7 +999,7 @@ def quality_scores(cell):
 # Even BF16 finds plain WikiText-2 and held-out text very unlikely with these chat models (perplexity in the hundreds to
 # tens of thousands), so a perplexity on it says nothing about a file.
 # Repos whose BENCHMARKS.md still holds accuracy scores that their card has withdrawn. Remove a repo once it has new scores.
-WITHDRAWN_ACCURACY = {"Xylolabs/Ling-3.2-air-GGUF"}
+WITHDRAWN_ACCURACY: set[str] = set()
 PLAIN_TEXT_UNSUITED = re.compile(r"^Xylolabs/(?:gemma-4-(?:E2B|E4B|12B|26B-A4B|31B)-it|medgemma-2-(?:26B-A4B|E4B)-it|Speed-2-Decider(?:-Pro)?|Ora-BF16)-NVFP4$")
 
 
