@@ -78,6 +78,12 @@ class CardTables(unittest.TestCase):
         got, _ = self.read_table("## Speed", table, "Xylolabs/M-DEEPX", "deepx-dx-m1")
         self.assertEqual(got, [("latency", "Wall time (ms)", "2870", "ms"), ("latency", "Wall time (ms)", "1590", "ms")])
 
+    def test_tables_in_the_start_section_are_no_results(self):
+        table = "| Quant | Decode (tok/s) |\n|---|---:|\n| Xylolabs Q4_K_M | 90.0 |\n"
+        for heading in ("How to run", "Slowstart for humans", "Quickstart with agents"):
+            self.assertEqual(self.read_table(f"## {heading}", table)[0], [])
+        self.assertEqual(len(self.read_table("## Speed", table)[0]), 1)
+
     def test_error_rates_are_read(self):
         got, _ = self.read_table("## Speech", "| Quant | Word error rate | Japanese character error rate |\n|---|---:|---:|\n| Xylolabs Q8_0 | 7.21% | 6.50% |\n")
         self.assertEqual([(g[0], g[2]) for g in got], [("wer", "7.21"), ("cer", "6.50")])

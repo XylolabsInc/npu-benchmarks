@@ -66,7 +66,7 @@ SKIP_SECTION = re.compile(
     r"^precision( and| layout|$)|tensor[- ]class|tensor type|layout|calibration|checksum|^files?\b|^weights|weight coverage|"
     r"graph breakdown|graphs and|^graphs|provenance|reference and evaluation|method|integrity|pack details|"
     r"shard|size comparison|where the time goes|how the weights|routed expert plan|architecture|model overview|"
-    r"specification|technical summary|usage|license|trademark|how to run|quickstart|download|model files|"
+    r"specification|technical summary|usage|license|trademark|how to run|quickstart|slowstart|download|model files|"
     r"citation|upstream|original model|introduction|highlights|best practices|model summary|intended use|"
     r"receipts|versions|changelog|updates|exports?$|moved from the readme|sidecars|family|lossless components|"
     r"operator split|^configuration$|^curves$|^charts$|^notes$|summary notes|source data|evaluation setup|"
