@@ -594,6 +594,7 @@ FORMAT_WORDS = {
     "gguf": r"\bgguf\b|\bq\d_k|\biq\d|\bq8_0\b|\bq4_0\b|\bud-",
     "mlx": r"\bmlx\b",
     "nvfp4": r"nvfp4",
+    "exl3": r"\bexl3\b",
     "tenstorrent-tensix": r"tensix|\bbfp[48]\b|bfloat[48]_b",
     "sushi-stq": r"\bstq\b|sushi[- ]stq",
     "sushi": r"\bsushi\b(?![- ]stq)",
@@ -1059,6 +1060,12 @@ class Extractor:
                     return cand
                 if cand.lower() != repo.lower():
                     return None
+        if target == "exl3":  # one repo per size: the row of another size belongs to that size's repo
+            mb = re.match(r"^(.+)-EXL3-([\d.]+)bpw$", base, re.I)
+            vm = re.search(r"\bexl3 ([\d.]+) ?bpw", variant, re.I)
+            if mb and vm:
+                cand = f"Xylolabs/{mb.group(1)}-EXL3-{vm.group(1)}bpw"
+                return cand if cand in self.repos else repo if cand.lower() == repo.lower() else None
         stem = re.sub(r"-(GSQ-RCO-GGUF|GSQ-RCO|GGUF|MLX(-\w+)?|Sushi-STQ-[\d.]+bpw|Sushi|Strata(-tt-model)?|Basalt|NVFP4|"
                       r"Tenstorrent-Tensix|tt-model|DEEPX|Mobilint-ARIES|QC)$", "", base)
         own = re.search(FORMAT_WORDS.get(target, r"$^"), variant, re.I)
@@ -1122,7 +1129,7 @@ class Extractor:
         if not vertical and DETAIL_COL0.match(col0) and not OURS_ROW.search(col0) and not re.fullmatch(r"prompt read by", col0, re.I):
             self.reject(target, "per-item or per-layer table", f"{repo} {sec_last} [{col0}]")
             return
-        table_text = " ".join(" ".join(r) for _, r in tb["rows"])
+        table_text = re.sub(r"not in this repo", "", " ".join(" ".join(r) for _, r in tb["rows"]), flags=re.I)
         has_ours = bool(OURS_ROW.search(table_text))
         # When a table marks the shipped option ("(shipped in bfp4-packed/)"), the other rows are options that were not shipped.
         shipped_marked = any(re.search(r"\bshipped\b", " ".join(r), re.I) and not re.search(r"not shipped|unshipped", " ".join(r), re.I)
@@ -1220,7 +1227,7 @@ class Extractor:
                     or (shipped_marked and not re.search(r"\bshipped\b", rowtext, re.I)):
                 self.reject(target, "option that was not shipped", f"{repo} {lab0[:50]}")
                 continue
-            if re.search(r"superseded|withheld|not published|not released|unreleased|context only|not stored", rowtext, re.I):
+            if re.search(r"superseded|withheld|not published|not in this repo|not released|unreleased|context only|not stored", rowtext, re.I):
                 self.reject(target, "superseded or unpublished build", f"{repo} {lab0[:50]}")
                 continue
             lab0_core = re.sub(r"^\*?xylolabs\s+", "", lab0, flags=re.I)

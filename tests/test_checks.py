@@ -84,6 +84,18 @@ class CardTables(unittest.TestCase):
             self.assertEqual(self.read_table(f"## {heading}", table)[0], [])
         self.assertEqual(len(self.read_table("## Speed", table)[0]), 1)
 
+    def test_exl3_cards_give_only_their_own_format(self):
+        table = "| File | Size | KL, own answers |\n|---|---:|---:|\n| Xylolabs GGUF Q4_K_M | 133.5 GB | 0.0136 |\n| Honkware EXL3 4.0 bpw | 115.4 GB | 0.0177 |\n" \
+            "| **Xylolabs EXL3 4.0 bpw** | 114.7 GB | 0.0150 |\n| **Xylolabs EXL3 3.0 bpw** | 96.2 GB | 0.0458 |\n"
+        repos = ["Xylolabs/M-EXL3-4.0bpw", "Xylolabs/M-EXL3-3.0bpw"]
+        ex = build.Extractor(repos, {r: "exl3" for r in repos})
+        ex.card(repos[0], "exl3", "BENCHMARKS.md", "0" * 40, f"# M\n\n## Accuracy\n\n{table}")
+        self.assertEqual([(r["repo"], r["value"]) for r in ex.records], [(repos[0], "0.0150"), (repos[1], "0.0458")])
+
+    def test_rows_of_files_outside_the_repo_are_skipped(self):
+        got, _ = self.read_table("## Accuracy", "| Quant | KL |\n|---|---:|\n| Q4_K_M | 0.0098 |\n| Standard Q4_K_M, not in this repo | 0.6097 |\n")
+        self.assertEqual([g[2] for g in got], ["0.0098"])
+
     def test_error_rates_are_read(self):
         got, _ = self.read_table("## Speech", "| Quant | Word error rate | Japanese character error rate |\n|---|---:|---:|\n| Xylolabs Q8_0 | 7.21% | 6.50% |\n")
         self.assertEqual([(g[0], g[2]) for g in got], [("wer", "7.21"), ("cer", "6.50")])
