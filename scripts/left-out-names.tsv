@@ -30,6 +30,7 @@ cell read only in part	Output snippet	ok
 cell read only in part	Parity	ok
 cell read only in part	Parity vs FP#	ok
 cell read only in part	Parity vs FP#/BF#	ok
+cell read only in part	Picture with two shapes and a line of text	open
 cell read only in part	Prompt -> generated	ok
 cell read only in part	QCS# DragonWing	open
 cell read only in part	QCS# DragonWing Performance	open
@@ -42,6 +43,7 @@ cell read only in part	Round-trip Whisper ASR (# EN/KO utterances)	open
 cell read only in part	Run on ttsim	ok
 cell read only in part	SciFact Recall@#	ok
 cell read only in part	SciFact nDCG@#	ok
+cell read only in part	Seven short questions in English and Korean	open
 cell read only in part	Text decoder graphs / resident LPDDR#	ok
 cell read only in part	raw_command	ok
 cell read only in part	software	ok
@@ -151,6 +153,7 @@ no value read from the cell	TPOT per run (ms)	ok
 no value read from the cell	Tensor precision map	ok
 no value read from the cell	Time per output token	open
 no value read from the cell	Time to first token, # / #-token prompt	open
+no value read from the cell	Top-#	open
 no value read from the cell	Total Parameters	ok
 no value read from the cell	Total RTF	open
 no value read from the cell	Use	ok
@@ -161,15 +164,22 @@ no value read from the cell	Vision embedding cosine vs F#	open
 no value read from the cell	Vocabulary Size	ok
 no value read from the cell	What differs	ok
 no value read from the cell	Wiki-# KL vs FP#	open
+no value read from the cell	WikiText-#	open
 no value read from the cell	WikiText-# / Chat KL	open
 no value read from the cell	WikiText-# KL	open
 no value read from the cell	WikiText-#, #	open
 no value read from the cell	answer_log_sha#	ok
+no value read from the cell	chat without thinking	open
 no value read from the cell	dx-open-runtime v# C++, driver #	open
 no value read from the cell	dx-open-runtime v# C++, dxm#-open #	open
+no value read from the cell	held-out	open
 no value read from the cell	input_sha#	ok
 no value read from the cell	ms/frame	open
+no value read from the cell	own answers	open
+no value read from the cell	replies A	open
+no value read from the cell	replies B	open
 no value read from the cell	result_log_sha#	ok
+no value read from the cell	thinking	open
 no value read from the cell	weight_repo	ok
 no value read from the cell	weight_revision	ok
 non-metric column	#% interval	ok
@@ -201,6 +211,7 @@ non-metric column	FLEURS fr test (# clips)	ok
 non-metric column	FP#-correct answers lost	ok
 non-metric column	Files	ok
 non-metric column	Files (GB)	ok
+non-metric column	Find a code, #k tokens	open
 non-metric column	GPU weights	ok
 non-metric column	GPU weights (GB)	ok
 non-metric column	Graphs	ok
@@ -241,6 +252,7 @@ non-metric column	Rows	ok
 non-metric column	SHA-#	ok
 non-metric column	Safetensors Bytes	ok
 non-metric column	Seed Dataset	ok
+non-metric column	Short questions	open
 non-metric column	Size	ok
 non-metric column	Size (GB)	ok
 non-metric column	Size (GB, files)	ok
@@ -260,6 +272,7 @@ non-metric column	Subgraphs	ok
 non-metric column	Temp (C)	ok
 non-metric column	Temperature	ok
 non-metric column	These files	ok
+non-metric column	Tool calls	open
 non-metric column	Total size	ok
 non-metric column	Total size (GB)	ok
 non-metric column	Total weights	ok
@@ -283,6 +296,7 @@ per-item or per-layer table	Accuracy (Super Leicht # root) [File or output]	open
 per-item or per-layer table	Accuracy [Output]	open
 per-item or per-layer table	Accuracy [Path]	open
 per-item or per-layer table	Accuracy against PyTorch FP# [Text]	open
+per-item or per-layer table	Accuracy vs FP# [Text]	open
 per-item or per-layer table	Accuracy vs Hugging Face FP# [Prompt set]	open
 per-item or per-layer table	Accuracy vs PyTorch FP# and Q#_K_M [Prompt check (# EN/KO items, greedy thinking	open
 per-item or per-layer table	Accuracy vs PyTorch FP# and Q#_K_M [Prompt check (# EN/KO items, greedy)]	open
@@ -314,6 +328,7 @@ per-item or per-layer table	Greedy answer check (reasoning_effort="low", max_new
 per-item or per-layer table	Greedy prompt evaluation [Prompt]	ok
 per-item or per-layer table	Greedy prompt results [Prompt]	ok
 per-item or per-layer table	Greedy synthesis round-trip ASR (openai/whisper-large-v#-turbo) [Utterance]	ok
+per-item or per-layer table	Hy#-flash-INT# benchmarks [Text]	open
 per-item or per-layer table	Hy-MT#-#B-NVFP# benchmarks [Text]	open
 per-item or per-layer table	KL and top-# on every row [Text]	open
 per-item or per-layer table	KL divergence [Text]	open
@@ -365,7 +380,9 @@ per-item or per-layer table	Quantized-Graph Parity [Prompt]	ok
 per-item or per-layer table	Qwen#-#B-NVFP# benchmarks [Text]	open
 per-item or per-layer table	Scores of # EN/KO pairs [Pair]	ok
 per-item or per-layer table	Silicon accuracy vs PyTorch FP# [Image ID]	open
+per-item or per-layer table	Speed [Prompt tokens]	open
 per-item or per-layer table	Speed [Prompt]	ok
+per-item or per-layer table	Speed and power [Prompt -> generated]	open
 per-item or per-layer table	Stock Q#_K_M KL to BF# (same run) [Text]	open
 per-item or per-layer table	Stock Q#_K_M KL to BF# [Text]	open
 per-item or per-layer table	Stock Q#_K_M reference [Text]	open
@@ -373,6 +390,7 @@ per-item or per-layer table	Teacher-forced accuracy vs PyTorch FP# (live DX-M# s
 per-item or per-layer table	Text decoder accuracy vs Hugging Face FP# [Prompt set]	open
 per-item or per-layer table	Throughput and Power [Regime]	open
 per-item or per-layer table	Transcription [Text model]	open
+per-item or per-layer table	Two chat prompts on the MLA# [Item]	open
 per-item or per-layer table	Vision (vision/) and audio (audio/) encoders [Modality / sample]	open
 per-item or per-layer table	Vision Tower silicon parity and latency [Image ID]	open
 per-item or per-layer table	Vision encoder (vision/) [Held-out image]	open
@@ -433,6 +451,8 @@ unclassified label	#-part W#A# LM head binaries	ok
 unclassified label	#-token block denoise (# forwards, early stabili	open
 unclassified label	#-token block denoise (#-step fixed control) eff	open
 unclassified label	#L backbone load (#-PD, # shards, W#A# + selecti	ok
+unclassified label	#k	open
+unclassified label	#k to #k	open
 unclassified label	APIGen Function-Calling	ok
 unclassified label	Above BF#	ok
 unclassified label	Advanced Reasoning Benchmark, tigerbot-kaggle-leet	ok
@@ -470,14 +490,14 @@ unclassified label	Contents frame buckets	open
 unclassified label	Context binaries (# shards + #-part head)	ok
 unclassified label	Context binary (text_encoder_w#a#_htpv#_ctx_qnn.	ok
 unclassified label	Cosine win	ok
+unclassified label	Cut off, of #	open
 unclassified label	DDR (MiB)	ok
 unclassified label	Decode Binaries	ok
 unclassified label	Decode context binaries (# shards + #-split lm_hea	ok
 unclassified label	Decode context binaries (# shards + lm_head)	ok
 unclassified label	Decode graphs #-bit	open
 unclassified label	Decode graphs .#-bit	open
-unclassified label	Decoder Multi-PD load time (AR=#)	ok
-unclassified label	Decoder Multi-PD load time (AR=#+AR=#)	ok
+unclassified label	Decoder Multi-PD load time	open
 unclassified label	Decoder binaries (# shards, W#A# GPTQ + W# late M	ok
 unclassified label	Decoder binaries (# shards, W#A#)	ok
 unclassified label	Delta +/-	ok
@@ -530,6 +550,7 @@ unclassified label	Host Ryzen #X PCIe Gen# x#	open
 unclassified label	Host embeddings (embed_tokens.fp#.npy, mmap)	ok
 unclassified label	Host tensors	ok
 unclassified label	HotpotQA	ok
+unclassified label	INT#, two-part	open
 unclassified label	Inputs	ok
 unclassified label	J/frame	open
 unclassified label	KV buffer	ok
@@ -552,6 +573,7 @@ unclassified label	Load time	ok
 unclassified label	Load time (#-PD)	ok
 unclassified label	Load time (AR=# default)	ok
 unclassified label	Load time (AR=# weight-shared)	ok
+unclassified label	Long texts	open
 unclassified label	Loops	open
 unclassified label	MLP (gate/up/down_proj) layers	ok
 unclassified label	Matrices	ok
@@ -595,6 +617,7 @@ unclassified label	NPU memory graphs	ok
 unclassified label	NPU weights	ok
 unclassified label	News Commentary	ok
 unclassified label	Normal (#)	open
+unclassified label	Numbers read	open
 unclassified label	Numerical comparison	open
 unclassified label	Numerical comparison film .#e-#	open
 unclassified label	NuminaMath CoT	ok
@@ -650,6 +673,7 @@ unclassified label	Raw SWA buffer (F#)	open
 unclassified label	Recommended --lazy-mode on	open
 unclassified label	Rel L#	open
 unclassified label	Relative L# vs FP#, COCO #	open
+unclassified label	Replies cut off	open
 unclassified label	Replies finished	open
 unclassified label	Resident DX-M# memory of LPDDR#	open
 unclassified label	Root mean square	open
@@ -685,6 +709,8 @@ unclassified label	Start / end °C (range)	open
 unclassified label	TDP (W)	ok
 unclassified label	TT-NN Exact	open
 unclassified label	TT-NN [in, out] Exact	open
+unclassified label	Table on disk	open
+unclassified label	Table on disk, # tokens of context	open
 unclassified label	Text NPU footprint graphs	ok
 unclassified label	Text decoder load time	ok
 unclassified label	Thinking (#)	open
@@ -730,10 +756,14 @@ unclassified label	chat top-# (# rows, live DX-M#)	ok
 unclassified label	finepdfs	ok
 unclassified label	first_audio_s	open
 unclassified label	glaive-function-calling-v#	ok
+unclassified label	high	open
 unclassified label	kl_se	open
+unclassified label	low	open
 unclassified label	median_forecast_s	open
+unclassified label	medium	open
 unclassified label	ms/frame	open
 unclassified label	ms/page↓	open
+unclassified label	off	open
 unclassified label	opc-sft-stage#	ok
 unclassified label	p#	open
 unclassified label	packed.verify	open
@@ -751,12 +781,16 @@ unclassified label	size_gb	ok
 unclassified label	software	ok
 unclassified label	software MLX mlx-lm CUDA bf# activations layer-st	ok
 unclassified label	tigerbot-kaggle-leetcodesolutions-en-#k	ok
+unclassified label	up to #k	open
 unclassified label	warm_rtf	open
 unclassified label	weight_bytes	ok
 unclassified label	with and without --prefill	open
+unclassified label	with tools	open
 unit does not fit metric	Decode vs W#	open
 unit does not fit metric	Parity vs FP#/BF#	open
 unit does not fit metric	Parity vs FP#/BF# Host RSS #	ok
+unit does not fit metric	Table in main memory	open
+unit does not fit metric	Table in main memory, # tokens of context	open
 unit does not fit metric	steps latent PCC	open
 unit does not fit metric	steps latent PCC and RGB PSNR	open
 unitless number in text	#-in/#-out decode, --async-reap	open
