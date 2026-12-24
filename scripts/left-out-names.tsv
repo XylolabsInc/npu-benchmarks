@@ -234,7 +234,6 @@ non-metric column	Peak Temp	ok
 non-metric column	Peak temp	ok
 non-metric column	Questions	ok
 non-metric column	RSS / Temp	ok
-non-metric column	Ratio	ok
 non-metric column	Ref-correct lost	ok
 non-metric column	Regressions vs BF#	ok
 non-metric column	Routed shards	ok
@@ -360,6 +359,7 @@ per-item or per-layer table	Parity and Live Verification [Prompt]	ok
 per-item or per-layer table	Parity and live silicon outputs [Prompt]	ok
 per-item or per-layer table	Per-subsystem Hessian loss reduction (bfp#/ vs native [in, out] RTN) [Subsystem]	ok
 per-item or per-layer table	Per-utterance teacher-forced accuracy and round-trip ASR [Utterance]	ok
+per-item or per-layer table	Pine-#-Preview-MLX-#bit Benchmarks [Text]	ok
 per-item or per-layer table	Q#_K_M KL to BF# [Text]	open
 per-item or per-layer table	Quantized-Graph Parity [Prompt]	ok
 per-item or per-layer table	Qwen#-#B-NVFP# benchmarks [Text]	open
