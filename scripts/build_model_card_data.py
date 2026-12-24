@@ -280,8 +280,8 @@ def classify(label, unit=""):
     if re.search(r"auc|pearson|spearman|rel-?l2|mase|prob delta|similarity (?:matrix )?error|rmse|\bmae\b|\bmse\b|max[_ ]abs|psnr|ssim|lpips|\bsnr\b|\(db\)|clip score|\bfid\b|bleu|chrf|rouge|\bf1\b|"
                  r"exact match|pass@|rel[- ]ln|prob gap|prob mae|max err|error vs", l) or u == "dB":
         return ("fidelity", "accuracy")
-    if re.search(r"ifeval|kobalt|click\b|hrm8k|aime|livecodebench|mbpp|gsm8k|humaneval|csat|libero|\bleak\b|gpqa|math-?500|"
-                 r"arc-?[ce]|hellaswag|winogrande|truthfulqa|bbh|mgsm|kmmlu|haerae|success rate|\bscore\b|benchmark", l) and u in ("%", ""):
+    if re.search(r"ifeval|\bifbench\b|\blcb\b|\bhle\b|\bbfcl\b|\bmmmu\b|\bhmmt\b|automationbench|kobalt|click\b|hrm8k|aime|livecodebench|mbpp|gsm8k|humaneval|csat|libero|\bleak\b|gpqa|math-?500|"
+                 r"arc-?[ce]|hellaswag|winogrande|truthfulqa|bbh|mgsm|kmmlu|hae-?rae|success rate|\bscore\b|benchmark", l) and u in ("%", ""):
         return ("eval_score", "accuracy")
     if re.search(r"answer|\bans\d*\b|greedy check|\bqa\b|correct|prompt check|text check|question check|pass rate|passed|"
                  r"decision agree|same[- ]answer|sanity|success|csat|gsm8k|humaneval|ifeval|aime|livecodebench|mbpp|"

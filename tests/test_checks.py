@@ -49,6 +49,16 @@ class CardTables(unittest.TestCase):
             self.assertEqual(build.find_dataset(text), want)
         self.assertEqual([build.classify(x, "%")[0] for x in ("KMMLU-Pro", "MMLU-Pro")], ["eval_score", "mmlu"])
 
+    def test_short_benchmark_names_are_read(self):
+        ex = build.Extractor(["Xylolabs/M"], {"Xylolabs/M": "bf16"})
+        ex.card("Xylolabs/M", "bf16", "README.md", "0" * 40, "# M\n\n## Benchmarks\n\n| Benchmark (%) | M |\n|-|-:|\n"
+                "| MATH-500 / HLE | 84.3/16.8 |\n| LCB v6 / HumanEval+ | 58.9/91.8 |\n| IFEval EN / IFBench | 88.4/47.7 |\n"
+                "| AutomationBench 1.0 / BFCL | 41.7/80.6 |\n| MMMU-Pro | 69.7 |\n| HAE-RAE | 66.4 |\n")
+        self.assertEqual([(r["label"], r["value"], r["metric"]) for r in ex.records],
+                         [("MATH-500", "84.3", "eval_score"), ("HLE", "16.8", "eval_score"), ("LCB v6", "58.9", "eval_score"),
+                          ("HumanEval+", "91.8", "eval_score"), ("IFEval EN", "88.4", "eval_score"), ("IFBench", "47.7", "eval_score"),
+                          ("AutomationBench 1.0", "41.7", "eval_score"), ("BFCL", "80.6", "eval_score"), ("MMMU-Pro", "69.7", "eval_score"), ("HAE-RAE", "66.4", "eval_score")])
+
     def test_chinese_character_shares_are_no_benchmark_scores(self):
         def read(card):
             ex = build.Extractor(["Xylolabs/M"], {"Xylolabs/M": "bf16"})
