@@ -1250,9 +1250,12 @@ def render_chart_6_mla100_summary(packs: list[dict[str, str]], dark: bool) -> No
                  markersize=8, color=color, markeredgecolor=th.surface, markeredgewidth=0.8, zorder=4)
     ax2.set_xscale("log")
     ax2.set_yscale("log")
-    ax2.set_xlim(0.25, 6.5)
-    ax2.set_ylim(3.5, 70)
-    ax2.set_xticks([0.3, 0.5, 1, 2, 3, 5])
+    ax2.set_xlim(0.25, 9)
+    ax2.set_ylim(3, 70)
+    ax2.set_xticks([0.3, 0.5, 1, 2, 3, 5, 8])
+    shown = [(e, v) for side in (w8, mix) for v, e in side.values() if e is not None]
+    if not all(0.25 < e < 9 and 3 < v < 70 for e, v in shown):
+        raise ValueError(f"a pack lies outside the axes of figure 6: {shown}")
     ax2.set_yticks([5, 10, 20, 50])
     ax2.xaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{x:g}"))
     ax2.yaxis.set_major_formatter(FuncFormatter(lambda y, _: f"{y:g}"))

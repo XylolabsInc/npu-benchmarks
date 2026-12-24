@@ -21,7 +21,7 @@ Data: [published-packs.csv](../data/published-packs.csv) for the language models
   <img alt="Edge NPU-only LLM, VLM, and ASR decode throughput by model" src="../assets/charts/npu-only-edge-llm-by-model-light.png" width="100%">
 </picture>
 
-Decode in tokens per second, batch 1, MTP off, for the 44 models measured on at least two of these NPUs. Blackhole shows the fastest traced build whose KL divergence to BF16 is no worse than that of GGUF Q4_K_M on the same texts ([blackhole-kl.csv](../data/blackhole-kl.csv), from the model cards), on one chip and with 128 tokens from an empty context; MLA100, DX-M1 and QCS6490 show the pack in the linked Hugging Face repo (its main or first-listed build where there are several), and the KL rule does not apply to them. Their accuracy is in the reports per NPU.
+Decode in tokens per second, batch 1, MTP off, for the 45 models measured on at least two of these NPUs. Blackhole shows the fastest traced build whose KL divergence to BF16 is no worse than that of GGUF Q4_K_M on the same texts ([blackhole-kl.csv](../data/blackhole-kl.csv), from the model cards), on one chip and with 128 tokens from an empty context; MLA100, DX-M1 and QCS6490 show the pack in the linked Hugging Face repo (its main or first-listed build where there are several), and the KL rule does not apply to them. Their accuracy is in the reports per NPU.
 
 | Model | Blackhole p300c (1 chip) | Mobilint MLA100 | DEEPX DX-M1 | QCS6490 DragonWing |
 | --- | ---: | ---: | ---: | ---: |
@@ -62,6 +62,7 @@ Decode in tokens per second, batch 1, MTP off, for the 44 models measured on at 
 | LFM2.5-1.2B-Instruct | - | [45.2](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-Mobilint-ARIES) | [27.9](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-DEEPX) | [20.5](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-QC) |
 | Mistral-7B-Instruct-v0.3 | 43.5 | - | - | [2.7](https://huggingface.co/Xylolabs/Mistral-7B-Instruct-v0.3-QC) |
 | granite-4.2-8b | 31.8 | [7.0](https://huggingface.co/Xylolabs/granite-4.2-8b-Mobilint-ARIES) | - | - |
+| Muse-Glimmer-1.5-30B | 24.8† | [3.7](https://huggingface.co/Xylolabs/Muse-Glimmer-1.5-30B-Mobilint-ARIES) | - | - |
 | Raon-1-nano | - | [24.4](https://huggingface.co/Xylolabs/Raon-1-nano-Mobilint-ARIES) | - | [5.3](https://huggingface.co/Xylolabs/Raon-1-nano-QC) |
 | granite-docling-v2-2b | - | - | [21.0](https://huggingface.co/Xylolabs/granite-docling-v2-2b-DEEPX) | [11.2](https://huggingface.co/Xylolabs/granite-docling-v2-2b-QC) |
 | LFM2.5-2.6B | - | [20.2](https://huggingface.co/Xylolabs/LFM2.5-2.6B-Mobilint-ARIES) | [13.3](https://huggingface.co/Xylolabs/LFM2.5-2.6B-DEEPX) | [9.6](https://huggingface.co/Xylolabs/LFM2.5-2.6B-QC) |
