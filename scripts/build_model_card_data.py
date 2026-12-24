@@ -1567,7 +1567,7 @@ def target_of(repo):
     rules = [
         (r"-GSQ-RCO(-GGUF)?$", "gsq-rco"), (r"-GGUF$", "gguf"), (r"-MLX(-(\d+bit|bf16))?$", "mlx"),
         (r"-Sushi-STQ-.+$", "sushi-stq"), (r"-Sushi$", "sushi"), (r"-Strata-tt-model$", "tenstorrent-tensix"), (r"-Strata$", "strata"),
-        (r"-Basalt$", "basalt"), (r"-NVFP4$", "nvfp4"), (r"-Tenstorrent-Tensix$", "tenstorrent-tensix"),
+        (r"-Basalt$", "basalt"), (r"-NVFP4$", "nvfp4"), (r"-INT4$", "int4"), (r"-EXL3-[\d.]+bpw$", "exl3"), (r"-Tenstorrent-Tensix$", "tenstorrent-tensix"),
         (r"-tt-model$", "tenstorrent-tensix"), (r"-DEEPX$", "deepx-dx-m1"), (r"-Mobilint-ARIES$", "mobilint-aries"),
         (r"-QC$", "qc-npu"),
     ]
