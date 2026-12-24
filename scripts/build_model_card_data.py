@@ -1472,6 +1472,8 @@ class Extractor:
                 dataset = ""
             elif re.search(r"prompt|ev6|frames?|questions?|items?|suite|decision|choice", label, re.I) and not find_dataset(label):
                 dataset = ""
+            elif re.search(r"\b(?:replies|own answers)\b", label, re.I) and not find_dataset(label):
+                dataset = ""  # the model's own text, whatever other texts the caption names
             elif not dataset and not several and metric in ("kl", "top1", "ppl"):
                 found = {name for rx, name in DATASETS if re.search(rx, sec_last + " " + getattr(self, "own_caption", ""), re.I)}
                 dataset = next(iter(found)) if len(found) == 1 else ""

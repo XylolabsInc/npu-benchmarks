@@ -92,6 +92,13 @@ class CardTables(unittest.TestCase):
         ex.card(repos[0], "exl3", "BENCHMARKS.md", "0" * 40, f"# M\n\n## Accuracy\n\n{table}")
         self.assertEqual([(r["repo"], r["value"]) for r in ex.records], [(repos[0], "0.0150"), (repos[1], "0.0458")])
 
+    def test_scores_on_own_replies_carry_no_corpus(self):
+        ex = build.Extractor(["Xylolabs/M-GGUF"], {"Xylolabs/M-GGUF": "gguf"})
+        ex.card("Xylolabs/M-GGUF", "gguf", "README.md", "0" * 40,
+                "# M\n\n## Accuracy\n\nKL on two sets of the model's own replies, on WikiText-2 and on held-out Korean and code text.\n\n"
+                "| Quant | KL, replies A | KL, WikiText-2 |\n|---|---:|---:|\n| Q4_K_M | 0.0460 | 0.1323 |\n")
+        self.assertEqual([(r["value"], r["dataset"]) for r in ex.records], [("0.0460", ""), ("0.1323", "WikiText-2")])
+
     def test_rows_of_files_outside_the_repo_are_skipped(self):
         got, _ = self.read_table("## Accuracy", "| Quant | KL |\n|---|---:|\n| Q4_K_M | 0.0098 |\n| Standard Q4_K_M, not in this repo | 0.6097 |\n")
         self.assertEqual([g[2] for g in got], ["0.0098"])
