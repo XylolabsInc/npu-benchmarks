@@ -27,8 +27,8 @@ The tables show the packs that are in the Hugging Face repos now. Other measurem
 
 | Model | NPU memory | Decode (tokens/s) | TPOT (ms) | TTFT (ms) | WikiText-2 KL | Chat KL | Answers | DEEPX v0.4.3 (tokens/s / TTFT ms) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [MiniCPM5-1B](https://huggingface.co/Xylolabs/MiniCPM5-1B-DEEPX) | 1.10 GiB | 44.20 | 22.62 | 361.9 | 0.0761 | 0.0747 | 20/33 | 37.80 / 259.0 |
 | [Qwen3-0.6B](https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX) | 0.57 GiB | 42.28 | 23.65 | 300.6 | 0.01499 | 0.03602 | 22/33 | 44.20 / 260.0 |
+| [MiniCPM5-1B](https://huggingface.co/Xylolabs/MiniCPM5-1B-DEEPX) | 1.11 GiB | 41.43 | 24.14 | 396.3 | 0.00902 | 0.02043 | 22/33 | 37.80 / 259.0 |
 | [Llama-3.2-1B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-DEEPX) (`w6/`) | 0.89 GiB | 34.05 | 29.37 | 482.3 | 0.00809 | 0.04243 | 21/33 | 30.80 / 249.0 |
 | [Llama-3.2-1B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-DEEPX) (main build) | 1.18 GiB | 28.20 | 35.47 | 519.9 | 0.00213 | 0.01488 | 23/33 | 30.80 / 249.0 |
 | [LFM2.5-1.2B-Instruct](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-DEEPX) | 1.10 GiB | 27.91 | 35.83 | 418.7 | 0.01501 | 0.05048 | 23/33 | 33.20 / 188.0 |
@@ -54,7 +54,7 @@ The tables show the packs that are in the Hugging Face repos now. Other measurem
 
 Measured without a published pack: `SmolLM2-135M-Instruct` 63.69 tokens/s, `Qwen2.5-0.5B-Instruct` 61.75 (DEEPX 58.30) and `Qwen2.5-1.5B-Instruct` 24.25 (DEEPX 24.10). [Ling-3.0-tiny](https://huggingface.co/Xylolabs/Ling-3.0-tiny-DEEPX) has accuracy results on its card, but no speed.
 
-The runs differ in firmware, runtime version and number of runs; each card names its own. The main build of `Qwen3-4B` doesn't fit the card with its prompt graphs, so the runtime swaps the graphs after the first token (3.2 s).
+The runs differ in firmware, runtime version and number of runs; each card names its own. The KL of `MiniCPM5-1B` is for tokens read one at a time; through the prompt graphs it is 0.00598 on WikiText-2 and 0.01456 on chat. The main build of `Qwen3-4B` doesn't fit the card with its prompt graphs, so the runtime swaps the graphs after the first token (3.2 s).
 
 ## Vision-language models, text decoder
 
