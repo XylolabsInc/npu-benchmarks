@@ -28,7 +28,7 @@ Decode in tokens per second, batch 1, MTP off, for the 45 models measured on at 
 | Qwen3-0.6B | 285.5† | - | [42.3](https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX) | - |
 | MiniCPM5-1B | 280.2† | [51.9](https://huggingface.co/Xylolabs/MiniCPM5-1B-Mobilint-ARIES) | [41.4](https://huggingface.co/Xylolabs/MiniCPM5-1B-DEEPX) | [22.0](https://huggingface.co/Xylolabs/MiniCPM5-1B-QC) |
 | Llama-3.2-1B-Instruct | 279.5† | [46.0](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-Mobilint-ARIES) | [28.2](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-DEEPX) | [14.5](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-QC) |
-| Qwen3.5-0.8B | 225.6† | [52.3](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-Mobilint-ARIES) | [45.5](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-DEEPX) | [9.3](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-QC) |
+| Qwen3.5-0.8B | 225.6† | [52.3](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-Mobilint-ARIES) | [45.5](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-DEEPX) | [13.7](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-QC) |
 | Qwen3-VL-2B-Instruct | 196.8† | - | [22.6](https://huggingface.co/Xylolabs/Qwen3-VL-2B-DEEPX) | [7.2](https://huggingface.co/Xylolabs/Qwen3-VL-2B-Instruct-QC) |
 | Qwen3-1.7B | 178.0 | [36.0](https://huggingface.co/Xylolabs/Qwen3-1.7B-Mobilint-ARIES) | [23.9](https://huggingface.co/Xylolabs/Qwen3-1.7B-DEEPX) | [6.7](https://huggingface.co/Xylolabs/Qwen3-1.7B-QC) |
 | Qwen3.5-2B | 158.6‡ | [26.7](https://huggingface.co/Xylolabs/Qwen3.5-2B-Mobilint-ARIES) | [21.3](https://huggingface.co/Xylolabs/Qwen3.5-2B-DEEPX) | [7.3](https://huggingface.co/Xylolabs/Qwen3.5-2B-QC) |
