@@ -85,9 +85,9 @@ Time for one picture or clip, median of the runs on each card; cosine of the out
 | [Qwen3-VL-4B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX) | image, 448x448 | 105 | 202.3 | 1,316 to 1,323 | 0.9670 to 0.9844 |
 | [Qwen3-VL-2B-Vision](https://huggingface.co/Xylolabs/Qwen3-VL-2B-Vision-DEEPX) | image, 448x448 | 105 | 205 | 2,242 | 0.9939 |
 | [LFM3-VL-2B-Vision](https://huggingface.co/Xylolabs/LFM3-VL-2B-Vision-DEEPX) | image, 384x384 | 59 | 186.7 | 879 | 0.9966 |
-| [gemma-4-E2B-it](https://huggingface.co/Xylolabs/Gemma-4-E2B-DEEPX) | image, 448x448 | 114 | 251.3 | 3,866 to 4,739 | 0.9971 to 0.9980 |
+| [gemma-4-E2B-it](https://huggingface.co/Xylolabs/Gemma-4-E2B-DEEPX) | image, 448x448 (`vision-shared/`) | 66 | 185 | 1,590 | 0.997 to 0.998 |
 | [gemma-4-E2B-it](https://huggingface.co/Xylolabs/Gemma-4-E2B-DEEPX) | audio, 53 and 185 tokens | 123 | 41.7 / 125.0 | 164 / 474 | 0.9919 / 0.9773 |
-| [gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) | image, 448x448 | 114 | 251.3 | 3,820 to 4,923 | 0.9973 to 0.9976 |
+| [gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) | image, 448x448 (`vision-shared/`) | 66 | 184 | 1,583 | 0.998 |
 | [gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) | audio, 53 and 185 tokens | 123 | 41.8 / 125.5 | 210 / 716 | 0.9913 / 0.9760 |
 
 ## Rerankers and embeddings
