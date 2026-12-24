@@ -18,7 +18,7 @@ DEEPX DX-M1,Nemotron-3-Nano-4B,Xylolabs/Nemotron-3-Nano-4B-DEEPX,main build,9.16
 DEEPX DX-M1,PaddleOCR-VL-1.8,Xylolabs/PaddleOCR-VL-1.8-DEEPX,,78.95,,,https://huggingface.co/Xylolabs/PaddleOCR-VL-1.8-DEEPX/blob/ab56fa1a6b99377cddd33545b4963da0ddcaf951/BENCHMARKS.md#L18
 DEEPX DX-M1,Phi-4-mini-instruct,Xylolabs/Phi-4-mini-instruct-DEEPX,,10.12,,,https://huggingface.co/Xylolabs/Phi-4-mini-instruct-DEEPX/blob/3655abcb7d8a44e54f2e7056b16000ef0f13119a/BENCHMARKS.md#L22
 DEEPX DX-M1,Phi-4-mini-reasoning,Xylolabs/Phi-4-mini-reasoning-DEEPX,,10.55,,,https://huggingface.co/Xylolabs/Phi-4-mini-reasoning-DEEPX/blob/a29d386bfa018c14d1a1933636118e39b4977d7f/BENCHMARKS.md#L22
-DEEPX DX-M1,Qwen2.5-3B-Instruct,Xylolabs/Qwen2.5-3B-Instruct-DEEPX,,11.04,,,https://huggingface.co/Xylolabs/Qwen2.5-3B-Instruct-DEEPX/blob/37ab27a598b41702d0b3e71e1bc4c4968ba05640/BENCHMARKS.md#L22
+DEEPX DX-M1,Qwen2.5-3B-Instruct,Xylolabs/Qwen2.5-3B-Instruct-DEEPX,,11.49,,,https://huggingface.co/Xylolabs/Qwen2.5-3B-Instruct-DEEPX/blob/0ff04ccf5a349d7d77733bc2c816ef07be3f36d6/BENCHMARKS.md#L17
 DEEPX DX-M1,Qwen2.5-Coder-3B-Instruct,Xylolabs/Qwen2.5-Coder-3B-Instruct-DEEPX,,11.10,,,https://huggingface.co/Xylolabs/Qwen2.5-Coder-3B-Instruct-DEEPX/blob/a907c909ba256dd56ac9d8446233c41794e90027/BENCHMARKS.md#L22
 DEEPX DX-M1,Qwen3-0.6B,Xylolabs/Qwen3-0.6B-DEEPX,,42.28,,,https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX/blob/5ffa0013bca9218ac3d89e8834c199720c45be67/BENCHMARKS.md#L19
 DEEPX DX-M1,Qwen3-1.7B,Xylolabs/Qwen3-1.7B-DEEPX,main build,23.9,,,https://huggingface.co/Xylolabs/Qwen3-1.7B-DEEPX/blob/dee57326ca41dd6ee4a496032c9391faa5da8b50/README.md#L33
