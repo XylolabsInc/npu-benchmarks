@@ -36,7 +36,7 @@ The tables show the packs that are in the Hugging Face repos now. Other measurem
 | [LFM3-1.7B](https://huggingface.co/Xylolabs/LFM3-1.7B-DEEPX) | 2.41 GiB | 24.92 | 40.13 | 267.7 | 0.047 | 0.036 | - | 22.20 / 286.0 |
 | [Qwen3-1.7B](https://huggingface.co/Xylolabs/Qwen3-1.7B-DEEPX) (main build) | - | 23.9 | 41.76 | 637 | 0.0444 | 0.0333 | 30/33 | 21.30 / 373.0 |
 | [kanana-2-o-1.3b](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-DEEPX) | 2.269 GiB | 19.12 | 52.30 | 840.7 | 0.005708 | 0.004941 | 28/33 | - |
-| [MiniCPM5-2B](https://huggingface.co/Xylolabs/MiniCPM5-2B-DEEPX) | 3.41 GiB | 17.97 | 55.65 | 894.1 | 0.0146 | 0.0098 | 25/33 | 16.30 / 527.0 |
+| [MiniCPM5-2B](https://huggingface.co/Xylolabs/MiniCPM5-2B-DEEPX) | 3.08 GiB | 17.91 | 55.82 | 973.8 | 0.00819 | 0.01364 | 25/33 | 16.30 / 527.0 |
 | [LFM2.5-2.6B](https://huggingface.co/Xylolabs/LFM2.5-2.6B-DEEPX) | 2.55 GiB | 13.30 | 75.20 | 1,201.6 | 0.00902 | 0.00677 | 22/33 | 15.00 / 380.0 |
 | [Qwen2.5-3B-Instruct](https://huggingface.co/Xylolabs/Qwen2.5-3B-Instruct-DEEPX) | 2.90 GiB | 11.49 | 87.01 | 10,089.7 | 0.00167 | 0.01110 | 27/33 | - |
 | [Llama-3.2-3B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-DEEPX) | 3.03 GiB | 11.42 | 87.56 | 1,298.5 | 0.00132 | 0.00230 | 26/33 | 12.60 / 590.0 |
@@ -54,7 +54,7 @@ The tables show the packs that are in the Hugging Face repos now. Other measurem
 
 Measured without a published pack: `SmolLM2-135M-Instruct` 63.69 tokens/s, `Qwen2.5-0.5B-Instruct` 61.75 (DEEPX 58.30) and `Qwen2.5-1.5B-Instruct` 24.25 (DEEPX 24.10). [Ling-3.0-tiny](https://huggingface.co/Xylolabs/Ling-3.0-tiny-DEEPX) has accuracy results on its card, but no speed.
 
-The runs differ in firmware, runtime version and number of runs; each card names its own. The KL of `MiniCPM5-1B` is for tokens read one at a time; through the prompt graphs it is 0.00598 on WikiText-2 and 0.01456 on chat. The main build of `Qwen3-4B` doesn't fit the card with its prompt graphs, so the runtime swaps the graphs after the first token (3.2 s).
+The runs differ in firmware, runtime version and number of runs; each card names its own. The KL of `MiniCPM5-1B` and `MiniCPM5-2B` is for tokens read one at a time; through the prompt graphs it is 0.00598 and 0.00445 on WikiText-2, 0.01456 and 0.01005 on chat. The main build of `Qwen3-4B` doesn't fit the card with its prompt graphs, so the runtime swaps the graphs after the first token (3.2 s).
 
 ## Vision-language models, text decoder
 
