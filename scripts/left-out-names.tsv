@@ -36,6 +36,7 @@ cell read only in part	QCS# DragonWing Performance	open
 cell read only in part	Quality	open
 cell read only in part	Quant / FP# PPL	open
 cell read only in part	Recommended (--lazy-mode on, Engram in host RAM)	ok
+cell read only in part	Replies	open
 cell read only in part	Resident DX-M# memory	ok
 cell read only in part	Round-trip Whisper ASR (# EN/KO utterances)	open
 cell read only in part	Run on ttsim	ok
@@ -649,6 +650,7 @@ unclassified label	Raw SWA buffer (F#)	open
 unclassified label	Recommended --lazy-mode on	open
 unclassified label	Rel L#	open
 unclassified label	Relative L# vs FP#, COCO #	open
+unclassified label	Replies finished	open
 unclassified label	Resident DX-M# memory of LPDDR#	open
 unclassified label	Root mean square	open
 unclassified label	Round-trip Whisper ASR (# EN/KO utterances) char o	open
