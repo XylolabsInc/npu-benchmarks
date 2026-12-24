@@ -74,7 +74,6 @@ load time or memory label	NPU memory load	ok
 load time or memory label	Pack load prompt prefill	ok
 load time or memory label	Text decoder graphs	ok
 load time or memory label	Vision encoder (#x#, vision/, # graphs) # w	ok
-load time or memory label	Vision encoder (#x#, vision/, # graphs) #. w	ok
 no value read from the cell	Active Parameters	ok
 no value read from the cell	Audio Encoder Parameters	open
 no value read from the cell	Benchmark clip tokens	ok
@@ -171,6 +170,7 @@ no value read from the cell	dx-open-runtime v# C++, dxm#-open #	open
 no value read from the cell	input_sha#	ok
 no value read from the cell	ms/frame	open
 no value read from the cell	result_log_sha#	ok
+no value read from the cell	vision-shared/, dx-open-runtime c#b#d#	open
 no value read from the cell	vision-shared/, v#	open
 no value read from the cell	vision/, dx-open-runtime v#	open
 no value read from the cell	weight_repo	ok
@@ -423,6 +423,7 @@ text does not suit the model	Held-out perplexity	ok
 text does not suit the model	Held-out text perplexity	ok
 text does not suit the model	WikiText-# perplexity	ok
 time without unit	Image to first token, # (#b#d)	open
+time without unit	vision-shared/, dx-open-runtime c#b#d#	open
 time without unit	vision/, dx-open-runtime v#	open
 time without unit	warm_wall_s	open
 unclassified label	#	open
@@ -445,7 +446,6 @@ unclassified label	Answers (# items) broken	ok
 unclassified label	Answers (# items) lost	ok
 unclassified label	Attention (q/k/v/o/gate_proj) layers	ok
 unclassified label	Audio (s)	ok
-unclassified label	Audio encoder (# graphs) #. wall	open
 unclassified label	Audio encoder graphs LPDDR#	open
 unclassified label	Audio encoder load time	open
 unclassified label	BFP# rel L#	open
@@ -724,6 +724,7 @@ unclassified label	Wrist roll	open
 unclassified label	arithmetic	ok
 unclassified label	audio/ (# graphs) # NPU	open
 unclassified label	audio/ (# graphs) # wall	open
+unclassified label	audio/ (# graphs) #. wall	open
 unclassified label	bfp#/	open
 unclassified label	bfp#/ rel L#	open
 unclassified label	chat top-# (# rows, live DX-M#)	ok
@@ -762,7 +763,6 @@ unit does not fit metric	steps latent PCC	open
 unit does not fit metric	steps latent PCC and RGB PSNR	open
 unitless number in text	#-in/#-out decode, --async-reap	open
 unitless number in text	#-prompt chat mean	open
-unitless number in text	Audio encoder (audio/) # NPU	open
 unitless number in text	Chat cont/prefill vs FP#	open
 unitless number in text	Codec decode speed (# Hz codec, # ms/frame) fram	open
 unitless number in text	Contents BFP# encoder projections	open
