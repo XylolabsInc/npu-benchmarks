@@ -993,6 +993,11 @@ def quality_scores(cell):
     return out
 
 
+# Even BF16 finds plain WikiText-2 and held-out text very unlikely with these chat models (perplexity in the hundreds to
+# tens of thousands), so a perplexity on it says nothing about a file.
+PLAIN_TEXT_UNSUITED = re.compile(r"^Xylolabs/(?:gemma-4-(?:E2B|E4B|12B|26B-A4B|31B)-it|medgemma-2-(?:26B-A4B|E4B)-it|Speed-2-Decider(?:-Pro)?|Ora-BF16)-NVFP4$")
+
+
 class Extractor:
     def __init__(self, repos, targets):
         self.left_out = collections.defaultdict(collections.Counter)
@@ -1326,6 +1331,9 @@ class Extractor:
             self.reject(target, "reference value", f"{label[:50]}")
             return
         metric, kind = cls
+        if metric == "ppl" and re.search(r"WikiText-2|Held-out", label) and PLAIN_TEXT_UNSUITED.match(repo):
+            self.reject(target, "text does not suit the model", f"{repo} {label} = {val}")
+            return
         if metric == "top1" and re.search(r"\bKL\b", label) and not re.search(r"top-?1", label, re.I):
             label = re.sub(r"\bKL\b", "top-1", label)
         if (re.search(r"['’]|\bcut off\b|\.\d+-\d|\b\d+\.$|^\W|(^|\s)\.\d|npu / cpu|skipped|until|\.dxnn", label, re.I)

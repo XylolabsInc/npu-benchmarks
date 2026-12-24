@@ -110,6 +110,11 @@ class CardTables(unittest.TestCase):
         self.assertFalse(cards.counted(lines, 3, "4/33"))
         self.assertTrue(cards.contains("| Q8_0 | 33/33, 7/7 |", "33/33 + 7/7"))
 
+    def test_plain_text_perplexity_of_gemma_chat_models_is_left_out(self):
+        head, table = "## Plain text in vLLM\n\nPerplexity over 16 windows.", "| Weights | WikiText-2 | Held-out text |\n|---|---:|---:|\n| **Xylolabs NVFP4** | 45926.31 | 4960.59 |\n"
+        self.assertEqual(self.read_table(head, table, "Xylolabs/gemma-4-E2B-it-NVFP4", "nvfp4")[0], [])
+        self.assertEqual(len(self.read_table(head, table, "Xylolabs/gemma-4-E2B-NVFP4", "nvfp4")[0]), 2)
+
     def test_every_left_out_name_is_recorded(self):
         ex = build.Extractor(["Xylolabs/M"], {"Xylolabs/M": "bf16"})
         ex.card("Xylolabs/M", "bf16", "README.md", "0" * 40, "# M\n\n## Benchmarks\n\n| Benchmark (%) | M |\n|-|-:|\n"
