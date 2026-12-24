@@ -113,7 +113,7 @@ Full tables (power, TTFT, KL, vision, speech, openpilot, and GR00T MuJoCo simula
 | QCS6490 DragonWing | MiniCPM5-1B | `W4A16`, HTP v68 | 22.04 | `tg32` (`pp128` 611.27), 176 MB RSS |
 | QCS6490 DragonWing | Gemma-4-E2B-it | `W4A16` + INT8 PLE, HTP v68 | 7.52 | `tg32` (`pp128` 218.46), 488 MB RSS |
 
-Blackhole rows show the fastest traced build whose KL divergence to BF16 is no worse than that of GGUF Q4_K_M ([blackhole-kl.csv](data/blackhole-kl.csv)). † No usable Q4_K_M value.
+Blackhole rows show the fastest traced build whose KL divergence to BF16 is no worse than that of GGUF Q4_K_M ([blackhole-kl.csv](data/blackhole-kl.csv)). † The card gives no Q4_K_M value.
 
 ## Related repositories
 

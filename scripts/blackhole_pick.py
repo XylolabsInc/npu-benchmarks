@@ -15,7 +15,7 @@ NONE_PASSES = "‡"  # every build on this many chips has a higher KL than Q4_K_
 
 
 def load_kl(path: pathlib.Path = DATA / "blackhole-kl.csv") -> dict[tuple[str, str], tuple[str, ...]]:
-    """{(model, build): (KL, KL of Q4_K_M)}, with a third field "unusable" where the test texts do not suit the model."""
+    """{(model, build): (KL, KL of Q4_K_M)}, with a third field "unusable" where the texts do not suit the model or may differ."""
     with open(path, newline="", encoding="utf-8") as f:
         return {
             (r["model"].lower(), r["build"]): (r["kl"], r["q4_k_m_kl"], *([] if r["usable"] == "yes" else ["unusable"]))
