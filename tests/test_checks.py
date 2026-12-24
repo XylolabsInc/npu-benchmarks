@@ -96,8 +96,8 @@ class CardTables(unittest.TestCase):
         ex = build.Extractor(["Xylolabs/M-GGUF"], {"Xylolabs/M-GGUF": "gguf"})
         ex.card("Xylolabs/M-GGUF", "gguf", "README.md", "0" * 40,
                 "# M\n\n## Accuracy\n\nKL on two sets of the model's own replies, on WikiText-2 and on held-out Korean and code text.\n\n"
-                "| Quant | KL, replies A | KL, WikiText-2 |\n|---|---:|---:|\n| Q4_K_M | 0.0460 | 0.1323 |\n")
-        self.assertEqual([(r["value"], r["dataset"]) for r in ex.records], [("0.0460", ""), ("0.1323", "WikiText-2")])
+                "| Quant | KL, replies A | Continuation KL | KL, WikiText-2 |\n|---|---:|---:|---:|\n| Q4_K_M | 0.0460 | 0.0029 | 0.1323 |\n")
+        self.assertEqual([(r["value"], r["dataset"]) for r in ex.records], [("0.0460", ""), ("0.0029", ""), ("0.1323", "WikiText-2")])
 
     def test_this_repo_is_not_part_of_the_variant(self):
         ex = build.Extractor(["Xylolabs/M-MLX-8bit"], {"Xylolabs/M-MLX-8bit": "mlx"})
