@@ -115,6 +115,22 @@ class CardTables(unittest.TestCase):
         self.assertEqual(self.read_table(head, table, "Xylolabs/gemma-4-E2B-it-NVFP4", "nvfp4")[0], [])
         self.assertEqual(len(self.read_table(head, table, "Xylolabs/gemma-4-E2B-NVFP4", "nvfp4")[0]), 2)
 
+    def test_measurements_by_other_people_are_not_ours(self):
+        table = "| Quant | Hardware | Prefill | Decode |\n|---|---|---:|---:|\n| `Xylolabs IQ3_XXS` | Strix Halo | 234 tok/s | 16.9 tok/s |\n"
+        self.assertEqual(self.read_table("## Community results\n\nMeasured by users on their own machines.", table)[0], [])
+        self.assertEqual(len(self.read_table("## Speed", table)[0]), 2)
+
+    def test_ranges_over_wordings_are_no_results(self):
+        table = "| Benchmark | Pine-1 |\n|---|---:|\n| HAE-RAE | 68.6 to 69.4 |\n"
+        self.assertEqual(self.read_table("## Benchmarks", table.replace("Benchmark", "Three wordings, lowest to highest (%)"), "Xylolabs/Pine-1", "bf16")[0], [])
+
+    def test_kl_columns_named_by_their_text_are_read(self):
+        table = "| Quant | WikiText-2 | Chat | Held-out | Mean | Median (mean of the three) | Top-1 |\n|---|---:|---:|---:|---:|---:|---:|\n| **Xylolabs Q4_K_M** | 0.0386 | 0.2583 | 0.0354 | 0.1108 | 0.0080 | 91.41% |\n"
+        got, _ = self.read_table("KL divergence and top-1 agreement over 80 WikiText-2, 40 chat and 40 held-out windows.", table)
+        self.assertEqual([g[0:3] for g in got], [("kl", "WikiText-2 KL", "0.0386"), ("kl", "Chat KL", "0.2583"), ("kl", "Held-out KL", "0.0354"),
+                                                 ("kl", "Mean KL", "0.1108"), ("kl", "Median KL (mean of the three)", "0.0080"), ("top1", "Top-1", "91.41")])
+        self.assertEqual(self.read_table("Accepted tokens per draft of 7.", "| Quant | Chat | KL |\n|---|---:|---:|\n| Xylolabs Q4_K_M | 1.89 | 0.0158 |\n")[0], [("kl", "KL", "0.0158", "")])
+
     def test_every_left_out_name_is_recorded(self):
         ex = build.Extractor(["Xylolabs/M"], {"Xylolabs/M": "bf16"})
         ex.card("Xylolabs/M", "bf16", "README.md", "0" * 40, "# M\n\n## Benchmarks\n\n| Benchmark (%) | M |\n|-|-:|\n"

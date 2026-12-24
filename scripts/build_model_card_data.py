@@ -957,6 +957,9 @@ def plain_headers(header, about):
             h = {"pp": "Prefill (tok/s)", "tg": "Decode (tok/s)", "ttft": "TTFT (ms)"}.get(h.strip().lower(), h)
         elif re.fullmatch(r"WikiText-2|Held-out text", h) and re.search(r"\bperplexity\b", about, re.I) and not re.search(r"\bKL\b", " ".join(header)):
             h = f"{h} perplexity"
+        elif re.fullmatch(r"(WikiText-2|Chat|Held-out|Mean)(, \d loops?)?|Median \(mean of the three\)", h) and re.search(r"\bKL\b", about) \
+                and re.search(r"\btop-1\b", " ".join(header), re.I) and not re.search(r"\bKL\b", " ".join(header)):
+            h = re.sub(r"^(WikiText-2|Chat|Held-out|Mean|Median)", r"\1 KL", h)
         elif re.fullmatch(r"(Spatial|Object|Goal|L10|Combined)( \(\d+\))?", h) and re.search(r"\bLIBERO\b", about):
             h = f"LIBERO {h}, success"
         elif h == "Hz":
@@ -1099,6 +1102,12 @@ class Extractor:
             return
         own_caption = strip_md(tb.get("own", ""))[:600]
         self.own_caption = own_caption
+        if any(re.match(r"community (?:results|benchmarks|measurements)\b", h, re.I) for _, h in heads):
+            self.reject(target, "measured by other people", f"{repo} {sec_last}")
+            return
+        if re.search(r"\blowest to highest\b", f"{sec_last} {own_caption} {header[0]}", re.I):
+            self.reject(target, "range over several wordings", f"{repo} {sec_last}")
+            return
         self.after = tb["after"]
         condition_cols = [i for i, h in enumerate(header) if CONDITIONS_HDR.fullmatch(h)]
         col0 = header[0]

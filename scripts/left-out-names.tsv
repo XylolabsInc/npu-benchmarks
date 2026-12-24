@@ -36,6 +36,7 @@ cell read only in part	QCS# DragonWing Performance	open
 cell read only in part	Quality	open
 cell read only in part	Quant / FP# PPL	open
 cell read only in part	Recommended (--lazy-mode on, Engram in host RAM)	ok
+cell read only in part	Replies	open
 cell read only in part	Resident DX-M# memory	ok
 cell read only in part	Round-trip Whisper ASR (# EN/KO utterances)	open
 cell read only in part	Run on ttsim	ok
@@ -573,8 +574,6 @@ unclassified label	Mean WQL Live NPU	open
 unclassified label	Mean WQL delta	ok
 unclassified label	Mean difference of P(yes) to FP#	ok
 unclassified label	Mean len	ok
-unclassified label	Mean, # loop	open
-unclassified label	Mean, # loops	open
 unclassified label	MetaMathQA	ok
 unclassified label	Mi:dm K # Pro	ok
 unclassified label	MoE decoder load time	ok
@@ -653,6 +652,7 @@ unclassified label	Qwen#-#B-A#B	ok
 unclassified label	Raw SWA buffer (F#)	open
 unclassified label	Recommended --lazy-mode on	open
 unclassified label	Rel L#	open
+unclassified label	Replies finished	open
 unclassified label	Resident DX-M# memory of LPDDR#	open
 unclassified label	Root mean square	open
 unclassified label	Round-trip Whisper ASR (# EN/KO utterances) char o	open
@@ -692,6 +692,7 @@ unclassified label	Text decoder load time	ok
 unclassified label	Thinking (#)	open
 unclassified label	Thinking off	open
 unclassified label	Thinking on	open
+unclassified label	This pack	open
 unclassified label	This repo	ok
 unclassified label	Top-p	open
 unclassified label	Total KV (# GPU, Q#_#)	ok
