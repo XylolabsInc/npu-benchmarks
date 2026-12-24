@@ -749,7 +749,7 @@ def render_chart_1_cross_hardware(
         ],
         source=[
             "Batch 1, plain decode, MTP off. Left panel: 128 generated tokens from an empty context.",
-            "Blackhole: the fastest traced build whose KL to BF16 is no worse than GGUF Q4_K_M; † no Q4_K_M value on the card; ‡ (hatched) every build on this many chips has a higher KL, lowest KL shown. DX-M1 and MLA100: the pack in the model's Hugging Face repo.",
+            "Blackhole: the fastest traced build whose KL to BF16 is no worse than GGUF Q4_K_M; † no usable Q4_K_M value; ‡ (hatched) every build on this many chips has a higher KL, lowest KL shown. DX-M1 and MLA100: the pack in the model's Hugging Face repo.",
             "Source: Xylolabs npu-benchmarks (data/cross-hardware-llm.csv, tenstorrent-blackhole-llm.csv, blackhole-kl.csv, published-packs.csv, deepx-dx-m1-open-runtime.csv, qualcomm-qcs6490.csv).",
         ],
     )
@@ -1339,7 +1339,7 @@ def render_chart_7_npu_only_llm_by_model(tt: list[dict[str, str]], packs: list[d
         key=[swatch(hw(th, k), labels[k]) for k in by_vendor(list(labels), lambda k: k)]
         + [hatch_key(th, hw(th, "bh"), "‡ KL higher than Q4_K_M")],
         source=[
-            "Batch 1, MTP off. Blackhole: the fastest traced build on one chip whose KL to BF16 is no worse than GGUF Q4_K_M, 128 tokens from an empty context; † no Q4_K_M value on the card; ‡ every build on one chip has a higher KL, lowest KL shown.",
+            "Batch 1, MTP off. Blackhole: the fastest traced build on one chip whose KL to BF16 is no worse than GGUF Q4_K_M, 128 tokens from an empty context; † no usable Q4_K_M value; ‡ every build on one chip has a higher KL, lowest KL shown.",
             "MLA100, DX-M1 and QCS6490: the pack in the model's Hugging Face repo, without a KL rule. Source: Xylolabs data/published-packs.csv, tenstorrent-blackhole-llm.csv, blackhole-kl.csv.",
         ],
     )

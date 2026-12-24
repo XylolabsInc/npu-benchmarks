@@ -53,11 +53,11 @@ Blackhole cells show the fastest traced build whose KL divergence to BF16 is no 
 | Qwen3.6-35B-A3B | 80.3‡ (`bfp4-packed`, 180 W) | 105.0‡ (`bfp4-packed`, 180 W) | 29.3 | 118.5 | 127.9 | 256.7 |
 | Qwen3.8-27B | 21.3‡ (`bfp4-packed`, 180 W) | 38.7 (`bfp8-packed`, 180 W) | - | 26.6 | 33.8 | - |
 | Qwen4-35B-A3B | 74.4† (`bfp4`, 180 W) | 75.4† (`bfp4`, 180 W) | - | 89.6 | 75.9 | - |
-| Gemma-4-E2B | 90.0 (`bfp4-mlp-packed`, 180 W) | 103.5 (`bfp8-packed`, 180 W) | - | 162.8 | 174.1 | 344.4 |
-| Gemma-4-E4B | 57.0 (`bfp4-packed`, 180 W) | 76.6 (`bfp4-packed`, 180 W) | - | 89.4 | 106.5 | 233.0 |
-| Gemma-4-12B | 45.5 (`bfp4-packed`, 180 W) | 77.2 (`bfp4-packed`, 180 W) | 13.2 | 54.0 | 63.2 | 156.8 |
-| Gemma-4-26B-A4B | 88.7‡ (`bfp4-packed`, 180 W) | 96.0 (`bfp8-packed`, 180 W) | 31.0 | 119.1 | 130.0 | 242.0 |
-| Gemma-4-31B | 18.1‡ (`bfp4-mlp-packed`, 180 W) | 40.9‡ (`bfp4-mlp-packed`, 180 W) | 4.9 | 22.7 | 25.3 | 80.5 |
+| Gemma-4-E2B | 90.0† (`bfp4-mlp-packed`, 180 W) | 103.5† (`bfp8-packed`, 180 W) | - | 162.8 | 174.1 | 344.4 |
+| Gemma-4-E4B | 57.0† (`bfp4-packed`, 180 W) | 76.6† (`bfp4-packed`, 180 W) | - | 89.4 | 106.5 | 233.0 |
+| Gemma-4-12B | 45.5† (`bfp4-packed`, 180 W) | 77.2† (`bfp4-packed`, 180 W) | 13.2 | 54.0 | 63.2 | 156.8 |
+| Gemma-4-26B-A4B | 88.7† (`bfp4-packed`, 180 W) | 96.0† (`bfp8-packed`, 180 W) | 31.0 | 119.1 | 130.0 | 242.0 |
+| Gemma-4-31B | 18.1† (`bfp4-mlp-packed`, 180 W) | 40.9† (`bfp4-mlp-packed`, 180 W) | 4.9 | 22.7 | 25.3 | 80.5 |
 | Llama-3.1-8B-Instruct | 60.7 (`bfp4-packed`, 180 W) | 114.3 (`bfp4-packed`, 180 W) | 20.6 | 88.7 | 111.8 | 271.0 |
 | Mistral-7B-Instruct-v0.3 | 43.5 (`bfp8-packed`, 180 W) | 107.3 (`bfp8-packed`, 180 W) | 22.0 | 94.3 | 116.0 | 283.5 |
 | Phi-4 | 30.1 (`bfp8-packed`, 180 W) | 66.0 (`bfp8-packed`, 180 W) | 11.2 | 49.8 | - | 174.4 |
@@ -69,7 +69,7 @@ Blackhole cells show the fastest traced build whose KL divergence to BF16 is no 
 | Granite-4.2-30B | 10.2‡ (`bfp4`, 125 W) | 14.2‡ (`bfp4-packed`, 180 W) | 5.6 | 27.2 | - | 87.5 |
 | Ornith-1.5-35B-A3B | 76.1 (`text-bfp4-packed`, 180 W) | 95.3 (`text-bfp4-packed`, 180 W) | 33.7 | 143.2 | 125.5 | - |
 
-† The card gives no Q4_K_M value, so the fastest traced build is shown. ‡ Every build on this many chips has a higher KL than Q4_K_M, so the speed is that of the build with the lowest KL; both KL values are in [blackhole-kl.csv](../data/blackhole-kl.csv).
+† No usable Q4_K_M value, so the fastest traced build is shown: either the card gives none, or, for the Gemma 4 chat models, the test texts are ones that even BF16 finds very unlikely. `Gemma-4-26B-A4B` on four chips shows its 8-bit build; the 4-bit build (107.2 tokens/s) is not scored on suitable texts yet. ‡ Every build on this many chips has a higher KL than Q4_K_M, so the speed is that of the build with the lowest KL; both KL values are in [blackhole-kl.csv](../data/blackhole-kl.csv).
 
 ## Plain autoregressive LLM prompt prefill throughput (`pp512 @ d0`, tokens per second)
 
@@ -89,11 +89,11 @@ Blackhole prefill is from the same runs as the decode table, with the same signs
 | Qwen3.6-35B-A3B | 1,958.0‡ | 2,906.2‡ | 445.0 | 3,258.4 | 4,264.7 | - |
 | Qwen3.8-27B | 1,007.7‡ | 2,054.6 | - | 711.5 | 1,034.9 | - |
 | Qwen4-35B-A3B | 1,453.0† | 1,851.8† | - | 2,467.0 | 2,824.9 | - |
-| Gemma-4-E2B | 4,676.4 | 5,499.7 | - | 18,931.9 | 19,237.2 | - |
-| Gemma-4-E4B | 1,605.4 | 3,868.7 | - | 6,998.9 | 7,643.1 | - |
-| Gemma-4-12B | 2,188.7 | 4,864.1 | 143.3 | 1,719.1 | 1,966.1 | - |
-| Gemma-4-26B-A4B | 2,675.6‡ | 3,218.7 | 402.4 | 3,707.6 | 4,316.5 | 9,723.9 |
-| Gemma-4-31B | 872.9‡ | 1,480.5‡ | 52.4 | 644.8 | 565.6 | - |
+| Gemma-4-E2B | 4,676.4† | 5,499.7† | - | 18,931.9 | 19,237.2 | - |
+| Gemma-4-E4B | 1,605.4† | 3,868.7† | - | 6,998.9 | 7,643.1 | - |
+| Gemma-4-12B | 2,188.7† | 4,864.1† | 143.3 | 1,719.1 | 1,966.1 | - |
+| Gemma-4-26B-A4B | 2,675.6† | 3,218.7† | 402.4 | 3,707.6 | 4,316.5 | 9,723.9 |
+| Gemma-4-31B | 872.9† | 1,480.5† | 52.4 | 644.8 | 565.6 | - |
 | Llama-3.1-8B-Instruct | 3,688.6 | 8,335.4 | 229.2 | 2,802.0 | 3,560.9 | 10,095.9 |
 | Mistral-7B-Instruct-v0.3 | 2,160.4 | 7,260.3 | 229.2 | 2,808.8 | 3,538.6 | - |
 | Phi-4 | 1,917.0 | 4,063.3 | 110.1 | 1,489.7 | - | - |
@@ -132,16 +132,16 @@ Blackhole rows are the runs of the decode table, with the same signs.
 | Qwen3.5-27B | 4 chips (`bfp4-packed`, 180 W) | 51.32‡ | 51.38 | 234.4 | 4.563 | 84.00 | 524.0 | 6.239 |
 | Qwen3.6-35B-A3B | 1 chip (`bfp4-packed`, 180 W) | 80.31‡ | 90.53 | 54.8 | 0.606 | 256.68 | 283.3 | 1.104 |
 | Qwen3.6-35B-A3B | 4 chips (`bfp4-packed`, 180 W) | 104.99‡ | 116.97 | 183.9 | 1.573 | 256.68 | 283.3 | 1.104 |
-| Gemma-4-E2B | 1 chip (`bfp4-mlp-packed`, 180 W) | 89.95 | 99.00 | 51.0 | 0.516 | 344.45 | 258.6 | 0.751 |
-| Gemma-4-E2B | 4 chips (`bfp8-packed`, 180 W) | 103.48 | 118.90 | 179.4 | 1.509 | 344.45 | 258.6 | 0.751 |
-| Gemma-4-E4B | 1 chip (`bfp4-packed`, 180 W) | 57.03 | 72.56 | 65.8 | 0.907 | 232.97 | 334.2 | 1.434 |
-| Gemma-4-E4B | 4 chips (`bfp4-packed`, 180 W) | 76.58 | 89.26 | 192.4 | 2.156 | 232.97 | 334.2 | 1.434 |
-| Gemma-4-12B | 1 chip (`bfp4-packed`, 180 W) | 45.53 | 46.67 | 74.1 | 1.587 | 156.80 | 462.8 | 2.952 |
-| Gemma-4-12B | 4 chips (`bfp4-packed`, 180 W) | 77.15 | 83.91 | 233.0 | 2.777 | 156.80 | 462.8 | 2.952 |
-| Gemma-4-26B-A4B | 1 chip (`bfp4-packed`, 180 W) | 88.67‡ | 98.52 | 65.2 | 0.662 | 242.02 | 324.8 | 1.342 |
-| Gemma-4-26B-A4B | 4 chips (`bfp8-packed`, 180 W) | 96.00 | 108.94 | 205.5 | 1.887 | 242.02 | 324.8 | 1.342 |
-| Gemma-4-31B | 1 chip (`bfp4-mlp-packed`, 180 W) | 18.12‡ | 17.92 | 81.4 | 4.541 | 80.53 | 557.6 | 6.925 |
-| Gemma-4-31B | 4 chips (`bfp4-mlp-packed`, 180 W) | 40.91‡ | 44.52 | 273.9 | 6.153 | 80.53 | 557.6 | 6.925 |
+| Gemma-4-E2B | 1 chip (`bfp4-mlp-packed`, 180 W) | 89.95† | 99.00 | 51.0 | 0.516 | 344.45 | 258.6 | 0.751 |
+| Gemma-4-E2B | 4 chips (`bfp8-packed`, 180 W) | 103.48† | 118.90 | 179.4 | 1.509 | 344.45 | 258.6 | 0.751 |
+| Gemma-4-E4B | 1 chip (`bfp4-packed`, 180 W) | 57.03† | 72.56 | 65.8 | 0.907 | 232.97 | 334.2 | 1.434 |
+| Gemma-4-E4B | 4 chips (`bfp4-packed`, 180 W) | 76.58† | 89.26 | 192.4 | 2.156 | 232.97 | 334.2 | 1.434 |
+| Gemma-4-12B | 1 chip (`bfp4-packed`, 180 W) | 45.53† | 46.67 | 74.1 | 1.587 | 156.80 | 462.8 | 2.952 |
+| Gemma-4-12B | 4 chips (`bfp4-packed`, 180 W) | 77.15† | 83.91 | 233.0 | 2.777 | 156.80 | 462.8 | 2.952 |
+| Gemma-4-26B-A4B | 1 chip (`bfp4-packed`, 180 W) | 88.67† | 98.52 | 65.2 | 0.662 | 242.02 | 324.8 | 1.342 |
+| Gemma-4-26B-A4B | 4 chips (`bfp8-packed`, 180 W) | 96.00† | 108.94 | 205.5 | 1.887 | 242.02 | 324.8 | 1.342 |
+| Gemma-4-31B | 1 chip (`bfp4-mlp-packed`, 180 W) | 18.12† | 17.92 | 81.4 | 4.541 | 80.53 | 557.6 | 6.925 |
+| Gemma-4-31B | 4 chips (`bfp4-mlp-packed`, 180 W) | 40.91† | 44.52 | 273.9 | 6.153 | 80.53 | 557.6 | 6.925 |
 | Mistral-7B-Instruct-v0.3 | 1 chip (`bfp8-packed`, 180 W) | 43.47 | 53.81 | 86.3 | 1.605 | 283.48 | 479.2 | 1.690 |
 | Mistral-7B-Instruct-v0.3 | 4 chips (`bfp8-packed`, 180 W) | 107.32 | 113.42 | 245.5 | 2.165 | 283.48 | 479.2 | 1.690 |
 | Phi-4 | 1 chip (`bfp8-packed`, 180 W) | 30.12 | 29.52 | 88.8 | 3.007 | 174.38 | 581.8 | 3.336 |

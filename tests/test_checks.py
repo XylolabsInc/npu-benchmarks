@@ -190,6 +190,9 @@ class CardTables(unittest.TestCase):
         self.assertEqual(bh.pick(runs, kl, "M", 2), (None, ""))
         no_reference = {("m", "bfp4-packed"): ("0.07", "")}
         self.assertEqual(bh.pick(runs, no_reference, "M", 1), (runs[0], bh.NO_REFERENCE))
+        # a comparison that is not usable must not move the faster build up
+        unusable = {k: (*v, "unusable") for k, v in kl.items()}
+        self.assertEqual(bh.pick(runs, unusable, "M", 1), (runs[1], bh.NO_REFERENCE))
 
     def test_comparison_page_blackhole_column_follows_the_kl_rule(self):
         with open(ROOT / "data" / "tenstorrent-blackhole-llm.csv", newline="", encoding="utf-8") as f:
