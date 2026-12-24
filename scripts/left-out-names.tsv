@@ -296,6 +296,7 @@ per-item or per-layer table	Accuracy (Scarab root) [File or output]	open
 per-item or per-layer table	Accuracy (Super Leicht # root) [File or output]	open
 per-item or per-layer table	Accuracy [Output]	open
 per-item or per-layer table	Accuracy [Path]	open
+per-item or per-layer table	Accuracy [Text]	open
 per-item or per-layer table	Accuracy against PyTorch FP# [Text]	open
 per-item or per-layer table	Accuracy vs FP# [Text]	open
 per-item or per-layer table	Accuracy vs Hugging Face FP# [Prompt set]	open
@@ -431,6 +432,7 @@ score without a count or percent	Parity vs FP# ADE m	open
 score without a count or percent	Parity vs FP# FDE m	open
 score without a count or percent	Parity vs FP#/BF# #. deepstack	open
 score without a count or percent	Score↑	open
+score without a count or percent	Value (own answers, English)	open
 score without a count or percent	answer_conditions all finished	open
 score without a count or percent	answer_conditions prompts chat template default	ok
 score without a count or percent	answer_conditions prompts chat template default th	ok
@@ -804,6 +806,7 @@ unitless number in text	#-prompt chat mean	open
 unitless number in text	Chat cont/prefill vs FP#	open
 unitless number in text	Codec decode speed (# Hz codec, # ms/frame) fram	open
 unitless number in text	Contents BFP# encoder projections	open
+unitless number in text	First token after a prompt of # tokens, secon	open
 unitless number in text	GPTQ BFP# decoder matrices and	ok
 unitless number in text	GPTQ BFP# decoder matrices and BFP# matrices	ok
 unitless number in text	Matrix formats BFP# matrices and one BF# state-en	ok
@@ -821,6 +824,7 @@ unitless number in text	Throughput forecasts	open
 unitless number in text	Throughput forecasts series	open
 unitless number in text	Throughput images	open
 unitless number in text	Total memory / VRAM # VRAM	open
+unitless number in text	Writing an essay, tokens per second	open
 unitless number in text	decode	open
 unitless number in text	decoder	open
 unitless number in text	encoder and	open
