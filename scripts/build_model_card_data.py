@@ -140,7 +140,7 @@ def norm_unit(u):
     return table.get(lu, u or "")
 
 
-HEADER_UNIT = re.compile(rf"\((img/min|img/s|J/img|s/img|s/step|it/s|%|{MS_PER_TOKEN}|ms|s|W|J/tok(?:en)?|tok/s|tokens/s|tokens per second|GB|GiB|MB|MiB|FPS|fps|dB|x)\)", re.I)
+HEADER_UNIT = re.compile(rf"\((img/min|img/s|J/img|s/img|s/step|it/s|%|{MS_PER_TOKEN}|ms|s|W|J/tok(?:en)?|tok/s|tokens/s|tokens per second|GB|GiB|MB|MiB|FPS|fps|Hz|dB|x)\)", re.I)
 
 
 def header_unit(h):
@@ -269,9 +269,9 @@ def classify(label, unit=""):
         return ("pcc", "accuracy")
     if re.search(r"\bcos(ine)?\b|cos sim", l):
         return ("cosine", "accuracy")
-    if re.search(r"\bwer\b", l):
+    if re.search(r"\bwer\b|\bword error rate\b|\bwer_pct\b", l) or (l == "word errors" and u == "%"):
         return ("wer", "accuracy")
-    if re.search(r"\bcer\b", l):
+    if re.search(r"\bcer\b|\bcharacter error rate\b|^wrong characters\b", l):
         return ("cer", "accuracy")
     if re.search(r"ndcg|recall@|\br@\d+|mrr|map@|hit@|maxsim", l):
         return ("retrieval", "accuracy")
@@ -809,7 +809,8 @@ def parse_cell(cell, header):
                     per_token = (outside and re.fullmatch(r"tok(?:en)?s?/s", outside[0][3] or "") and x[3] in ("ms", "ms/tok")
                                  and re.fullmatch(r"[\d.]+", outside[0][2]) and re.fullmatch(r"[\d.]+", x[2])
                                  and 970 < float(outside[0][2]) * float(x[2]) < 1030)
-                    lab = "TPOT" if per_token else mainlab
+                    timed = outside and re.fullmatch(r"tok(?:en)?s?/s|FPS", outside[0][3] or "", re.I) and x[3] == "ms"
+                    lab = "TPOT" if per_token else f"{mainlab} latency" if timed else mainlab
                 else:
                     k += 1
                     continue
@@ -941,10 +942,42 @@ def read_left_out_names(path=LEFT_OUT_NAMES):
         return {(c[0], c[1]): c[2] for c in (line.rstrip("\n").split("\t") for line in f) if len(c) == 3 and c[0] != "reason"}
 
 
+RAW_NAMES = {"wiki": "WikiText-2", "held": "Held-out", "chat": "Chat", "mean": "Mean"}
+
+
+def plain_headers(header, about):
+    """Column names as a reader would write them. `about` is the heading and the sentence above the table."""
+    out = []
+    bare = {h.strip().lower() for h in header}
+    for h in header:
+        m = re.fullmatch(r"(wiki|held|chat|mean)_(kl|top1)", h.strip())
+        if m:
+            h = f"{RAW_NAMES[m[1]]} {'KL' if m[2] == 'kl' else 'top-1'}"
+        elif {"pp", "tg", "ttft"} <= bare:  # speed table of a tt-model bundle
+            h = {"pp": "Prefill (tok/s)", "tg": "Decode (tok/s)", "ttft": "TTFT (ms)"}.get(h.strip().lower(), h)
+        elif re.fullmatch(r"WikiText-2|Held-out text", h) and re.search(r"\bperplexity\b", about, re.I) and not re.search(r"\bKL\b", " ".join(header)):
+            h = f"{h} perplexity"
+        elif h == "Hz":
+            h = "Rate (Hz)"
+        elif h == "ms" and "hz" in bare:
+            h = "Latency (ms)"
+        out.append(h)
+    return out
+
+
+def answer_scores(cell, header):
+    """Two scores in one answer cell stay one value: "33/33, 7/7" and "33/33 + 7/7 (1 lost)" become "33/33 + 7/7"; otherwise ""."""
+    if not re.search(r"answer|\bans\b|^\d+\+\d+$", header, re.I):
+        return ""
+    m = re.fullmatch(r"(\d+/\d+)\s*[+,]\s*(\d+/\d+)\s*(?:\([^()]*\))?", cell.strip())
+    return f"{m[1]} + {m[2]}" if m else ""
+
+
 class Extractor:
     def __init__(self, repos, targets):
         self.left_out = collections.defaultdict(collections.Counter)
         self.card_name = ""
+        self.about_card = ""
         self.repos = set(repos)
         self.targets = targets
         self.records = []
@@ -959,10 +992,18 @@ class Extractor:
             self.examples[(target, reason)].append(example)
 
     def read_cell(self, target, cell, header):
+        both = answer_scores(cell, header)
+        if both:
+            return [(header, both, "", True, "header")]
+        m = re.fullmatch(r"answers_of_(\d+)", header)
+        if m and re.fullmatch(r"\d+", cell.strip()):
+            return [("Answers", f"{cell.strip()}/{m[1]}", "", True, "header")]
+        if " / " not in header:
+            cell = re.sub(r"^(\d+) / (\d+)$", r"\1/\2", cell.strip())
         values = parse_cell(cell, header)
         if not values and re.search(r"\d", cell):
             self.reject(target, "no value read from the cell", f"{header} = {cell[:40]}")
-        elif len(values) < len(re.findall(r"(?<![\w.,/-])\d[\d,]*(?:\.\d+)?|(?<=\d/)\d+\.\d+", re.sub(r"\([^()]*\)", " ", cell))):
+        elif not re.fullmatch(r"\d+ of \d+", cell.strip()) and len(values) < len(re.findall(r"(?<![\w.,/-])\d[\d,]*(?:\.\d+)?|(?<=\d/)\d+\.\d+", re.sub(r"\([^()]*\)|(?<=\d)/\d+\b(?!\.)", " ", cell))):
             self.reject(target, "cell read only in part", f"{header} = {cell[:40]}")
         return values
 
@@ -1001,8 +1042,8 @@ class Extractor:
         return repo
 
     def table(self, tb, repo, target, fname, rev):
-        header = [strip_md(h) for h in tb["header"]]
         heads = tb["heads"]
+        header = plain_headers([strip_md(h) for h in tb["header"]], " ".join([h for _, h in heads[-1:]] + [strip_md(tb.get("own", ""))]))
         names = [h for _, h in heads]
         sec_last = names[-1] if names else ""
         section = " / ".join(names[1:] if len(names) > 1 and heads[0][0] == 1 else names)[-160:] or sec_last
@@ -1232,7 +1273,11 @@ class Extractor:
         label = re.sub(r"\s+", " ", label).strip()
         if unit == "ms" and re.search(r"\bper (?:output )?tok(?:en)?\b", label, re.I):
             unit = "ms/tok"
-        if re.fullmatch(r"[a-z]{2}-[a-z]{2}", label) and re.search(r"chrf", getattr(self, "own_caption", "") + " " + sec_last, re.I):
+        if label.startswith("Latency / throughput"):  # "121.32 tokens per second (1055.0 ms)"
+            label = "Latency" if unit in ("ms", "s") else "Throughput"
+        if label == "wer_pct" and not unit:
+            label, unit = ("LibriSpeech WER" if "LibriSpeech" in conditions else "Word error rate"), "%"
+        if re.fullmatch(r"[a-z]{2}-[a-z]{2}", label) and re.search(r"chrf", getattr(self, "own_caption", "") + " " + sec_last + " " + self.about_card, re.I):
             label = f"chrF++ {label}"
         cls = classify(label, unit)
         if unit == "%" and "/" not in val and CHINESE_CHARS.search(f"{label} {sec_last}"):
@@ -1241,7 +1286,7 @@ class Extractor:
             if re.search(r"ratio|\bwins?\b|delta|\bvs stock\b", label, re.I):
                 self.reject(target, "ratio or comparison", f"{label[:50]} = {val}")
                 return
-            if re.search(r"answer|check|correct|pass|\bqa\b|agree|match|parity|greedy|items?|prompts?|questions?|\bans", label, re.I):
+            if re.search(r"answer|check|correct|pass|\bqa\b|agree|match|parity|greedy|effort|items?|prompts?|questions?|\bans", label, re.I):
                 cls = ("answer_check", "accuracy")
             elif not cls or cls[0] not in ("answer_check", "spec_acceptance", "retrieval", "fidelity", "top1", "mmlu"):
                 self.reject(target, "unclassified label", f"{label[:50]} = {val}")
@@ -1399,6 +1444,7 @@ class Extractor:
 
     def card(self, repo, target, fname, rev, text):
         self.card_name = repo
+        self.about_card = " ".join(re.findall(r"[^.\n]*chrF\+\+ as the six-direction mean[^.\n]*", text))
         for tb in iter_tables(clean_doc(text)):
             self.table(tb, repo, target, fname, rev)
 

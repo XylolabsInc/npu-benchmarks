@@ -8,14 +8,9 @@ ambiguous top-1 value	Wiki top-#	open
 ambiguous top-1 value	WikiText-# top-#	open
 ambiguous top-1 value	top-#	open
 ambiguous top-1 value	top-# live	open
-cell read only in part	#+#	open
-cell read only in part	Ans (#+#)	open
-cell read only in part	Answer check	open
-cell read only in part	Answers	open
 cell read only in part	Backbone (# tok)	ok
 cell read only in part	Card memory, decode graphs	ok
 cell read only in part	Contents	ok
-cell read only in part	Correct	open
 cell read only in part	Cosine	ok
 cell read only in part	Decode graphs	ok
 cell read only in part	Encoder mean cosine	open
@@ -28,7 +23,6 @@ cell read only in part	Kanana-#-#B-Think	ok
 cell read only in part	Live MLA#	open
 cell read only in part	Live MLA# (prefill / tg#)	open
 cell read only in part	Live MLA# Output	ok
-cell read only in part	Mi:dm K # Pro	ok
 cell read only in part	Model(s) used for generation	ok
 cell read only in part	Numerical comparison	ok
 cell read only in part	On the card, with prompt graphs	ok
@@ -37,28 +31,18 @@ cell read only in part	Output snippet	ok
 cell read only in part	Parity	ok
 cell read only in part	Parity vs FP#	ok
 cell read only in part	Parity vs FP#/BF#	ok
-cell read only in part	Pictures described correctly	open
-cell read only in part	Pine-#	open
 cell read only in part	Prompt -> generated	ok
 cell read only in part	QCS# DragonWing	open
 cell read only in part	QCS# DragonWing Performance	open
 cell read only in part	Quality	open
 cell read only in part	Quant / FP# PPL	open
-cell read only in part	Qwen#-#B-A#B	ok
-cell read only in part	Reasoning questions, thinking on	open
 cell read only in part	Recommended (--lazy-mode on, Engram in host RAM)	ok
 cell read only in part	Resident DX-M# memory	ok
 cell read only in part	Round-trip Whisper ASR (# EN/KO utterances)	open
 cell read only in part	Run on ttsim	ok
 cell read only in part	SciFact Recall@#	ok
 cell read only in part	SciFact nDCG@#	ok
-cell read only in part	Short questions, thinking off	open
-cell read only in part	Solar Mini #	ok
 cell read only in part	Text decoder graphs / resident LPDDR#	ok
-cell read only in part	Thinking off	open
-cell read only in part	Thinking on	open
-cell read only in part	This repo	ok
-cell read only in part	Within the limit over all # actions	open
 cell read only in part	raw_command	ok
 cell read only in part	software	ok
 count stored as percent	Recall@#, share of BF#	ok
@@ -75,7 +59,6 @@ garbled label	Wall	ok
 garbled label	conv_front.dxnn	ok
 garbled label	graphs	ok
 garbled label	host	ok
-garbled label	ms	ok
 garbled label	to	ok
 garbled label	wall	ok
 garbled label	× KL	ok
@@ -93,8 +76,6 @@ load time or memory label	Text decoder graphs	ok
 load time or memory label	Vision encoder (#x#, vision/, # graphs) # w	ok
 load time or memory label	Vision encoder (#x#, vision/, # graphs) #. w	ok
 no value read from the cell	Active Parameters	ok
-no value read from the cell	Answer check	open
-no value read from the cell	Answers	open
 no value read from the cell	Audio Encoder Parameters	open
 no value read from the cell	Benchmark clip tokens	ok
 no value read from the cell	Binaries (V + T)	ok
@@ -122,22 +103,18 @@ no value read from the cell	Fidelity	open
 no value read from the cell	Footprint	ok
 no value read from the cell	GitHub Crawl	ok
 no value read from the cell	Held-out KL	open
-no value read from the cell	Latency / throughput	open
 no value read from the cell	Live MLA#	open
 no value read from the cell	Live NPU DRAM	ok
 no value read from the cell	Live silicon vs functional sim (decode#)	open
 no value read from the cell	Live silicon vs functional sim (wiki#)	open
 no value read from the cell	Live vs CPU ref	open
-no value read from the cell	Low effort (# prompts)	open
 no value read from the cell	MLM dense (cls.#)	open
 no value read from the cell	Machine	ok
 no value read from the cell	Masked-codon KL vs FP#	open
-no value read from the cell	Matrices	ok
 no value read from the cell	Mean CLIP gap	open
 no value read from the cell	Mean Rel-L#	open
 no value read from the cell	Mean WQL delta	ok
 no value read from the cell	Median decode TPOT / throughput	open
-no value read from the cell	Medium effort (# of them)	open
 no value read from the cell	Metric	open
 no value read from the cell	Min Output PCC	open
 no value read from the cell	Model(s) used for generation	ok
@@ -150,7 +127,6 @@ no value read from the cell	Paired #% CI vs BF#	open
 no value read from the cell	Params	ok
 no value read from the cell	Parity	open
 no value read from the cell	Parity vs FP#/BF#	open
-no value read from the cell	Passed	open
 no value read from the cell	Peak RSS	ok
 no value read from the cell	Peak SoC temperature	ok
 no value read from the cell	Pine-#	open
@@ -162,8 +138,8 @@ no value read from the cell	Qwen#-#B-A#B	ok
 no value read from the cell	Reading	ok
 no value read from the cell	Resident DX-M# memory	open
 no value read from the cell	Resident DX-M# memory (decode only / decode + prefill)	open
-no value read from the cell	SciFact Recall@#	open
-no value read from the cell	SciFact nDCG@#	open
+no value read from the cell	SciFact Recall@#	ok
+no value read from the cell	SciFact nDCG@#	ok
 no value read from the cell	Shape	ok
 no value read from the cell	Slowest prompt	ok
 no value read from the cell	Speed	ok
@@ -184,19 +160,19 @@ no value read from the cell	Vision Encoder Parameters	ok
 no value read from the cell	Vision Precision	open
 no value read from the cell	Vision embedding cosine vs F#	open
 no value read from the cell	Vocabulary Size	ok
-no value read from the cell	W#A# QCS# DragonWing	open
 no value read from the cell	What differs	ok
 no value read from the cell	Wiki-# KL vs FP#	open
 no value read from the cell	WikiText-# / Chat KL	open
 no value read from the cell	WikiText-# KL	open
 no value read from the cell	WikiText-#, #	open
-no value read from the cell	Word edits	open
 no value read from the cell	answer_log_sha#	ok
 no value read from the cell	dx-open-runtime v# C++, driver #	open
 no value read from the cell	dx-open-runtime v# C++, dxm#-open #	open
 no value read from the cell	input_sha#	ok
 no value read from the cell	ms/frame	open
 no value read from the cell	result_log_sha#	ok
+no value read from the cell	vision-shared/, v#	open
+no value read from the cell	vision/, dx-open-runtime v#	open
 no value read from the cell	weight_repo	ok
 no value read from the cell	weight_revision	ok
 non-metric column	#% interval	ok
@@ -259,6 +235,7 @@ non-metric column	Packed size (folder, bytes)	ok
 non-metric column	Parameters	ok
 non-metric column	Peak Temp	ok
 non-metric column	Peak temp	ok
+non-metric column	Questions	ok
 non-metric column	RSS / Temp	ok
 non-metric column	Ratio	ok
 non-metric column	Ref-correct lost	ok
@@ -440,11 +417,10 @@ score without a count or percent	Score↑	open
 score without a count or percent	answer_conditions all finished	open
 score without a count or percent	answer_conditions prompts chat template default	ok
 score without a count or percent	answer_conditions prompts chat template default th	ok
-score without a count or percent	answers_of_#	open
 score without a count or percent	total . Answer with intege	open
 score without a count or percent	² - #² - Answer	open
 time without unit	Image to first token, # (#b#d)	open
-time without unit	TTFT	open
+time without unit	vision/, dx-open-runtime v#	open
 time without unit	warm_wall_s	open
 unclassified label	#	open
 unclassified label	# actions	open
@@ -466,7 +442,6 @@ unclassified label	Answers (# items) broken	ok
 unclassified label	Answers (# items) lost	ok
 unclassified label	Attention (q/k/v/o/gate_proj) layers	ok
 unclassified label	Audio (s)	ok
-unclassified label	Audio encoder (# graphs) # wall	open
 unclassified label	Audio encoder (# graphs) #. wall	open
 unclassified label	Audio encoder graphs LPDDR#	open
 unclassified label	Audio encoder load time	open
@@ -558,10 +533,8 @@ unclassified label	Host Ryzen #X PCIe Gen# x#	open
 unclassified label	Host embeddings (embed_tokens.fp#.npy, mmap)	ok
 unclassified label	Host tensors	ok
 unclassified label	HotpotQA	ok
-unclassified label	Hz	open
 unclassified label	Inputs	ok
 unclassified label	J/frame	open
-unclassified label	Japanese character error rate	open
 unclassified label	KV buffer	ok
 unclassified label	Kanana-# Think	ok
 unclassified label	Kanana-#-#B-Think	ok
@@ -625,7 +598,6 @@ unclassified label	NPU SG	ok
 unclassified label	NPU firmware time calls	open
 unclassified label	NPU footprint graphs	ok
 unclassified label	NPU memory graphs	ok
-unclassified label	NPU memory prompt graphs	ok
 unclassified label	NPU weights	ok
 unclassified label	News Commentary	ok
 unclassified label	Normal (#)	open
@@ -734,7 +706,6 @@ unclassified label	Total QNN context binaries (vision + shards + head	ok
 unclassified label	Total QNN context binaries (vision + shards)	ok
 unclassified label	Trunk	ok
 unclassified label	Trunk (GB)	ok
-unclassified label	Value	open
 unclassified label	Vision context binaries (sam # MB + clip #.	ok
 unclassified label	Vision context binary (vision_w#a#_htpv#_ctx_qnn	ok
 unclassified label	Vision encoder (#x#, vision/graphs/)	open
@@ -748,31 +719,22 @@ unclassified label	WikiText-#	open
 unclassified label	Wikimedia	ok
 unclassified label	WildChat-#M	ok
 unclassified label	Within the limit over all # actions	open
-unclassified label	Word error rate	open
-unclassified label	Word error rate (%)	open
-unclassified label	Word errors	open
+unclassified label	Word edits	open
 unclassified label	Words	open
 unclassified label	WorkBench	ok
 unclassified label	Worst error	open
 unclassified label	Wrist flex	open
 unclassified label	Wrist roll	open
-unclassified label	Wrong characters, English pages	open
-unclassified label	Wrong characters, Korean pages	open
 unclassified label	arithmetic	ok
+unclassified label	audio/ (# graphs) # NPU	open
+unclassified label	audio/ (# graphs) # wall	open
 unclassified label	bfp#/	open
 unclassified label	bfp#/ rel L#	open
 unclassified label	chat top-# (# rows, live DX-M#)	ok
-unclassified label	chat_kl	open
-unclassified label	en-ja	open
-unclassified label	en-ko	open
-unclassified label	en-zh	open
 unclassified label	finepdfs	ok
 unclassified label	first_audio_s	open
 unclassified label	glaive-function-calling-v#	ok
-unclassified label	held_kl	open
-unclassified label	ja-en	open
 unclassified label	kl_se	open
-unclassified label	ko-en	open
 unclassified label	median_forecast_s	open
 unclassified label	ms/frame	open
 unclassified label	ms/page↓	open
@@ -793,12 +755,10 @@ unclassified label	size_gb	ok
 unclassified label	software	ok
 unclassified label	software MLX mlx-lm CUDA bf# activations layer-st	ok
 unclassified label	tigerbot-kaggle-leetcodesolutions-en-#k	ok
+unclassified label	vision-shared/, v#	open
 unclassified label	warm_rtf	open
 unclassified label	weight_bytes	ok
-unclassified label	wer_pct	open
-unclassified label	wiki_kl	open
 unclassified label	with and without --prefill	open
-unclassified label	zh-en	open
 unit does not fit metric	Chat cos	open
 unit does not fit metric	Decode vs W#	open
 unit does not fit metric	Parity vs FP#/BF#	open
@@ -837,5 +797,4 @@ unitless number in text	encoder and decoder layers	ok
 unitless number in text	encoder and decoder layers and the head	ok
 unitless number in text	pp	open
 unitless number in text	pp#	open
-unitless number in text	tg	open
 unitless number in text	tg#	open

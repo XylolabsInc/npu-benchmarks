@@ -59,6 +59,37 @@ class CardTables(unittest.TestCase):
                           ("HumanEval+", "91.8", "eval_score"), ("IFEval EN", "88.4", "eval_score"), ("IFBench", "47.7", "eval_score"),
                           ("AutomationBench 1.0", "41.7", "eval_score"), ("BFCL", "80.6", "eval_score"), ("MMMU-Pro", "69.7", "eval_score"), ("HAE-RAE", "66.4", "eval_score")])
 
+    def read_table(self, head, table, repo="Xylolabs/M-GGUF", target="gguf"):
+        ex = build.Extractor([repo], {repo: target})
+        ex.card(repo, target, "BENCHMARKS.md", "0" * 40, f"# M\n\n{head}\n\n{table}")
+        return [(r["metric"], r["label"], r["value"], r["unit"]) for r in ex.records], ex.left_out
+
+    def test_both_scores_of_an_answer_check_are_read(self):
+        for cell in ("24/33 + 6/7", "24/33, 6/7", "24/33 + 6/7 (1 lost)"):
+            got, _ = self.read_table("## Accuracy", f"| Quant | WikiText-2 KL / top-1 | Answers |\n|---|---:|---:|\n| Xylolabs Q4_K_M | 0.02 / 95.1% | {cell} |\n")
+            self.assertEqual([g[1:3] for g in got], [("WikiText-2 KL", "0.02"), ("WikiText-2 top-1", "95.1"), ("Answers", "24/33 + 6/7")])
+        got, left = self.read_table("## Accuracy", "| Quant | Correct |\n|---|---:|\n| Xylolabs Q8_0 | 35 of 35 |\n")
+        self.assertEqual(([g[2] for g in got], dict(left)), (["35/35"], {}))
+        got, _ = self.read_table("## Accuracy", "| quant | wiki_kl | wiki_top1 | answers_of_7 |\n|---|---:|---:|---:|\n| Q8_0 | 0.0018 | 98.363 | 4 |\n")
+        self.assertEqual([g[1:3] for g in got], [("WikiText-2 KL", "0.0018"), ("WikiText-2 top-1", "98.363"), ("Answers", "4/7")])
+
+    def test_error_rates_are_read(self):
+        got, _ = self.read_table("## Speech", "| Quant | Word error rate | Japanese character error rate |\n|---|---:|---:|\n| Xylolabs Q8_0 | 7.21% | 6.50% |\n")
+        self.assertEqual([(g[0], g[2]) for g in got], [("wer", "7.21"), ("cer", "6.50")])
+
+    def test_perplexity_and_bundle_speeds_are_read(self):
+        got, _ = self.read_table("## Plain text in vLLM\n\nPerplexity over 16 windows of 512 tokens per text.",
+                                 "| Weights | WikiText-2 | Held-out text |\n|---|---:|---:|\n| **Xylolabs NVFP4** | 7.82 | 10.93 |\n| BF16 | 7.7 | 10.8 |\n", "Xylolabs/M-NVFP4", "nvfp4")
+        self.assertEqual([(g[0], g[2]) for g in got], [("ppl", "7.82"), ("ppl", "10.93")])
+        got, _ = self.read_table("## Performance", "| Profile | ISL | TTFT | pp | tg | W |\n|---|---:|---:|---:|---:|---:|\n| p150 | 512 | 146.6 | 3,492.8 | 51.16 | 80.1 |\n", "Xylolabs/M-tt-model", "tenstorrent-tensix")
+        self.assertEqual([(g[0], g[2], g[3]) for g in got][:3], [("ttft", "146.6", "ms"), ("prefill_tok_s", "3492.8", "tok/s"), ("decode_tok_s", "51.16", "tok/s")])
+
+    def test_frame_rate_with_latency_in_brackets(self):
+        got, _ = self.read_table("## Driving", "| Model | QCS6490 DragonWing |\n|---|---:|\n| Impala | 10.2 FPS (98.29 ms) |\n", "Xylolabs/M-QC", "qc-npu")
+        self.assertEqual([(g[0], g[2]) for g in got], [("fps", "10.2"), ("latency", "98.29")])
+        got, _ = self.read_table("## Speed", "| Folder | Mode | ms | Hz | W |\n|---|---|---:|---:|---:|\n| `bfp8/` | eager | 223.62 | 4.47 | 33.0 |\n", "Xylolabs/M-Tenstorrent-Tensix", "tenstorrent-tensix")
+        self.assertEqual([(g[0], g[2], g[3]) for g in got][:2], [("latency", "223.62", "ms"), ("rate_hz", "4.47", "Hz")])
+
     def test_every_left_out_name_is_recorded(self):
         ex = build.Extractor(["Xylolabs/M"], {"Xylolabs/M": "bf16"})
         ex.card("Xylolabs/M", "bf16", "README.md", "0" * 40, "# M\n\n## Benchmarks\n\n| Benchmark (%) | M |\n|-|-:|\n"
