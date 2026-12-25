@@ -1,6 +1,6 @@
 # Mobilint MLA100 (ARIES)
 
-Measurements on a Mobilint MLA100 card (PCIe 4.0 x8 at 16 GT/s, ARIES NPU, 16 GiB LPDDR4X, firmware `1.2.8`; host: AMD Ryzen 5 9600X 6C/12T, AMD B850, 64 GB [2x32 GB] DDR5-5200, 2 TB NVMe SSD PCIe 5.0 x4 at 32 GT/s, Ubuntu 26.04.1 LTS / Linux `7.0.0-48-generic`, IOMMU `DMA`) using our open Linux kernel driver ([aries-open-driver](https://github.com/XylolabsInc/aries-open-driver), `1.15.0`), pure-Rust runtime ([aries-open-runtime](https://github.com/XylolabsInc/aries-open-runtime)), and open-source compiler ([aries-open-compiler](https://github.com/XylolabsInc/aries-open-compiler), `mxcc`). The versions differ between the packs; each card names its own.
+Measurements on a Mobilint MLA100 card (PCIe 4.0 x8 at 16 GT/s, ARIES NPU, 16 GiB LPDDR4X, firmware `1.2.8` or `1.2.9`; host: AMD Ryzen 5 9600X 6C/12T, AMD B850, 64 GB [2x32 GB] DDR5-5200, 2 TB NVMe SSD PCIe 5.0 x4 at 32 GT/s, Ubuntu 26.04.1 LTS / Linux `7.0.0-48-generic`, IOMMU `DMA`) using our open Linux kernel driver ([aries-open-driver](https://github.com/XylolabsInc/aries-open-driver), `1.15.0`), pure-Rust runtime ([aries-open-runtime](https://github.com/XylolabsInc/aries-open-runtime)), and open-source compiler ([aries-open-compiler](https://github.com/XylolabsInc/aries-open-compiler), `mxcc`). The versions differ between the packs; each card names its own.
 
 [aries-open-suite](https://github.com/XylolabsInc/aries-open-suite) · [aries-open-driver](https://github.com/XylolabsInc/aries-open-driver) · [aries-open-runtime](https://github.com/XylolabsInc/aries-open-runtime) · [aries-open-compiler](https://github.com/XylolabsInc/aries-open-compiler) · [MLA100 CSV](../data/mobilint-mla100.csv)
 
@@ -20,10 +20,10 @@ Batch 1, greedy, MTP off, decode speed including host time. The projections and 
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Qwen3.5-0.8B](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-Mobilint-ARIES) | W8A16 | 0.72 GiB | 52.31 | 275 (128) | - | - | 0.0017 | 0.0024 | - |
 | [MiniCPM5-1B](https://huggingface.co/Xylolabs/MiniCPM5-1B-Mobilint-ARIES) | W8A16 | 0.84 GiB | 51.94 | 79 (128) | - | - | 0.0029 | 0.0044 | - |
-| [Llama-3.2-1B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-Mobilint-ARIES) | W8A16, W6 head | 1.10 GiB | 46.03 | 94 (128) | 24.53 | 0.533 | 0.0011 | - | 48.8% |
+| [Llama-3.2-1B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-Mobilint-ARIES) | W8A16, W6 head | 1.10 GiB | 46.03 | 94 (128) | 24.53 | 0.533 | 0.0011 | 0.0026 | 48.8% |
 | [LFM2.5-1.2B-Thinking](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-Mobilint-ARIES) | W8A16 | 1.10 GiB | 45.34 | 98 (128) | - | - | 0.0073 | 0.0026 | - |
 | [LFM2.5-1.2B-Instruct](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-Mobilint-ARIES) | W8A16 | 1.10 GiB | 45.22 | 105 (128) | - | - | 0.0026 | 0.0035 | - |
-| [Qwen3-1.7B](https://huggingface.co/Xylolabs/Qwen3-1.7B-Mobilint-ARIES) | mostly 6-bit | - | 36.0 | 280 (128) | 23.5 | - | 0.0140 | 0.0138 | 53.3% |
+| [Qwen3-1.7B](https://huggingface.co/Xylolabs/Qwen3-1.7B-Mobilint-ARIES) | mostly 6-bit | 1.23 GiB | 36.0 | 280 (128) | 23.5 | 0.652 | 0.0140 | 0.0138 | 53.3% |
 | [kanana-2-1.3b-instruct](https://huggingface.co/Xylolabs/kanana-2-1.3b-instruct-Mobilint-ARIES) | W8A16 | 1.23 GiB | 35.80 | 68 (13) | - | - | 0.0055 | 0.0047 | - |
 | [LFM3-1.7B](https://huggingface.co/Xylolabs/LFM3-1.7B-Mobilint-ARIES) | W8A16 | 1.63 GiB | 30.41 | 141 (128) | 24.06 | 0.791 | 0.0023 | 0.0031 | - |
 | [Qwen3.5-2B](https://huggingface.co/Xylolabs/Qwen3.5-2B-Mobilint-ARIES) | W8A16 | 1.77 GiB | 26.68 | 342 (128) | 23.79 | 0.892 | 0.0017 | 0.0015 | - |
@@ -32,25 +32,27 @@ Batch 1, greedy, MTP off, decode speed including host time. The projections and 
 | [MiniCPM5-2B](https://huggingface.co/Xylolabs/MiniCPM5-2B-Mobilint-ARIES) | W8A16 | 2.12 GiB | 22.47 | 101 (13) | 23.98 | 1.067 | 0.0043 | 0.0073 | - |
 | [gemma-4-E2B](https://huggingface.co/Xylolabs/gemma-4-E2B-Mobilint-ARIES) | W8A16 | 2.17 GiB | 21.19 | 862 (512) | - | - | 0.0033 | 0.0033 | 54.9% |
 | [LFM2.5-2.6B](https://huggingface.co/Xylolabs/LFM2.5-2.6B-Mobilint-ARIES) | W8A16 | 2.54 GiB | 20.20 | 207 (128) | 24.54 | 1.215 | 0.0067 | 0.0033 | - |
-| [Llama-3.2-3B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-Mobilint-ARIES) | W8A16 | 3.03 GiB | 17.55 | 349 (128) | 24.79 | 1.411 | 0.0009 | - | 62.2% |
+| [Llama-3.2-3B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-Mobilint-ARIES) | W8A16 | 3.03 GiB | 17.55 | 349 (128) | 24.79 | 1.411 | 0.0009 | 0.0015 | 62.2% |
 | [kanana-2-3b-instruct](https://huggingface.co/Xylolabs/kanana-2-3b-instruct-Mobilint-ARIES) | W8A16 | 3.00 GiB | 17.22 | 190 (13) | 24.65 | 1.432 | 0.0036 | 0.0046 | - |
-| [Qwen3-4B](https://huggingface.co/Xylolabs/Qwen3-4B-Mobilint-ARIES) | W6A16 | 2.87 GiB | 17.06 | 656 (128) | 24.20 | 1.418 | 0.0107 | - | 68.2% |
-| [Nemotron-Labs-Cascade-3-30B-A3B](https://huggingface.co/Xylolabs/Nemotron-Labs-Cascade-3-30B-A3B-Mobilint-ARIES) | 4-bit experts, 8-bit rest | 15.66 GiB | 16.04 | - | 22.6 | 1.41 | - | - | - |
+| [Qwen3-4B](https://huggingface.co/Xylolabs/Qwen3-4B-Mobilint-ARIES) | W6A16 | 2.87 GiB | 17.06 | 656 (128) | 24.20 | 1.418 | 0.0107 | 0.0114 | 68.2% |
+| [Nemotron-Labs-Cascade-3-30B-A3B](https://huggingface.co/Xylolabs/Nemotron-Labs-Cascade-3-30B-A3B-Mobilint-ARIES) | 4-bit experts, 8-bit rest | 15.66 GiB | 16.04 | - | 22.6 | 1.41 | 0.0540 | 0.0337 | - |
 | [gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-Mobilint-ARIES) | W6A16 Had+GPTQ | 3.35 GiB | 13.45 | 788 (128) | 23.6 | 1.75 | 0.0203 | 0.0193 | - |
 | [Qwen3.5-4B](https://huggingface.co/Xylolabs/Qwen3.5-4B-Mobilint-ARIES) | W8A16 | 3.95 GiB | 12.95 | 253 (12) | - | - | 0.0016 | 0.0016 | - |
 | [cellgemma-e4b](https://huggingface.co/Xylolabs/cellgemma-e4b-Mobilint-ARIES) | W8A16 | 4.44 GiB | 11.37 | 263 (12) | 24.14 | 2.123 | 0.0196 | 0.0099 | - |
 | [gemma-4-E4B](https://huggingface.co/Xylolabs/gemma-4-E4B-Mobilint-ARIES) | W8A16 | 4.39 GiB | 11.37 | 2,080 (512) | - | - | 0.0103 | 0.0200 | 66.5% |
 | [medgemma-2-E4B-it](https://huggingface.co/Xylolabs/medgemma-2-E4B-it-Mobilint-ARIES) | W8A16 | 4.39 GiB | 11.36 | 2,074 (512) | 24.3 | 2.14 | 0.0032 | 0.0022 | - |
-| [Llama-3.1-8B-Instruct](https://huggingface.co/Xylolabs/Llama-3.1-8B-Instruct-Mobilint-ARIES) | W8A16 | 7.04 GiB | 7.93 | 802 (128) | 25.22 | 3.178 | 0.0009 | - | 69.3% |
-| [Qwen3-8B](https://huggingface.co/Xylolabs/Qwen3-8B-Mobilint-ARIES) | W8A16 | 7.10 GiB | 7.69 | 801 (128) | 25.00 | 3.250 | 0.0019 | - | 71.2% |
+| [Llama-3.1-8B-Instruct](https://huggingface.co/Xylolabs/Llama-3.1-8B-Instruct-Mobilint-ARIES) | W8A16 | 7.04 GiB | 7.93 | 802 (128) | 25.22 | 3.178 | 0.0009 | 0.0055 | 69.3% |
+| [Qwen3-8B](https://huggingface.co/Xylolabs/Qwen3-8B-Mobilint-ARIES) | W8A16 | 7.10 GiB | 7.69 | 801 (128) | 25.00 | 3.250 | 0.0019 | 0.0023 | 71.2% |
 | [Qwen3.5-9B](https://huggingface.co/Xylolabs/Qwen3.5-9B-Mobilint-ARIES) | W8A16 | 7.43 GiB | 7.31 | 443 (12) | - | - | 0.0011 | 0.0014 | - |
 | [MiMo-V2.6-Distill-Qwen-9B](https://huggingface.co/Xylolabs/MiMo-V2.6-Distill-Qwen-9B-Mobilint-ARIES) | W8A16 | 7.43 GiB | 7.30 | 441 (12) | 25.00 | 3.424 | 0.0012 | 0.0024 | - |
 | [granite-4.2-8b](https://huggingface.co/Xylolabs/granite-4.2-8b-Mobilint-ARIES) | W8A16 | 7.86 GiB | 6.96 | 912 (128) | 25.04 | 3.599 | 0.0077 | 0.0048 | - |
 | [gemma-4-12B-it](https://huggingface.co/Xylolabs/gemma-4-12B-it-Mobilint-ARIES) | W6A16 Had+GPTQ | 8.42 GiB | 6.14 | 1,920 (128) | 24.8 | 4.03 | 0.1071 | 0.1092 | - |
 | [gemma-4-12B](https://huggingface.co/Xylolabs/gemma-4-12B-Mobilint-ARIES) | W8A16 | 11.18 GiB | 4.89 | 4,740 (512) | 25.2 | 5.16 | 0.0020 | 0.0019 | 72.4% |
 | [Muse-Glimmer-1.5-30B](https://huggingface.co/Xylolabs/Muse-Glimmer-1.5-30B-Mobilint-ARIES) | W4/W6, A16 | 14.57 GiB | 3.73 | 32,178 (128) | 25.11 | 6.742 | 0.0441 | 0.0497 | - |
+| [Qwen3.8-27B](https://huggingface.co/Xylolabs/Qwen3.8-27B-Mobilint-ARIES) | W4/W6, A16 | 14.81 GiB | 3.60 | 3,120 (128) | 24.78 | 6.893 | 0.0209 | 0.0385 | - |
+| [gemma-4-31B-it](https://huggingface.co/Xylolabs/gemma-4-31B-it-Mobilint-ARIES) | W4/W6, A16 | 15.63 GiB | 3.47 | 3,026 (128) | 25.04 | 7.208 | 0.0334 | 0.0403 | - |
 
-`Nemotron-Labs-Cascade-3-30B-A3B` has a mean KL of 0.0441 and a top-1 agreement of 91.23%; its card doesn't split them by text. `Muse-Glimmer-1.5-30B` reads its prompt one token at a time, so its first token takes 32 seconds; it ran on firmware `1.2.9`. Measured without a published pack: `skt/A.X-3.1-Light` (7.26B, 4-bit weights) at 14.70 tokens/s over 16 tokens.
+`Nemotron-Labs-Cascade-3-30B-A3B` is scored over 512-token chunks (80 WikiText-2, 40 chat, 40 held-out; held-out KL 0.0446, mean 0.0441, top-1 91.23%). `gemma-4-31B-it` is scored inside a model turn (510 WikiText-2 tokens, 497 chat tokens; own answers 0.0397 over 2,577 tokens). `Muse-Glimmer-1.5-30B` reads its prompt one token at a time, so its first token takes 32 seconds. `Muse-Glimmer-1.5-30B`, `Qwen3.8-27B` and `gemma-4-31B-it` ran on firmware `1.2.9`. Measured without a published pack: `skt/A.X-3.1-Light` (7.26B, 4-bit weights) at 14.70 tokens/s over 16 tokens.
 
 ## Vision and audio encoders
 

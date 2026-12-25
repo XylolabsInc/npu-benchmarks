@@ -620,7 +620,7 @@ def render_chart_1_cross_hardware(
         ),
         ("DGX Spark GB10", "gb10", lambda m: get_best_ch(ch, m, "NVIDIA GB10")),
         ("Apple M4 (GGUF Q4)", "m4", lambda m: get_best_ch(ch, m, "Apple M4")),
-        ("Mobilint MLA100 (mxcc)", "mla", lambda m: get_pack(packs, "Mobilint MLA100", m)),
+        ("Mobilint MLA100 (mxcc)", "mla", lambda m: get_pack(packs, "Mobilint MLA100", {"Gemma-4-31B": "gemma-4-31B-it"}.get(m, m))),
     ]
     series_a = by_vendor(series_a, lambda s: s[1])
 
