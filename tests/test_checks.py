@@ -104,6 +104,10 @@ class CardTables(unittest.TestCase):
         ex.card("Xylolabs/M-MLX-8bit", "mlx", "README.md", "0" * 40, "# M\n\n## Accuracy\n\n| Quant | KL |\n|---|---:|\n| 8-bit, this repo | 0.0098 |\n")
         self.assertEqual([(r["variant"], r["value"]) for r in ex.records], [("8-bit", "0.0098")])
 
+    def test_core_ml_repos_are_their_own_format(self):
+        self.assertEqual(build.target_of("Xylolabs/rtdetr_v2_r18vd-CoreML"), "coreml")
+        self.assertEqual(build.target_of("Xylolabs/M-BF16"), "bf16")
+
     def test_rows_of_files_outside_the_repo_are_skipped(self):
         got, _ = self.read_table("## Accuracy", "| Quant | KL |\n|---|---:|\n| Q4_K_M | 0.0098 |\n| Standard Q4_K_M, not in this repo | 0.6097 |\n")
         self.assertEqual([g[2] for g in got], ["0.0098"])
