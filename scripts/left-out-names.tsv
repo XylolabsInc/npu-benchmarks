@@ -51,6 +51,7 @@ count stored as percent	nDCG@#, share of BF#	ok
 count stored as percent	top-# Matches	ok
 evaluation wall time	EEF drift (S)	ok
 evaluation wall time	Time per image	open
+evaluation wall time	Time per page	open
 garbled label	* ? Answer with the integer only. We need to answe	ok
 garbled label	--async-reap	ok
 garbled label	Host	ok
@@ -77,7 +78,9 @@ load time or memory label	Pack load prompt prefill	ok
 load time or memory label	Text decoder graphs	ok
 load time or memory label	Vision encoder (#x#, vision/, # graphs) # w	ok
 no value read from the cell	#-bit	open
+no value read from the cell	Activations	open
 no value read from the cell	Active Parameters	ok
+no value read from the cell	Attention	open
 no value read from the cell	Audio Encoder Parameters	open
 no value read from the cell	Benchmark clip tokens	ok
 no value read from the cell	Binaries (V + T)	ok
@@ -96,6 +99,7 @@ no value read from the cell	Draft length #	ok
 no value read from the cell	Drafter	ok
 no value read from the cell	EN+KO Chat KL (off-device # / live #)	open
 no value read from the cell	Embedded MTP	open
+no value read from the cell	Embeddings	open
 no value read from the cell	English Common Crawl	ok
 no value read from the cell	Env	ok
 no value read from the cell	Eval dtype	ok
@@ -103,9 +107,11 @@ no value read from the cell	Eval mode	ok
 no value read from the cell	Fabric	ok
 no value read from the cell	Fidelity	open
 no value read from the cell	Footprint	ok
+no value read from the cell	GPUs	open
 no value read from the cell	GitHub Crawl	ok
 no value read from the cell	Held-out KL	open
 no value read from the cell	KL	open
+no value read from the cell	KL difference	open
 no value read from the cell	Live MLA#	open
 no value read from the cell	Live NPU DRAM	ok
 no value read from the cell	Live silicon vs functional sim (decode#)	open
@@ -172,6 +178,7 @@ no value read from the cell	answer_log_sha#	ok
 no value read from the cell	chat without thinking	open
 no value read from the cell	dx-open-runtime v# C++, driver #	open
 no value read from the cell	dx-open-runtime v# C++, dxm#-open #	open
+no value read from the cell	ggml type	open
 no value read from the cell	held-out	open
 no value read from the cell	input_sha#	ok
 no value read from the cell	ms/frame	open
@@ -236,6 +243,7 @@ non-metric column	Mean relative L#, raw degrees	ok
 non-metric column	Mean steps	ok
 non-metric column	Minus whisper.cpp q#_k, pp (#% interval	ok
 non-metric column	NPU Duty	ok
+non-metric column	Output layer	open
 non-metric column	Output tokens	ok
 non-metric column	Packed LM size	ok
 non-metric column	Packed Size (GB)	ok
@@ -254,6 +262,7 @@ non-metric column	Rows	ok
 non-metric column	SHA-#	ok
 non-metric column	Safetensors Bytes	ok
 non-metric column	Seed Dataset	ok
+non-metric column	Share of the file	open
 non-metric column	Short questions	open
 non-metric column	Size	ok
 non-metric column	Size (GB)	ok
@@ -440,6 +449,8 @@ score without a count or percent	WikiText-# own answers	open
 score without a count or percent	answer_conditions all finished	open
 score without a count or percent	answer_conditions prompts chat template default	ok
 score without a count or percent	answer_conditions prompts chat template default th	ok
+score without a count or percent	own answers	open
+score without a count or percent	own answers #. to	open
 score without a count or percent	total . Answer with intege	open
 score without a count or percent	² - #² - Answer	open
 text does not suit the model	Held-out perplexity	ok
@@ -522,6 +533,9 @@ unclassified label	Difference, percentage points (#% CI) #. to	ok
 unclassified label	Download	ok
 unclassified label	Download of it for the host	ok
 unclassified label	Download, graphs and pack	ok
+unclassified label	ECE	open
+unclassified label	ECE (Decision Bench v#)	open
+unclassified label	ECE (PDF)	open
 unclassified label	EEF drift (L#) cm	open
 unclassified label	EEF drift cm	open
 unclassified label	Eager vs traced greedy-#	open
@@ -544,7 +558,9 @@ unclassified label	FastChat	open
 unclassified label	FineWeb-#	ok
 unclassified label	Finished	open
 unclassified label	Frames	ok
+unclassified label	Full weights (GB)	open
 unclassified label	GB	ok
+unclassified label	GPUs NVIDIA H#	open
 unclassified label	GSM#K	ok
 unclassified label	GitHub Crawl	ok
 unclassified label	Graph count	open
@@ -555,7 +571,6 @@ unclassified label	Greedy # vs transformers ties	open
 unclassified label	Grip flip	open
 unclassified label	Gripper	open
 unclassified label	Held-out	open
-unclassified label	Held-out text	open
 unclassified label	HelpSteer#	ok
 unclassified label	Hits/queries	open
 unclassified label	Host KV-cache state (ctx=#)	ok
@@ -568,6 +583,7 @@ unclassified label	HotpotQA	ok
 unclassified label	INT#, two-part	open
 unclassified label	Inputs	ok
 unclassified label	J/frame	open
+unclassified label	KL difference (English)	open
 unclassified label	KV buffer	ok
 unclassified label	Kanana-# Think	ok
 unclassified label	Kanana-#-#B-Think	ok
@@ -589,6 +605,9 @@ unclassified label	Load time (#-PD)	ok
 unclassified label	Long texts	open
 unclassified label	Loops	open
 unclassified label	MLP (gate/up/down_proj) layers	ok
+unclassified label	Makers’ BF#	open
+unclassified label	Makers’ FP#	open
+unclassified label	Makers’ INT#	open
 unclassified label	Matrices	ok
 unclassified label	Max Prob Delta	ok
 unclassified label	Max abs diff vs BF#	open
@@ -724,6 +743,7 @@ unclassified label	TT-NN Exact	open
 unclassified label	TT-NN [in, out] Exact	open
 unclassified label	Table on disk	open
 unclassified label	Table on disk, # tokens of context	open
+unclassified label	Tensors	open
 unclassified label	Text NPU footprint graphs	ok
 unclassified label	Text decoder load time	ok
 unclassified label	Thinking (#)	open
@@ -759,6 +779,7 @@ unclassified label	WorkBench	ok
 unclassified label	Worst error	open
 unclassified label	Wrist flex	open
 unclassified label	Wrist roll	open
+unclassified label	Xylolabs INT#	open
 unclassified label	arithmetic	ok
 unclassified label	audio/ (# graphs) # NPU	open
 unclassified label	audio/ (# graphs) # wall	open
@@ -780,6 +801,7 @@ unclassified label	gate and up # IQ#_S	open
 unclassified label	gate and up # IQ#_XS	open
 unclassified label	gate and up # IQ#_XXS	open
 unclassified label	glaive-function-calling-v#	ok
+unclassified label	held-out	open
 unclassified label	high	open
 unclassified label	kl_se	open
 unclassified label	low	open
@@ -804,6 +826,8 @@ unclassified label	size_bytes	ok
 unclassified label	size_gb	ok
 unclassified label	software	ok
 unclassified label	software MLX mlx-lm CUDA bf# activations layer-st	ok
+unclassified label	thinking	open
+unclassified label	thinking #. to	open
 unclassified label	tigerbot-kaggle-leetcodesolutions-en-#k	ok
 unclassified label	up to #k	open
 unclassified label	warm_rtf	open
@@ -823,6 +847,7 @@ unitless number in text	Codec decode speed (# Hz codec, # ms/frame) fram	open
 unitless number in text	Contents BFP# encoder projections	open
 unitless number in text	Energy above idle mJ	open
 unitless number in text	Energy per image mJ	open
+unitless number in text	Energy per page mJ	open
 unitless number in text	First token after a prompt of # tokens, secon	open
 unitless number in text	GPTQ BFP# decoder matrices and	ok
 unitless number in text	GPTQ BFP# decoder matrices and BFP# matrices	ok
