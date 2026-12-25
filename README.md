@@ -104,8 +104,8 @@ Full tables (power, TTFT, KL, vision, speech, openpilot, and GR00T MuJoCo simula
 
 | Platform | Model | Config | Decode (tok/s) | Notes |
 | --- | --- | --- | ---: | --- |
-| Blackhole p300c (1c) | Llama-3.2-1B-Instruct | `bfp4-packed`, `--kernels` | 279.54† | `tg128 d0`, 65.6 W (0.205 J/tok) |
-| Blackhole p300c (4c TP4) | Llama-3.1-8B-Instruct | `bfp4-packed`, `--kernels` | 114.31 | `tg128 d0`, 245.8 W (2.019 J/tok) |
+| Blackhole p300c (1c) | Llama-3.2-1B-Instruct | `bfp4-packed`, `--kernels` | 279.54† | `tg128 d0`, 65.6 W (0.205 J/tok at a sustained 320.48 tok/s) |
+| Blackhole p300c (4c TP4) | Llama-3.1-8B-Instruct | `bfp4-packed`, `--kernels` | 114.31 | `tg128 d0`, 245.8 W (2.019 J/tok at a sustained 121.75 tok/s) |
 | Mobilint MLA100 | MiniCPM5-1B | W8A16 Global8, `mxcc` | 51.94 | `tg128`, 857 MiB DDR, Wiki KL 0.0029 |
 | Mobilint MLA100 | Qwen3.5-0.8B | W8A16 Global8, `mxcc` | 52.31 | `tg128`, 735 MiB DDR, Wiki KL 0.0017 |
 | DEEPX DX-M1 | Qwen3.5-0.8B | DXNN v9, `dxcc` | 45.48 | TTFT 243.4 ms, Wiki KL 0.0201 |
