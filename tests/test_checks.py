@@ -104,6 +104,27 @@ class CardTables(unittest.TestCase):
         ex.card("Xylolabs/M-MLX-8bit", "mlx", "README.md", "0" * 40, "# M\n\n## Accuracy\n\n| Quant | KL |\n|---|---:|\n| 8-bit, this repo | 0.0098 |\n")
         self.assertEqual([(r["variant"], r["value"]) for r in ex.records], [("8-bit", "0.0098")])
 
+    def test_cells_with_kl_and_top1_are_read_as_two_scores(self):
+        got, _ = self.read_table("## Accuracy\n\nEach cell shows KL and top-1 agreement with BF16.",
+                                 "| Quant | Size | Own answers | English | WikiText-2 |\n|---|---:|---:|---:|---:|\n| **Xylolabs NVFP4** | 17.14 GB | 0.02561 / 96.60% | 0.02574 / 96.62% | 0.04690 / 93.36% |\n",
+                                 "Xylolabs/M-NVFP4", "nvfp4")
+        self.assertEqual([(g[0], g[1], g[2]) for g in got], [
+            ("kl", "Own answers KL", "0.02561"), ("top1", "Own answers top-1", "96.60"), ("kl", "Own answers in English KL", "0.02574"),
+            ("top1", "Own answers in English top-1", "96.62"), ("kl", "WikiText-2 KL", "0.04690"), ("top1", "WikiText-2 top-1", "93.36")])
+
+    def test_the_heading_can_name_the_score_and_a_cell_its_interval(self):
+        table = "| Build | Answers | Mean |\n|---|---:|---:|\n| Xylolabs NVFP4 | {} | {} |\n"
+        kl, _ = self.read_table("## KL divergence", table.format("0.0219 [0.0203, 0.0234]", "0.0263 [0.0249, 0.0279]"), "Xylolabs/M-NVFP4", "nvfp4")
+        self.assertEqual([(g[0], g[2]) for g in kl], [("kl", "0.0219"), ("kl", "0.0263")])
+        top, _ = self.read_table("## Top-1 agreement (%)", table.format("96.47 [96.17, 96.76]", "94.75 [94.41, 95.08]"), "Xylolabs/M-NVFP4", "nvfp4")
+        self.assertEqual([(g[0], g[2]) for g in top], [("top1", "96.47"), ("top1", "94.75")])
+
+    def test_core_ml_rows_name_the_unit_they_ran_on(self):
+        ex = build.Extractor(["Xylolabs/M-CoreML"], {"Xylolabs/M-CoreML": "coreml"})
+        ex.card("Xylolabs/M-CoreML", "coreml", "BENCHMARKS.md", "0" * 40, "# M\n\n## Speed\n\n| Build | Runs on | Time per page |\n|---|---|---:|\n"
+                "| Core ML int8 (this package) | Neural Engine | 49.0 ms |\n| Core ML int8 (this package) | GPU | 66.8 ms |\n")
+        self.assertEqual([(r["value"], r["hardware"]) for r in ex.records], [("49.0", "Apple Neural Engine"), ("66.8", "Apple GPU")])
+
     def test_core_ml_repos_are_their_own_format(self):
         self.assertEqual(build.target_of("Xylolabs/rtdetr_v2_r18vd-CoreML"), "coreml")
         self.assertEqual(build.target_of("Xylolabs/M-BF16"), "bf16")

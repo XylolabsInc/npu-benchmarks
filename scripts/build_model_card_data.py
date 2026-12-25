@@ -524,6 +524,8 @@ def hardware_for(target, hardware, variant, label, after):
         return f"{n}× Tenstorrent Blackhole p300c" + (f" ({tp.group(0).upper()})" if tp else "")
     if target in TARGET_HW:
         return TARGET_HW[target]
+    if target == "coreml":
+        return f"Apple {hardware}" if hardware in ("Neural Engine", "GPU", "CPU") else ""
     for t in row_texts:
         d = device_with_count(t) if t else None
         if d:
@@ -951,10 +953,18 @@ def plain_headers(header, about):
     """Column names as a reader would write them. `about` is the heading and the sentence above the table."""
     out = []
     bare = {h.strip().lower() for h in header}
+    pairs = re.search(r"\beach cell shows KL\b[^.]*\band top-1\b", about, re.I)  # "0.02561 / 96.60%"
+    score = re.match(r"(KL) divergence\b|(Top-1) agreement \(%\)", about)  # the heading names the score, the columns only the text
     for h in header:
         m = re.fullmatch(r"(wiki|held|chat|mean)_(kl|top1)", h.strip())
         if m:
             h = f"{RAW_NAMES[m[1]]} {'KL' if m[2] == 'kl' else 'top-1'}"
+        elif pairs and re.fullmatch(r"Own answers|WikiText-2|Held-out", h):
+            h = f"{h} KL / top-1"
+        elif pairs and h in ("English", "Korean"):
+            h = f"Own answers in {h} KL / top-1"
+        elif score and re.fullmatch(r"Answers|WikiText-2|Held-out|Mean", h):
+            h = f"{'Own answers' if h == 'Answers' else h} {'KL' if score[1] else 'top-1 (%)'}"
         elif {"pp", "tg", "ttft"} <= bare:  # speed table of a tt-model bundle
             h = {"pp": "Prefill (tok/s)", "tg": "Decode (tok/s)", "ttft": "TTFT (ms)"}.get(h.strip().lower(), h)
         elif re.fullmatch(r"WikiText-2|Held-out text", h) and re.search(r"\bperplexity\b", about, re.I) and not re.search(r"\bKL\b", " ".join(header)):
@@ -1037,6 +1047,7 @@ class Extractor:
             return [("Answers", f"{cell.strip()}/{m[1]}", "", True, "header")]
         if " / " not in header:
             cell = re.sub(r"^(\d+) / (\d+)$", r"\1/\2", cell.strip())
+        cell = re.sub(r"^(\d+\.\d+) \[\d+\.\d+, \d+\.\d+\]$", r"\1", cell.strip())  # the interval behind a score
         values = parse_cell(cell, header)
         if not values and re.search(r"\d", cell):
             self.reject(target, "no value read from the cell", f"{header} = {cell[:40]}")
@@ -1280,7 +1291,7 @@ class Extractor:
             hint = " ".join(cells[i] + " " + {"n": "samples"}.get(header[i].lower(), header[i].lower())
                             for i in range(ncol) if re.match(r"^(rows|n|samples|questions|items|tokens)$", header[i], re.I))
             self.row_hw = " · ".join(f"{header[i]} {cells[i]}" if re.match(r"^chips?\b", header[i], re.I) else cells[i]
-                                    for i in range(ncol) if re.match(r"^(hardware|device|accelerator|gpus?|topology|platform|system|chips?)\b", header[i], re.I))
+                                    for i in range(ncol) if re.match(r"^(hardware|device|accelerator|gpus?|topology|platform|system|chips?|runs on)\b", header[i], re.I))
             if target == "tenstorrent-tensix":
                 self.row_hw += " · " + " · ".join(cells[i] for i, h in enumerate(header) if re.match(r"^(profile|notes?)$", h, re.I))
             for ci in range(1, ncol):
