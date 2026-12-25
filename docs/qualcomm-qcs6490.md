@@ -17,7 +17,7 @@ Compiled and quantized by Xylolabs and run 100% on Hexagon HTP v68 (`onnxruntime
 
 ### Text models
 
-Prompt speed is for a 128-token prompt, decode speed for 32 tokens after it, batch 1, context 1,024 tokens unless the card says otherwise. Where a pack has two prompt graphs, the table gives the faster one. RSS is the memory of the host process; temperature is the chip's peak.
+Prompt speed is for a 128-token prompt, decode speed for 32 tokens after it, batch 1, context 1,024 tokens unless the card says otherwise. RSS is the memory of the host process; temperature is the chip's peak.
 
 | Model | Precision | Prompt (tokens/s) | Decode (tokens/s) | RSS | Temperature |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -30,10 +30,10 @@ Prompt speed is for a 128-token prompt, decode speed for 32 tokens after it, bat
 | [LFM3-1.7B](https://huggingface.co/Xylolabs/LFM3-1.7B-QC) | W4A16 + UINT8 KV + W8 head | 227.44 | 10.51 | 244 MB | 59.0 °C |
 | [LFM2.5-2.6B](https://huggingface.co/Xylolabs/LFM2.5-2.6B-QC) | W4A16 + UINT8 KV | 238.74 | 9.60 | 237 MB | 53.5 °C |
 | [gemma-4-E2B-it](https://huggingface.co/Xylolabs/gemma-4-E2B-it-QC) | W4A16 + INT8 PLE | 218.46 | 7.52 | 488 MB | 53.6 °C |
-| [Qwen3.5-2B](https://huggingface.co/Xylolabs/Qwen3.5-2B-QC) | W4A16 + W8 head | 43.22 | 7.27 | 484 MB | 50.4 °C |
+| [Qwen3.5-2B](https://huggingface.co/Xylolabs/Qwen3.5-2B-QC) | W4A16 + W8 head | 9.40 | 7.27 | 484 MB | 50.4 °C |
 | [Qwen3-1.7B](https://huggingface.co/Xylolabs/Qwen3-1.7B-QC) | W4A16 + UINT8 KV | 190.69 | 6.73 | 207 MB | 50.4 °C |
 | [Llama-3.2-3B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-QC) | W4A16 + UINT8 KV | 139.48 | 5.73 | 263 MB | 52.0 °C |
-| [Raon-1-nano](https://huggingface.co/Xylolabs/Raon-1-nano-QC) | W8A16 + W8 head | 30.61 | 5.31 | 363 MB | 46.9 °C |
+| [Raon-1-nano](https://huggingface.co/Xylolabs/Raon-1-nano-QC) | W8A16 + W8 head | 6.81 | 5.31 | 363 MB | 46.9 °C |
 | [kanana-2-3b-instruct](https://huggingface.co/Xylolabs/kanana-2-3b-instruct-QC) | W4A16 + W8 head | 89.84 | 5.01 | 365 MB | 52.8 °C |
 | [Qwen3-4B](https://huggingface.co/Xylolabs/Qwen3-4B-QC) | W4A16 + UINT8 KV | 79.00 | 4.25 | 379 MB | 51.2 °C |
 | [Qwen3-4B-Instruct-2507](https://huggingface.co/Xylolabs/Qwen3-4B-Instruct-2507-QC) | W4A16 + UINT8 KV | 79.59 | 4.17 | 380 MB | 49.6 °C |
@@ -76,7 +76,7 @@ Prompt speed is for a 128-token prompt, decode speed for 32 tokens after it, bat
 
 | Model | Task | Precision | Size | Speed | Quality |
 | --- | --- | --- | ---: | --- | --- |
-| [Dexter-1-0.8B](https://huggingface.co/Xylolabs/Dexter-1-0.8B-QC) | robot policy, one step | W8A16 | 740 MB | 23.24 s (vision 1,326.8 ms) | - |
+| [Dexter-1-0.8B](https://huggingface.co/Xylolabs/Dexter-1-0.8B-QC) | robot policy, one step | W8A16 | 740 MB | 100.06 s (vision 1,333.1 ms) | - |
 | [Qwen-Drive-1.0-4B](https://huggingface.co/Xylolabs/Qwen-Drive-1.0-4B-QC) | driving planner, 10 steps | W8A16 | 1,070 MB | 3,972.4 ms (vision 667.2 ms) | final displacement error 0.48 m |
 | [kanana-2-v-decide-3b-2611](https://huggingface.co/Xylolabs/kanana-2-v-decide-3b-2611-QC) | visual decision | W4A16, vision W8A16 | 2,397 MB | 69.37 tokens/s prefill (vision 1,021.9 ms) | 6/6 decisions |
 | [flung-8b](https://huggingface.co/Xylolabs/flung-8b-QC) | block-diffusion text | W4A16 + W8 head | 5,963 MB | 1.81 to 3.38 tokens/s | - |
