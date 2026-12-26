@@ -43,12 +43,27 @@ def blank(m):
     return "\n" * m.group(0).count("\n")
 
 
+HEADING = re.compile(r"^(#{1,6})[ \t]+(.*)")
+
+
 def clean_doc(text):
     text = re.sub(r"\A---\n.*?\n---\n", blank, text, count=1, flags=re.S)
     text = re.sub(r"<!-- verbatim -->.*?<!-- /verbatim -->", blank, text, flags=re.S)
     text = re.sub(r"<!--.*?-->", blank, text, flags=re.S)
     text = re.sub(r"^```.*?^```", blank, text, flags=re.S | re.M)
-    return text
+    # Blank the history to keep source line numbers.
+    lines = text.split("\n")
+    replaced = 0
+    for i, line in enumerate(lines):
+        if heading := HEADING.match(line):
+            level = len(heading[1])
+            if level <= replaced:
+                replaced = 0
+            if not replaced and re.fullmatch(r"replaced files(?:\s+#+)?\s*", strip_md(heading[2]), re.I):
+                replaced = level
+        if replaced:
+            lines[i] = ""
+    return "\n".join(lines)
 
 
 def split_row(line):
@@ -383,7 +398,7 @@ def _ref_rx(p):
             r"|\bcompare[sd]?\b[^.]{0,40}?\bwith\s+(?:the\s+)?(?:" + p + r")\b"
             r"|\bagreement\s+with\s+(?:the\s+)?(?:" + p + r")\b"
             r"|\b(?:against|from)\s+(?:the\s+)?(?:original|upstream) weights in (?:" + p + r")\b"
-            r"|\b(?:against|from)\s+(?:the\s+)?model's (?:" + p + r")\s+weights\b"
+            r"|\b(?:against|from)\s+(?:the\s+)?[\w.-]+['’]s (?:" + p + r")\s+weights\b"
             r"|\b(?:same|original)\s+(?:\w+\s+){0,2}(?:" + p + r")\s+(?:weights|log-probability bases)\b"
             r"|\b(?:against|reference)\s*:?\s+(?:the\s+)?(?:\w+\s+){0,2}(?:" + p + r")\s+(?:weights|log-probability bases)\b"
             r"|\bagainst\s+[\w.]+-(?:" + p + r")\b"
@@ -419,7 +434,8 @@ COMBINED_MXFP4_REF = re.compile(
 PINNED_REF_FORMAT = re.compile(
     r"\breference(?: checkpoint)?\s*(?::|is)\s+[\w./ -]{1,180}?\s+in (FP8|BF16|FP32)\b", re.I,
 )
-UPSTREAM_WORDS = re.compile(_REF_LEAD + r"upstream\b|\bupstream (?:weights|reference|checkpoint)", re.I)
+UPSTREAM_WORDS = re.compile(
+    _REF_LEAD + r"upstream\b|\bupstream (?:weights|reference|checkpoint)|\breference:\s*(?:the )?original weights\b", re.I)
 
 
 def find_ref(*texts):
@@ -432,13 +448,15 @@ def find_ref(*texts):
             return "MXFP4 + BF16"
         if re.search(r"\breference weights (?:are|were) BF16/F16 GGUF\b", t, re.I):
             return "BF16/F16 GGUF"
+        if re.search(r"\bMXFP8 reference dequantized to BF16\b|\bBF16 reference from the released MXFP8 model\b", t, re.I):
+            return "MXFP8 dequantized to BF16"
         if ALTERNATIVE_REFS.search(t) or COMPOUND_REF.search(t):
             return ""
         if re.search(r"\bFP8 block-dequantized BF16 forward pass\b", t, re.I):
             return "FP8 dequantized to BF16"
         if re.search(r"\boriginal FP8 weights evaluated in FP32\b", t, re.I):
             return "FP8 (evaluated in FP32)"
-        if re.search(r"\bBF16 with E4M3 Engram\b", t, re.I):
+        if re.search(r"\bBF16 (?:trunk )?\(?with (?:FP8 )?E4M3 Engram\b", t, re.I):
             return "BF16 with E4M3 Engram"
         if match := PINNED_REF_FORMAT.search(t):
             return match[1].upper()
@@ -609,7 +627,7 @@ RIVAL_ROW = re.compile(
     r"unsloth|bartowski|mradermacher|lmstudio|mlx-community|byteshape|nace-ai|ggml-org|atomicchat|abiray|"
     r"\bstock\b|vendor|official|\brtn\b|llama\.cpp|whisper\.cpp|deepx v\d|deepx's|deepx dx-m1 llm software|dx-rt|qbruntime|^mobilint/|community|jesdga|"
     r"florian|redhat|neuralmagic|nvidia/|modelopt|intel/|autoround|gptqmodel|sglang|vllm|ollama|\bbefore\b|previous|"
-    r"old pack|prior release|superseded|third[- ]party|rival|competitor|\bq4_k_m \(|tencent|\bpublished by\b",
+    r"old pack|prior release|superseded|third[- ]party|rival|competitor|\bq4_k_m \(|tencent|\bpublished by\b|^raon-1-mini$",
     re.I,
 )
 OURS_ROW = re.compile(r"xylolabs|this pack|this repo|this model|this release|\bours\b", re.I)
@@ -905,7 +923,7 @@ def iter_tables(text):
     i = 0
     while i < len(lines):
         ln = lines[i]
-        m = re.match(r"^(#{1,6})\s+(.*)", ln)
+        m = HEADING.match(ln)
         if m:
             lvl = len(m.group(1))
             heads = [x for x in heads if x[0] < lvl] + [(lvl, strip_md(m.group(2)))]
@@ -1020,6 +1038,9 @@ def plain_headers(header, about):
     pairs = re.search(r"\beach (?:cell shows|score gives) KL\b[^.]*\band top-1\b|"
                       r"\btop-1, shown after KL in each cell\b", about, re.I)  # "0.02561 / 96.60%"
     score = re.match(r"(KL) divergence\b|(Top-1) agreement \(%\)", about)  # the heading names the score, the columns only the text
+    own_answers = about.startswith("Own answers ") and {"kl", "english", "korean", "top-1"} <= bare
+    reply_kl = {"replies a", "replies b"} <= bare and re.search(
+        r"\bKL columns are means\b|\bcolumns from replies A to chat are mean KL\b", about, re.I)
     for h in header:
         m = re.fullmatch(r"(wiki|held|chat|mean)_(kl|top1)", h.strip())
         if m:
@@ -1028,6 +1049,12 @@ def plain_headers(header, about):
             h = f"{'Own answers' if h == 'All answers' else h} KL / top-1"
         elif pairs and re.fullmatch(r"(English|Korean)( answers)?", h):
             h = f"Own answers in {h.split()[0]} KL / top-1"
+        elif own_answers and h in ("English", "Korean"):
+            h = f"Own answers in {h} KL"
+        elif own_answers and h in ("KL", "Top-1"):
+            h = f"Own answers {h}"
+        elif reply_kl and h in ("Replies A", "Replies B"):
+            h = f"KL, replies {h[-1]}"
         elif score and re.fullmatch(r"Answers|WikiText-2|Held-out|Mean", h):
             h = f"{'Own answers' if h == 'Answers' else h} {'KL' if score[1] else 'top-1 (%)'}"
         elif {"pp", "tg", "ttft"} <= bare:  # speed table of a tt-model bundle
@@ -1086,7 +1113,9 @@ PLAIN_TEXT_UNSUITED = re.compile(r"^Xylolabs/(?:gemma-4-(?:E2B|E4B|12B|26B-A4B|3
 DECIMAL = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
 SIGNED = rf"[+−-]?{DECIMAL}"
 SCALAR = re.compile(rf"({DECIMAL})\s*(%|ms|s|MiB|GiB|MB|GB|tok/s|tokens?/s|tokens per second|W|J/tok)?", re.I)
+LOGIT_SCORE = re.compile(rf"({DECIMAL})\s*(%?)\s*(?:±\s*{DECIMAL}\s*%?|\[\s*{SIGNED},\s*{SIGNED}\s*\])")
 PRIMARY_SCORE = re.compile(rf"({DECIMAL})(%?)(?:,\s*{SIGNED}\s*\[\s*{SIGNED},\s*{SIGNED}\s*\])?")
+BENCHMARK_SCORE = re.compile(rf"({SIGNED})(%?)(†?)(?: \([^()]*\))?")
 PRINTED_ENERGY = re.compile(rf"({DECIMAL})(?:\s+(and|to)\s+({DECIMAL}))?\s*(mJ|J)")
 MINUTES_SECONDS = re.compile(r"(\d+)\s+min\s+(\d{1,2})\s+s")
 PER_INPUT_ENERGY = re.compile(r"Energy per (query|passage|pair|image|page|text)", re.I)
@@ -1149,6 +1178,14 @@ def coreml_score_name(name):
     return None
 
 
+def pine_score_key(name):
+    """Match the short labels in the README to the full table."""
+    key = name.partition(" (")[0].lower()
+    if key.startswith("automationbench"):
+        return "automationbench 1.5" if "1.5" in key else "automationbench 1.0"
+    return {"hle, text": "hle", "ifeval en": "ifeval", "kmmlu-pro 2026": "kmmlu-pro"}.get(key, key)
+
+
 class MeasuredTable:
     """Read explicitly headed tables whose cell types and ownership are known."""
 
@@ -1170,7 +1207,7 @@ class MeasuredTable:
             repo=None, dataset="", samples="", reference="", summary=None, abbreviated=False):
         if not value:
             return
-        kind = "accuracy" if metric in ("kl", "top1", "fidelity", "cosine", "retrieval", "answer_check", "eval_score") else "performance"
+        kind = "accuracy" if metric in ("kl", "top1", "fidelity", "cosine", "retrieval", "answer_check", "eval_score", "mmlu") else "performance"
         hardware = device if re.match(r"\d+× Tenstorrent Blackhole", device) else hardware_for(self.target, device, variant, label, "") or device
         conditions = joined(conditions, hardware if kind == "accuracy" else "")
         if metric in ("decode_tok_s", "spec_decode_tok_s") and not conditions:
@@ -1190,6 +1227,65 @@ class MeasuredTable:
             self.add(line, metric, label, m[1].replace(",", ""), resolved, **meta)
         elif re.search(r"\d", cell):
             self.ex.reject(self.target, "no value read from the cell", f"{label} = {cell}")
+
+    def pine_benchmarks(self):
+        model = "Pine-1"
+        full = self.header[:2] == ["Category", "Benchmark"]
+        short = self.header[0] == "Benchmark" and self.caption.startswith("Percent, higher is better")
+        if model not in self.header or not (full or short):
+            return False
+        model_col = self.header.index(model)
+        setup = next((p.partition(", unless")[0].rstrip(".") for p in self.intro if p.startswith("BF16,")), "")
+        prose = " ".join(self.prose)
+        limits = {}
+        if note := re.search(r"Output limits: ([^.]+)\.", prose):
+            for group in note[1].split("; "):
+                if limit := re.fullmatch(r"([\d,]+)(?: tokens)? for (?:the )?(.+)", group):
+                    for name in re.split(r",\s*|\s+and\s+", limit[2]):
+                        limits[name.lower()] = limit[1]
+        for line, row in self.rows:
+            name = row[1 if full else 0]
+            cell = row[model_col]
+            if name == "Params" or name.endswith("(ref)") or "‡" in cell or not re.search(r"\d", cell):
+                continue
+            token_limit = next((v for k, v in limits.items() if name.lower().startswith(k + " ") or name.lower() == k),
+                               limits.get("rest", ""))
+            conditions = joined(setup, f"{token_limit} output tokens at most" if token_limit else "")
+            if (re.match(r"HAE-RAE|KoBEST|KMMLU \(MC|C-Eval", name)
+                    and "ask for one letter with thinking off" in prose):
+                conditions = joined(conditions, "Thinking off, one-letter answer, mean of three prompt wordings")
+            csat = re.fullmatch(rf"(\d+ CSAT) \((?:(\d+) text questions, /|of )({DECIMAL})\)", name)
+            if csat and "No model saw a picture" in prose:
+                conditions = joined(conditions, "Text only", "High effort" if "thinking ran at high effort" in prose else "")
+            if name == "AutomationBench (Zapier 60Q)" and "60Q uses version 1.0.6" in joined(*self.after):
+                conditions = joined(conditions, "Version 1.0.6")
+            if count := re.search(r"\b\d+ runs?\b", cell):
+                conditions = joined(conditions, count[0])
+            parts = re.fullmatch(r"(.*?) \((Inst / Prompt)\)", name)
+            name = parts[1] if parts else name
+            labels = [f"{name} ({mode})" for mode in parts[2].split(" / ")] if parts else [name]
+            scores = cell.split(" / ") if parts else [cell]
+            if len(labels) != len(scores):
+                self.ex.reject(self.target, "no value read from the cell", f"{name} = {cell}")
+                continue
+            for i, (label, score) in enumerate(zip(labels, scores)):
+                if not re.search(r"\d", score):
+                    continue
+                match = BENCHMARK_SCORE.fullmatch(score)
+                if not match:
+                    self.ex.reject(self.target, "no value read from the cell", f"{label} = {score}")
+                    continue
+                unit = match[2] or ("points" if csat else "%" if short else "")
+                if not unit and name != "AA-Omniscience Index":
+                    self.ex.reject(self.target, "score without a count or percent", f"{label} = {score}")
+                    continue
+                metric = "mmlu" if name == "MMLU-Pro" else "eval_score"
+                samples = f"{csat[2]} questions" if csat and csat[2] else find_samples(name)
+                self.add(line, metric, label, match[1].replace("−", "-").replace(",", ""), unit,
+                         variant=model, conditions=joined(conditions, "Earlier grader" if match[3] else ""),
+                         dataset=find_dataset(name) or name, samples=samples,
+                         summary=("pine", pine_score_key(name), i), abbreviated=short)
+        return True
 
     def coreml_energy(self, line, label, cell, input_kind, **meta):
         match = PRINTED_ENERGY.fullmatch(cell)
@@ -1256,6 +1352,8 @@ class MeasuredTable:
         device = ("Apple Neural Engine + CPU"
                   if re.search(r"\bNeural Engine and the CPU through Core ML\b", joined(*self.intro)) else "Neural Engine")
         if h[:4] == ["Build", "Context", "Prefill, tokens/s", "Answer, tokens/s"]:
+            fill = re.search(r"\bthe first number is for up to ([\d,]+) tokens, "
+                             r"the second for more than ([\d,]+)(?: tokens)?\.", joined(*self.after), re.I)
             for line, row in self.rows:
                 repo = self.package_repo(row[0])
                 if repo is None:
@@ -1267,8 +1365,18 @@ class MeasuredTable:
                 variant = joined(row[0], context)
                 speed = joined(context, self.setup, *(s for s in sentences(self.caption) if "tokens per second" in s))
                 for i, (metric, label) in enumerate((("prefill_tok_s", "Prefill"), ("decode_tok_s", "Decode")), 2):
-                    self.scalar(line, metric, label, row[i], "tok/s", repo=repo, variant=variant,
-                                conditions=speed, device=device, summary=("coreml language", metric))
+                    pair = re.fullmatch(rf"({DECIMAL}) to ({DECIMAL})", row[i])
+                    speeds = [(row[i], speed, "")]
+                    if fill and pair:
+                        last_first = int(fill[2].replace(",", "")) + 1
+                        speeds = [
+                            (pair[1], joined(speed, f"up to {fill[1]} tokens in use"), f"up to {fill[1]}"),
+                            (pair[2], joined(speed, f"more than {fill[2]} tokens in use"), f"{last_first:,} to {row[1]}"),
+                        ]
+                    for value, conditions, bucket in speeds:
+                        summary = ("coreml language", metric)
+                        self.scalar(line, metric, label, value, "tok/s", repo=repo, variant=variant,
+                                    conditions=conditions, device=device, summary=(*summary, bucket) if bucket else summary)
                 reference = "FP32" if re.search(r"original .*\bFP32\b", joined(*self.intro), re.I) else ""
                 sample = re.search(rf"({DECIMAL} rows) per language", self.caption)
                 for name, cell in zip(h[4:], row[4:]):
@@ -1278,6 +1386,15 @@ class MeasuredTable:
                                     reference=reference, samples=sample[1] if sample else "",
                                     conditions=joined(context, next(iter(sentences(self.caption)), "")),
                                     device=device, summary=("coreml language", "kl", dataset))
+            return True
+        if h == ["Tokens so far, prompt and answer", "Answer", "Reading a prompt"]:
+            for line, (bucket, answer, prefill) in self.rows:
+                if not TOKEN_BUCKET.fullmatch(bucket):
+                    continue
+                for metric, label, cell in (("decode_tok_s", "Decode", answer), ("prefill_tok_s", "Prefill", prefill)):
+                    self.scalar(line, metric, label, cell, variant=self.repo.split("/", 1)[1], device=device,
+                                conditions=joined(self.ex.coreml_contexts.get(self.repo, ""), f"{bucket} tokens in use"),
+                                summary=("coreml language", metric, bucket), abbreviated=True)
             return True
         if h[0] == "Prompt" and re.fullmatch(r"(?:Time to )?First word", self.heading, re.I):
             for line, row in self.rows:
@@ -1514,15 +1631,16 @@ class MeasuredTable:
                                         device=TARGET_HW[self.target], summary=("prompt mode", mode), abbreviated=True)
                 return False
         ttft_label = re.compile(r"TTFT|Time to first token", re.I)
-        if h == ["Prompt tokens", "TTFT", "Decode"] and "per length" in self.caption and self.tenstorrent_device():
-            for line, (length, time, rate) in self.rows:
+        if h in (["Prompt tokens", "TTFT"], ["Prompt tokens", "TTFT", "Decode"]) and "per length" in self.caption and self.tenstorrent_device():
+            for line, (length, time, *rates) in self.rows:
                 if not re.fullmatch(r"[\d,]+", length):
                     continue
                 variant = f"Prompt {length} tokens"
                 meta = dict(variant=variant, conditions=joined(variant, self.caption, self.setup))
                 meta["device"] = self.tenstorrent_device()
                 self.scalar(line, "ttft", "TTFT", time, **meta)
-                self.scalar(line, "decode_tok_s", "Decode", rate, "tok/s", **meta)
+                if rates:
+                    self.scalar(line, "decode_tok_s", "Decode", rates[0], "tok/s", **meta)
             return True
         if self.target == "deepx-dx-m1" and h[0] in ("Prompt", "Prompt mode") and ttft_label.fullmatch(h[1]) and (
                 "--prefill" in self.heading or h[0] == "Prompt mode"):
@@ -1807,6 +1925,9 @@ class Extractor:
             return [("Answers", f"{cell.strip()}/{m[1]}", "", True, "header")]
         if " / " not in header:
             cell = re.sub(r"^(\d+) / (\d+)$", r"\1/\2", cell.strip())
+        if re.match(r"^(?:KL|Top-1)(?:\b|$)", header, re.I):
+            if m := LOGIT_SCORE.fullmatch(cell):
+                return [(header, m[1].replace(",", ""), m[2] or header_unit(header), False, "header")]
         cell = re.sub(r"^(\d+\.\d+) \[\d+\.\d+, \d+\.\d+\]$", r"\1", cell.strip())  # the interval behind a score
         values = parse_cell(cell, header)
         if not values and re.search(r"\d", cell):
@@ -1883,12 +2004,21 @@ class Extractor:
             return
         own_caption = strip_md(tb.get("own", ""))[:600]
         self.own_caption = own_caption
+        # A DX-M1 card scores the same texts twice; only the sentence above the table tells the two apart.
+        self.scored_rows = ""
+        if target == "deepx-dx-m1" and header[0] == "Set":
+            m = re.search(r"As the card runs it(?: \(--prefill\))?|Every row token by token", own_caption)
+            self.scored_rows = m[0] if m else ""
         self.row_reference = ""
         self.quality_setup = next((p for p in [own_caption, *(strip_md(p) for p in reversed(tb["prose"]))]
                                    if re.match(r"^(?:All metrics are measured |Measured (?:at|on|with|against) |Tests with vLLM )", p, re.I)
                                    and re.search(r"\b(?:KL|logits?|agreement|GPU|chunks?|embeddings?|reference)\b", p, re.I)), "")
-        self.section_reference = find_ref(*(strip_md(p) for p in reversed(tb["prose"])
-                                            if re.match(r"(?:the )?reference\b|KL\b|All files (?:here |in this table )?were evaluated|Measured .*against", p, re.I)))
+        self.section_reference = find_ref(*(strip_md(p) for p in reversed(tb["prose"]) if re.match(
+            r"(?:the )?reference\b|(?:Mean )?KL\b|All files (?:here |in this table )?were evaluated|"
+            r"Measured .*(?:against|The (?:BF16|FP32|FP8) reference)", p, re.I)))
+        self.model_turns = sec_last == "Texts inside a model turn" or any(
+            "WikiText-2 and held-out text are in model turns." in p for p in tb["prose"])
+        self.svg_text = bool(re.search(r"\bKL\b.*\bheld-out SVG text\b", own_caption, re.I))
         if re.fullmatch(r"rebuilds?", header[0], re.I):
             self.reject(target, "separate comparison build", f"{repo} {sec_last}")
             return
@@ -1905,7 +2035,8 @@ class Extractor:
         if header == ["Name", "Shape", "Contents"]:
             self.reject(target, "tensor descriptions", f"{repo} {sec_last}")
             return
-        if header[0] == "Comparison" and re.search(r"(?:difference|subtract).*\bKL\b", own_caption, re.I):
+        if ((header[0] == "Comparison" and re.search(r"(?:difference|subtract).*\bKL\b", own_caption, re.I))
+                or (header[1:] == ["WikiText-2 change", "Held-out change"] and "KL changed" in own_caption)):
             for column in header[1:]:
                 self.reject(target, "comparison deltas", column)
             return
@@ -1915,6 +2046,10 @@ class Extractor:
         if target == "mlx" and header[0] == "K":
             if MeasuredTable(self, tb, header, repo, target, fname, rev, section, self.intro).mlx_draft_acceptance():
                 return
+        if repo == "Xylolabs/Pine-1" and MeasuredTable(self, tb, header, repo, target, fname, rev, section, self.intro).pine_benchmarks():
+            return
+        if target == "basalt" and header == ["Text", "Scored tokens"] and sec_last == "Texts":
+            return  # The token counts are samples for the accuracy table.
         if target == "coreml" or header[0] in ("Metric", "Prompt", "Prompt mode", "Prompt tokens", "Start", "Main model", "Set",
                                                "Mode", "Text", "Measure", "File", "Placement", "Evaluation", "Configuration",
                                                "Hardware", "Run", "Regime"):
@@ -2151,8 +2286,9 @@ class Extractor:
             vrepo = repo if local_gguf else self.variant_repo(repo, target, identity, variant)
             if target == "basalt" and vrepo and self.targets.get(vrepo) != target and vrepo not in identity:
                 if (re.fullmatch(r"Xylolabs NVFP4", lab0.rstrip("* "), re.I)
-                        and re.search(r"W4A(?:16|4) (?:decode|prefill)|W4A16 \(decode\)|W4A4 \(prompt\)",
-                                      own_caption + " " + variant)):
+                        and (re.search(r"W4A(?:16|4) (?:decode|prefill)|W4A16 \(decode\)|W4A4 \(prompt\)",
+                                       own_caption + " " + variant)
+                             or (self.scored_text_tokens and header[0] == "Pack" and "Own answers KL" in header))):
                     vrepo = repo  # NVFP4 is the precision of this Basalt build.
                 else:
                     self.reject(target, "ambiguous comparison artifact", f"{repo} {variant[:50]}")
@@ -2389,6 +2525,11 @@ class Extractor:
                 conditions = joined(conditions, self.own_caption)
             if self.top1_chat and metric == "top1" and not column_dataset(label) and not dataset:
                 dataset = "chat"
+            if metric in ("kl", "top1"):
+                if self.svg_text or re.search(r"\bheld-out SVG\b", label, re.I):
+                    dataset = "held-out SVG text"
+                if dataset in ("WikiText-2", "held-out text") and (self.model_turns or "in model turns" in label):
+                    conditions = joined(conditions, "Text inside a model turn")
             if find_dataset(split_name) and metric in ("kl", "top1", "top5", "ppl", "pcc", "cosine"):
                 dataset = find_dataset(split_name)
             if metric in ("mmlu", "mmlu_retention") and not dataset.startswith("MMLU"):
@@ -2397,7 +2538,7 @@ class Extractor:
                 ref = find_ref(label, col_header, self.row_reference, self.own_caption, sec_last)
                 if ref in ("", "upstream weights") and metric in ("kl", "top1", "top5", "decision_kl", "ppl", "pcc", "cosine", "fidelity"):
                     intro_ref = find_ref(*(p for p in self.intro if re.match(
-                        r"(?:the )?reference\b|KL\b|we used.*FP8|Measured (?:on .* )?against", p, re.I)))
+                        r"(?:the )?reference\b|KL\b|we used.*FP8|Measured .*against", p, re.I)))
                     ref = self.section_reference or intro_ref or self.file_reference or ref
                 if not ref and target == "exl3" and repo.startswith("Xylolabs/Ling-3.3-flash-") and re.search(
                         r"KL divergence from the original in inclusionAI's code", self.own_caption):
@@ -2414,6 +2555,8 @@ class Extractor:
             if not dataset and metric == "top5" and ds_hint not in ("", "-"):
                 dataset = ds_hint
             samples = find_samples(label, col_header, hint)
+            if metric == "kl" and not samples:
+                samples = self.scored_text_tokens.get(label.removesuffix(" KL").casefold(), "")
             if repo == "Xylolabs/Ling-3.0-tiny-DEEPX" and sec_last == "In the simulator":
                 conditions = joined(conditions, "dx-open-compiler simulator", self.own_caption)
             if dataset == "chat" and "calibration overlap with the chat" in self.own_caption:
@@ -2481,6 +2624,7 @@ class Extractor:
 
     def record(self, repo, vrepo, target, fname, rev, lineno, section, conditions, variant,
                label, metric, kind, val, unit, ref, dataset, samples, hw):
+        conditions = joined(conditions, getattr(self, "scored_rows", ""))
         self.records.append({
             "repo": vrepo, "card": repo, "target": self.targets.get(vrepo, target), "kind": kind, "section": section, "variant": variant,
             "label": label, "metric": metric, "value": val, "unit": unit, "reference": ref, "dataset": dataset,
@@ -2497,7 +2641,9 @@ class Extractor:
         self.intro = [strip_md(p) for p in intro.split("\n\n") if p.strip() and not p.lstrip().startswith(("#", "|", "!", "<"))]
         reference_notes = [strip_md(p).lstrip("-* ") for p in cleaned.splitlines() if p.strip() and not p.lstrip().startswith("|")]
         refs = {find_ref(p) for p in reference_notes if re.match(
-            r"^(?:The reference is|Reference(?: weights| logits|:)|Upstream (?:BF16|FP32|FP8) reference|All metrics are measured against|All files in this table were evaluated against)", p, re.I)}
+            r"^(?:(?:The )?(?:BF16 |FP32 |FP8 )?reference is|Reference(?: weights| logits|:)|"
+            r"Upstream (?:BF16|FP32|FP8) reference|All metrics are measured against|"
+            r"All files in this table were evaluated against|Metrics report .*KL divergence and top-1 agreement against)", p, re.I)}
         refs.difference_update(("", "upstream weights"))
         self.file_reference = next(iter(refs)) if len(refs) == 1 else ""
         self.mlx_accuracy_setup = next((p for p in reference_notes if p.startswith("MLX KL and top-1 rows:")), "")
@@ -2517,6 +2663,12 @@ class Extractor:
         self.calibration_overlap = next((strip_md(line).removeprefix("† ").strip() for line in cleaned.splitlines()
                                          if line.startswith("† ") and "calibration text" in line), "")
         tables = list(iter_tables(cleaned))
+        self.scored_text_tokens = {
+            strip_md(cells[0]).casefold(): strip_md(cells[1]) + " tokens"
+            for tb in tables if target == "basalt" and tb["heads"] and tb["heads"][-1][1] == "Texts"
+            and [strip_md(h) for h in tb["header"]] == ["Text", "Scored tokens"]
+            for _, cells in tb["rows"] if len(cells) == 2 and re.fullmatch(DECIMAL, strip_md(cells[1]))
+        }
         self.image_files = self.image_manifests.setdefault((repo, rev), set())
         stem = repo.rsplit("/", 1)[-1].removesuffix("-GGUF")
         for tb in tables if target == "gguf" else ():

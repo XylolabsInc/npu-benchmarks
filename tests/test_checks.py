@@ -120,11 +120,77 @@ class CardTables(unittest.TestCase):
         top, _ = self.read_table("## Top-1 agreement (%)", table.format("96.47 [96.17, 96.76]", "94.75 [94.41, 95.08]"), "Xylolabs/M-NVFP4", "nvfp4")
         self.assertEqual([(g[0], g[2]) for g in top], [("top1", "96.47"), ("top1", "94.75")])
 
+    def test_kl_and_top1_keep_the_value_before_the_uncertainty(self):
+        rows, left = self.read_table(
+            "## Accuracy\n\nReference weights are BF16.",
+            "| Quant | KL, held-out | Top-1, held-out |\n|---|---:|---:|\n"
+            "| Xylolabs Q4_K_M | 0.0123 ± 0.0004 | 95.7% [95.3, 96.1] |\n",
+        )
+        self.assertEqual(rows, [("kl", "KL, held-out", "0.0123", ""), ("top1", "Top-1, held-out", "95.7", "%")])
+        self.assertFalse(left)
+
+    def test_accuracy_reference_can_be_in_the_method(self):
+        repo = "Xylolabs/M-NVFP4"
+        ex = build.Extractor([repo], {repo: "nvfp4"})
+        ex.card(
+            repo, "nvfp4", "BENCHMARKS.md", "0" * 40,
+            "## Evaluation Setup\n\nMetrics report next-token KL divergence and top-1 agreement against the BF16 reference.\n\n"
+            "## Accuracy\n\n| Quant | KL, held-out |\n|---|---:|\n| Xylolabs NVFP4 | 0.0123 |\n",
+        )
+        self.assertEqual([r["reference"] for r in ex.records], ["BF16"])
+        self.assertEqual(build.find_ref("They used the same released MXFP8 reference dequantized to BF16."),
+                         "MXFP8 dequantized to BF16")
+
+    def test_language_columns_use_the_kl_reference_and_model_turns(self):
+        repo = "Xylolabs/M-NVFP4"
+        ex = build.Extractor([repo], {repo: "nvfp4"})
+        ex.card(
+            repo, "nvfp4", "BENCHMARKS.md", "0" * 40,
+            "KL divergence and top-1 agreement with BF16.\n\n"
+            "## Own answers\n\nThe BF16 model's own replies were scored.\n\n"
+            "| Quant | KL | English | Korean | Top-1 |\n|---|---:|---:|---:|---:|\n"
+            "| Xylolabs NVFP4 | 0.0581 | 0.0615 | 0.0552 | 95.16% |\n\n"
+            "## Texts inside a model turn\n\n"
+            "| Quant | WikiText-2 KL | WikiText-2 top-1 |\n|---|---:|---:|\n"
+            "| Xylolabs NVFP4 | 0.0428 | 92.77% |\n",
+        )
+        self.assertEqual([(r["label"], r["value"], r["reference"]) for r in ex.records[1:3]], [
+            ("Own answers in English KL", "0.0615", "BF16"), ("Own answers in Korean KL", "0.0552", "BF16"),
+        ])
+        self.assertEqual(ex.records[-1]["dataset"], "WikiText-2")
+        self.assertIn("Text inside a model turn", ex.records[-1]["conditions"])
+
+    def test_replaced_files_and_nested_tables_are_left_out(self):
+        repo = "Xylolabs/M-GGUF"
+        ex = build.Extractor([repo], {repo: "gguf"})
+        table = "| Quant | KL, held-out | Top-1, held-out |\n|---|---:|---:|\n"
+        text = (
+            "# M\n\n## Accuracy\n\nReference weights are BF16.\n\n"
+            + table + "| Xylolabs Q4_K_M | 0.0123 | 95.7% |\n\n"
+            "## Replaced files\n\n" + table + "| Xylolabs Q4_K_M | 0.02 → 0.0123 | 90.0% → 95.7% |\n\n"
+            "### Accuracy\n\nReference weights are FP32.\n\n"
+            + table + "| Xylolabs Q4_K_M | 0.02 | 90.0% |\n\n"
+            "## Speed\n\n| Quant | Decode (tok/s) |\n|---|---:|\n| Xylolabs Q4_K_M | 20 |\n"
+        )
+        ex.card(repo, "gguf", "BENCHMARKS.md", "0" * 40, text)
+        self.assertEqual([(r["value"], r["reference"], r["line"]) for r in ex.records],
+                         [("0.0123", "BF16", 9), ("95.7", "BF16", 9), ("20", "", 29)])
+        self.assertFalse(ex.left_out)
+
     def test_core_ml_rows_name_the_unit_they_ran_on(self):
         ex = build.Extractor(["Xylolabs/M-CoreML"], {"Xylolabs/M-CoreML": "coreml"})
         ex.card("Xylolabs/M-CoreML", "coreml", "BENCHMARKS.md", "0" * 40, "# M\n\n## Speed\n\n| Build | Runs on | Time per page |\n|---|---|---:|\n"
                 "| Core ML int8 (this package) | Neural Engine | 49.0 ms |\n| Core ML int8 (this package) | GPU | 66.8 ms |\n")
         self.assertEqual([(r["value"], r["hardware"]) for r in ex.records], [("49.0", "Apple Neural Engine"), ("66.8", "Apple GPU")])
+
+    def test_dx_m1_rows_say_which_way_the_text_was_scored(self):
+        ex = build.Extractor(["Xylolabs/M-DEEPX"], {"Xylolabs/M-DEEPX": "deepx-dx-m1"})
+        table = "| Set | DX-M1 KL |\n| --- | ---: |\n| WikiText-2 | %s |\n\n"
+        ex.card("Xylolabs/M-DEEPX", "deepx-dx-m1", "BENCHMARKS.md", "0" * 40, "# M\n\n## Accuracy\n\n"
+                "As the card runs it (`--prefill`): each window splits into a prompt and the rows after it.\n\n" + table % "0.0323"
+                + "On the same rows without `--prefill`: 0.0369. Every row token by token (4,088 rows):\n\n" + table % "0.0346")
+        self.assertEqual([(r["value"], r["conditions"].split(" · ")[-1]) for r in ex.records],
+                         [("0.0323", "As the card runs it (--prefill)"), ("0.0346", "Every row token by token")])
 
     def test_core_ml_repos_are_their_own_format(self):
         self.assertEqual(build.target_of("Xylolabs/rtdetr_v2_r18vd-CoreML"), "coreml")
@@ -583,6 +649,54 @@ class ReviewedCardTables(unittest.TestCase):
         self.assertIn("Prompt: 25 tokens", first[0]["conditions"])
         self.assertIn("Prompt: 49 tokens", first[1]["conditions"])
 
+    def test_coreml_speed_keeps_both_context_fill_levels(self):
+        repo = "Xylolabs/Qwen3-0.6B-CoreML"
+        rows = self.read(
+            "# Benchmarks\n\n## Accuracy and speed\n\n"
+            "Prefill and answer are tokens per second, the median of 5 calls at each fill level.\n\n"
+            "| Build | Context | Prefill, tokens/s | Answer, tokens/s |\n|---|---:|---:|---:|\n"
+            "| Qwen3-0.6B-CoreML, 8-bit tables | 2,048 | 2,849 to 1,557 | 56.3 to 44.6 |\n\n"
+            "- The first number is for up to 512 tokens, the second for more than 1,536.\n",
+            repo=repo, dedupe=True,
+        )
+        self.assertEqual(self.fields(rows, "metric", "value", "unit"), [
+            ("prefill_tok_s", "2849", "tok/s"), ("prefill_tok_s", "1557", "tok/s"),
+            ("decode_tok_s", "56.3", "tok/s"), ("decode_tok_s", "44.6", "tok/s"),
+        ])
+        for row, fill in zip(rows, ("up to 512", "more than 1,536") * 2):
+            self.assertIn(fill + " tokens in use", row["conditions"])
+            self.assertIn("Context 2,048 tokens", row["conditions"])
+
+    def test_pine_scores_keep_the_printed_units_and_settings(self):
+        rows = self.read(
+            "# Pine-1 benchmarks\n\nBF16, greedy decoding with MTP off, unless a row says otherwise.\n\n"
+            "## Comparison\n\nOutput limits: 65,536 tokens for AIME and GPQA; 16,384 for the rest.\n\n"
+            "No model saw a picture on CSAT.\n\n"
+            "| Category | Benchmark | Pine-1 | Raon-1-mini |\n|---|---|---:|---:|\n"
+            "| Reasoning | GPQA Diamond | 84.6% (82.3 to 87.4, 5 runs) | 90.0% |\n"
+            "| Instruction | IFBench (Inst / Prompt) | 47.7% / 44.7% | 50.0% / 49.0% |\n"
+            "| Korean | 2027 CSAT (358 text questions, /352.5) | 315.5 | 320.0 |\n",
+            repo="Xylolabs/Pine-1",
+        )
+        self.assertEqual(self.fields(rows, "variant", "label", "value", "unit"), [
+            ("Pine-1", "GPQA Diamond", "84.6", "%"),
+            ("Pine-1", "IFBench (Inst)", "47.7", "%"), ("Pine-1", "IFBench (Prompt)", "44.7", "%"),
+            ("Pine-1", "2027 CSAT (358 text questions, /352.5)", "315.5", "points"),
+        ])
+        self.assertIn("BF16, greedy decoding with MTP off", rows[0]["conditions"])
+        self.assertIn("65,536 output tokens at most", rows[0]["conditions"])
+        self.assertEqual(rows[-1]["samples"], "358 questions")
+
+    def test_pine_summary_uses_the_percent_note_and_the_maximum_for_csat(self):
+        rows = self.read(
+            "## Benchmarks\n\nPercent, higher is better, best in bold.\n\n"
+            "| Benchmark | Pine-1 | Raon-1-mini |\n|-|-:|-:|\n"
+            "| HLE, text | 16.8 | 17.0 |\n| 2027 CSAT (of 352.5) | 315.5 | 320.0 |\n",
+            repo="Xylolabs/Pine-1", file="README.md",
+        )
+        self.assertEqual(self.fields(rows, "label", "value", "unit"),
+                         [("HLE, text", "16.8", "%"), ("2027 CSAT (of 352.5)", "315.5", "points")])
+
     def test_coreml_summary_keeps_context_and_top1_corpus(self):
         repo = "Xylolabs/Qwen3-0.6B-CoreML"
         rows = self.read(
@@ -614,6 +728,18 @@ class ReviewedCardTables(unittest.TestCase):
         self.assertIn("Prompt 22 tokens", rows[3]["conditions"])
         self.assertEqual(rows[3]["hardware"], "4× Tenstorrent Blackhole p300c")
         self.assertTrue(cards.value_on_line(["| First | 812 | 34 min 49 s |"], 1, rows[-2]))
+
+    def test_prompt_length_reads_ttft_without_a_decode_column(self):
+        rows = self.read(
+            "Measured on TT-QuietBox 2 (4x Tenstorrent Blackhole p300c).\n\n"
+            "## Prompt Length\n\nTime to the first token, one request per length to the running server.\n\n"
+            "| Prompt tokens | TTFT |\n|---:|---:|\n| 5 | 1.66 s |\n| 1,223 | 22.93 s |\n",
+            repo="Xylolabs/M-Strata",
+        )
+        self.assertEqual(self.fields(rows, "variant", "metric", "value", "unit"), [
+            ("Prompt 5 tokens", "ttft", "1.66", "s"), ("Prompt 1,223 tokens", "ttft", "22.93", "s"),
+        ])
+        self.assertIn("one request per length", rows[1]["conditions"])
 
     def test_prefill_modes_keep_the_median_and_drop_the_range(self):
         rows = self.read(
@@ -968,6 +1094,9 @@ class DocTables(unittest.TestCase):
 
     def test_blackhole_page_matches_the_csv(self):
         self.assertEqual(tables.problems(), [])
+
+    def test_blackhole_batch_tables_match_the_csv(self):
+        self.assertEqual(tables.batch_problems(), [])
 
     def test_stale_and_repeated_rows_are_reported(self):
         self.assertEqual(tables.problems(self.PAGE % ("419.7", "87.11"), [self.ROW]), [])

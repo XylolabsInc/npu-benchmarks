@@ -51,9 +51,11 @@ comparison deltas	#K tokens	ok
 comparison deltas	Difference in percentage points	ok
 comparison deltas	Difference in points	ok
 comparison deltas	Difference to FP#	ok
+comparison deltas	Held-out change	ok
 comparison deltas	Mean WQL delta	ok
 comparison deltas	WQL delta	ok
 comparison deltas	WikiText-#	ok
+comparison deltas	WikiText-# change	ok
 comparison deltas	chat	ok
 comparison deltas	held-out	ok
 comparison deltas	held-out #. to	ok
@@ -250,6 +252,7 @@ non-metric column	DocLang tokens	ok
 non-metric column	Effective bpw	ok
 non-metric column	Embed / LM head / Norms / Vision	ok
 non-metric column	Exact Bytes	ok
+non-metric column	Exact Payload Bytes	ok
 non-metric column	Exact greedy tokens	ok
 non-metric column	Expert layers	ok
 non-metric column	Expert weights	ok
@@ -307,6 +310,7 @@ non-metric column	Seed Dataset	ok
 non-metric column	Share of the file	open
 non-metric column	Short questions	open
 non-metric column	Size	ok
+non-metric column	Size (GB / GiB)	ok
 non-metric column	Size (GB)	ok
 non-metric column	Size (GB, files)	ok
 non-metric column	Size (GB, packed)	ok
@@ -320,6 +324,7 @@ non-metric column	Size (packed weights, bytes)	ok
 non-metric column	Size (text weights)	ok
 non-metric column	Size (weights)	ok
 non-metric column	Size / DRAM	ok
+non-metric column	Size in bytes	ok
 non-metric column	Speedup	ok
 non-metric column	Subgraphs	ok
 non-metric column	Temp (C)	ok
@@ -665,6 +670,7 @@ unclassified label	Korean	open
 unclassified label	Korean errors (of # characters)	open
 unclassified label	Korean, chat	open
 unclassified label	LMSYS-Chat-#M	ok
+unclassified label	Launch slots	ok
 unclassified label	Layer-#/# pack-probe (rows=#) exact	ok
 unclassified label	Layers	ok
 unclassified label	Live MLA# Output	open
@@ -697,6 +703,7 @@ unclassified label	Mean difference of P(yes) to FP#	ok
 unclassified label	Mean len	ok
 unclassified label	MetaMathQA	ok
 unclassified label	Mi:dm K # Pro	ok
+unclassified label	Minimum available (GiB)	ok
 unclassified label	MoE decoder load time	ok
 unclassified label	Model load (# PDs)	ok
 unclassified label	Model load time	ok
@@ -732,6 +739,7 @@ unclassified label	Only the second right	ok
 unclassified label	Open Textbook Library \- CC BY-SA & GNU subset and	ok
 unclassified label	OpenCodeReasoning-#	ok
 unclassified label	Operands BFP#	open
+unclassified label	Output IDs	ok
 unclassified label	Output snippet	ok
 unclassified label	Output snippet * The integer only	ok
 unclassified label	Output snippet * The integer only Let me verify ×	ok
@@ -750,6 +758,7 @@ unclassified label	Parts	ok
 unclassified label	Peak SoC temperature	ok
 unclassified label	Pine-#	open
 unclassified label	Pine-# BF#	open
+unclassified label	Planner slot ceiling at # GiB	ok
 unclassified label	Pointer L# Error	open
 unclassified label	Positions	ok
 unclassified label	Positions (#-text combined)	ok
@@ -814,6 +823,7 @@ unclassified label	Shoulder pan	open
 unclassified label	Skywork-OR#-RL-Data	ok
 unclassified label	Sliding Window tokens	ok
 unclassified label	Solar Mini #	ok
+unclassified label	Sparse work arrays (MiB)	ok
 unclassified label	Speech to text, # clips, simulated errors	open
 unclassified label	Squared-error reduction	ok
 unclassified label	Start / end °C (range)	open
@@ -838,6 +848,7 @@ unclassified label	Total QNN context binaries (AR=#/AR=# + head)	ok
 unclassified label	Total QNN context binaries (shards + head)	ok
 unclassified label	Total QNN context binaries (vision + shards + head	ok
 unclassified label	Total QNN context binaries (vision + shards)	ok
+unclassified label	Total state (GiB)	ok
 unclassified label	Trunk	ok
 unclassified label	Trunk (GB)	ok
 unclassified label	Value down_proj in W#A# on layers	ok

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Jiyong Youn (hletrd), Xylolabs Inc.
-"""Check that the row counts in the README's platform table equal the rows in the CSVs.
+"""Check that the platform and model card counts in the README equal the rows in the CSVs.
 
     python3 scripts/check_readme_counts.py
 
@@ -16,12 +16,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 COUNTS = (
     (r"\| ([\d,]+) LLM/VLM rows", "tenstorrent-blackhole-llm.csv"),
     (r"\+ ([\d,]+) ASR/TTS/vision", "tenstorrent-blackhole-tasks.csv"),
+    (r"\+ ([\d,]+) multi-user rows", "tenstorrent-blackhole-batch.csv"),
     (r"\| ([\d,]+) open-stack rows across \d+ `-DEEPX`", "deepx-dx-m1-open-runtime.csv"),
     (r"\+ ([\d,]+) openpilot rows \|", "deepx-dx-m1.csv"),
     (r"\| ([\d,]+) open-stack rows across \d+ `-Mobilint-ARIES`", "mobilint-mla100.csv"),
     (r"\| ([\d,]+) rows across \d+ `-QC`", "qualcomm-qcs6490.csv"),
     (r"\| ([\d,]+) Core ML package rows", "apple-neural-engine.csv"),
     (r"\| ([\d,]+) LLM rows \+ speech tables", "cross-hardware-llm.csv"),
+    (r"\b([\d,]+) performance rows\b", "model-card-performance.csv"),
+    (r"\b([\d,]+) accuracy rows\b", "model-card-accuracy.csv"),
 )
 
 
