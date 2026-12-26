@@ -17,7 +17,7 @@
   <a href="docs/"><img src="https://img.shields.io/badge/docs-read-007ec6" alt="Documentation"></a>
 </p>
 
-Measured speed, power and accuracy of AI models on NPUs: Tenstorrent Blackhole, DEEPX DX-M1, Mobilint MLA100 and QCS6490 DragonWing, with GPU and CPU runs to compare. The numbers are CSV files, and the reports and charts are made from them.
+Measured speed, power and accuracy of AI models on NPUs: Tenstorrent Blackhole, DEEPX DX-M1, Mobilint MLA100, QCS6490 DragonWing and Apple Neural Engine, with GPU and CPU runs to compare. The numbers are CSV files, and the reports and charts are made from them.
 
 [Hugging Face collections](https://huggingface.co/Xylolabs/collections) · [Xylolabs](https://xylolabs.com)
 
@@ -61,6 +61,7 @@ x86 PCIe NPU host (DX-M1 and MLA100): AMD Ryzen 5 9600X (6C/12T), AMD B850, 64 G
 | DEEPX DX-M1 | DX-M1 (4 GB LPDDR5, PCIe 3.0 x4 8 GT/s, fw 2.7.6 or 2.8.1, `dxm1-open` 3.0.0 to 3.2.3) | 169 open-stack rows across 45 `-DEEPX` repos (`dxcc` + `dx-com` LLMs, VLMs, ASR, TTS, vision) + 16 openpilot rows | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [open-runtime](data/deepx-dx-m1-open-runtime.csv), [deepx-dx-m1](data/deepx-dx-m1.csv) |
 | Mobilint MLA100 (ARIES) | MLA100 (PCIe 4.0 x8 16 GT/s, 16 GiB LPDDR4X, fw `1.2.8` or `1.2.9`) | 135 open-stack rows across 34 `-Mobilint-ARIES` repos (`aries-open-runtime` + `mxcc`, incl. 43 openpilot rows) | [mobilint-mla100.md](docs/mobilint-mla100.md) | [mobilint-mla100](data/mobilint-mla100.csv) |
 | Qualcomm (QCS6490 DragonWing) | Hexagon HTP v68 NPU + Kryo CPU | 160 rows across 54 `-QC` repos, unpublished builds and Kryo CPU baselines | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490](data/qualcomm-qcs6490.csv) |
+| Apple Neural Engine (M4) | Mac mini, Apple M4 | 4 Core ML package rows | [apple-neural-engine.md](docs/apple-neural-engine.md) | [apple-neural-engine](data/apple-neural-engine.csv) |
 | Cross-hardware | NVIDIA H200, GB10, Apple Silicon, Arc B390, Snapdragon, Pi 5 | 211 LLM rows + speech tables | [cross-hardware.md](docs/cross-hardware.md), [npu-comparison.md](docs/npu-comparison.md) | [cross-hardware-llm](data/cross-hardware-llm.csv) |
 
 ## Model card numbers
@@ -129,3 +130,4 @@ Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Copyright (c) 2026 Jiyong You
 ## Trademarks
 
 Independent community projects; not affiliated with, endorsed by, or sponsored by Tenstorrent Inc., DEEPX Co., Ltd., Mobilint, Inc., or Qualcomm Incorporated. Tenstorrent, Tensix, Blackhole, Wormhole, DEEPX, DX-M1, Mobilint, ARIES, Qualcomm, Dragonwing, and Hexagon are trademarks or registered trademarks of their respective owners.
+Apple and Core ML are trademarks of Apple Inc.

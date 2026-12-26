@@ -20,6 +20,7 @@ COUNTS = (
     (r"\+ ([\d,]+) openpilot rows \|", "deepx-dx-m1.csv"),
     (r"\| ([\d,]+) open-stack rows across \d+ `-Mobilint-ARIES`", "mobilint-mla100.csv"),
     (r"\| ([\d,]+) rows across \d+ `-QC`", "qualcomm-qcs6490.csv"),
+    (r"\| ([\d,]+) Core ML package rows", "apple-neural-engine.csv"),
     (r"\| ([\d,]+) LLM rows \+ speech tables", "cross-hardware-llm.csv"),
 )
 

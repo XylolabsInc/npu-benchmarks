@@ -7,7 +7,7 @@ Every table and CSV in `XylolabsInc/npu-benchmarks` records measurements collect
 1. Plain autoregressive decode (batch size 1, multi-token prediction disabled) is used for all headline LLM rows so platforms compare on identical token-generation semantics. Non-autoregressive block-diffusion decoders (`flung-8b`) are separated from autoregressive comparison tables.
 2. Standard prompt and generation coordinates follow `llama-bench` conventions: `pp512` (512-token prompt prefill from depth 0), `tg128 d0` (128 generated tokens from depth 0), and `tg128 d4096` (128 generated tokens at a 4,096-token KV cache depth). Where a serving engine or embedded baseline uses a different prompt or generation length (such as DGX Spark 4K-prompt `tg512` or QCS6490 DragonWing `pp128 / tg32 d0`), the exact coordinate is stated in the row.
 3. On Tenstorrent Blackhole, all tables use exact decode accumulation (`TENSIX_DECODE_PROGRAM=exact`, the default in `tensix-runner`). Fast-mode accumulation (`TENSIX_DECODE_PROGRAM=fast`) is excluded, except in three marked rows of the experimental four-chip table (NemoChonk-Nano-95B, NemoChonk-Flash-422B and Devstral-2-123B), which use the default settings of their `tt-strata` runners.
-4. On-device execution keeps embeddings, transformer blocks, LM head, argmax, and MoE routing on the accelerator; the host performs only tokenization, scheduling, and I/O.
+4. On-device execution keeps embeddings, transformer blocks, LM head, argmax, and MoE routing on the accelerator; the host performs only tokenization, scheduling, and I/O. Core ML can also assign operations to the CPU; see the [Apple Neural Engine report](apple-neural-engine.md).
 5. Primary accelerator entries cover models compiled, ported, or quantized by Xylolabs (or standard open runtimes evaluated directly on our own machines). Precompiled third-party SDK binaries are excluded as primary entries (including on DEEPX DX-M1); where a vendor-prebuilt SDK binary is kept alongside custom ports as a speech baseline on QCS6490 DragonWing (Qualcomm AI Hub Whisper `w8a16`), it is separated into its own labeled reference subsection rather than headlined as a Xylolabs port.
 
 ## Power and energy telemetry
@@ -21,7 +21,8 @@ Power scopes differ across platforms and are tagged per row in `cross-hardware-l
 | NVIDIA H200 | Full GPU board (`gpu_board_nvml_10hz`) | `nvidia-smi power.draw.instant` (NVML, active GPU only) | Polled at 100 ms (10 Hz) during `llama-bench` steady-state decode (`-p 0 -n 128 -d 0 -r 10`) and prefill windows; `Board energy (J/token) = mean_power_w / tok_s` |
 | DEEPX DX-M1 | Not measured (`not_measured`) | NPU thermal sensor & NPU DRAM | Driver/runtime reports allocated NPU DRAM in bytes, converted to MiB. Temperature is included where available. |
 | QCS6490 DragonWing | Not measured (`not_measured`) | SoC thermal zones & RSS | Thermal peak (C) and process resident set size (GB) recorded where available; board power not instrumented |
-| DGX Spark, Apple Silicon, iPad, Intel Arc B390, Snapdragon 8 Elite Gen 5, Pi 5 | Not measured (`not_measured`) | None | Throughput only; power telemetry not instrumented (`power_w` left blank in CSVs) |
+| Apple Neural Engine (M4) | CPU, GPU, Neural Engine and DRAM together, idle included | Chip energy estimates | Per-input energy in the [Core ML report](apple-neural-engine.md); model loading is excluded |
+| DGX Spark, Apple Silicon GPU, iPad, Intel Arc B390, Snapdragon 8 Elite Gen 5, Pi 5 | Not measured (`not_measured`) | None | Throughput only; power telemetry not instrumented (`power_w` left blank in CSVs) |
 
 ## Accuracy and parity protocols
 
@@ -50,6 +51,7 @@ Exact software build tags and commits recorded per run appear in the CSV `runtim
 | NVIDIA H200 | 1 x NVIDIA H200 SXM GPU | 141 GB HBM3e | Linux x86-64, CUDA 12.8, `llama.cpp` `b12360` (`2d8a325`) and `cd959ba` |
 | NVIDIA DGX Spark | 1 x or 2 x NVIDIA GB10 Grace Blackwell Superchip | 128 GB unified LPDDR5X per node | Linux ARM64, `vLLM` 0.32.0, `SGLang` 0.5.22, `llama.cpp` `b11960` (`8642541b2`, CUDA 13.4) |
 | Apple M5 Max / M4 | Apple Silicon integrated GPU (Metal) | Unified memory | macOS, `llama.cpp` `llama-bench` `0.9.0` (`cd959bae9`) and `a105b1924` Metal, `mlx-lm` `0.32.3.dev27` (`PR #2140`), `MLX` `0.32.5`, `mlx-audio` `0.6.5` / `0.6.7`, `whisper.cpp` Metal |
+| Apple Neural Engine (M4 Mac mini) | Apple M4 Neural Engine | 32 GB | macOS 27.3 (26C62), Xcode 27.3, coremltools 9.0 |
 | Apple iPad M5 / M4 | Apple Silicon mobile GPU (Metal) | Unified memory | iPadOS, `PocketPal` `1.24.0` (`llama.rn`, Metal) |
 | Intel Arc B390 | Integrated Xe GPU (Vulkan) | Shared system memory | Linux, `llama.cpp` `b12503` and `b13070` Vulkan |
 | Qualcomm Snapdragon 8 Elite Gen 5 | Hexagon HTP v81 NPU & Adreno 840 GPU (`SM8850`) | Mobile LPDDR5X | Android, `GenieX` `0.10.0` (`llama_cpp` `19cce69`, `GPUOpenCL Adreno840v2` and `HTP0 Hexagonv81 sustained_high_performance`) |

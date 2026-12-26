@@ -5,6 +5,8 @@
 
 Side-by-side results on dedicated NPUs: Tenstorrent Blackhole p300c, Mobilint MLA100 (ARIES), DEEPX DX-M1 and QCS6490 DragonWing (Hexagon HTP v68 NPU).
 
+[Apple Neural Engine results](apple-neural-engine.md) have their own workloads and conditions.
+
 Data: [published-packs.csv](../data/published-packs.csv) for the language models on MLA100, DX-M1 and QCS6490, with a link to the card line of each value; [tenstorrent-blackhole-llm.csv](../data/tenstorrent-blackhole-llm.csv) for Blackhole. Reports per NPU: [Blackhole](tenstorrent-blackhole.md), [MLA100](mobilint-mla100.md), [DX-M1](deepx-dx-m1.md), [QCS6490](qualcomm-qcs6490.md).
 
 ## Language model decode by model
@@ -113,3 +115,4 @@ Audio clip durations differ by evaluation suite and must be read with the clip l
 ## Trademarks
 
 Independent community projects; not affiliated with, endorsed by, or sponsored by Tenstorrent Inc., DEEPX Co., Ltd., Mobilint, Inc., or Qualcomm Incorporated. Tenstorrent, Tensix, Blackhole, Wormhole, DEEPX, DX-M1, Mobilint, ARIES, Qualcomm, Dragonwing, and Hexagon are trademarks or registered trademarks of their respective owners.
+Apple and Core ML are trademarks of Apple Inc.

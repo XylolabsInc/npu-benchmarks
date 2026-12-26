@@ -5,6 +5,8 @@ Third-party and vendor claims are excluded; every cell below comes from in-house
 
 Machine-readable data: [cross-hardware-llm.csv](../data/cross-hardware-llm.csv). NPU-only model-by-model tables: [npu-comparison.md](npu-comparison.md). Chart generator: [render_charts.py](../scripts/render_charts.py).
 
+[Apple Neural Engine Core ML measurements](apple-neural-engine.md) use the workloads and conditions stated in that report.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/cross-hardware-same-model-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="../assets/charts/cross-hardware-same-model-light.png">
