@@ -14,24 +14,35 @@ Energy is the chip's estimate for CPU, GPU, Neural Engine and DRAM together, inc
 
 The repository cards include the scripts to run each package and their accuracy results.
 
+## Granite Docling v2 500M vision encoder
+
+| Input | Conditions | Time per page | Energy per page | Source |
+| --- | --- | ---: | ---: | --- |
+| 40 OmniDocBench pages, normal image tokens | Mac mini M4, 32 GB, macOS 27.3, FP16 Core ML encoder on the Neural Engine, 4-bit text on the GPU in MLX 0.33.0, one page at a time, two to four runs. Chip energy includes CPU, GPU, Neural Engine, memory and idle. | 4.83 s | 63 J | [Model card](https://huggingface.co/Xylolabs/granite-docling-v2-500m-vision-CoreML/blob/2ae231312404cdd670775f23e6bdb76e6f27eeee/README.md#L57) |
+| 44 dense OmniDocBench pages, four times the image tokens | Mac mini M4, 32 GB, macOS 27.3, FP16 Core ML encoder on the Neural Engine, 4-bit text on the GPU in MLX 0.33.0, one page at a time, two to four runs. Chip energy includes CPU, GPU, Neural Engine, memory and idle. | 13.45 s | 198 to 199 J | [Model card](https://huggingface.co/Xylolabs/granite-docling-v2-500m-vision-CoreML/blob/2ae231312404cdd670775f23e6bdb76e6f27eeee/README.md#L59) |
+
 ## Text generation with xyloNPU
 
-xyloNPU `v0.3.0` runs compatible `-CoreML` text-generation exports on macOS 15 or later.
+xyloNPU `v0.4.0` runs compatible `-CoreML` text-generation exports on macOS 15 or later.
 
-The Core ML test program measured decode and prefill on a Mac mini M4 with 32 GB of memory, macOS 27.3 (26C62) and coremltools 9.0. The packages use 8-bit lookup tables and FP16 activations. Decode uses one token per call. The reported rate is the mean of the medians from five calls at each of three fill levels.
+The Core ML test program measured decode and prefill on a Mac mini M4 with 32 GB of memory, macOS 27.3 (26C62) and coremltools 9.0. The packages use 8-bit lookup tables and FP16 activations. Decode uses one token per call. The reported rate is the mean of the medians from five calls at each fill level named in the table.
 
 | Model and build | Input and conditions | Decode | Source |
 |---|---|---:|---|
-| [Qwen3-0.6B, 8-bit](https://huggingface.co/Xylolabs/Qwen3-0.6B-CoreML) | Context of 2,048 tokens; 0, 512 and 1,900 filled | 29.0 tok/s | [BENCHMARKS.md](https://huggingface.co/Xylolabs/Qwen3-0.6B-CoreML/blob/b010cebf2ec87e238da6db178f66676dbaa7aabc/BENCHMARKS.md#L12) |
-| [Qwen3-0.6B, 8-bit](https://huggingface.co/Xylolabs/Qwen3-0.6B-ctx1024-CoreML) | Context of 1,024 tokens; 0, 512 and 896 filled | 42.7 tok/s | [BENCHMARKS.md](https://huggingface.co/Xylolabs/Qwen3-0.6B-ctx1024-CoreML/blob/b440f5a9b06a726a097ad49a737a05feb2894fe7/BENCHMARKS.md#L11) |
-| [Qwen3-1.7B, 8-bit](https://huggingface.co/Xylolabs/Qwen3-1.7B-CoreML) | Context of 2,048 tokens; 0, 512 and 1,900 filled | 18.9 tok/s | [BENCHMARKS.md](https://huggingface.co/Xylolabs/Qwen3-1.7B-CoreML/blob/e815c7e067a79a5622565b5b603cff160fcb88ca/BENCHMARKS.md#L12) |
-| [Qwen3-1.7B, 8-bit](https://huggingface.co/Xylolabs/Qwen3-1.7B-ctx1024-CoreML) | Context of 1,024 tokens; 0, 512 and 896 filled | 24.5 tok/s | [BENCHMARKS.md](https://huggingface.co/Xylolabs/Qwen3-1.7B-ctx1024-CoreML/blob/8355dcda1c3d2c61dbb153185bd6adb65c37a322/BENCHMARKS.md#L11) |
+| [Qwen3-0.6B, 8-bit](https://huggingface.co/Xylolabs/Qwen3-0.6B-CoreML) | Context of 2,048 tokens; 128 and 384 filled | 56.3 tok/s | [BENCHMARKS.md](https://huggingface.co/Xylolabs/Qwen3-0.6B-CoreML/blob/bbf82013a4a8d013cc6fc96379f791f6fa9a75ff/BENCHMARKS.md#L12) |
+| [Qwen3-0.6B, 8-bit](https://huggingface.co/Xylolabs/Qwen3-0.6B-CoreML) | Context of 2,048 tokens; 1,664 and 1,920 filled | 44.6 tok/s | [BENCHMARKS.md](https://huggingface.co/Xylolabs/Qwen3-0.6B-CoreML/blob/bbf82013a4a8d013cc6fc96379f791f6fa9a75ff/BENCHMARKS.md#L12) |
+| [Qwen3-0.6B, 8-bit](https://huggingface.co/Xylolabs/Qwen3-0.6B-ctx1024-CoreML) | Context of 1,024 tokens; 0, 512 and 896 filled | 42.7 tok/s | [BENCHMARKS.md](https://huggingface.co/Xylolabs/Qwen3-0.6B-ctx1024-CoreML/blob/b699d356cfcc5d925e7507e1ab2c54e3fdf9842e/BENCHMARKS.md#L11) |
+| [Qwen3-1.7B, 8-bit](https://huggingface.co/Xylolabs/Qwen3-1.7B-CoreML) | Context of 2,048 tokens; 128 and 384 filled | 28.5 tok/s | [BENCHMARKS.md](https://huggingface.co/Xylolabs/Qwen3-1.7B-CoreML/blob/30865096a4b8ed8d695c1b8493ef0074a9adb50c/BENCHMARKS.md#L12) |
+| [Qwen3-1.7B, 8-bit](https://huggingface.co/Xylolabs/Qwen3-1.7B-CoreML) | Context of 2,048 tokens; 1,664 and 1,920 filled | 25.0 tok/s | [BENCHMARKS.md](https://huggingface.co/Xylolabs/Qwen3-1.7B-CoreML/blob/30865096a4b8ed8d695c1b8493ef0074a9adb50c/BENCHMARKS.md#L12) |
+| [Qwen3-1.7B, 8-bit](https://huggingface.co/Xylolabs/Qwen3-1.7B-ctx1024-CoreML) | Context of 1,024 tokens; 0, 512 and 896 filled | 24.5 tok/s | [BENCHMARKS.md](https://huggingface.co/Xylolabs/Qwen3-1.7B-ctx1024-CoreML/blob/020e72b8d702b148f2876f0e7efef6d59f7f4b25/BENCHMARKS.md#L11) |
 
 Prefill in the same program, in blocks of 64 tokens, and the time to the first word from `xylo-npu serve` with 25 prompt tokens:
 
 | Model | Context | Prefill | First word |
 |---|---:|---:|---:|
-| Qwen3-0.6B | 2,048 | 1,295 tok/s | 79 ms |
+| Qwen3-0.6B | 2,048, 128 and 384 filled | 2,849 tok/s | 27 ms |
+| Qwen3-0.6B | 2,048, 1,664 and 1,920 filled | 1,557 tok/s | - |
 | Qwen3-0.6B | 1,024 | 1,998 tok/s | 46 ms |
-| Qwen3-1.7B | 2,048 | 900 tok/s | 90 ms |
+| Qwen3-1.7B | 2,048, 128 and 384 filled | 1,488 tok/s | 48 ms |
+| Qwen3-1.7B | 2,048, 1,664 and 1,920 filled | 1,020 tok/s | - |
 | Qwen3-1.7B | 1,024 | 1,217 tok/s | 68 ms |
