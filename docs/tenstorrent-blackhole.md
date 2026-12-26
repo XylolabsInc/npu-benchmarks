@@ -1,9 +1,8 @@
 # Tenstorrent Blackhole
 
-Measured on a Tenstorrent system with four Blackhole p300c chips across two dual-chip boards (32 GB GDDR6 per chip, 128 GB total, 11 x 10 Tensix core grid per chip) on Ubuntu 24.04.5 LTS with TT-NN 0.83.0, TT-KMD 2.12.0, and firmware 19.15.0.
-All LLM rows use batch size 1 and plain autoregressive decode with multi-token prediction off (except `flung-8b`, a block-diffusion decoder flagged in its table). Fast-mode runs (`TENSIX_DECODE_PROGRAM=fast`) are excluded, except three marked rows of the experimental four-chip table.
+The single-user `tensix-runner` results are from a system with four Blackhole p300c chips across two dual-chip boards (32 GB GDDR6 per chip, 128 GB total, 11 x 10 Tensix core grid per chip) on Ubuntu 24.04.5 LTS with TT-NN 0.83.0, TT-KMD 2.12.0, and firmware 19.15.0. They use batch size 1 and plain autoregressive decode with multi-token prediction off, with `flung-8b` marked as a block-diffusion decoder. Three rows of the experimental four-chip table use `TENSIX_DECODE_PROGRAM=fast`.
 
-Machine-readable data: [tenstorrent-blackhole-llm.csv](../data/tenstorrent-blackhole-llm.csv) and [tenstorrent-blackhole-tasks.csv](../data/tenstorrent-blackhole-tasks.csv).
+Machine-readable data: [LLM and VLM](../data/tenstorrent-blackhole-llm.csv), [multi-user decode](../data/tenstorrent-blackhole-batch.csv), and [other tasks](../data/tenstorrent-blackhole-tasks.csv).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/blackhole-scaling-and-energy-dark.png">
@@ -365,6 +364,34 @@ Experimental runs on 4 x Blackhole p300c (`TP4+EP4` or `TP4` over `1x4 FABRIC_1D
 | NVIDIA-Nemotron-3.5-Super-VL-120B-A12B (120B, 88L) | `EP4 BFP4_R (40 Mamba-2 + 40 LatentMoE + 8 GQA, text path)` | 17.70 | 325.02 | 14.62 | 14.58 | 170.1 | 11.63 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
 | Qwen3-235B-A22B-Instruct-2507 (235B, 94L) | `EP4 MCKP 3.25` | 24.11 | 140.80 | 10.96 | 10.65 | 168.4 | 15.36 | eager==traced 32/32; 8/8 prompt checks | 2026-12-14 |
 | Devstral-2-123B-Instruct-2512 (123B, 88L) | `TP4 BFP4 (dense)`, fast mode | 17.61 | 671.33 | 13.34 | 12.81 | 252.1 | 18.90 | eager==traced 32/32; 8/8 prompt checks | 2026-12-22 |
+
+## Four-chip Strata runs
+
+| Model | Variant | Chips | TDP / chip (W) | Runner | Conditions | DRAM / chip (GiB) | TTFT (s) | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Chip power (W) | Chip power d4096 (W) | Chip energy (J/token) | Checks | Date |
+| --- | --- | ---: | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| [Ling-3.2-flash](https://huggingface.co/Xylolabs/Ling-3.2-flash-Strata-tt-model/blob/58464ffca9e21809dd38cac9f32846f374c93516/README.md#L61) | Strata | 4 | 180 | `tt-strata v0.1.4` | TT-QuietBox 2, traced TP4+EP4, 1 user, 512 English prose tokens in, 128 out, Ryzen 9 9950X at 4.3 GHz (boost off) | 31.57 | 17.3 | 29.5 | 10.40 | 10.36 | 153.7 | 159.9 | 14.79 | - | - |
+| [DeepSeek-V4.1-Flash-1214](https://huggingface.co/Xylolabs/DeepSeek-V4.1-Flash-1214-Strata-tt-model/blob/b4184f3f9b51ed24e6129fb8883979fb6079db04/README.md#L60) | Strata | 4 | 180 | `tt-strata v0.1.4` | TT-QuietBox 2, traced TP4+EP4, 1 user, 512 English prose tokens in, 128 out, MTP off, Engram on host, Ryzen 9 9950X at 4.3 GHz (boost off) | 31.41 | 12.5 | 41.0 | 7.27 | - | 149.1 | - | 20.50 | [10/10 answer checks](https://huggingface.co/Xylolabs/DeepSeek-V4.1-Flash-1214-Strata/blob/5c355bf080bb94211db84c26342eba8ec445a659/README.md#L63) | - |
+| [Muse-Glimmer-1.5-30B](https://huggingface.co/Xylolabs/Muse-Glimmer-1.5-30B-Strata-tt-model/blob/e0ddd0da58aea8d8e137c54b6ec43662db6a02ff/README.md#L59) | Strata | 4 | 180 | `tt-strata v0.1.4` | TT-QuietBox 2, traced TP4+EP4, 1 user, 512 English prose tokens in, 128 out, Ryzen 9 9950X at 4.3 GHz (boost off) | 6.12 | 2.53 | 202.4 | 16.30 | - | 190.5 | - | 11.69 | - | - |
+
+## Several users at once
+
+[Runner results](https://github.com/XylolabsInc/tensix-runner/blob/v0.3.0/README.md#several-users-at-once).
+
+| Model | Variant | Chips | TDP / chip (W) | Runner | Users | Context per user (tokens) | Decode per user (tokens) | Power meter | Conditions | All users (tok/s) | Each user (tok/s) | Energy (J/token) |
+| --- | --- | ---: | ---: | --- | ---: | ---: | ---: | --- | --- | ---: | ---: | ---: |
+| Qwen3-4B | `bfp4-mlp-packed` | 1 | 180 | `tensix-runner v0.3.0` | 8 | 512 | 393-510 | on | TT-QuietBox 2, tensix-kernels, traced, MTP off, Ryzen 9 9950X (boost off) | 438 | 55 | 0.128 |
+| Qwen3-4B | `bfp4-mlp-packed` | 1 | 180 | `tensix-runner v0.3.0` | 16 | 512 | 393-510 | on | TT-QuietBox 2, tensix-kernels, traced, MTP off, Ryzen 9 9950X (boost off) | 671 | 42 | 0.081 |
+| Qwen3-4B | `bfp4-mlp-packed` | 1 | 180 | `tensix-runner v0.3.0` | 32 | 512 | 393-510 | on | TT-QuietBox 2, tensix-kernels, traced, MTP off, Ryzen 9 9950X (boost off) | 1045 | 33 | 0.055 |
+
+### Fused attention head preparation and joining
+
+| Model | Variant | Chips | TDP / chip (W) | Runner | Users | Prompt per user (tokens) | Decode per user (tokens) | Power meter | Conditions | Separate ops (tok/s) | Fused kernels (tok/s) | Change (%) |
+| --- | --- | ---: | ---: | --- | ---: | ---: | ---: | --- | --- | ---: | ---: | ---: |
+| Qwen3-4B | `bfp4-mlp-packed` | 1 | 180 | `tensix-runner v0.3.0` | 2 | 512 | 128 | off | TT-QuietBox 2, tensix-kernels, traced, MTP off, Ryzen 9 9950X (boost off), `TENSIX_BATCH_QKV_PREP=0` for separate ops | 109.0 | 119.0 | +9.2 |
+| Qwen3-4B | `bfp4-mlp-packed` | 1 | 180 | `tensix-runner v0.3.0` | 4 | 512 | 128 | off | TT-QuietBox 2, tensix-kernels, traced, MTP off, Ryzen 9 9950X (boost off), `TENSIX_BATCH_QKV_PREP=0` for separate ops | 213.9 | 233.9 | +9.3 |
+| Qwen3-4B | `bfp4-mlp-packed` | 1 | 180 | `tensix-runner v0.3.0` | 8 | 512 | 128 | off | TT-QuietBox 2, tensix-kernels, traced, MTP off, Ryzen 9 9950X (boost off), `TENSIX_BATCH_QKV_PREP=0` for separate ops | 396.6 | 431.2 | +8.7 |
+| Qwen3-4B | `bfp4-mlp-packed` | 1 | 180 | `tensix-runner v0.3.0` | 16 | 512 | 128 | off | TT-QuietBox 2, tensix-kernels, traced, MTP off, Ryzen 9 9950X (boost off), `TENSIX_BATCH_QKV_PREP=0` for separate ops | 683.0 | 730.0 | +6.9 |
+| Qwen3-4B | `bfp4-mlp-packed` | 1 | 180 | `tensix-runner v0.3.0` | 32 | 512 | 128 | off | TT-QuietBox 2, tensix-kernels, traced, MTP off, Ryzen 9 9950X (boost off), `TENSIX_BATCH_QKV_PREP=0` for separate ops | 1052.5 | 1106.7 | +5.2 |
 
 ## Speech recognition (ASR)
 

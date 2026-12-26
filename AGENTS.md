@@ -8,6 +8,7 @@ Guide for automated agents working in `npu-benchmarks`. To install and try it, f
 ## Repository map
 
 - `data/*.csv`: the measurements. `docs/*.md` cite them and `assets/charts` is drawn from them.
+- `data/tenstorrent-blackhole-batch.csv`: Blackhole multi-user runs and fused-kernel comparisons.
 - `scripts`: chart rendering and the checks below.
 
 ## Standard commands

@@ -1011,20 +1011,20 @@ def render_chart_3_blackhole_scaling_energy(
     ax2.yaxis.set_major_formatter(FuncFormatter(lambda y, _: f"{y:g}"))
     ax2.xaxis.set_minor_formatter(NullFormatter())
     ax2.yaxis.set_minor_formatter(NullFormatter())
-    axis_titles(th, ax2, x="Chip Vcore energy per token, J/token, log scale (lower is better)",
+    axis_titles(th, ax2, x="Chip energy per token, J/token, log scale (lower is better)",
                 y="Decode tokens/s, log scale (higher is better)")
 
     compose(
         th, fig, [ax1, ax2], fig_no=3, ratios=[1.15, 1.0],
         title="Tenstorrent Blackhole p300c multi-chip scaling and energy efficiency",
-        panel_titles=["Custom kernel and multi-chip scaling", "Decode speed against chip energy (Vcore hwmon)"],
+        panel_titles=["Custom kernel and multi-chip scaling", "Decode speed against chip energy"],
         panel_keys=[
             [swatch(hw(th, key), lbl) for lbl, key, _ in cfgs],
             [mark(th, chip_color[c], chip_marker[c], chip_label[c]) for c in (1, 2, 4)],
         ],
         source=[
-            "128 generated tokens from an empty context.",
-            "Source: Xylolabs data/tenstorrent-blackhole-llm.csv (4× Blackhole p300c, batch 1, plain decode, MTP off; chip Vcore hwmon power; three 4-chip rows ran in fast mode).",
+            "128 generated tokens, batch 1. Strata v0.1.4 uses a 512-token prompt and traced TP4+EP4.",
+            "Data from Xylolabs data/tenstorrent-blackhole-llm.csv (Blackhole p300c, including three 4-chip fast-mode runs).",
         ],
     )
     place_callouts(th, fig, ax2, labels_b)

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Jiyong Youn (hletrd), Xylolabs Inc.
-"""Check the tables in docs/tenstorrent-blackhole.md against the two Blackhole CSVs.
+"""Check the tables in docs/tenstorrent-blackhole.md against the Blackhole CSVs.
 
 Every table row with a model, a variant and pp512 / tg128 columns must equal a CSV row of the same
 model and variant, so a new measurement cannot reach the CSV and miss the page. The CSV itself must
 not repeat a row. The speech recognition and text-to-speech tables must hold the newest CSV row of
-every configuration, and nothing else.
+every configuration, and nothing else. The multi-user tables must match the batch CSV.
 
     python3 scripts/check_doc_tables.py
 
@@ -22,8 +22,28 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOC = ROOT / "docs" / "tenstorrent-blackhole.md"
 CSV = ROOT / "data" / "tenstorrent-blackhole-llm.csv"
 TASKS = ROOT / "data" / "tenstorrent-blackhole-tasks.csv"
+BATCH = ROOT / "data" / "tenstorrent-blackhole-batch.csv"
 COLUMNS = (("pp512", "pp512_tok_s"), ("tg128 d0", "tg128_d0_tok_s"), ("tg128 d4096", "tg128_d4096_tok_s"),
            ("chip power", "decode_power_w"))
+BATCH_COLUMNS = {
+    "model": "model",
+    "variant": "variant",
+    "chips": "chips",
+    "tdp / chip (w)": "tdp_limit_w",
+    "runner": "runner",
+    "users": "users",
+    "context per user (tokens)": "context_tokens_per_user",
+    "prompt per user (tokens)": "prompt_tokens_per_user",
+    "decode per user (tokens)": "decode_tokens_per_user",
+    "power meter": "power_meter",
+    "conditions": "conditions",
+    "all users (tok/s)": "total_tok_s",
+    "each user (tok/s)": "per_user_tok_s",
+    "energy (j/token)": "energy_j_per_tok",
+    "separate ops (tok/s)": "separate_ops_tok_s",
+    "fused kernels (tok/s)": "fused_kernels_tok_s",
+    "change (%)": "change_pct",
+}
 
 
 def number(text):
@@ -112,7 +132,23 @@ def speech_problems(doc=None, rows=None):
     return out
 
 
+def batch_problems():
+    """Compare both multi-user tables, including their run conditions, with the batch CSV."""
+    with BATCH.open(newline="", encoding="utf-8") as f:
+        expected = collections.Counter(tuple(r[key] for key in BATCH_COLUMNS.values()) for r in csv.DictReader(f))
+    actual = collections.Counter(
+        tuple(row.get(header, "") for header in BATCH_COLUMNS)
+        for _, row in tables(DOC.read_text(encoding="utf-8"))
+        if "users" in row and "power meter" in row
+    )
+    if actual == expected:
+        return []
+    missing = sum((expected - actual).values())
+    extra = sum((actual - expected).values())
+    return [f"{BATCH.name}: {missing} CSV rows have no match and {extra} rows in {DOC.name} have no match"]
+
+
 if __name__ == "__main__":
-    bad = problems() + speech_problems()
-    print("\n".join(bad) or "OK: every speed and speech row on the Blackhole page matches the CSVs")
+    bad = problems() + speech_problems() + batch_problems()
+    print("\n".join(bad) or "OK: Blackhole speed, speech and multi-user tables match the CSVs")
     sys.exit(1 if bad else 0)
