@@ -9,6 +9,7 @@ import pathlib
 import sys
 import unittest
 import urllib.error
+from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -217,13 +218,12 @@ class CardTables(unittest.TestCase):
         self.assertEqual([v for m, _, v in read(nested) if m == "chinese_char_replies"], ["0.0"])
         self.assertEqual(build.chinese_char_label("Pine-1 CJK Leak ↓"), f"Pine-1: {name}")
 
-    def test_rebuilds_are_not_shown_as_published_files(self):
+    def test_rebuilds_do_not_become_published_file_results(self):
         ex = build.Extractor(["Xylolabs/M-DEEPX"], {"Xylolabs/M-DEEPX": "deepx-dx-m1"})
         ex.card("Xylolabs/M-DEEPX", "deepx-dx-m1", "BENCHMARKS.md", "0" * 40, "# M\n\n## Re-measured on 2026-12-22\n\n"
                 "| DXNN | FPS | EV6 Cosine |\n|---|---:|---:|\n| Springbock IQR-300 | 95.11 | 0.997110 |\n\n"
                 "| Rebuild | FPS | EV6 Cosine |\n|---|---:|---:|\n| Cheddar IQR-300 | 90.98 | 0.989617 |\n")
-        got = {r["value"]: r["variant"].endswith("(rebuild, not the published file)") for r in ex.records}
-        self.assertEqual(got, {"95.11": False, "0.997110": False, "90.98": True, "0.989617": True})
+        self.assertEqual([r["value"] for r in ex.records], ["95.11", "0.997110"])
 
     def test_current_speed_is_read_and_older_series_is_not(self):
         ex = build.Extractor(["Xylolabs/M-DEEPX"], {"Xylolabs/M-DEEPX": "deepx-dx-m1"})
@@ -347,7 +347,551 @@ class CardTables(unittest.TestCase):
             self.assertEqual(self.rows(line), [], line)
 
 
+class ReviewedCardTables(unittest.TestCase):
+    def read(self, text, *, repo="Xylolabs/M-GGUF", siblings=(), file="BENCHMARKS.md", dedupe=False):
+        repos = (repo, *siblings)
+        targets = {name: build.target_of(name) for name in repos}
+        reader = build.Extractor(repos, targets)
+        reader.card(repo, targets[repo], file, "0" * 40, text)
+        return build.dedupe(reader.records) if dedupe else reader.records
+
+    def fields(self, rows, *names):
+        return [tuple(row[n] for n in names) for row in rows]
+
+    def test_parallel_quant_rows_pair_each_build_with_its_values(self):
+        rows = self.read(
+            "# Accuracy\n\nLower KL means a closer match to BF16 GGUF on eight chat excerpts.\n\n"
+            "| Quant | Size (GB) | Mean KL | Top-1 |\n|---|---:|---:|---:|\n"
+            "| `IQ1_S`<br>`IQ1_M` | 7.156<br>7.726 | 3.3072<br>2.0431 | 35.1%<br>52.5% |\n"
+            "| `IQ2_XXS`<br>`IQ2_XS` | 8.530<br>9.526 | 0.9704 | 67.0%<br>73.6% |\n",
+        )
+        self.assertEqual(self.fields(rows, "variant", "metric", "value", "line"), [
+            ("IQ1_S", "kl", "3.3072", 7), ("IQ1_S", "top1", "35.1", 7),
+            ("IQ1_M", "kl", "2.0431", 7), ("IQ1_M", "top1", "52.5", 7),
+        ])
+
+    def test_caption_labels_both_scores_in_bare_text_columns(self):
+        for caption, headers in [
+            ("Each score gives KL from BF16 (lower is better) and Top-1 (the share of matching token picks).",
+             "All answers | English answers | Korean answers"),
+            ("KL from BF16 covers the original model's English and Korean answers. Top-1, shown after KL in each cell, is how often both pick the same token.",
+             "Own answers | English | Korean"),
+        ]:
+            with self.subTest(headers=headers):
+                rows = self.read(
+                    f"## Accuracy\n\n{caption}\n\n| Weights | {headers} | Held-out |\n|---|---:|---:|---:|---:|\n"
+                    "| **Xylolabs NVFP4** | 0.0256 / 96.6% | 0.0257 / 96.6% | 0.0255 / 96.6% | 0.0336 / 94.5% |\n"
+                    "| RedHatAI NVFP4 | 0.0879 / 93.9% | 0.0831 / 94.1% | 0.0920 / 93.7% | 0.1175 / 89.2% |\n",
+                    repo="Xylolabs/M-NVFP4", file="README.md",
+                )
+                self.assertEqual(self.fields(rows, "value", "unit", "reference"), [
+                    (v, u, "BF16") for v, u in (("0.0256", ""), ("96.6", "%"), ("0.0257", ""), ("96.6", "%"),
+                                                ("0.0255", ""), ("96.6", "%"), ("0.0336", ""), ("94.5", "%"))
+                ])
+                self.assertEqual(rows[2]["label"], "Own answers in English KL")
+                self.assertEqual(rows[-1]["dataset"], "held-out text")
+
+    def test_perplexity_caption_and_comparison_table(self):
+        rows = self.read(
+            "# Benchmarks\n\nEach difference subtracts the other file's KL divergence from this file's.\n\n"
+            "| Comparison | chat | WikiText-2 | held-out | 32K tokens |\n|---|---:|---:|---:|---:|\n"
+            "| MLX 3-bit minus MLX 4-bit | +0.0406 | +0.0606 | +0.0353 | +0.0555 |\n\n"
+            "Lower perplexity is better.\n\n"
+            "| Quant | chat | WikiText-2 | held-out | 32K tokens |\n|---|---:|---:|---:|---:|\n"
+            "| FP8 reference | 5.970 | 2.120 | 4.824 | 2.783 |\n"
+            "| **Xylolabs MLX 3-bit** | 6.018 | 2.195 | 4.862 | 2.808 |\n",
+            repo="Xylolabs/M-MLX-3bit",
+        )
+        self.assertEqual(self.fields(rows, "metric", "dataset", "value"), [
+            ("ppl", "chat", "6.018"), ("ppl", "WikiText-2", "2.195"),
+            ("ppl", "held-out text", "4.862"), ("ppl", "32K text", "2.808"),
+        ])
+
+    def test_sts_cells_keep_the_score_and_the_device(self):
+        rows = self.read(
+            "# Benchmarks\n\nThe original ran in PyTorch with FP32.\n\n## Accuracy\n\n"
+            "Sentence pairs: Spearman correlation x 100 on KorSTS (test, 1,376 pairs), KLUE-STS (validation, 519) "
+            "and STS benchmark (test, 1,379). Retrieval: nDCG@10 x 100 on Ko-StrategyQA (dev, 592 queries, 9,251 passages).\n\n"
+            "| Test set | FP32 | This package, int8, Neural Engine | This package, int8, GPU | Separate FP16 build, GPU |\n"
+            "|---|---:|---:|---:|---:|\n"
+            "| KorSTS | 78.93 | 78.88, -0.05 [-0.11, +0.01] | 78.88, -0.05 [-0.11, +0.01] | 78.93, +0.00 [-0.01, +0.01] |\n"
+            "| KLUE-STS | 82.11 | 82.19, +0.08 [-0.03, +0.20] | 82.19, +0.08 [-0.03, +0.20] | 82.10, -0.00 [-0.02, +0.02] |\n"
+            "| Ko-StrategyQA | 75.08 | 75.01, -0.07 [-0.32, +0.19] | 75.15, +0.07 [-0.17, +0.32] | 75.00, -0.08 [-0.24, +0.02] |\n",
+            repo="Xylolabs/M-CoreML", dedupe=True,
+        )
+        self.assertEqual(self.fields(rows, "metric", "dataset", "value", "samples", "reference"), [
+            ("fidelity", "KorSTS", "78.88", "1,376 pairs", "FP32"),
+            ("fidelity", "KorSTS", "78.88", "1,376 pairs", "FP32"),
+            ("fidelity", "KLUE-STS", "82.19", "519 pairs", "FP32"),
+            ("fidelity", "KLUE-STS", "82.19", "519 pairs", "FP32"),
+            ("retrieval", "Ko-StrategyQA", "75.01", "592 queries", "FP32"),
+            ("retrieval", "Ko-StrategyQA", "75.15", "592 queries", "FP32"),
+        ])
+        self.assertIn("Apple Neural Engine", rows[0]["conditions"])
+        self.assertIn("Apple GPU", rows[1]["conditions"])
+
+    def test_retrieval_index_and_separate_difference_columns(self):
+        rows = self.read(
+            "# Benchmarks\n\nEvery Core ML number was measured on an Apple M4. The original ran in PyTorch with FP32.\n\n## Accuracy\n\n"
+            "The table shows nDCG@10 x 100.\n\n"
+            "| Build | Runs on | Ko-StrategyQA | Difference to FP32 | SciFact | Difference to FP32 |\n"
+            "|---|---|---:|---:|---:|---:|\n"
+            "| Original, FP32 | GPU server | 82.42 | | 71.59 | |\n"
+            "| This package, int8 | Neural Engine | 82.41 | -0.01 [-0.11, +0.12] | 71.86 | +0.26 [-0.03, +0.66] |\n"
+            "| FP16 build, same windows | GPU | 82.42 | +0.00 [+0.00, +0.00] | 71.60 | +0.01 [-0.03, +0.02] |\n\n"
+            "arhiocy can't embed the passages, so its queries search an index made by the original.\n\n"
+            "| Test set | This package | arhiocy |\n|---|---:|---:|\n"
+            "| SciFact, index of the original | 64.17, +0.02 [-0.06, +0.14] | 64.22, +0.07 [-0.13, +0.33] |\n",
+            repo="Xylolabs/M-CoreML",
+        )
+        self.assertEqual(self.fields(rows, "dataset", "value", "reference"), [
+            ("Ko-StrategyQA", "82.41", "FP32"), ("SciFact", "71.86", "FP32"), ("SciFact", "64.17", "FP32"),
+        ])
+        self.assertIn("Index made by the original FP32 model", rows[-1]["conditions"])
+
+    def test_embedding_errors_use_the_population_in_the_caption(self):
+        rows = self.read(
+            "## Accuracy\n\nThose 80 passages were cut without keeping the end token. A larger count with `s128`, "
+            "1,000 passages of both retrieval sets cut at 128 tokens, compared with FP32; wrong means a cosine below 0.9:\n\n"
+            "| End token | Runs on | Wrong | Lowest cosine |\n|---|---|---:|---:|\n"
+            "| cut off | CPU | 2 | 0.39 |\n",
+            repo="Xylolabs/M-CoreML",
+        )
+        self.assertEqual(self.fields(rows, "metric", "value", "samples", "reference"),
+                         [("fidelity", "2", "1,000 passages", "FP32"), ("cosine", "0.39", "1,000 passages", "FP32")])
+
+    def test_query_and_passage_times_keep_their_own_units_and_rounds(self):
+        rows = self.read(
+            "## Energy and time\n\n40 queries and 40 passages, one at a time, two rounds of 40 s per row in opposite order. "
+            "Energy is given for each round, time as the mean.\n\n"
+            "| Build | Runs on | Energy per query | Time | Energy per passage | Time |\n|---|---|---:|---:|---:|---:|\n"
+            "| This package, int8 | Neural Engine | 33 and 33 mJ | 4.8 ms | 219 and 219 mJ | 33.5 ms |\n"
+            "| ozymandias211, int8 | Neural Engine | 325 and 329 mJ | 50.9 ms | 343 and 327 mJ | 50.9 ms |\n",
+            repo="Xylolabs/M-CoreML", dedupe=True,
+        )
+        self.assertEqual(self.fields(rows, "label", "value", "unit"), [
+            ("Energy per query", "33", "mJ/query"), ("Energy per query", "33", "mJ/query"),
+            ("Time per query", "4.8", "ms"), ("Energy per passage", "219", "mJ/passage"),
+            ("Energy per passage", "219", "mJ/passage"), ("Time per passage", "33.5", "ms"),
+        ])
+        self.assertTrue(rows[0]["conditions"].endswith("round 1"))
+        self.assertTrue(rows[1]["conditions"].endswith("round 2"))
+
+    def test_mixed_energy_and_time_cells_and_their_transposed_summary(self):
+        rows = self.read(
+            "## Energy by length\n\n40 pairs of that length on the Neural Engine, both packages on the same pairs, two rounds:\n\n"
+            "| Tokens in the pair | Share of the 17,840 pairs | This package | ozymandias211, int8 | Ratio |\n"
+            "|---|---:|---:|---:|---:|\n"
+            "| 1 to 64 | 1% | 41 and 39 mJ, 4.8 ms | 320 and 322 mJ, 50.6 ms | 0.13 and 0.12 |\n"
+            "| 65 to 128 | 12% | 66 and 62 mJ, 6.7 ms | 299 and 311 mJ, 50.6 ms | 0.22 and 0.20 |\n\n"
+            "Neural Engine by pair length (40 pairs for each length):\n\n"
+            "| Tokens in the pair | up to 64 | 65 to 128 |\n|---|---:|---:|\n"
+            "| Time | 5 ms | 7 ms |\n| Energy | 40 mJ | 64 mJ |\n",
+            repo="Xylolabs/M-CoreML", dedupe=True,
+        )
+        self.assertEqual(self.fields(rows, "variant", "value", "unit"), [
+            ("1 to 64 tokens", "41", "mJ/pair"), ("1 to 64 tokens", "39", "mJ/pair"), ("1 to 64 tokens", "4.8", "ms"),
+            ("65 to 128 tokens", "66", "mJ/pair"), ("65 to 128 tokens", "62", "mJ/pair"), ("65 to 128 tokens", "6.7", "ms"),
+        ])
+
+    def test_token_bucket_summary_must_agree_with_the_detailed_values(self):
+        rows = self.read(
+            "## Energy and time\n\nBy length on the Neural Engine, 40 texts per window:\n\n"
+            "| Tokens | Energy | Time |\n|---|---:|---:|\n| 33 to 64 | 17 and 16 mJ | 2.0 ms |\n\n"
+            "Time and energy grow with the length of the text. On the Neural Engine:\n\n"
+            "| Tokens | 33 to 64 |\n|---|---:|\n| Time | 9 ms |\n| Energy | 16 mJ |\n",
+            repo="Xylolabs/M-CoreML", dedupe=True,
+        )
+        self.assertEqual(self.fields(rows, "value", "unit"), [("17", "mJ/text"), ("16", "mJ/text"), ("2.0", "ms"), ("9", "ms")])
+
+    def test_reranking_per_pair_time_is_an_input_latency(self):
+        rows = self.read(
+            "## Accuracy and speed\n\nApple M4, macOS 27.3, one pair at a time; nDCG@10 over 20 passages per query. "
+            "Time and energy are means over 40 pairs of 54 to 512 tokens.\n\n"
+            "| Build | Runs on | Ko-StrategyQA | SciFact | Time per pair | Energy per pair |\n|---|---|---:|---:|---:|---:|\n"
+            "| This package, int8 | Neural Engine | 82.41 | 71.86 | 28 ms | 179 mJ |\n",
+            repo="Xylolabs/M-CoreML", file="README.md",
+        )
+        self.assertEqual(self.fields(rows, "metric", "value", "unit"),
+                         [("retrieval", "82.41", ""), ("retrieval", "71.86", ""), ("latency", "28", "ms"),
+                          ("energy_j_per_input", "179", "mJ/pair")])
+        self.assertIn("40 pairs of 54 to 512 tokens", rows[2]["conditions"])
+
+    def test_vision_ap_and_energy_above_idle(self):
+        rows = self.read(
+            "## Accuracy\n\nCOCO val2017, all 5,000 images. The original runs in PyTorch with FP32, "
+            "the Core ML builds on the Neural Engine, scored with pycocotools.\n\n"
+            "| Build | Box AP | AP50 | Difference in AP, 95% interval |\n|---|---:|---:|---:|\n"
+            "| Original, PyTorch FP32 | 47.9 | 64.7 | |\n"
+            "| Core ML int8 (this package) | 47.8 | 64.6 | -0.07 [-0.18, +0.06] |\n\n"
+            "## Speed and energy\n\n40 photos from COCO val2017, one at a time.\n\n"
+            "| Build | Runs on | Time per image | Energy per image | Energy above idle | CPU time per image |\n"
+            "|---|---|---:|---:|---:|---:|\n"
+            "| Core ML int8 (this package) | Neural Engine | 25.4 ms | 137 mJ | 113 mJ | 3.9 ms |\n",
+            repo="Xylolabs/M-CoreML",
+        )
+        self.assertEqual(self.fields(rows, "label", "value", "unit"), [
+            ("Box AP", "47.8", ""), ("AP50", "64.6", ""), ("Time per image", "25.4", "ms"),
+            ("Energy per image", "137", "mJ/img"), ("Energy above idle per image", "113", "mJ/img"),
+            ("CPU time per image", "3.9", "ms"),
+        ])
+        self.assertEqual((rows[0]["dataset"], rows[0]["samples"], rows[0]["reference"]), ("COCO", "5,000 images", "FP32"))
+
+    def test_page_energy_range_keeps_the_units(self):
+        rows = self.read(
+            "## Speed and energy\n\nThe pages come from OmniDocBench, one page at a time.\n\n"
+            "| Pages | Image encoder | Time per page | Energy per page |\n|---|---|---:|---:|\n"
+            "| 40, normal image tokens | MLX | 5.08 s | 82 to 85 J |\n"
+            "| 40, normal image tokens | this package | 4.83 s | 63 J |\n"
+            "| 44 dense, four times the tokens | this package | 13.45 s | 198 to 199 J |\n",
+            repo="Xylolabs/M-CoreML",
+        )
+        self.assertEqual(self.fields(rows, "metric", "value", "unit"), [
+            ("latency", "4.83", "s"), ("energy_j_per_input", "63", "J/page"),
+            ("latency", "13.45", "s"), ("energy_j_per_input", "198-199", "J/page"),
+        ])
+        self.assertTrue(cards.contains("| 44 dense | 198 to 199 J |", "198-199"))
+
+    def test_named_coreml_builds_speeds_and_first_word(self):
+        repo = "Xylolabs/Qwen3-0.6B-CoreML"
+        small = "Xylolabs/Qwen3-0.6B-ctx1024-CoreML"
+        rows = self.read(
+            "# Benchmarks\n\nEvery number was measured on one Mac mini with Apple M4. The original ran in PyTorch with FP32.\n\n"
+            "## Accuracy and speed\n\nKL divergence (1,024 rows per language). Prefill and answer are tokens per second in the Core ML test program, "
+            "the median of 5 calls at each of several fill levels.\n\n"
+            "| Build | Context | Prefill, tokens/s | Answer, tokens/s | KL, WikiText-2 | KL, Korean Wikipedia |\n"
+            "|---|---:|---:|---:|---:|---:|\n"
+            "| **Qwen3-0.6B-ctx1024-CoreML**, 8-bit tables | 1,024 | 1,998 | 42.7 | 0.0008 | 0.0011 |\n"
+            "| **Qwen3-0.6B-CoreML**, 8-bit tables | 2,048 | 1,295 | 29.0 | 0.0008 | 0.0011 |\n"
+            "| anemll, 8-bit tables | 512 | 3,432 | 67.2 | 0.0016 | 0.0025 |\n\n"
+            "## First word\n\nTime from sending a chat request to `xylo-npu serve` until the first text arrives, model loaded, median of 5 runs.\n\n"
+            "| Prompt | Qwen3-0.6B-CoreML | Qwen3-0.6B-ctx1024-CoreML |\n|---:|---:|---:|\n"
+            "| 25 tokens | 79 ms | 46 ms |\n| 49 tokens | 78 ms | 46 ms |\n",
+            repo=repo, siblings=(small,), dedupe=True,
+        )
+        speeds = [r for r in rows if r["unit"] == "tok/s"]
+        self.assertEqual(self.fields(speeds, "repo", "metric", "value"), [
+            (repo, "prefill_tok_s", "1295"), (repo, "decode_tok_s", "29.0"),
+            (small, "prefill_tok_s", "1998"), (small, "decode_tok_s", "42.7"),
+        ])
+        self.assertIn("Context 2,048 tokens", speeds[1]["conditions"])
+        self.assertIn("5 calls", speeds[1]["conditions"])
+        self.assertEqual(self.fields([r for r in rows if r["metric"] == "kl"], "dataset", "reference", "samples"),
+                         [("WikiText-2", "FP32", "1,024 rows"), ("Korean Wikipedia", "FP32", "1,024 rows")] * 2)
+        first = [r for r in rows if r["metric"] == "ttft"]
+        self.assertEqual(self.fields(first, "repo", "value"), [(repo, "79"), (repo, "78"), (small, "46"), (small, "46")])
+        self.assertIn("Prompt: 25 tokens", first[0]["conditions"])
+        self.assertIn("Prompt: 49 tokens", first[1]["conditions"])
+
+    def test_coreml_summary_keeps_context_and_top1_corpus(self):
+        repo = "Xylolabs/Qwen3-0.6B-CoreML"
+        rows = self.read(
+            "## Two sizes\n\n| Package | Context | First word, 25-token prompt | First word, 199-token prompt | Answer |\n"
+            "|---|---:|---:|---:|---:|\n| Qwen3-0.6B-CoreML | 2,048 tokens | 79 ms | 227 ms | 29 tokens/s |\n\n"
+            "## Accuracy\n\n| Text | KL divergence from the original | Same most likely token |\n|---|---:|---:|\n"
+            "| Korean Wikipedia | 0.0011 | 98.5% |\n\nMeasured on the Neural Engine against the original in FP32, lower KL is better.\n",
+            repo=repo, file="README.md",
+        )
+        self.assertEqual(self.fields(rows, "metric", "value", "unit"),
+                         [("ttft", "79", "ms"), ("ttft", "227", "ms"), ("decode_tok_s", "29", "tok/s"),
+                          ("kl", "0.0011", ""), ("top1", "98.5", "%")])
+        self.assertIn("Context 2,048 tokens", rows[2]["conditions"])
+        self.assertEqual((rows[-1]["dataset"], rows[-1]["reference"]), ("Korean Wikipedia", "FP32"))
+
+    def test_prompt_length_conditions_and_server_start(self):
+        rows = self.read(
+            "# Benchmarks\n\nMeasured on TT-QuietBox 2 (4x Tenstorrent Blackhole `p300c`), batch 1, plain traced decode (MTP off).\n\n"
+            "## Prompt Length\n\nOne request per length to the running server:\n\n"
+            "| Prompt tokens | TTFT | Decode |\n|---:|---:|---:|\n| 4 | 0.34 s | 18.01 tok/s |\n| 22 | 0.49 s | 18.01 tok/s |\n\n"
+            "## Start\n\n| Start | Kernels built | Until the server listens |\n|---|---:|---:|\n"
+            "| First, store packed, empty kernel cache | 812 | 34 min 49 s |\n| Second | 0 | 170 s |\n",
+            repo="Xylolabs/M-Strata-tt-model", dedupe=True,
+        )
+        self.assertEqual(self.fields(rows, "metric", "value", "unit"), [
+            ("ttft", "0.34", "s"), ("decode_tok_s", "18.01", "tok/s"), ("ttft", "0.49", "s"),
+            ("decode_tok_s", "18.01", "tok/s"), ("latency", "2089", "s"), ("latency", "170", "s"),
+        ])
+        self.assertIn("Prompt 22 tokens", rows[3]["conditions"])
+        self.assertEqual(rows[3]["hardware"], "4× Tenstorrent Blackhole p300c")
+        self.assertTrue(cards.value_on_line(["| First | 812 | 34 min 49 s |"], 1, rows[-2]))
+
+    def test_prefill_modes_keep_the_median_and_drop_the_range(self):
+        rows = self.read(
+            "## Speed\n\n### Prompt graphs (`--prefill`)\n\n"
+            "| Prompt | TTFT | Range | Resident NPU DRAM |\n|---|---:|---:|---:|\n"
+            "| Token by token | 10,475.5 ms | 10,444.0 to 10,507.0 ms | 3,177,979,904 B |\n"
+            "| `--prefill`, 16 tokens at a time | 1,582.9 ms | 1,582.2 to 1,583.6 ms | 3,196,301,312 B |\n"
+            "| DEEPX v0.4.3 alpha | 1,113 ms | - | - |\n\n"
+            "Medians of 2 runs per mode, 128 prompt tokens, 128 greedy output tokens. TTFT starts after the model is loaded.\n",
+            repo="Xylolabs/M-DEEPX",
+        )
+        self.assertEqual(self.fields(rows, "metric", "value", "unit"), [("ttft", "10475.5", "ms"), ("ttft", "1582.9", "ms")])
+        self.assertIn("128 prompt tokens", rows[1]["conditions"])
+
+    def test_prompt_mode_summary_uses_the_printed_first_token_time(self):
+        rows = self.read(
+            "## Speed\n\nMedians of four runs on a DX-M1 with 128 prompt tokens and 128 output tokens.\n\n"
+            "| Prompt mode | Time to first token | Text NPU memory |\n|---|---:|---:|\n"
+            "| Token by token | 12,139.1 ms | 3.27 GiB |\n| `--prefill` (16 tokens at a time) | 1,026.8 ms | 3.28 GiB |\n",
+            repo="Xylolabs/M-DEEPX", file="README.md",
+        )
+        self.assertEqual(self.fields(rows, "metric", "value", "unit"), [
+            ("ttft", "12139.1", "ms"), ("memory", "3.27", "GiB"), ("ttft", "1026.8", "ms"), ("memory", "3.28", "GiB"),
+        ])
+
+    def test_drafter_rates_keep_mode_workload_and_requests(self):
+        rows = self.read(
+            "## With inclusionAI's drafter\n\nThe speed runs used four NVIDIA H200 GPUs and 5 drafted tokens, "
+            "with 1,000 output tokens per request and 2 runs per value.\n\n"
+            "| Mode | Text | Requests | Tokens/s without | Tokens/s with | Gain | First token without (s) | First token with (s) | Tokens per round |\n"
+            "|---|---|---:|---:|---:|---:|---:|---:|---:|\n"
+            "| sampled | mixed | 16 | 930.1 | 1,586.7 | 1.71x | 0.573 | 0.741 | 3.97 |\n",
+            repo="Xylolabs/M-NVFP4",
+        )
+        self.assertEqual(self.fields(rows, "metric", "value", "unit"), [
+            ("throughput", "930.1", "tok/s"), ("ttft", "0.573", "s"),
+            ("spec_decode_tok_s", "1586.7", "tok/s"), ("ttft", "0.741", "s"), ("spec_acceptance", "3.97", "tok/round"),
+        ])
+        self.assertIn("16 concurrent requests", rows[0]["conditions"])
+        self.assertIn("sampled", rows[0]["conditions"])
+        self.assertEqual(rows[0]["hardware"], "4× NVIDIA H200")
+        self.assertNotIn("5 drafted tokens", rows[0]["conditions"])
+        self.assertIn("5 drafted tokens", rows[2]["conditions"])
+
+    def test_drafter_corpus_columns_are_tokens_per_round(self):
+        rows = self.read(
+            "## Drafter\n\nTokens per round, the main model's own token included, with the same settings.\n\n"
+            "| Main model | Prompts per text | GSM8K | HumanEval | MT-Bench |\n|---|---:|---:|---:|---:|\n"
+            "| Published by inclusionAI | not stated | 4.616 | 4.671 | 3.334 |\n"
+            "| IQ2_S | 4 | 4.686 | 3.524 | 3.025 |\n",
+        )
+        self.assertEqual(self.fields(rows, "metric", "value", "unit"), [
+            ("spec_acceptance", v, "tok/round") for v in ("4.686", "3.524", "3.025")
+        ])
+        self.assertIn("GSM8K, 4 prompts", rows[0]["conditions"])
+
+    def test_drafter_summary_inherits_its_units_from_the_caption(self):
+        rows = self.read(
+            "## With inclusionAI's drafter\n\nThe table gives output tokens per second on four NVIDIA H200 GPUs with 5 drafted tokens.\n\n"
+            "| Text | Requests | Without | With | Gain |\n|---|---:|---:|---:|---:|\n| mixed | 16 | 930.1 | 1,586.7 | 1.71x |\n",
+            repo="Xylolabs/M-NVFP4", file="README.md",
+        )
+        self.assertEqual(self.fields(rows, "metric", "value", "unit"),
+                         [("throughput", "930.1", "tok/s"), ("spec_decode_tok_s", "1586.7", "tok/s")])
+        self.assertIn("16 concurrent requests", rows[1]["conditions"])
+
+    def test_decision_error_and_trial_throughput_read_only_our_file(self):
+        rows = self.read(
+            "# Benchmarks\n\nThe reference is the answers of antdigital-ai's BF16 weights, computed in FP32.\n\n"
+            "## Accuracy\n\nThe set contains 200 prompts per task and language. Each measure gives English and Chinese equal weight.\n\n"
+            "| Measure | 5.18 GB | antdigital-ai Q4_K_M | Difference in percentage points | Paired 95% interval |\n"
+            "|---|---:|---:|---:|---:|\n| Single-choice probability error | 1.61% | 2.37% | -0.753 | [-1.089, -0.428] |\n\n"
+            "## Throughput and peak memory\n\n200 timed requests, one at a time, with model loading outside the timed interval.\n\n"
+            "| Placement | File | Trial prompts/s | Median prompts/s | Median peak RSS (MiB) | Median peak VRAM (MiB) |\n"
+            "|---|---|---:|---:|---:|---:|\n"
+            "| H200 GPU | Xylolabs | 9.72, 9.60, 9.81 | 9.72 | 5,299 | 5,950 |\n"
+            "| H200 GPU | antdigital-ai Q4_K_M | 9.64, 3.05, 9.85 | 9.64 | 5,298 | 5,950 |\n",
+            repo="Xylolabs/LingDT-Decision-Fast-1.1-GGUF",
+        )
+        self.assertEqual(self.fields(rows, "metric", "value", "unit"), [
+            ("fidelity", "1.61", "%"), ("throughput", "9.72", "prompts/s"), ("throughput", "9.60", "prompts/s"),
+            ("throughput", "9.81", "prompts/s"), ("throughput", "9.72", "prompts/s"), ("memory", "5299", "MiB"), ("memory", "5950", "MiB"),
+        ])
+        self.assertEqual((rows[0]["reference"], rows[0]["samples"]), ("BF16", "400 prompts"))
+
+    def test_silicon_pass_counts_and_distinct_decode_statistics(self):
+        rows = self.read(
+            "## Throughput (pp128 / tg32, ctx_len=1024)\n\n"
+            "| Configuration | Target | QNN Binaries | Cold Load | Prefill (pp128) | Decode (tg32) | Host RSS | Peak Temp |\n"
+            "|---|---|---:|---:|---:|---:|---:|---:|\n"
+            "| W4A16 | QCS6490 DragonWing | 395.6 MB | 1.02 s | 239.31 tokens/s (534.9 ms) | "
+            "13.38 tokens/s (median 74.72 ms per token, mean 75.29 ms per token) | 219 MB | 45.7 °C |\n\n"
+            "## Accuracy and Live Silicon Parity\n\nLive HTP v68 silicon evaluation ran greedy decoding (max_new_tokens=160):\n\n"
+            "| Evaluation | Pass / Total | At Token Limit | Notes |\n|---|---:|---:|---|\n"
+            "| 96-question benchmark (live HTP v68 silicon) | 71 / 96 (74.0%) | 0 | Persistent session |\n"
+            "| 96-question benchmark (PyTorch BF16) | 73 / 96 (76.0%) | 0 | Same prompt template |\n",
+            repo="Xylolabs/M-QC",
+        )
+        self.assertEqual(self.fields(rows, "metric", "value", "unit"), [
+            ("latency", "1.02", "s"), ("prefill_tok_s", "239.31", "tok/s"), ("prefill_time", "534.9", "ms"),
+            ("decode_tok_s", "13.38", "tok/s"), ("tpot", "74.72", "ms/tok"), ("tpot", "75.29", "ms/tok"),
+            ("memory", "219", "MB"), ("answer_check", "71/96", ""), ("fidelity", "0", ""),
+        ])
+        self.assertIn("ctx_len=1024", rows[3]["conditions"])
+        self.assertEqual(self.fields(rows[4:6], "label"), [("TPOT (median)",), ("TPOT (mean)",)])
+
+    def test_silicon_summary_reads_own_pass_count_and_peak_rss(self):
+        rows = self.read(
+            "## Benchmarks\n\nMeasured on QCS6490 DragonWing (Hexagon HTP v68, burst mode, ctx_len=1024, taskset -c 4).\n\n"
+            "| Hardware | Precision | QNN Binaries | pp128 (tokens/s) | tg32 (tokens/s) | Accuracy (96q) | RSS / Peak Temp |\n"
+            "|---|---|---:|---:|---:|---:|---:|\n"
+            "| QCS6490 DragonWing | W4A16 + UINT8 KV + W8 head | 395.6 MB | 239.31 | 13.38 | 71/96 (BF16 73/96) | 219 MB / 45.7 °C |\n",
+            repo="Xylolabs/M-QC", file="README.md",
+        )
+        self.assertEqual(self.fields(rows, "metric", "value", "unit"),
+                         [("prefill_tok_s", "239.31", "tok/s"), ("decode_tok_s", "13.38", "tok/s"),
+                          ("answer_check", "71/96", ""), ("memory", "219", "MB")])
+
+    def test_image_fidelity_keeps_the_component_and_text_check(self):
+        rows = self.read(
+            "## Files\n\n| File | Part | Size |\n|---|---|---:|\n"
+            "| M-Q4_K_M.gguf | DiT | 4.13 GB |\n| M-TE-Q4_K_M.gguf | Text encoder | 11.82 GB |\n\n"
+            "## Accuracy\n\nOn 16 prompts, relative L2 compares DiT predictions to BF16 per step, "
+            "LPIPS and PSNR compare final images, and OCR counts images with the full quoted text.\n\n"
+            "| Quant | Part | Size | Relative L2 ↓ | LPIPS ↓ | PSNR ↑ | OCR ↑ |\n|---|---|---:|---:|---:|---:|---:|\n"
+            "| Q4_K_M | DiT | 4.13 GB | 0.0842 | 0.1434 | 20.01 dB | 17/18 |\n"
+            "| Q4_K_M | Text encoder | 11.82 GB | 0.0319 | 0.0739 | 24.45 dB | 17/18 |\n"
+            "| Abiray Q4_K_M | Text encoder | 11.98 GB | 0.0420 | 0.0945 | 21.69 dB | 13/18 |\n"
+            "| Q4_K_M | DiT | 4.16 GB | 0.1100 | 0.2222 | 18.60 dB | 14/18 |\n",
+        )
+        self.assertEqual(self.fields(rows, "variant", "value"), [
+            (f"Q4_K_M · {part}", v) for part, values in (
+                ("DiT", ("0.0842", "0.1434", "20.01", "17/18")),
+                ("Text encoder", ("0.0319", "0.0739", "24.45", "17/18")),
+            ) for v in values
+        ])
+
+    def test_probability_gap_is_a_score_and_wql_delta_is_a_difference(self):
+        rows = self.read(
+            "## Accuracy\n\nLower token KL means a closer match to upstream BF16.\n\n"
+            "| MLX checkpoint | Mean option probability gap |\n|---|---:|\n| Xylolabs 3-bit | 0.00244 |\n",
+            repo="Xylolabs/M-MLX-3bit",
+        )
+        rows += self.read(
+            "## Accuracy\n\n"
+            "On 32 unseen series, WQL delta is the change in weighted quantile loss versus FP32.\n\n"
+            "| Quant | WQL delta |\n|---|---:|\n| MLX 8-bit | -0.000065 |\n",
+            repo="Xylolabs/M-MLX-8bit",
+        )
+        self.assertEqual(self.fields(rows, "metric", "value", "reference", "samples"),
+                         [("fidelity", "0.00244", "BF16", "")])
+
+    def test_metadata_tables_do_not_emit_measurements(self):
+        rows = self.read(
+            "## Build Configuration\n\n| Field | Value |\n|---|---|\n| Calibration set | 191 sequences |\n\n"
+            "## Inputs and outputs\n\n| Name | Shape | Contents |\n|---|---|---|\n"
+            "| hide | B x 1 x 1 x N, FP16 | 0 for tokens, -10000 for padding |\n\n"
+            "## Memory budget\n\n| GPU | -ngl | GPU KV ≤ | GPU buffer budget |\n|---|---:|---:|---:|\n"
+            "| 24 GB | 5 | 0.04 GB | 6.47 GB |\n",
+        )
+        self.assertEqual(rows, [])
+
+    def test_startup_incompatibility_does_not_withhold_pytorch_scores(self):
+        self.assertFalse(build.VLLM_NOTICE.search("> **This repo does not start in current vLLM.** Cloudflare runs clef-2 with Python."))
+        self.assertTrue(build.VLLM_NOTICE.search("> **This build can lose much accuracy in vLLM.** A corrected build is coming."))
+
+
+    def test_qualcomm_table_requires_the_tested_chip(self):
+        rows = self.read(
+            "## Speed\n\n"
+            "| Configuration | Target | QNN Binaries | Cold Load | Decode (tg32) |\n"
+            "|---|---|---:|---:|---:|\n"
+            "| W4A16 | QCS8550 | 310 MB | 0.8 s | 46.00 tok/s |\n"
+            "| W4A16 | QCS6490 CPU | 310 MB | 1.5 s | 3.50 tok/s |\n"
+            "| W4A16 | QCS6490 Adreno GPU | 310 MB | 1.1 s | 22 tok/s |\n"
+            "| W4A16 | QCS6490 DragonWing (HTP v68) | 395.6 MB | 1.02 s | 13.38 tok/s |\n",
+            repo="Xylolabs/M-QC",
+        )
+        self.assertEqual(self.fields(rows, "metric", "value", "hardware"), [
+            ("latency", "1.02", "QCS6490 DragonWing"),
+            ("decode_tok_s", "13.38", "QCS6490 DragonWing"),
+        ])
+
+    def test_unlabeled_comparison_size_is_not_ownership(self):
+        rows = self.read(
+            "## Accuracy\n\n| Measure | 5.18 GB | Other build | Difference | Paired 95% interval |\n"
+            "|---|---:|---:|---:|---:|\n| Single-choice probability error | 1.61% | 2.37% | -0.753 | [-1.089, -0.428] |\n",
+        )
+        self.assertEqual(rows, [])
+
+    def test_another_format_is_not_a_coreml_package(self):
+        rows = self.read(
+            "## Accuracy and speed\n\nPrefill and answer are tokens per second.\n\n"
+            "| Build | Context | Prefill, tokens/s | Answer, tokens/s |\n|---|---:|---:|---:|\n"
+            "| M-QC | 512 | 200 | 27 |\n| Other-CoreML | 1,024 | 800 | 21 |\n",
+            repo="Xylolabs/M-CoreML", siblings=("Xylolabs/M-QC", "Xylolabs/Other-CoreML"),
+        )
+        self.assertEqual(rows, [])
+
+    def test_reference_perplexity_and_split_identity(self):
+        rows = self.read(
+            "## Logit Accuracy vs Native MXFP4 Reference\n\n"
+            "| Split | Tokens | Mean KL | PPL (Blackhole) | PPL (Ref) | Active Logit PCC |\n"
+            "|---|---:|---:|---:|---:|---:|\n| chat | 1,020 | 0.287529 | 11.426 | 8.871 | 0.8556 |\n",
+            repo="Xylolabs/M-Strata-tt-model",
+        )
+        self.assertEqual(self.fields(rows, "metric", "dataset", "value", "reference"), [
+            ("kl", "chat", "0.287529", "native MXFP4"), ("ppl", "chat", "11.426", ""),
+            ("pcc", "chat", "0.8556", "native MXFP4"),
+        ])
+        self.assertEqual(build.find_ref("Against BF16 GGUF dequantized from the FP8 original."), "BF16")
+
+    def test_run_rate_uses_tokens_per_second_and_one_request(self):
+        rows = self.read(
+            "## Start test\n\nDecode speed for one request on four NVIDIA H200 GPUs:\n\n"
+            "| Run | Decode tokens/s |\n|---:|---:|\n| 1 | 98.2 |\n| 2 | 98.2 |\n",
+            repo="Xylolabs/M-NVFP4", dedupe=True,
+        )
+        self.assertEqual(self.fields(rows, "value", "unit", "hardware", "conditions"),
+                         [("98.2", "tok/s", "4× NVIDIA H200", "Single request, plain decode")] * 2)
+
+    def test_shared_mlx_drafter_measurement_belongs_to_the_tested_main_model(self):
+        table = (
+            "## MTP Speculative Decoding Acceptance (oMLX)\n\n"
+            "Measured on `M-MLX-4bit` in `oMLX` on NVIDIA H200.\n\n"
+            "| K | Acceptance | Mean len | Parity vs MTP-off |\n"
+            "|---:|---:|---:|---:|\n| 1 | 77.50% (310/400) | 1.775 | 12/16 |\n"
+        )
+        self.assertEqual(self.read(table, repo="Xylolabs/M-MLX-6bit"), [])
+        rows = self.read(table, repo="Xylolabs/M-MLX-4bit")
+        self.assertEqual(self.fields(rows, "label", "value"), [
+            ("Acceptance", "77.50"), ("Tokens per round", "1.775"), ("Parity vs MTP-off", "12/16"),
+        ])
+
+    def test_cpu_emulation_is_not_blackhole_performance(self):
+        rows = self.read(
+            "## MTP Speculative Decoding Acceptance (CPU Emulation)\n\n"
+            "| Drafter | K | Acceptance |\n|---|---:|---:|\n| bfp4-packed/ | 1 | 68.76% |\n",
+            repo="Xylolabs/M-Tenstorrent-Tensix",
+        )
+        self.assertEqual(rows, [])
+
+    def test_all_checked_answers_survive_the_card_rewrite(self):
+        rows = self.read(
+            "## Answers\n\n299 of the 1,200 prompts have a checkable result.\n\n"
+            "| File | Short questions | Tool calls | Long texts | All |\n"
+            "|---|---:|---:|---:|---:|\n| Q6_K | 152 of 160 | 40 of 40 | 3 of 3 | 277 of 299 |\n",
+            repo="Xylolabs/M-GGUF",
+        )
+        self.assertIn(("All checked answers", "277/299"), self.fields(rows, "label", "value"))
+
+    def test_full_scores_take_precedence_over_rounded_summary(self):
+        header = "| Quant | Wiki KL / top-1 | {} |\n|---|---:|---:|\n"
+        rows = self.read(
+            "## Accuracy\n\n" + header.format("Answers") + "| Xylolabs Q8_0 | 0.001249 / 98.17% | 4/6 |\n\n"
+            "## Accuracy, all columns\n\n"
+            "| Quant | Wiki KL / top-1 | Strict answers | Key answers |\n|---|---:|---:|---:|\n"
+            "| Xylolabs Q8_0 | 0.001249 / 98.172% | 4/6 | 4/6 |\n",
+            dedupe=True,
+        )
+        self.assertIn(("Wiki top-1", "98.172"), self.fields(rows, "label", "value"))
+        self.assertIn(("Strict answers", "4/6"), self.fields(rows, "label", "value"))
+        self.assertIn(("Key answers", "4/6"), self.fields(rows, "label", "value"))
+        self.assertNotIn("98.17", [r["value"] for r in rows])
+
+
 class Fetch(unittest.TestCase):
+    def test_offline_fetch_uses_cache_paths_for_pins_and_main(self):
+        repo, pinned, latest = "Xylolabs/M", "a" * 40, "b" * 40
+        revisions = {repo: latest}
+        with mock.patch("builtins.open", mock.mock_open(read_data=b"card")) as read:
+            self.assertEqual(cards.cached_fetch("cache", revisions, repo, pinned, "README.md"), (b"card", None))
+            read.assert_called_with(str(pathlib.Path("cache", "Xylolabs__M", pinned, "README.md")), "rb")
+            self.assertEqual(cards.cached_fetch("cache", revisions, repo, "main", "README.md"), (b"card", None))
+            read.assert_called_with(str(pathlib.Path("cache", "Xylolabs__M", latest, "README.md")), "rb")
+        with mock.patch("builtins.open", side_effect=FileNotFoundError):
+            self.assertEqual(cards.cached_fetch("cache", revisions, repo, pinned, "README.md")[1][0], 404)
+
     def run_fetch(self, outcomes):
         waits, left = [], list(outcomes)
 

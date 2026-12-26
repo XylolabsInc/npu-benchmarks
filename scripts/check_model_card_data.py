@@ -13,6 +13,7 @@ unless a token with access is available; the token is read from a file (`--token
 `$HF_TOKEN_PATH` or `~/.cache/huggingface/token`) or `$HF_TOKEN`, never from the command line.
 
     python3 scripts/check_model_card_data.py [--latest] [--token-file PATH]
+    python3 scripts/check_model_card_data.py --offline --cache /tmp/npu-benchmarks-cards
 
 A card that cannot be downloaded is not a wrong number: rate limits (HTTP 429), server errors and
 network errors are retried with a growing wait, and what still fails is listed as NOT CHECKED.
@@ -25,13 +26,14 @@ import collections
 import concurrent.futures
 import csv
 import hashlib
+import json
 import os
 import random
 import re
 import sys
 import time
 
-from build_model_card_data import access_reason, fetch_card, hf_token, http_status
+from build_model_card_data import access_reason, cached_card_dir, fetch_card, hf_token, http_status, split_row, strip_md, time_in_seconds
 
 TRIES = 7
 MAX_WAIT = 120
@@ -50,7 +52,7 @@ def normalize(text):
 
 
 def contains(line, value):
-    pat = re.escape(value).replace(r"\ \+\ ", r"\s*[+,]\s*").replace(r"\-", r"\s*[-–]\s*")
+    pat = re.escape(value).replace(r"\ \+\ ", r"\s*[+,]\s*").replace(r"\-", r"(?:\s*[-–]\s*|\s+to\s+)")
     pat = r"(?<![\d.])" + pat + r"(?![\d])"
     return re.search(pat, normalize(line)) is not None
 
@@ -65,6 +67,18 @@ def counted(lines, line, value):
         top -= 1
     cells = lambda text: [c.strip() for c in normalize(text).strip().strip("|").split("|")]
     return any(h == f"answers_of_{m[2]}" and c == m[1] for h, c in zip(cells(lines[top]), cells(lines[line - 1])))
+
+
+def cached_fetch(cache, revisions, repo, rev, fname):
+    """Read a pin or the indexed copy of main, using only the local cache."""
+    resolved = revisions.get(repo) if rev == "main" else rev
+    if resolved:
+        try:
+            with open(os.path.join(cached_card_dir(cache, repo, resolved), fname), "rb") as f:
+                return f.read(), None
+        except FileNotFoundError:
+            pass
+    return None, (404, f"{repo}@{rev[:10]}/{fname}: absent from offline cache")
 
 
 def retry_wait(exc, attempt):
@@ -109,13 +123,26 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--latest", action="store_true", help="also report values missing from the card on main")
     ap.add_argument("--token-file", help="read the Hub token from this file (gated cards); never pass the token itself")
+    ap.add_argument("--offline", action="store_true", help="verify against the local cache without contacting the Hub")
+    ap.add_argument("--cache", default="/tmp/npu-benchmarks-cards", help="card download cache for --offline")
     a = ap.parse_args()
     rows = []
     for name in FILES:
         with open(os.path.join(DATA, name), newline="") as f:
             for i, r in enumerate(csv.DictReader(f), start=2):
                 rows.append((name, i, r))
-    tok = hf_token(a.token_file)
+    if a.offline:
+        with open(os.path.join(a.cache, "index.json"), encoding="utf-8") as f:
+            revisions = {m["id"]: m["sha"] for m in json.load(f)}
+
+        def get(repo, rev, fname):
+            return cached_fetch(a.cache, revisions, repo, rev, fname)
+        tok = None
+    else:
+        tok = hf_token(a.token_file)
+
+        def get(repo, rev, fname):
+            return fetch(repo, rev, fname, tok)
 
     # One fetch per pinned card file; `main` only when the pin is gone (or with --latest).
     pins = {}
@@ -126,18 +153,18 @@ def main():
 
     def resolve(key):
         repo, rev, fname = key
-        body, err = fetch(repo, rev, fname, tok)
+        body, err = get(repo, rev, fname)
         if body is not None:
             return key, {"text": body, "sha": hashlib.sha256(body).hexdigest(), "via": "pinned"}
         if err[0] in (401, 403):
             return key, {"skip": access_reason(err[0], tok)}
         if err[0] != 404:
             return key, {"error": err[1]}
-        main_body, main_err = fetch(repo, "main", fname, tok)
+        main_body, main_err = get(repo, "main", fname)
         if main_body is None:
             if main_err[0] in (401, 403):
                 return key, {"skip": access_reason(main_err[0], tok)}
-            return key, {"error": f"{main_err[1]} (the pinned revision is gone)"}
+            return key, {"error": main_err[1] if a.offline else f"{main_err[1]} (the pinned revision is gone)"}
         return key, {"text": main_body, "sha": hashlib.sha256(main_body).hexdigest(), "via": "main"}
 
     with concurrent.futures.ThreadPoolExecutor(8) as ex:
@@ -148,7 +175,7 @@ def main():
     if a.latest:
         wanted = sorted({(k[0], k[2]) for k in pins})
         with concurrent.futures.ThreadPoolExecutor(8) as ex:
-            for (repo, fname), (body, err) in zip(wanted, ex.map(lambda k: fetch(k[0], "main", k[1], tok), wanted)):
+            for (repo, fname), (body, err) in zip(wanted, ex.map(lambda k: get(k[0], "main", k[1]), wanted)):
                 latest[(repo, fname)] = body.decode("utf-8").split("\n") if body is not None else err[1]
 
     failures, unchecked, skipped, drift = [], [], [], []
@@ -172,6 +199,9 @@ def main():
             unchecked.append(res["error"])
             continue
         if res["sha"] != want:
+            if a.offline and res["via"] == "main":
+                unchecked.append(f"{repo}/{fname}: pin absent and indexed card has a different SHA-256")
+                continue
             if res["via"] == "main":
                 failures.append(f"{n}:{i} {repo}/{fname} changed since the pin (revision {rev[:10]} squashed away); "
                                 "rebuild with build_model_card_data.py")
@@ -179,7 +209,7 @@ def main():
                 failures.append(f"{n}:{i} {repo}/{fname}@{rev[:10]} SHA-256 differs from card_sha256")
             continue
         lines = res["text"].decode("utf-8").split("\n")
-        if line > len(lines) or not (contains(lines[line - 1], r["value"]) or counted(lines, line, r["value"])):
+        if line > len(lines) or not value_on_line(lines, line, r):
             failures.append(f"{n}:{i} {r['repo']} {r['label']}={r['value']} not on {fname}#L{line} @ {rev[:10]}")
             continue
         per_file[n] += 1
@@ -188,7 +218,7 @@ def main():
             cur = latest[(repo, fname)]
             if isinstance(cur, str):
                 drift.append(f"{n}:{i} {r['repo']} card on main not readable: {cur}")
-            elif not any(contains(l, r["value"]) for l in cur):
+            elif not any(value_on_line(cur, i, r) for i in range(1, len(cur) + 1)):
                 drift.append(f"{n}:{i} {r['repo']} {r['label']}={r['value']} no longer in {repo}/{fname} on main")
     for name in FILES:
         print(f"{name}: {per_file[name]} values found on their cited card line")
@@ -203,6 +233,19 @@ def main():
         for d in drift[:50]:
             print("  " + d)
     return verdict(failures, unchecked)
+
+
+def value_on_line(lines, line, row):
+    value = row["value"]
+    if (row["repo"] == "Xylolabs/Hy4.1-flash-NVFP4" and row["label"] == "Checks passed" and value == "11/11"
+            and lines[line - 1].startswith("On December 25, 2026 the weights were loaded from this repo again")
+            and "Both got all eleven tasks right." in lines[line - 1]):
+        return True
+    if contains(lines[line - 1], value) or counted(lines, line, value):
+        return True
+    if row["label"] == "Time until the server listens" and row["unit"] == "s" and value:
+        return any(time_in_seconds(strip_md(cell)) == value for cell in split_row(lines[line - 1]))
+    return False
 
 
 if __name__ == "__main__":

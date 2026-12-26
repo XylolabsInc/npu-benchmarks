@@ -11,6 +11,7 @@ cell read only in part	Card memory, decode graphs	ok
 cell read only in part	Contents	ok
 cell read only in part	Cosine	ok
 cell read only in part	Decode graphs	ok
+cell read only in part	Difference to FP#	ok
 cell read only in part	Encoder mean cosine	open
 cell read only in part	Footprint	ok
 cell read only in part	Greedy # vs transformers	ok
@@ -46,12 +47,40 @@ cell read only in part	Shape	open
 cell read only in part	Text decoder graphs / resident LPDDR#	ok
 cell read only in part	raw_command	ok
 cell read only in part	software	ok
+comparison deltas	#K tokens	ok
+comparison deltas	Difference in percentage points	ok
+comparison deltas	Difference in points	ok
+comparison deltas	Difference to FP#	ok
+comparison deltas	Mean WQL delta	ok
+comparison deltas	WQL delta	ok
+comparison deltas	WikiText-#	ok
+comparison deltas	chat	ok
+comparison deltas	held-out	ok
+comparison deltas	held-out #. to	ok
+comparison deltas	own answers	ok
+comparison deltas	thinking	ok
+comparison intervals	Paired #% interval	ok
+conditions/layout/file section	-ngl	ok
+conditions/layout/file section	GPU KV ≤	ok
+conditions/layout/file section	GPU buffer budget	ok
+conditions/layout/file section	Host buffer and OS budget	ok
+conditions/layout/file section	Value down_proj in W#A# on layers	ok
+conditions/layout/file section	Value sequences	ok
+conditions/layout/file section	Value sequences tokens EN/KO prompts	ok
+conditions/layout/file section	Value shared-context shards	ok
 count stored as percent	Recall@#, share of BF#	ok
 count stored as percent	nDCG@#, share of BF#	ok
 count stored as percent	top-# Matches	ok
 evaluation wall time	EEF drift (S)	ok
 evaluation wall time	Time per image	open
 evaluation wall time	Time per page	open
+file names or formats	Filename	ok
+file names or formats	Weight format	ok
+file size or capacity, not a measurement	Exact Bytes	ok
+file size or capacity, not a measurement	Expert weights	ok
+file size or capacity, not a measurement	QNN Binaries	ok
+file size or capacity, not a measurement	Total (GB)	ok
+file size or capacity, not a measurement	Weight size (GB)	ok
 garbled label	* ? Answer with the integer only. We need to answe	ok
 garbled label	--async-reap	ok
 garbled label	Host	ok
@@ -88,6 +117,7 @@ no value read from the cell	Board power / temp / energy (tg#, decode without its
 no value read from the cell	Chat KL	open
 no value read from the cell	Chat, #	open
 no value read from the cell	Chat-# KL vs FP#	open
+no value read from the cell	Contents	ok
 no value read from the cell	Context Length	ok
 no value read from the cell	Cosine	open
 no value read from the cell	Decode (ms)	open
@@ -95,6 +125,9 @@ no value read from the cell	Decode RTF	open
 no value read from the cell	DeepStack #-# cosine	open
 no value read from the cell	Delta	ok
 no value read from the cell	Device DRAM (GiB)	ok
+no value read from the cell	Difference in percentage points	ok
+no value read from the cell	Difference in points	ok
+no value read from the cell	Difference to FP#	ok
 no value read from the cell	Draft length #	ok
 no value read from the cell	Drafter	ok
 no value read from the cell	EN+KO Chat KL (off-device # / live #)	open
@@ -106,8 +139,10 @@ no value read from the cell	Eval dtype	ok
 no value read from the cell	Eval mode	ok
 no value read from the cell	Fabric	ok
 no value read from the cell	Fidelity	open
+no value read from the cell	Filename	ok
 no value read from the cell	Footprint	ok
 no value read from the cell	GPUs	open
+no value read from the cell	Gain	ok
 no value read from the cell	GitHub Crawl	ok
 no value read from the cell	Held-out KL	open
 no value read from the cell	KL	open
@@ -122,7 +157,6 @@ no value read from the cell	Machine	ok
 no value read from the cell	Masked-codon KL vs FP#	open
 no value read from the cell	Mean CLIP gap	open
 no value read from the cell	Mean Rel-L#	open
-no value read from the cell	Mean WQL delta	ok
 no value read from the cell	Median decode TPOT / throughput	open
 no value read from the cell	Metric	open
 no value read from the cell	Min Output PCC	open
@@ -168,6 +202,7 @@ no value read from the cell	Vision Encoder Parameters	ok
 no value read from the cell	Vision Precision	open
 no value read from the cell	Vision embedding cosine vs F#	open
 no value read from the cell	Vocabulary Size	ok
+no value read from the cell	Weight format	ok
 no value read from the cell	What differs	ok
 no value read from the cell	Wiki-# KL vs FP#	open
 no value read from the cell	WikiText-#	open
@@ -175,6 +210,7 @@ no value read from the cell	WikiText-# / Chat KL	open
 no value read from the cell	WikiText-# KL	open
 no value read from the cell	WikiText-#, #	open
 no value read from the cell	answer_log_sha#	ok
+no value read from the cell	chat	ok
 no value read from the cell	chat without thinking	open
 no value read from the cell	dx-open-runtime v# C++, driver #	open
 no value read from the cell	dx-open-runtime v# C++, dxm#-open #	open
@@ -190,6 +226,7 @@ no value read from the cell	thinking	open
 no value read from the cell	weight_repo	ok
 no value read from the cell	weight_revision	ok
 non-metric column	#% interval	ok
+non-metric column	#K tokens	ok
 non-metric column	BF# items kept	ok
 non-metric column	BF# items lost	ok
 non-metric column	BF#-correct answers lost	ok
@@ -212,8 +249,10 @@ non-metric column	Difference in points (#% interval)	ok
 non-metric column	DocLang tokens	ok
 non-metric column	Effective bpw	ok
 non-metric column	Embed / LM head / Norms / Vision	ok
+non-metric column	Exact Bytes	ok
 non-metric column	Exact greedy tokens	ok
 non-metric column	Expert layers	ok
+non-metric column	Expert weights	ok
 non-metric column	Experts	ok
 non-metric column	FLEURS fr test (# clips)	ok
 non-metric column	FP#-correct answers lost	ok
@@ -249,11 +288,14 @@ non-metric column	Packed LM size	ok
 non-metric column	Packed Size (GB)	ok
 non-metric column	Packed size	ok
 non-metric column	Packed size (folder, bytes)	ok
+non-metric column	Paired #% interval	ok
 non-metric column	Parameters	ok
 non-metric column	Peak Temp	ok
 non-metric column	Peak temp	ok
 non-metric column	Questions	ok
+non-metric column	RSS / Peak Temp	ok
 non-metric column	RSS / Temp	ok
+non-metric column	Ratio	ok
 non-metric column	Ref-correct lost	ok
 non-metric column	Regressions vs BF#	ok
 non-metric column	Revision	open
@@ -294,6 +336,7 @@ non-metric column	Weight Size	ok
 non-metric column	Weight bytes	ok
 non-metric column	Weight file size	ok
 non-metric column	Weight files	ok
+non-metric column	Weight size (GB)	ok
 non-metric column	bpw	ok
 non-metric column	bytes	ok
 non-metric column	chunks	ok
@@ -309,6 +352,7 @@ per-item or per-layer table	Accuracy [Output]	open
 per-item or per-layer table	Accuracy [Path]	open
 per-item or per-layer table	Accuracy [Text]	open
 per-item or per-layer table	Accuracy against PyTorch FP# [Text]	open
+per-item or per-layer table	Accuracy and Live Silicon Parity [Prompt]	ok
 per-item or per-layer table	Accuracy vs FP# [Text]	open
 per-item or per-layer table	Accuracy vs Hugging Face FP# [Prompt set]	open
 per-item or per-layer table	Accuracy vs PyTorch FP# and Q#_K_M [Prompt check (# EN/KO items, greedy thinking	open
@@ -342,6 +386,7 @@ per-item or per-layer table	Greedy prompt evaluation [Prompt]	ok
 per-item or per-layer table	Greedy prompt results [Prompt]	ok
 per-item or per-layer table	Greedy synthesis round-trip ASR (openai/whisper-large-v#-turbo) [Utterance]	ok
 per-item or per-layer table	Hy#-flash-INT# benchmarks [Text]	open
+per-item or per-layer table	Hy#-flash-Sushi-STQ-#bpw [Text]	ok
 per-item or per-layer table	Hy-MT#-#B-NVFP# benchmarks [Text]	open
 per-item or per-layer table	KL and top-# on every row [Text]	open
 per-item or per-layer table	KL divergence [Text]	open
@@ -434,8 +479,19 @@ per-item or per-layer table	openpilot Driving Tenstorrent Tensix: Full #-Graph I
 per-item or per-layer table	qwen#_#p#b_w#a#o#_global#.mxqpack (#/#, #-token cap) [Item]	ok
 per-item or per-layer table	qwen#_#p#b_w#w#a#o#_global#.mxqpack (#/#, #-token cap) [Item]	ok
 per-item or per-layer table	w#a#/gemma#_#b_w#a#o#_mixedw#_global#.mxqpack (#/# pass) [Prompt ID]	ok
+per-position ratios	Draft #	ok
+per-position ratios	Draft # (MT-Bench)	ok
 plain text, not plain decode	English, plain	open
 plain text, not plain decode	Korean, plain	open
+ratio or comparison	Gain	ok
+ratio or comparison	Ratio	ok
+reference or third-party column	antdigital-ai Q#_K_M	ok
+run conditions	Prompts per text	ok
+run conditions	RSS / Peak Temp	ok
+run conditions	Requests	ok
+run conditions	Requests (code)	ok
+run conditions	Requests (math)	ok
+run conditions	Requests (mixed)	ok
 score without a count or percent	Answers, # plain + # with thinking (#)	open
 score without a count or percent	Answers, # plain + # with thinking (BF#: #)	open
 score without a count or percent	Calculation - × ² - #² - Answer	open
@@ -453,6 +509,12 @@ score without a count or percent	own answers	open
 score without a count or percent	own answers #. to	open
 score without a count or percent	total . Answer with intege	open
 score without a count or percent	² - #² - Answer	open
+tensor descriptions	Contents	ok
+tensor descriptions	Contents dense embedding of length	ok
+tensor descriptions	Contents for tokens -# for padding	ok
+tensor descriptions	Contents tokens from tokenizer.json padded with	ok
+tensor descriptions	Shape N FP#	ok
+tensor descriptions	Shape N int#	ok
 text does not suit the model	Held-out perplexity	ok
 text does not suit the model	Held-out text perplexity	ok
 text does not suit the model	WikiText-# perplexity	ok
@@ -473,6 +535,7 @@ unclassified label	#-token block denoise (#-step fixed control) eff	open
 unclassified label	#L backbone load (#-PD, # shards, W#A# + selecti	ok
 unclassified label	#k	open
 unclassified label	#k to #k	open
+unclassified label	-ngl	ok
 unclassified label	AP#	open
 unclassified label	APIGen Function-Calling	ok
 unclassified label	Above BF#	ok
@@ -511,8 +574,11 @@ unclassified label	Contents SAN-M layers and the CTC head	ok
 unclassified label	Contents and	open
 unclassified label	Contents and latent frames	ok
 unclassified label	Contents block of the #-block audio/video transfo	open
+unclassified label	Contents dense embedding of length	ok
+unclassified label	Contents for tokens -# for padding	ok
 unclassified label	Contents frame buckets	open
 unclassified label	Contents to	open
+unclassified label	Contents tokens from tokenizer.json padded with	ok
 unclassified label	Context binaries (# shards + #-part head)	ok
 unclassified label	Context binary (text_encoder_w#a#_htpv#_ctx_qnn.	ok
 unclassified label	Cosine win	ok
@@ -528,11 +594,16 @@ unclassified label	Decoder binaries (# shards, W#A# GPTQ + W# late M	ok
 unclassified label	Decoder binaries (# shards, W#A#)	ok
 unclassified label	Delta +/-	ok
 unclassified label	Device memory graphs	ok
+unclassified label	Difference in percentage points	ok
+unclassified label	Difference in points	ok
+unclassified label	Difference to FP#	ok
 unclassified label	Difference, percentage points (#% CI)	ok
 unclassified label	Difference, percentage points (#% CI) #. to	ok
 unclassified label	Download	ok
 unclassified label	Download of it for the host	ok
 unclassified label	Download, graphs and pack	ok
+unclassified label	Draft #	ok
+unclassified label	Draft # (MT-Bench)	ok
 unclassified label	ECE	open
 unclassified label	ECE (Decision Bench v#)	open
 unclassified label	ECE (PDF)	open
@@ -560,6 +631,8 @@ unclassified label	Finished	open
 unclassified label	Frames	ok
 unclassified label	Full weights (GB)	open
 unclassified label	GB	ok
+unclassified label	GPU KV ≤	ok
+unclassified label	GPU buffer budget	ok
 unclassified label	GPUs NVIDIA H#	open
 unclassified label	GSM#K	ok
 unclassified label	GitHub Crawl	ok
@@ -577,6 +650,7 @@ unclassified label	Host KV-cache state (ctx=#)	ok
 unclassified label	Host KV/scratch allocation (ctx=#) bytes	ok
 unclassified label	Host KV/scratch allocation ctx=#	ok
 unclassified label	Host Ryzen #X PCIe Gen# x#	open
+unclassified label	Host buffer and OS budget	ok
 unclassified label	Host embeddings (embed_tokens.fp#.npy, mmap)	ok
 unclassified label	Host tensors	ok
 unclassified label	HotpotQA	ok
@@ -618,11 +692,7 @@ unclassified label	Max unpack diff vs BF# grid	open
 unclassified label	Mean CLIP gap	open
 unclassified label	Mean Prob Delta	ok
 unclassified label	Mean WQL (FP#)	open
-unclassified label	Mean WQL (Live NPU)	open
-unclassified label	Mean WQL (NPU)	open
 unclassified label	Mean WQL (PyTorch FP#)	open
-unclassified label	Mean WQL Live NPU	open
-unclassified label	Mean WQL delta	ok
 unclassified label	Mean difference of P(yes) to FP#	ok
 unclassified label	Mean len	ok
 unclassified label	MetaMathQA	ok
@@ -690,10 +760,12 @@ unclassified label	Prediction error	open
 unclassified label	Prediction error, mean	open
 unclassified label	Prefill context binaries (# AR=# shards)	ok
 unclassified label	Problems in Elementary Mathematics for Home Study	ok
+unclassified label	Prompts per text	ok
 unclassified label	QCS# DragonWing Performance load	ok
 unclassified label	QCS# DragonWing load	ok
 unclassified label	QCS# DragonWing median load	ok
 unclassified label	QCS# DragonWing step	open
+unclassified label	QNN Binaries	ok
 unclassified label	Quality Check FDE m	open
 unclassified label	Quality tok	open
 unclassified label	Quality verbatim ASR	open
@@ -705,6 +777,10 @@ unclassified label	Relative L# vs FP#, COCO #	open
 unclassified label	Replies A	ok
 unclassified label	Replies B	ok
 unclassified label	Replies cut off	open
+unclassified label	Requests	ok
+unclassified label	Requests (code)	ok
+unclassified label	Requests (math)	ok
+unclassified label	Requests (mixed)	ok
 unclassified label	Resident DX-M# memory of LPDDR#	open
 unclassified label	Root mean square	open
 unclassified label	Round-trip Whisper ASR (# EN/KO utterances) char o	open
@@ -723,6 +799,9 @@ unclassified label	SciFact nDCG@# #. + tie	ok
 unclassified label	SciFact nDCG@# win	ok
 unclassified label	Self-Retrieval	open
 unclassified label	Shape	open
+unclassified label	Shape N FP#	ok
+unclassified label	Shape N int#	ok
+unclassified label	Share of the # pairs	ok
 unclassified label	Shared-weight #-expert MoE binaries (# shards + l	ok
 unclassified label	Shared-weight W#A# vision binary (frame #x# +	ok
 unclassified label	Shared-weight decoder binaries (# shards)	ok
@@ -753,6 +832,7 @@ unclassified label	This pack	open
 unclassified label	This repo	ok
 unclassified label	Tool requests	open
 unclassified label	Top-p	open
+unclassified label	Total (GB)	ok
 unclassified label	Total KV (# GPU, Q#_#)	ok
 unclassified label	Total QNN context binaries (AR=#/AR=# + head)	ok
 unclassified label	Total QNN context binaries (shards + head)	ok
@@ -760,6 +840,10 @@ unclassified label	Total QNN context binaries (vision + shards + head	ok
 unclassified label	Total QNN context binaries (vision + shards)	ok
 unclassified label	Trunk	ok
 unclassified label	Trunk (GB)	ok
+unclassified label	Value down_proj in W#A# on layers	ok
+unclassified label	Value sequences	ok
+unclassified label	Value sequences tokens EN/KO prompts	ok
+unclassified label	Value shared-context shards	ok
 unclassified label	Vision context binaries (sam # MB + clip #.	ok
 unclassified label	Vision context binary (vision_w#a#_htpv#_ctx_qnn	ok
 unclassified label	Vision encoder (#x#, vision/graphs/)	open
@@ -780,6 +864,7 @@ unclassified label	Worst error	open
 unclassified label	Wrist flex	open
 unclassified label	Wrist roll	open
 unclassified label	Xylolabs INT#	open
+unclassified label	antdigital-ai Q#_K_M	ok
 unclassified label	arithmetic	ok
 unclassified label	audio/ (# graphs) # NPU	open
 unclassified label	audio/ (# graphs) # wall	open
@@ -787,6 +872,7 @@ unclassified label	audio/ (# graphs) #. wall	open
 unclassified label	bfp#/	open
 unclassified label	bfp#/ rel L#	open
 unclassified label	calls	open
+unclassified label	chat	ok
 unclassified label	chat top-# (# rows, live DX-M#)	ok
 unclassified label	down	open
 unclassified label	down # IQ#_M	open
@@ -802,6 +888,7 @@ unclassified label	gate and up # IQ#_XS	open
 unclassified label	gate and up # IQ#_XXS	open
 unclassified label	glaive-function-calling-v#	ok
 unclassified label	held-out	open
+unclassified label	held-out #. to	ok
 unclassified label	high	open
 unclassified label	kl_se	open
 unclassified label	low	open
@@ -862,8 +949,6 @@ unitless number in text	Prompt tok	open
 unitless number in text	Range (ms) to	open
 unitless number in text	Throughput (# tokens) embeddings	open
 unitless number in text	Throughput emb	open
-unitless number in text	Throughput forecasts	open
-unitless number in text	Throughput forecasts series	open
 unitless number in text	Throughput images	open
 unitless number in text	Total memory / VRAM # VRAM	open
 unitless number in text	Writing an essay, tokens per second	open
@@ -875,3 +960,4 @@ unitless number in text	encoder and decoder layers and the head	ok
 unitless number in text	pp	open
 unitless number in text	pp#	open
 unitless number in text	tg#	open
+workload composition	Share of the # pairs	ok
