@@ -44,10 +44,10 @@ df -Pk . | awk 'NR==2 {print ($4 >= 1048576) ? "disk-ok" : "need 1 GiB"}'  # dis
 curl -sI https://huggingface.co | head -n 1  # HTTP/2 200 (only the card check needs the Hub)
 ```
 
-Clone the `v0.3.0` tag and install the pinned chart wheels:
+Clone the `v0.4.0` tag and install the pinned chart wheels:
 
 ```sh
-git clone --branch v0.3.0 --depth 1 https://github.com/XylolabsInc/npu-benchmarks.git
+git clone --branch v0.4.0 --depth 1 https://github.com/XylolabsInc/npu-benchmarks.git
 cd npu-benchmarks
 uv venv .venv
 uv pip install --python .venv/bin/python -r scripts/requirements-charts.txt

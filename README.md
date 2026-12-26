@@ -37,7 +37,7 @@ To draw the charts yourself on Ubuntu or Debian (Python 3.12 or newer, no NPU):
 
 ```sh
 sudo apt update && sudo apt install -y git python3-venv
-git clone --branch v0.3.0 --depth 1 https://github.com/XylolabsInc/npu-benchmarks.git
+git clone --branch v0.4.0 --depth 1 https://github.com/XylolabsInc/npu-benchmarks.git
 cd npu-benchmarks
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r scripts/requirements-charts.txt
