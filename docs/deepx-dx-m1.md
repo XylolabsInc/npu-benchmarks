@@ -71,7 +71,9 @@ Same workload as above, without a picture. The TTFT of `Qwen3.5-0.8B`, `Qwen3-VL
 | [gemma-4-E2B-it](https://huggingface.co/Xylolabs/Gemma-4-E2B-DEEPX) | 2.68 GiB | 12.81 | 78.07 | 433.1 | 0.07926 | 0.03073 | 30/33 | 15.40 / 747.0 |
 | [Qwen3-VL-4B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX) | 2.78 GiB | 11.45 | 87.31 | 1,635.7 | 0.02729 | 0.05189 | 29/33 | 11.40 / - |
 | [Qwen3.5-4B](https://huggingface.co/Xylolabs/Qwen3.5-4B-DEEPX) | 2.96 GiB | 10.85 | 92.19 | - | 0.00998 | - | 29/33 | 10.60 / - |
-| [gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) | 3.27 GiB | 9.42 | 106.10 | 11,890 | 0.01729 | - | 31/33 | 9.40 / - |
+| [gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) | 3.28 GiB | 9.42 | 106.10 | 1,026.8 | 0.01729 | - | 31/33 | 9.40 / 1,093 |
+
+With `dx-open-runtime` v0.7.1, Gemma 4 E4B reached the first token in 1,026.8 ms with `--prefill` and 12,139.1 ms token by token in the same test. These are medians of four runs per mode after one warm-up each, with 128 prompt tokens and 128 identical greedy output tokens per run. The DX-M1 ran at 1,000 MHz on a PCIe Gen3 x4 link, with `dxm1-open 3.2.3` and firmware 2.8.1. The decode rate is from the earlier five-run result. DEEPX reports 1,093 ms, the median of ten 128-in, 128-out runs on a Core Ultra 7 265K PC. [Pack benchmarks](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX/blob/main/BENCHMARKS.md) · [DEEPX v0.4.3 results](https://community.deepx.ai/t/88)
 
 ## Vision and audio encoders
 
