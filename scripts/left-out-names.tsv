@@ -191,6 +191,7 @@ no value read from the cell	Subfolder	open
 no value read from the cell	Subsystem	ok
 no value read from the cell	Subsystem:Format	ok
 no value read from the cell	TPOT per run (ms)	ok
+no value read from the cell	TPOT per timed run (ms)	ok
 no value read from the cell	Tensor precision map	ok
 no value read from the cell	Text decoder	open
 no value read from the cell	Time per output token	open

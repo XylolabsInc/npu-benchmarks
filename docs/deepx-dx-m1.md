@@ -10,7 +10,7 @@ Measurements on DEEPX DX-M1 (4 GB, PCIe 3.0 x4, 8 GT/s, firmware 2.7.6 or 2.8.1,
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/dx-m1-runtime-comparison-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="../assets/charts/dx-m1-runtime-comparison-light.png">
-  <img alt="DEEPX DX-M1 open runtime vs vendor DX-RT comparison" src="../assets/charts/dx-m1-runtime-comparison-light.png" width="100%">
+  <img alt="Open and vendor stacks on DX-M1, including Gemma 4 decode and first-token comparisons" src="../assets/charts/dx-m1-runtime-comparison-light.png" width="100%">
 </picture>
 
 <picture>
@@ -19,63 +19,65 @@ Measurements on DEEPX DX-M1 (4 GB, PCIe 3.0 x4, 8 GT/s, firmware 2.7.6 or 2.8.1,
   <img alt="Edge NPU benchmarks for DEEPX DX-M1 and QCS6490 DragonWing" src="../assets/charts/edge-npu-summary-light.png" width="100%">
 </picture>
 
-The tables show the packs that are in the Hugging Face repos now. Other measurements, including builds that are no longer published, are in the [open-runtime CSV](../data/deepx-dx-m1-open-runtime.csv).
+Across 19 published packs, 11 have lower TPOT, 4 have lower TTFT, and 2 have both against DEEPX v0.4.3 alpha. [Comparison CSV](../data/stock-vs-ours.csv).
+
+The open-runtime CSV labels language timings in `build_status`. Rows marked `published pack` cite the pack's benchmark card at a fixed revision in `build_source`. The comparison uses the published-pack rows.
 
 ## Text models
 
 128 tokens in, 128 greedy tokens out, batch 1, NPU at 70 °C or below at the start of a run. The token embedding, normalization, RoPE, attention and sampling run on the host; the projections and the LM head run on the NPU, except a few channels with very large values that some packs compute on the host. TTFT is the time to the first token; packs without prompt graphs read the prompt token by token and need about 10 s or more. A dash means that the card gives no value. KL is against PyTorch FP32, answers are correct items of 33. The last column is DEEPX's own published figure for its v0.4.3 alpha software, on another PC.
 
-| Model | NPU memory | Decode (tokens/s) | TPOT (ms) | TTFT (ms) | WikiText-2 KL | Chat KL | Answers | DEEPX v0.4.3 (tokens/s / TTFT ms) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Qwen3-0.6B](https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX) | 0.57 GiB | 42.28 | 23.65 | 300.6 | 0.01499 | 0.03602 | 22/33 | 44.20 / 260.0 |
-| [MiniCPM5-1B](https://huggingface.co/Xylolabs/MiniCPM5-1B-DEEPX) | 1.11 GiB | 41.43 | 24.14 | 396.3 | 0.00902 | 0.02043 | 22/33 | 37.80 / 259.0 |
-| [Llama-3.2-1B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-DEEPX) (`w6/`) | 0.89 GiB | 34.05 | 29.37 | 482.3 | 0.00809 | 0.04243 | 21/33 | 30.80 / 249.0 |
-| [Llama-3.2-1B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-DEEPX) (main build) | 1.18 GiB | 28.20 | 35.47 | 519.9 | 0.00213 | 0.01488 | 23/33 | 30.80 / 249.0 |
-| [LFM2.5-1.2B-Instruct](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-DEEPX) | 1.10 GiB | 27.91 | 35.83 | 418.7 | 0.01501 | 0.05048 | 23/33 | 33.20 / 188.0 |
-| [LFM2.5-1.2B-Thinking](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-DEEPX) | 2.06 GiB | 26.18 | 38.20 | 451.7 | 0.02003 | 0.02484 | 22/33 | 33.20 / 187.0 |
-| [LFM3-1.7B](https://huggingface.co/Xylolabs/LFM3-1.7B-DEEPX) | 2.41 GiB | 24.92 | 40.13 | 267.7 | 0.047 | 0.036 | - | 22.20 / 286.0 |
-| [Qwen3-1.7B](https://huggingface.co/Xylolabs/Qwen3-1.7B-DEEPX) (main build) | - | 23.9 | 41.76 | 637 | 0.0444 | 0.0333 | 30/33 | 21.30 / 373.0 |
-| [kanana-2-o-1.3b](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-DEEPX) | 2.269 GiB | 19.12 | 52.30 | 840.7 | 0.005708 | 0.004941 | 28/33 | - |
-| [MiniCPM5-2B](https://huggingface.co/Xylolabs/MiniCPM5-2B-DEEPX) | 3.08 GiB | 17.91 | 55.82 | 973.8 | 0.00819 | 0.01364 | 25/33 | 16.30 / 527.0 |
-| [LFM2.5-2.6B](https://huggingface.co/Xylolabs/LFM2.5-2.6B-DEEPX) | 2.55 GiB | 13.30 | 75.20 | 1,201.6 | 0.00902 | 0.00677 | 22/33 | 15.00 / 380.0 |
-| [Qwen2.5-3B-Instruct](https://huggingface.co/Xylolabs/Qwen2.5-3B-Instruct-DEEPX) | 2.90 GiB | 11.49 | 87.01 | 10,089.7 | 0.00167 | 0.01110 | 27/33 | - |
-| [Llama-3.2-3B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-DEEPX) | 3.03 GiB | 11.42 | 87.56 | 1,298.5 | 0.00132 | 0.00230 | 26/33 | 12.60 / 590.0 |
-| [kanana-2-3b-instruct](https://huggingface.co/Xylolabs/kanana-2-3b-instruct-DEEPX) | 2.98 GiB | 11.23 | 89.1 | 9,760 | 0.0011 | 0.0036 | 27/33 | - |
-| [Qwen3-4B](https://huggingface.co/Xylolabs/Qwen3-4B-DEEPX) (`t6/`) | 2.91 GiB | 11.12 | 89.90 | 1,583.8 | 0.02956 | 0.02037 | 29/33 | 11.30 / 803 |
-| [Qwen3-4B](https://huggingface.co/Xylolabs/Qwen3-4B-DEEPX) (main build) | 3.76 GiB | 7.94 | 125.90 | 1,434.4 | 0.00959 | 0.01233 | 29/33 | 11.30 / 803 |
-| [Qwen2.5-Coder-3B-Instruct](https://huggingface.co/Xylolabs/Qwen2.5-Coder-3B-Instruct-DEEPX) | 2.90 GiB | 11.10 | 90.1 | - | 0.0248 | 0.0124 | 27/33 | - |
-| [Nemotron-3-Nano-4B](https://huggingface.co/Xylolabs/Nemotron-3-Nano-4B-DEEPX) (`t6/`) | 2.53 GiB | 10.53 | 95.0 | 2,225 | 0.00894 | 0.00822 | 29/33 | - |
-| [Phi-4-mini-instruct](https://huggingface.co/Xylolabs/Phi-4-mini-instruct-DEEPX) | 3.22 GiB | 10.12 | 98.9 | - | 0.0064 | 0.0056 | 24/33 | - |
-| [Qwen3-4B-Thinking-2507](https://huggingface.co/Xylolabs/Qwen3-4B-Thinking-2507-DEEPX) | 3.35 GiB | 9.77 | 102.3 | - | 0.0382 | 0.0485 | - | - |
-| [Phi-4-mini-reasoning](https://huggingface.co/Xylolabs/Phi-4-mini-reasoning-DEEPX) | 3.60 GiB | 9.76 | 102.42 | 11,088.3 | 0.05128 | 0.10610 | - | - |
-| [Qwen3-4B-Instruct-2507](https://huggingface.co/Xylolabs/Qwen3-4B-Instruct-2507-DEEPX) | 3.35 GiB | 9.34 | 107.1 | - | 0.0247 | - | 31/33 | - |
-| [Nemotron-3-Nano-4B](https://huggingface.co/Xylolabs/Nemotron-3-Nano-4B-DEEPX) (main build) | 3.36 GiB | 9.16 | 109.2 | 2,274 | 0.00295 | 0.00214 | 29/33 | - |
-| [Nanbeige4.3-3B](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-DEEPX) | 3.421 GiB | 4.28 | 233.487 | 27,281.1 | 0.01291 | 0.00674 | 31/33 | - |
-
-Measured without a published pack: `SmolLM2-135M-Instruct` 63.69 tokens/s, `Qwen2.5-0.5B-Instruct` 61.75 (DEEPX 58.30) and `Qwen2.5-1.5B-Instruct` 24.25 (DEEPX 24.10). [Ling-3.0-tiny](https://huggingface.co/Xylolabs/Ling-3.0-tiny-DEEPX) has accuracy results on its card, but no speed.
+| Model | Build | NPU memory | Decode (tokens/s) | TPOT (ms) | TTFT (ms) | WikiText-2 KL | Chat KL | Answers | DEEPX v0.4.3 (tokens/s / TTFT ms) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Qwen3-0.6B](https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX) | published pack | 0.57 GiB | 42.28 | 23.65 | 300.6 | 0.01499 | 0.03602 | 22/33 | 44.20 / 260.0 |
+| [MiniCPM5-1B](https://huggingface.co/Xylolabs/MiniCPM5-1B-DEEPX) | published pack | 1.11 GiB | 41.43 | 24.14 | 396.3 | 0.00902 | 0.02043 | 22/33 | 37.80 / 259.0 |
+| [Llama-3.2-1B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-DEEPX) (`w6/`) | published pack | 0.89 GiB | 34.05 | 29.37 | 482.3 | 0.00809 | 0.04243 | 21/33 | 30.80 / 249.0 |
+| [Llama-3.2-1B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-DEEPX) (main build) | published pack | 1.18 GiB | 28.20 | 35.47 | 519.9 | 0.00213 | 0.01488 | 23/33 | 30.80 / 249.0 |
+| [LFM2.5-1.2B-Instruct](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-DEEPX/blob/05459fd329295c7878edadf9d64b0ebaa6cc0bd7/BENCHMARKS.md#L13) | published pack | 1.10 GiB | 27.68 | 36.12 | 318.1 | 0.01501 | 0.05048 | 23/33 | 33.20 / 188.0 |
+| [LFM2.5-1.2B-Thinking](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-DEEPX/blob/fefe7c0de1bb44b4dedbd47dde42143d0ea6aae1/BENCHMARKS.md#L13) | published pack | 1.10 GiB | 27.72 | 36.07 | 319.4 | 0.02003 | 0.02484 | 22/33 | 33.20 / 187.0 |
+| [LFM3-1.7B](https://huggingface.co/Xylolabs/LFM3-1.7B-DEEPX) | published pack | 2.41 GiB | 24.92 | 40.13 | 267.7 | 0.047 | 0.036 | - | 22.20 / 286.0 |
+| [Qwen3-1.7B](https://huggingface.co/Xylolabs/Qwen3-1.7B-DEEPX) (main build) | published pack | - | 23.9 | 41.76 | 637 | 0.0444 | 0.0333 | 30/33 | 21.30 / 373.0 |
+| [kanana-2-o-1.3b](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-DEEPX) | published pack | 2.269 GiB | 19.12 | 52.30 | 840.7 | 0.005708 | 0.004941 | 28/33 | - |
+| [MiniCPM5-2B](https://huggingface.co/Xylolabs/MiniCPM5-2B-DEEPX) | published pack | 3.08 GiB | 17.91 | 55.82 | 973.8 | 0.00819 | 0.01364 | 25/33 | 16.30 / 527.0 |
+| [LFM2.5-2.6B](https://huggingface.co/Xylolabs/LFM2.5-2.6B-DEEPX/blob/14937dd777e0031e98cfe2cded919b4c097c8ab7/BENCHMARKS.md#L13) | published pack | 2.61 GiB | 13.24 | 75.54 | 832.5 | 0.00902 | 0.00677 | 22/33 | 15.00 / 380.0 |
+| [Qwen2.5-3B-Instruct](https://huggingface.co/Xylolabs/Qwen2.5-3B-Instruct-DEEPX) | published pack | 2.90 GiB | 11.49 | 87.01 | 10,089.7 | 0.00167 | 0.01110 | 27/33 | - |
+| [Llama-3.2-3B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-DEEPX/blob/77842d740511f3e922cac708e9086761aff29912/BENCHMARKS.md#L13) | published pack | 3.09 GiB | 11.39 | 87.79 | 967.1 | 0.00132 | 0.00230 | 26/33 | 12.60 / 590.0 |
+| [kanana-2-3b-instruct](https://huggingface.co/Xylolabs/kanana-2-3b-instruct-DEEPX) | published pack | 2.98 GiB | 11.23 | 89.1 | 9,760 | 0.0011 | 0.0036 | 27/33 | - |
+| [Qwen3-4B](https://huggingface.co/Xylolabs/Qwen3-4B-DEEPX) (`t6/`) | published pack | 2.91 GiB | 11.12 | 89.90 | 1,583.8 | 0.02956 | 0.02037 | 29/33 | 11.30 / 803 |
+| [Qwen3-4B](https://huggingface.co/Xylolabs/Qwen3-4B-DEEPX) (main build) | published pack | 3.76 GiB | 7.94 | 125.90 | 1,434.4 | 0.00959 | 0.01233 | 29/33 | 11.30 / 803 |
+| [Qwen2.5-Coder-3B-Instruct](https://huggingface.co/Xylolabs/Qwen2.5-Coder-3B-Instruct-DEEPX) | published pack | 2.90 GiB | 11.10 | 90.1 | - | 0.0248 | 0.0124 | 27/33 | - |
+| [Nemotron-3-Nano-4B](https://huggingface.co/Xylolabs/Nemotron-3-Nano-4B-DEEPX) (`t6/`) | published pack | 2.53 GiB | 10.53 | 95.0 | 2,225 | 0.00894 | 0.00822 | 29/33 | - |
+| [Phi-4-mini-instruct](https://huggingface.co/Xylolabs/Phi-4-mini-instruct-DEEPX) | published pack | 3.22 GiB | 10.12 | 98.9 | - | 0.0064 | 0.0056 | 24/33 | - |
+| [Qwen3-4B-Thinking-2507](https://huggingface.co/Xylolabs/Qwen3-4B-Thinking-2507-DEEPX) | published pack | 3.35 GiB | 9.77 | 102.3 | - | 0.0382 | 0.0485 | - | - |
+| [Phi-4-mini-reasoning](https://huggingface.co/Xylolabs/Phi-4-mini-reasoning-DEEPX) | published pack | 3.60 GiB | 9.76 | 102.42 | 11,088.3 | 0.05128 | 0.10610 | - | - |
+| [Qwen3-4B-Instruct-2507](https://huggingface.co/Xylolabs/Qwen3-4B-Instruct-2507-DEEPX) | published pack | 3.35 GiB | 9.34 | 107.1 | - | 0.0247 | - | 31/33 | - |
+| [Nemotron-3-Nano-4B](https://huggingface.co/Xylolabs/Nemotron-3-Nano-4B-DEEPX) (main build) | published pack | 3.36 GiB | 9.16 | 109.2 | 2,274 | 0.00295 | 0.00214 | 29/33 | - |
+| [Nanbeige4.3-3B](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-DEEPX) | published pack | 3.421 GiB | 4.28 | 233.487 | 27,281.1 | 0.01291 | 0.00674 | 31/33 | - |
 
 The runs differ in firmware, runtime version and number of runs; each card names its own. The KL of `MiniCPM5-1B` and `MiniCPM5-2B` is for tokens read one at a time; through the prompt graphs it is 0.00598 and 0.00445 on WikiText-2, 0.01456 and 0.01005 on chat. The main build of `Qwen3-4B` doesn't fit the card with its prompt graphs, so the runtime swaps the graphs after the first token (3.2 s).
 
 ## Vision-language models, text decoder
 
-Same workload as above, without a picture. The TTFT of `Qwen3.5-0.8B`, `Qwen3-VL-2B-Instruct`, `Qwen3.5-2B` and `gemma-4-E2B-it` is from `dx-open-runtime` v0.7.0, their decode speed from v0.5.0.
+The table measures text-only runs. For `Qwen3.5-0.8B`, `Qwen3-VL-2B-Instruct` and `Qwen3.5-2B`, TTFT is from `dx-open-runtime` v0.7.0 and decode speed is from v0.5.0.
 
-| Model | NPU memory | Decode (tokens/s) | TPOT (ms) | TTFT (ms) | WikiText-2 KL | Chat KL | Answers | DEEPX v0.4.3 (tokens/s / TTFT ms) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [PaddleOCR-VL-1.8](https://huggingface.co/Xylolabs/PaddleOCR-VL-1.8-DEEPX) | 0.34 GiB | 78.95 | 12.67 | 1,167 | 0.00856 | - | - | - |
-| [Qwen3.5-0.8B](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-DEEPX) | 1.42 GiB | 45.48 | 21.99 | 243.4 | 0.0201 | 0.0174 | 20/33 | 39.80 / 372.0 |
-| [LFM3-VL-2B](https://huggingface.co/Xylolabs/LFM3-VL-2B-DEEPX) | 2.61 GiB | 23.55 | 42.46 | 294.6 | 0.0323 | 0.0090 | 27/33 | 22.20 / 286.0 |
-| [Qwen3-VL-2B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-2B-DEEPX) | 2.43 GiB | 22.63 | 44.18 | 616.6 | 0.0332 | 0.0325 | 30/33 | 21.90 / 349.0 |
-| [Qwen3.5-2B](https://huggingface.co/Xylolabs/Qwen3.5-2B-DEEPX) | 2.72 GiB | 21.27 | 47.01 | 747.1 | 0.0102 | 0.0077 | 21/33 | 20.20 / 462.0 |
-| [granite-docling-v2-2b](https://huggingface.co/Xylolabs/granite-docling-v2-2b-DEEPX) | 1.62 GiB | 20.96 | 47.70 | 5,058 | 0.01234 | - | - | - |
-| [gemma-4-E2B-it](https://huggingface.co/Xylolabs/Gemma-4-E2B-DEEPX) | 2.68 GiB | 12.81 | 78.07 | 433.1 | 0.07926 | 0.03073 | 30/33 | 15.40 / 747.0 |
-| [Qwen3-VL-4B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX) | 2.78 GiB | 11.45 | 87.31 | 1,635.7 | 0.02729 | 0.05189 | 29/33 | 11.40 / - |
-| [Qwen3.5-4B](https://huggingface.co/Xylolabs/Qwen3.5-4B-DEEPX) | 2.98 GiB | 10.85 | 92.19 | 1,582.9 | 0.00998 | - | 29/33 | 10.60 / 1,113 |
-| [gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) | 3.28 GiB | 9.42 | 106.10 | 1,026.8 | 0.01729 | - | 31/33 | 9.40 / 1,093 |
+| Model | Build | NPU memory | Decode (tokens/s) | TPOT (ms) | TTFT (ms) | WikiText-2 KL | Chat KL | Answers | DEEPX v0.4.3 (tokens/s / TTFT ms) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [PaddleOCR-VL-1.8](https://huggingface.co/Xylolabs/PaddleOCR-VL-1.8-DEEPX) | published pack | 0.34 GiB | 78.95 | 12.67 | 1,167 | 0.00856 | - | - | - |
+| [Qwen3.5-0.8B](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-DEEPX) | published pack | 1.42 GiB | 45.48 | 21.99 | 243.4 | 0.0201 | 0.0174 | 20/33 | 39.80 / 372.0 |
+| [LFM3-VL-2B](https://huggingface.co/Xylolabs/LFM3-VL-2B-DEEPX) | published pack | 2.61 GiB | 23.55 | 42.46 | 294.6 | 0.0323 | 0.0090 | 27/33 | 22.20 / 286.0 |
+| [Qwen3-VL-2B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-2B-DEEPX) | published pack | 2.43 GiB | 22.63 | 44.18 | 616.6 | 0.0332 | 0.0325 | 30/33 | 21.90 / 349.0 |
+| [Qwen3.5-2B](https://huggingface.co/Xylolabs/Qwen3.5-2B-DEEPX) | published pack | 2.72 GiB | 21.27 | 47.01 | 747.1 | 0.0102 | 0.0077 | 21/33 | 20.20 / 462.0 |
+| [granite-docling-v2-2b](https://huggingface.co/Xylolabs/granite-docling-v2-2b-DEEPX) | published pack | 1.62 GiB | 20.96 | 47.70 | 5,058 | 0.01234 | - | - | - |
+| [gemma-4-E2B-it](https://huggingface.co/Xylolabs/Gemma-4-E2B-DEEPX) | published pack | 2.69 GiB | 14.40 | 69.46 | 424.7 | 0.03384 (sim) | 0.02126 (sim) | - | 15.40 / 747.0 |
+| [Qwen3-VL-4B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX) | published pack | 2.78 GiB | 11.45 | 87.31 | 1,635.7 | 0.02729 | 0.05189 | 29/33 | 11.40 / 751 |
+| [Qwen3.5-4B](https://huggingface.co/Xylolabs/Qwen3.5-4B-DEEPX) | published pack | 2.98 GiB | 10.85 | 92.19 | 1,582.9 | 0.00998 | - | 29/33 | 10.60 / 1,113 |
+| [gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) | published pack | 3.28 GiB | 9.28 | 107.78 | 1,026.8 | 0.01729 | - | 31/33 | 9.40 / 1,093 |
 
-With `dx-open-runtime` v0.7.1, Gemma 4 E4B reached the first token in 1,026.8 ms with `--prefill` and 12,139.1 ms token by token in the same test. These are medians of four runs per mode after one warm-up each, with 128 prompt tokens and 128 identical greedy output tokens per run. The DX-M1 ran at 1,000 MHz on a PCIe Gen3 x4 link, with `dxm1-open 3.2.3` and firmware 2.8.1. The decode rate is from the earlier five-run result. DEEPX reports 1,093 ms, the median of ten 128-in, 128-out runs on a Core Ultra 7 265K PC. [Pack benchmarks](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX/blob/main/BENCHMARKS.md) · [DEEPX v0.4.3 results](https://community.deepx.ai/t/88)
+Qwen3.5-4B's decode figure uses 32 output tokens. Its first-token time uses the 16-row prompt graphs. Gemma 4 E4B's 27 December runs with the published graphs took 107.5 to 108.2 ms per output token. Its first-token time uses the 16-row prompt graphs.
 
-With `dx-open-runtime` v0.7.1, Qwen3.5-4B reached the first token in 1,582.9 ms with `--prefill` and 10,475.5 ms token by token. These are medians of 2 runs per mode after one warm-up each, with 128 text prompt tokens and 128 greedy output tokens per run. The DX-M1 ran at 1,000 MHz over PCIe Gen3 x4 with `dxm1-open` 3.2.3 and firmware 2.8.1. The decode rate is from an earlier test. DEEPX reports 1,113 ms and is still ahead here. [Pack benchmarks](https://huggingface.co/Xylolabs/Qwen3.5-4B-DEEPX/blob/main/BENCHMARKS.md) · [DEEPX v0.4.3 results](https://community.deepx.ai/t/88)
+Gemma 4 E2B's fused two-plane pack ran at 69.46 ms per token and 424.7 ms TTFT on 26 December with `--prefill`. The split pack took 78.40 ms per token and 428.6 ms TTFT. Each result is the median of two timed runs per pack. On 27 December, two runs with v0.7.2 gave 69.68 ms per token and 425.5 ms TTFT. Both dates used 128 prompt tokens and 128 greedy output tokens, `dxm1-open` 3.2.3 and firmware 2.8.1.
+
+
 
 ## Vision and audio encoders
 
@@ -123,7 +125,7 @@ One LibriSpeech clip of 11.065 s, median of 10 runs; word error rate (WER) on 76
 
 ## Text-to-speech
 
-A real-time factor below 1 is faster than real time.
+A real-time factor below 1 means processing takes less time than the clip duration.
 
 | Model | NPU memory | Real-time factor | Talker KL |
 | --- | ---: | ---: | ---: |

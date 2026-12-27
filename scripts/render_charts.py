@@ -511,12 +511,15 @@ def get_dx_llm(
     model: str,
     vendor: bool = False,
     driver_substr: str | None = None,
+    runtime_substr: str | None = None,
 ) -> float:
     vals = []
     for r in rows:
         if r["model"] != model or not r["decode_tok_s"]:
             continue
         if driver_substr and driver_substr not in r["driver_stack"]:
+            continue
+        if runtime_substr and runtime_substr not in r["runtime_stack"]:
             continue
         if vendor and "Vendor" in r["runtime_stack"]:
             vals.append(float(r["decode_tok_s"]))
@@ -758,7 +761,6 @@ def render_chart_1_cross_hardware(
 
 def render_chart_2_bandwidth_efficiency(
     ch: list[dict[str, str]],
-    dx: list[dict[str, str]],
     qc: list[dict[str, str]],
     dark: bool,
 ) -> None:
@@ -773,8 +775,6 @@ def render_chart_2_bandwidth_efficiency(
     qcs_kanana_htp = next(
         float(r["decode_tok_s"]) for r in qc if "kanana-2-o-1.3b" in r["model"].lower() and "HTP" in r["target"] and "UINT8" in r["precision"]
     )
-    dx_lfm3 = get_dx_llm(dx, "LiquidAI/LFM3-1.7B", vendor=False)
-
     peak_entries = [
         ("Apple M5 Max", "Nanbeige4.3-33B (MLX 4-bit)", get_best_ch(ch, "Nanbeige4.3-33B", "Apple M5 Max", "MLX 4-bit"), ACTIVE_GB[("Nanbeige4.3-33B", "MLX 4-bit")], "m5"),
         ("Apple M4", "Llama-3.1-8B (GGUF Q4)", get_best_ch(ch, "Llama-3.1-8B-Instruct", "Apple M4", "GGUF Q4_K_M"), ACTIVE_GB[("Llama-3.1-8B-Instruct", "GGUF Q4_K_M")], "m4"),
@@ -783,7 +783,6 @@ def render_chart_2_bandwidth_efficiency(
         ("Apple iPad M4", "Llama-3.1-8B (GGUF Q4)", get_best_ch(ch, "Llama-3.1-8B-Instruct", "Apple iPad M4", "GGUF Q4_K_M"), ACTIVE_GB[("Llama-3.1-8B-Instruct", "GGUF Q4_K_M")], "m4"),
         ("Blackhole 1c", "Qwen3-8B (bfp4-packed, --kernels)", get_best_ch(ch, "Qwen3-8B", "Blackhole p300c (1 chip, --kernels)"), ACTIVE_GB[("Qwen3-8B", "bfp4-packed")], "bh1"),
         ("DGX Spark GB10 x2", "Qwen3.8-27B (FP8 TP2)", get_best_ch(ch, "Qwen3.8-27B", "NVIDIA GB10 x2 (TP2)", "FP8"), ACTIVE_GB[("Qwen3.8-27B", "FP8")], "gb10x2"),
-        ("DEEPX DX-M1", "LFM3-1.7B (dxcc + 3.2.2)", dx_lfm3, ACTIVE_GB[("LiquidAI/LFM3-1.7B", "INT8 DXNN")], "dx"),
         ("QCS6490 DragonWing (Kryo)", "Kanana-2-o-1.3B (GGUF Q4)", qcs_kanana_cpu, ACTIVE_GB[("Kanana-2-o-1.3b", "GGUF Q4_K_M")], "qc_cpu"),
         ("Snapdragon 8 Elite Gen 5", "Qwen3-4B (GGUF Q4)", get_best_ch(ch, "Qwen3-4B", "Snapdragon 8 Elite Gen 5 (SM8850)"), ACTIVE_GB[("Qwen3-4B", "GGUF Q4_0 / Q4_1 / Q6_K")], "snap"),
         ("Blackhole 2c TP2", "Gemma-4-12B (bfp4-packed, --kernels)", get_best_ch(ch, "Gemma-4-12B", "Blackhole p300c (2 chips TP2, --kernels)"), ACTIVE_GB[("Gemma-4-12B", "bfp4-packed")], "bh2"),
@@ -1045,7 +1044,7 @@ def render_chart_4_edge_npus(
     dx_items = [
         ("SmolLM2-135M (LLM)", get_dx_llm(dx, "SmolLM2-135M-Instruct", driver_substr="3.0.0"), 1.77, "tok/s"),
         ("Qwen3-0.6B (LLM)", get_dx_llm(dx, "Qwen3-0.6B", driver_substr="3.0.0"), 1.55, "tok/s"),
-        ("LFM3-1.7B (LLM)", get_dx_llm(dx, "LiquidAI/LFM3-1.7B", driver_substr="3.0.0"), 1.43, "tok/s"),
+        ("LFM3-1.7B (LLM)", get_dx_llm(dx, "LiquidAI/LFM3-1.7B", driver_substr="3.0.0", runtime_substr="EXEC_BATCH greedy"), 1.43, "tok/s"),
         ("MobileNetV2 (Cls)", *get_dx_vision(dx, "MobileNetV2"), "FPS"),
         ("openpilot Super Leicht 2", *get_dx_vision(dx, "commaai/openpilot Super Leicht 2"), "FPS"),
         ("openpilot Springbock", *get_dx_vision(dx, "commaai/openpilot Springbock"), "FPS"),
@@ -1132,28 +1131,28 @@ def render_chart_4_edge_npus(
 
 def render_chart_5_dx_m1_runtime_comparison(
     dx: list[dict[str, str]],
+    stock_compare: list[dict[str, str]],
     dark: bool,
 ) -> None:
     import re
 
     th = cs.setup(dark)
-    fig, (ax1, ax2) = new_figure(th, (15.8, 8.0), 2)
+    fig, (ax1, ax2) = new_figure(th, (15.8, 8.8), 2)
     c_llm, c_vision = th.hw_color("deepx", 0), th.hw_color("deepx", 1)
-    c_dxcc, c_ttft = th.hw_color("deepx", 2), th.hw_color("deepx", -2)
+    c_ttft = th.hw_color("deepx", -2)
+    c_gemma_decode = th.ink2
 
-    # Panel A: Same-DXNN bit-exact runtime speedup vs vendor DX-RT (+ LFM3-1.7B dxcc & Gemma-4-E2B TTFT)
-    lfm3_open = get_dx_llm(dx, "LiquidAI/LFM3-1.7B", driver_substr="3.0.0")
+    # Panel A: same-file and published-pack comparisons.
+    lfm3_open = get_dx_llm(dx, "LiquidAI/LFM3-1.7B", driver_substr="3.0.0", runtime_substr="EXEC_BATCH greedy")
     lfm3_vendor = get_dx_llm(dx, "LiquidAI/LFM3-1.7B", vendor=True)
-    lfm3_dxcc = get_dx_llm(dx, "LiquidAI/LFM3-1.7B", driver_substr="3.2.2")
     smol_open = get_dx_llm(dx, "SmolLM2-135M-Instruct", driver_substr="3.0.0")
     q3_06b_open = get_dx_llm(dx, "Qwen3-0.6B", driver_substr="3.0.0")
-    g4_row = next(
-        r for r in dx
-        if r["model"] == "google/gemma-4-E2B-it" and "3.1.0" in r["driver_stack"]
-    )
-    m_g4 = re.search(r"TTFT ([\d.]+) ms \(([\d.]+)x DEEPX v0\.4\.3 ([\d.]+) ms\)", g4_row["conditions"])
-    assert m_g4 is not None
-    g4_ttft_open, g4_ttft_spd, g4_ttft_ref = float(m_g4.group(1)), float(m_g4.group(2)), float(m_g4.group(3))
+    published = {
+        (r["model"], r["workload"]): (float(r["stock_value"]), float(r["ours_value"]))
+        for r in stock_compare
+        if r["npu"] == "DEEPX DX-M1" and r["build_status"] == "published pack"
+        and r["model"] in {"google/gemma-4-E2B-it", "google/gemma-4-E4B-it"}
+    }
 
     mob_fps, mob_spd = get_dx_vision(dx, "MobileNetV2")
     sl2_fps, sl2_spd = get_dx_vision(dx, "commaai/openpilot Super Leicht 2")
@@ -1161,22 +1160,30 @@ def render_chart_5_dx_m1_runtime_comparison(
     rn50_fps, rn50_spd = get_dx_vision(dx, "ResNet-50")
 
     panel_a = [
-        ("LFM3-1.7B (dxcc + open RT)", lfm3_dxcc / lfm3_vendor, f"{lfm3_dxcc / lfm3_vendor:.2f}x  ({lfm3_dxcc:.2f} vs {lfm3_vendor:.2f} tok/s)", c_dxcc),
         ("SmolLM2-135M (same DXNN)", 1.77, f"1.77x  ({smol_open:.2f} tok/s)", c_llm),
         ("Qwen3-0.6B (same DXNN)", 1.55, f"1.55x  ({q3_06b_open:.2f} tok/s)", c_llm),
-        ("Gemma-4-E2B (TTFT vs v0.4.3)", g4_ttft_spd, f"{g4_ttft_spd:.2f}x  ({g4_ttft_open:.0f} vs {g4_ttft_ref:.0f} ms)", c_ttft),
         ("LFM3-1.7B (same DXNN)", lfm3_open / lfm3_vendor, f"{lfm3_open / lfm3_vendor:.2f}x  ({lfm3_open:.2f} vs {lfm3_vendor:.2f} tok/s)", c_llm),
         ("MobileNetV2 (same DXNN)", mob_spd, f"{mob_spd:.2f}x  ({mob_fps:,.1f} FPS)", c_vision),
         ("openpilot Super Leicht 2", sl2_spd, f"{sl2_spd:.2f}x  ({sl2_fps:.1f} FPS)", c_vision),
         ("openpilot Springbock", spr_spd, f"{spr_spd:.2f}x  ({spr_fps:.1f} FPS)", c_vision),
         ("ResNet-50 (same DXNN)", rn50_spd, f"{rn50_spd:.2f}x  ({rn50_fps:.1f} FPS)", c_vision),
     ]
+    for size in ("E2B", "E4B"):
+        model = f"google/gemma-4-{size}-it"
+        stock_ms, ours_ms = published[model, "TTFT, 128-token prompt"]
+        ttft_ratio = stock_ms / ours_ms
+        panel_a.append((f"Gemma 4 {size} TTFT", ttft_ratio,
+                        f"{ttft_ratio:.2f}x  ({ours_ms:,.1f} vs {stock_ms:,.1f} ms)", c_ttft))
+        stock_ms, ours_ms = published[model, "TPOT, 128 output tokens"]
+        decode_ratio = stock_ms / ours_ms
+        panel_a.append((f"Gemma 4 {size} decode", decode_ratio,
+                        f"{decode_ratio:.2f}x  ({ours_ms:.2f} vs {stock_ms:.2f} ms/token)", c_gemma_decode))
 
-    hbars(th, ax1, [(lbl, [(spd, col, note)]) for lbl, spd, note, col in panel_a], group_gap=0.5)
+    hbars(th, ax1, [(lbl, [(spd, col, note, max(spd, 1.0))]) for lbl, spd, note, col in panel_a], group_gap=0.5)
     ref_line(th, ax1, 1.0)
     ax1.set_xlim(0, 2.88)
     ax1.xaxis.set_minor_locator(AutoMinorLocator(2))
-    axis_titles(th, ax1, x="Speedup over vendor DX-RT / DEEPX v0.4.3 (higher is better)")
+    axis_titles(th, ax1, x="Open stack / DEEPX (above 1.00x is faster)")
 
     # Panel B: 11 Speech Recognition models (dxm1-open 3.2.2 vs DEEPX v0.4.3 on 11.065 s clip)
     asr_rows = []
@@ -1205,18 +1212,20 @@ def render_chart_5_dx_m1_runtime_comparison(
 
     compose(
         th, fig, [ax1, ax2], fig_no=5, ratios=[1.08, 1.0],
-        title="DEEPX DX-M1 open runtime vs vendor DX-RT",
-        panel_titles=["LLM, vision and openpilot speedup over the vendor stack",
-                      "Speech, 11 models: dx-open-runtime vs DEEPX v0.4.3"],
+        title="Open and vendor stacks on DEEPX DX-M1",
+        panel_titles=["LLM, vision and openpilot", "Speech on 11 models"],
         panel_keys=[
             [swatch(c_llm, "Same-DXNN LLM (bit-exact)"), swatch(c_vision, "Same-DXNN Vision / openpilot (bit-exact)"),
-             swatch(c_dxcc, "dxcc + open runtime (compiler + RT)"), swatch(c_ttft, "Same-compiler TTFT vs v0.4.3")],
+             swatch(c_ttft, "Published pack TTFT vs DEEPX v0.4.3"),
+             swatch(c_gemma_decode, "Published pack TPOT vs DEEPX v0.4.3")],
             [swatch(c_whisper, "OpenAI Whisper (10 models, exact FP32 tokens)"),
              swatch(c_sense, "SenseVoiceSmall (exact FP32 tokens)"), ref_key(th, "DEEPX v0.4.3 baseline (1.00x)")],
         ],
         source=[
-            "Right panel: 11.065 s clip.",
-            "Source: Xylolabs data/deepx-dx-m1-open-runtime.csv (DEEPX DX-M1 PCIe 3.0 x4, fw 2.7.6, zero libdxrt.so; Ryzen 5 9600X / 64 GB DDR5-5200 / Ubuntu 26.04.1 LTS). Same-DXNN pairs: max_abs_diff = 0.",
+            "Gemma 4: 128 prompt and 128 greedy output tokens, Ryzen 5 9600X with firmware 2.8.1 vs Core Ultra 7 265K. "
+            "TTFT uses --prefill. E4B decode is the median of six 27 December runs.",
+            "Same-DXNN tests used firmware 2.7.6 and matched bit for bit. Speech used an 11.065 s clip on the open stack.",
+            "Data: deepx-dx-m1-open-runtime.csv and stock-vs-ours.csv.",
         ],
     )
     save(fig, "dx-m1-runtime-comparison", dark)
@@ -1344,6 +1353,7 @@ def render_chart_7_npu_only_llm_by_model(tt: list[dict[str, str]], packs: list[d
         source=[
             "Batch 1, MTP off. Blackhole: the fastest traced build on one chip whose KL to BF16 is no worse than GGUF Q4_K_M, 128 tokens from an empty context; † no Q4_K_M value on the card; ‡ every build on one chip has a higher KL, lowest KL shown.",
             "MLA100, DX-M1 and QCS6490: the pack in the model's Hugging Face repo, without a KL rule. Source: Xylolabs data/published-packs.csv, tenstorrent-blackhole-llm.csv, blackhole-kl.csv.",
+            "DX-M1 Gemma 4 E4B and Qwen3.5-4B use the 128-output published-pack data from stock-vs-ours.csv.",
         ],
     )
     save(fig, "npu-only-llm-by-model", dark)
@@ -1370,7 +1380,8 @@ def render_chart_8_npu_only_edge_llm_by_model(packs: list[dict[str, str]], dark:
         title="Edge NPU-only decode by model: Mobilint MLA100, DEEPX DX-M1 and QCS6490 DragonWing",
         panel_titles=["20 tokens/s or more on the fastest", "Below 20 tokens/s (larger scale)"],
         key=[swatch(hw(th, k), labels[k]) for k in by_vendor(list(labels), lambda k: k)],
-        source=["Batch 1, MTP off, the pack in each model's Hugging Face repo, models that run on at least two of the three NPUs. Source: Xylolabs data/published-packs.csv."],
+        source=["Batch 1, MTP off, the pack in each model's Hugging Face repo, models that run on at least two of the three NPUs. Source: Xylolabs data/published-packs.csv.",
+                "DX-M1 Gemma 4 E4B and Qwen3.5-4B use the 128-output published-pack data from stock-vs-ours.csv."],
     )
     save(fig, "npu-only-edge-llm-by-model", dark)
 
@@ -1575,13 +1586,14 @@ def main() -> None:
     dx = load_csv("deepx-dx-m1-open-runtime.csv")
     qc = load_csv("qualcomm-qcs6490.csv")
     packs = load_csv("published-packs.csv")
+    stock_compare = load_csv("stock-vs-ours.csv")
 
     for dark in (False, True):
         render_chart_1_cross_hardware(ch, tt, dx, qc, packs, dark)
-        render_chart_2_bandwidth_efficiency(ch, dx, qc, dark)
+        render_chart_2_bandwidth_efficiency(ch, qc, dark)
         render_chart_3_blackhole_scaling_energy(tt, dark)
         render_chart_4_edge_npus(dx, qc, dark)
-        render_chart_5_dx_m1_runtime_comparison(dx, dark)
+        render_chart_5_dx_m1_runtime_comparison(dx, stock_compare, dark)
         render_chart_6_mla100_summary(packs, dark)
         render_chart_7_npu_only_llm_by_model(tt, packs, dark)
         render_chart_8_npu_only_edge_llm_by_model(packs, dark)

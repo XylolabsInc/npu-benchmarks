@@ -1,35 +1,35 @@
 npu,model,repo,build,decode_tok_s,power_w,energy_j_per_tok,source
-DEEPX DX-M1,gemma-4-E2B-it,Xylolabs/Gemma-4-E2B-DEEPX,,12.81,,,https://huggingface.co/Xylolabs/Gemma-4-E2B-DEEPX/blob/44c89ba11caba3deaf490794d7777ed4788a2d46/BENCHMARKS.md#L20
-DEEPX DX-M1,gemma-4-E4B-it,Xylolabs/gemma-4-E4B-it-DEEPX,,9.42,,,https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX/blob/a4d4cfa39c9377797a67174a2b73ccfd8c7b56cb/BENCHMARKS.md#L19
-DEEPX DX-M1,granite-docling-v2-2b,Xylolabs/granite-docling-v2-2b-DEEPX,,20.96,,,https://huggingface.co/Xylolabs/granite-docling-v2-2b-DEEPX/blob/85aaa38994a90f9ad86ff09fabbb58dc8f087479/BENCHMARKS.md#L18
-DEEPX DX-M1,kanana-2-3b-instruct,Xylolabs/kanana-2-3b-instruct-DEEPX,,11.23,,,https://huggingface.co/Xylolabs/kanana-2-3b-instruct-DEEPX/blob/ddfac893d7a9c784cb94e8155e87e436cfa8ae2b/BENCHMARKS.md#L24
-DEEPX DX-M1,kanana-2-o-1.3b,Xylolabs/kanana-2-o-1.3b-DEEPX,,19.12,,,https://huggingface.co/Xylolabs/kanana-2-o-1.3b-DEEPX/blob/75d4949ece56c013e1bbdb5d06151f50604b9e36/BENCHMARKS.md#L47
-DEEPX DX-M1,LFM2.5-1.2B-Instruct,Xylolabs/LFM2.5-1.2B-Instruct-DEEPX,,27.91,,,https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-DEEPX/blob/690a6f309acd45cb972dc21b77845deee63550a5/BENCHMARKS.md#L19
-DEEPX DX-M1,LFM2.5-1.2B-Thinking,Xylolabs/LFM2.5-1.2B-Thinking-DEEPX,,26.18,,,https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-DEEPX/blob/ec65ad26b1bba6e19d7395766d00bd47767e3c6c/BENCHMARKS.md#L18
-DEEPX DX-M1,LFM2.5-2.6B,Xylolabs/LFM2.5-2.6B-DEEPX,,13.30,,,https://huggingface.co/Xylolabs/LFM2.5-2.6B-DEEPX/blob/8dad00efd55ceacf95472ebc5361382327567a66/BENCHMARKS.md#L20
-DEEPX DX-M1,LFM3-1.7B,Xylolabs/LFM3-1.7B-DEEPX,,24.92,,,https://huggingface.co/Xylolabs/LFM3-1.7B-DEEPX/blob/2fd2115a1aea06ef622a5ee240c4016000776bad/BENCHMARKS.md#L34
-DEEPX DX-M1,LFM3-VL-2B,Xylolabs/LFM3-VL-2B-DEEPX,,23.55,,,https://huggingface.co/Xylolabs/LFM3-VL-2B-DEEPX/blob/ea3c4174684ccd5eba800e15d9cfe15de17ebf6f/BENCHMARKS.md#L20
-DEEPX DX-M1,Llama-3.2-1B-Instruct,Xylolabs/Llama-3.2-1B-Instruct-DEEPX,main build,28.20,,,https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-DEEPX/blob/6e361e21550bfa0d44bff23c885d89c9e8eeb764/BENCHMARKS.md#L20
-DEEPX DX-M1,Llama-3.2-3B-Instruct,Xylolabs/Llama-3.2-3B-Instruct-DEEPX,,11.42,,,https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-DEEPX/blob/1f8a80ca0ea49372268f757f4a9dfcc93f787d35/BENCHMARKS.md#L20
-DEEPX DX-M1,MiniCPM5-1B,Xylolabs/MiniCPM5-1B-DEEPX,,41.43,,,https://huggingface.co/Xylolabs/MiniCPM5-1B-DEEPX/blob/57b14095de14fc8decb5bd17dc80888dc71a85bb/BENCHMARKS.md#L21
-DEEPX DX-M1,MiniCPM5-2B,Xylolabs/MiniCPM5-2B-DEEPX,,17.91,,,https://huggingface.co/Xylolabs/MiniCPM5-2B-DEEPX/blob/f4e316776af43ebbf86df37d6f3bb9f64e1e3db4/BENCHMARKS.md#L21
-DEEPX DX-M1,Nanbeige4.3-3B,Xylolabs/Nanbeige4.3-3B-DEEPX,,4.28,,,https://huggingface.co/Xylolabs/Nanbeige4.3-3B-DEEPX/blob/a8a0ccee4d09c82eb718231d31c4132773b0ecb0/BENCHMARKS.md#L51
-DEEPX DX-M1,Nemotron-3-Nano-4B,Xylolabs/Nemotron-3-Nano-4B-DEEPX,main build,9.16,,,https://huggingface.co/Xylolabs/Nemotron-3-Nano-4B-DEEPX/blob/b9fc6ddf89c10cf5ed8854c9ae1872fd1f780e52/BENCHMARKS.md#L21
-DEEPX DX-M1,PaddleOCR-VL-1.8,Xylolabs/PaddleOCR-VL-1.8-DEEPX,,78.95,,,https://huggingface.co/Xylolabs/PaddleOCR-VL-1.8-DEEPX/blob/ab56fa1a6b99377cddd33545b4963da0ddcaf951/BENCHMARKS.md#L18
-DEEPX DX-M1,Phi-4-mini-instruct,Xylolabs/Phi-4-mini-instruct-DEEPX,,10.12,,,https://huggingface.co/Xylolabs/Phi-4-mini-instruct-DEEPX/blob/3655abcb7d8a44e54f2e7056b16000ef0f13119a/BENCHMARKS.md#L22
-DEEPX DX-M1,Phi-4-mini-reasoning,Xylolabs/Phi-4-mini-reasoning-DEEPX,,9.76,,,https://huggingface.co/Xylolabs/Phi-4-mini-reasoning-DEEPX/blob/57f0348e0dc4338d3c2c11a397852364f9bde9a0/BENCHMARKS.md#L18
-DEEPX DX-M1,Qwen2.5-3B-Instruct,Xylolabs/Qwen2.5-3B-Instruct-DEEPX,,11.49,,,https://huggingface.co/Xylolabs/Qwen2.5-3B-Instruct-DEEPX/blob/7e7aa14a44ed1c1e8376092ec0ded80a93747407/BENCHMARKS.md#L18
-DEEPX DX-M1,Qwen2.5-Coder-3B-Instruct,Xylolabs/Qwen2.5-Coder-3B-Instruct-DEEPX,,11.10,,,https://huggingface.co/Xylolabs/Qwen2.5-Coder-3B-Instruct-DEEPX/blob/a907c909ba256dd56ac9d8446233c41794e90027/BENCHMARKS.md#L22
-DEEPX DX-M1,Qwen3-0.6B,Xylolabs/Qwen3-0.6B-DEEPX,,42.28,,,https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX/blob/5ffa0013bca9218ac3d89e8834c199720c45be67/BENCHMARKS.md#L19
-DEEPX DX-M1,Qwen3-1.7B,Xylolabs/Qwen3-1.7B-DEEPX,main build,23.9,,,https://huggingface.co/Xylolabs/Qwen3-1.7B-DEEPX/blob/3cc2aa006a236a1f7ec604d5df39b5a380cc23a3/README.md#L61
-DEEPX DX-M1,Qwen3-4B,Xylolabs/Qwen3-4B-DEEPX,main build,7.94,,,https://huggingface.co/Xylolabs/Qwen3-4B-DEEPX/blob/c159aaea9b6e7eb242657c3ad0bffe9b2ab30ea5/BENCHMARKS.md#L18
-DEEPX DX-M1,Qwen3-4B-Instruct-2507,Xylolabs/Qwen3-4B-Instruct-2507-DEEPX,,9.34,,,https://huggingface.co/Xylolabs/Qwen3-4B-Instruct-2507-DEEPX/blob/502b5ebbb6ed129918d9ec100a070a6145b97b9a/BENCHMARKS.md#L22
-DEEPX DX-M1,Qwen3-4B-Thinking-2507,Xylolabs/Qwen3-4B-Thinking-2507-DEEPX,,9.77,,,https://huggingface.co/Xylolabs/Qwen3-4B-Thinking-2507-DEEPX/blob/91c1adf1d8cba7f3d8cf10be77bbca09a16788e9/BENCHMARKS.md#L21
-DEEPX DX-M1,Qwen3-VL-2B-Instruct,Xylolabs/Qwen3-VL-2B-DEEPX,,22.63,,,https://huggingface.co/Xylolabs/Qwen3-VL-2B-DEEPX/blob/cc504bfa0c7a8ac3948423922868f6d7169aabe8/BENCHMARKS.md#L20
+DEEPX DX-M1,gemma-4-E2B-it,Xylolabs/Gemma-4-E2B-DEEPX,INT8 fused two-plane,14.40,,,https://huggingface.co/Xylolabs/Gemma-4-E2B-DEEPX/blob/06032c233bbf19e27d38038454bce845386da762/BENCHMARKS.md#L34
+DEEPX DX-M1,gemma-4-E4B-it,Xylolabs/gemma-4-E4B-it-DEEPX,W6 compact FFN,9.28,,,https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX/blob/072f42e2a153f1ea2f62ceea49cad6207f0ca93d/BENCHMARKS.md#L19
+DEEPX DX-M1,granite-docling-v2-2b,Xylolabs/granite-docling-v2-2b-DEEPX,,20.96,,,https://huggingface.co/Xylolabs/granite-docling-v2-2b-DEEPX/blob/62184d6d608ad3e49070cae455391a578e994e60/BENCHMARKS.md#L18
+DEEPX DX-M1,kanana-2-3b-instruct,Xylolabs/kanana-2-3b-instruct-DEEPX,,11.23,,,https://huggingface.co/Xylolabs/kanana-2-3b-instruct-DEEPX/blob/73c27e0d85258f744ffd606333e16c2872626339/BENCHMARKS.md#L24
+DEEPX DX-M1,kanana-2-o-1.3b,Xylolabs/kanana-2-o-1.3b-DEEPX,,19.12,,,https://huggingface.co/Xylolabs/kanana-2-o-1.3b-DEEPX/blob/0e26af17e87fd517f09262519b88e24fdcb8827f/BENCHMARKS.md#L47
+DEEPX DX-M1,LFM2.5-1.2B-Instruct,Xylolabs/LFM2.5-1.2B-Instruct-DEEPX,,27.68,,,https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-DEEPX/blob/05459fd329295c7878edadf9d64b0ebaa6cc0bd7/BENCHMARKS.md#L13
+DEEPX DX-M1,LFM2.5-1.2B-Thinking,Xylolabs/LFM2.5-1.2B-Thinking-DEEPX,,27.72,,,https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-DEEPX/blob/fefe7c0de1bb44b4dedbd47dde42143d0ea6aae1/BENCHMARKS.md#L13
+DEEPX DX-M1,LFM2.5-2.6B,Xylolabs/LFM2.5-2.6B-DEEPX,,13.24,,,https://huggingface.co/Xylolabs/LFM2.5-2.6B-DEEPX/blob/14937dd777e0031e98cfe2cded919b4c097c8ab7/BENCHMARKS.md#L13
+DEEPX DX-M1,LFM3-1.7B,Xylolabs/LFM3-1.7B-DEEPX,,24.92,,,https://huggingface.co/Xylolabs/LFM3-1.7B-DEEPX/blob/2ccf9fd57de82bd1b1a42d38efbaab23dd2c95d5/BENCHMARKS.md#L34
+DEEPX DX-M1,LFM3-VL-2B,Xylolabs/LFM3-VL-2B-DEEPX,,23.55,,,https://huggingface.co/Xylolabs/LFM3-VL-2B-DEEPX/blob/54394543f43965516648ff3c5b631eeb701465a9/BENCHMARKS.md#L20
+DEEPX DX-M1,Llama-3.2-1B-Instruct,Xylolabs/Llama-3.2-1B-Instruct-DEEPX,main build,28.20,,,https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-DEEPX/blob/e9b3619f46b1a55751d138b562e3353bd93bea65/BENCHMARKS.md#L20
+DEEPX DX-M1,Llama-3.2-3B-Instruct,Xylolabs/Llama-3.2-3B-Instruct-DEEPX,,11.39,,,https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-DEEPX/blob/77842d740511f3e922cac708e9086761aff29912/BENCHMARKS.md#L13
+DEEPX DX-M1,MiniCPM5-1B,Xylolabs/MiniCPM5-1B-DEEPX,,41.43,,,https://huggingface.co/Xylolabs/MiniCPM5-1B-DEEPX/blob/acea7bfa1b661be8b3e92a9af8239b638b14c410/BENCHMARKS.md#L21
+DEEPX DX-M1,MiniCPM5-2B,Xylolabs/MiniCPM5-2B-DEEPX,,17.91,,,https://huggingface.co/Xylolabs/MiniCPM5-2B-DEEPX/blob/683a8f63c9cf8dd1e1bdfda1313802bb41ba12b8/BENCHMARKS.md#L21
+DEEPX DX-M1,Nanbeige4.3-3B,Xylolabs/Nanbeige4.3-3B-DEEPX,,4.28,,,https://huggingface.co/Xylolabs/Nanbeige4.3-3B-DEEPX/blob/3e53a5348301336d9ca1989b32172ba9d1249378/BENCHMARKS.md#L51
+DEEPX DX-M1,Nemotron-3-Nano-4B,Xylolabs/Nemotron-3-Nano-4B-DEEPX,main build,9.16,,,https://huggingface.co/Xylolabs/Nemotron-3-Nano-4B-DEEPX/blob/b6b90dcaf6386b83743cefe53038fa9bda77ad1d/BENCHMARKS.md#L21
+DEEPX DX-M1,PaddleOCR-VL-1.8,Xylolabs/PaddleOCR-VL-1.8-DEEPX,,78.95,,,https://huggingface.co/Xylolabs/PaddleOCR-VL-1.8-DEEPX/blob/b9ef5ee858fbd3b1472f07587485f759b9c87867/BENCHMARKS.md#L18
+DEEPX DX-M1,Phi-4-mini-instruct,Xylolabs/Phi-4-mini-instruct-DEEPX,,10.12,,,https://huggingface.co/Xylolabs/Phi-4-mini-instruct-DEEPX/blob/14d2e24887e61bda64de6b6f51f314feaa7d0a1c/BENCHMARKS.md#L22
+DEEPX DX-M1,Phi-4-mini-reasoning,Xylolabs/Phi-4-mini-reasoning-DEEPX,,9.76,,,https://huggingface.co/Xylolabs/Phi-4-mini-reasoning-DEEPX/blob/781eb2e69d05526b250678e7355876f9c616e9be/BENCHMARKS.md#L18
+DEEPX DX-M1,Qwen2.5-3B-Instruct,Xylolabs/Qwen2.5-3B-Instruct-DEEPX,,11.49,,,https://huggingface.co/Xylolabs/Qwen2.5-3B-Instruct-DEEPX/blob/79cd53e23def08f7afc1e2e28020edd5b2125210/BENCHMARKS.md#L18
+DEEPX DX-M1,Qwen2.5-Coder-3B-Instruct,Xylolabs/Qwen2.5-Coder-3B-Instruct-DEEPX,,11.10,,,https://huggingface.co/Xylolabs/Qwen2.5-Coder-3B-Instruct-DEEPX/blob/8f89ab1534a3ba740368c6e42d3d4d85b6d24138/BENCHMARKS.md#L22
+DEEPX DX-M1,Qwen3-0.6B,Xylolabs/Qwen3-0.6B-DEEPX,,42.28,,,https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX/blob/82890f4ef5c947148af191199a3eae00b3a6a0ba/BENCHMARKS.md#L19
+DEEPX DX-M1,Qwen3-1.7B,Xylolabs/Qwen3-1.7B-DEEPX,main build,23.9,,,https://huggingface.co/Xylolabs/Qwen3-1.7B-DEEPX/blob/3cc2aa006a236a1f7ec604d5df39b5a380cc23a3/BENCHMARKS.md#L61
+DEEPX DX-M1,Qwen3-4B,Xylolabs/Qwen3-4B-DEEPX,main build,7.94,,,https://huggingface.co/Xylolabs/Qwen3-4B-DEEPX/blob/53735bf16ec8f29983fcd891be677c4b81f71ab7/BENCHMARKS.md#L18
+DEEPX DX-M1,Qwen3-4B-Instruct-2507,Xylolabs/Qwen3-4B-Instruct-2507-DEEPX,,9.34,,,https://huggingface.co/Xylolabs/Qwen3-4B-Instruct-2507-DEEPX/blob/c81ea118e62be2f2423fbe2ab79f7df90717ef05/BENCHMARKS.md#L22
+DEEPX DX-M1,Qwen3-4B-Thinking-2507,Xylolabs/Qwen3-4B-Thinking-2507-DEEPX,,9.77,,,https://huggingface.co/Xylolabs/Qwen3-4B-Thinking-2507-DEEPX/blob/8c38474ef53a8b3b009c11979c6b739f0572f694/BENCHMARKS.md#L21
+DEEPX DX-M1,Qwen3-VL-2B-Instruct,Xylolabs/Qwen3-VL-2B-DEEPX,,22.63,,,https://huggingface.co/Xylolabs/Qwen3-VL-2B-DEEPX/blob/389bc3b288d6dc35b1209a7f3e0016d2ab76895e/BENCHMARKS.md#L20
 DEEPX DX-M1,Qwen3-VL-4B-Instruct,Xylolabs/Qwen3-VL-4B-Instruct-DEEPX,,11.45,,,https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX/blob/59d92946113ec2382c19682e41823a32f1d73437/BENCHMARKS.md#L21
-DEEPX DX-M1,Qwen3.5-0.8B,Xylolabs/Qwen3.5-0.8B-DEEPX,,45.48,,,https://huggingface.co/Xylolabs/Qwen3.5-0.8B-DEEPX/blob/ab1e6bde15ef90c2e07310c7a1a0e21365c7bd8f/BENCHMARKS.md#L21
-DEEPX DX-M1,Qwen3.5-2B,Xylolabs/Qwen3.5-2B-DEEPX,,21.27,,,https://huggingface.co/Xylolabs/Qwen3.5-2B-DEEPX/blob/f6de0c93d06477436b04c223ace93b7cc7814359/BENCHMARKS.md#L21
-DEEPX DX-M1,Qwen3.5-4B,Xylolabs/Qwen3.5-4B-DEEPX,,10.85,,,https://huggingface.co/Xylolabs/Qwen3.5-4B-DEEPX/blob/48f7dc4532ff35f91a21f9a171e484609c5b378b/BENCHMARKS.md#L19
+DEEPX DX-M1,Qwen3.5-0.8B,Xylolabs/Qwen3.5-0.8B-DEEPX,,45.48,,,https://huggingface.co/Xylolabs/Qwen3.5-0.8B-DEEPX/blob/92f8b59e334f8fec68795b4799e755b472d513a2/BENCHMARKS.md#L21
+DEEPX DX-M1,Qwen3.5-2B,Xylolabs/Qwen3.5-2B-DEEPX,,21.27,,,https://huggingface.co/Xylolabs/Qwen3.5-2B-DEEPX/blob/1fe35a0ff784cd3f21c3f9fa5cffbe7b853137c2/BENCHMARKS.md#L21
+DEEPX DX-M1,Qwen3.5-4B,Xylolabs/Qwen3.5-4B-DEEPX,,10.85,,,https://huggingface.co/Xylolabs/Qwen3.5-4B-DEEPX/blob/33287162f1236d182510a2616adc762426cbf9c7/BENCHMARKS.md#L19
 Mobilint MLA100,cellgemma-e4b,Xylolabs/cellgemma-e4b-Mobilint-ARIES,W8A16,11.37,24.14,2.123,https://huggingface.co/Xylolabs/cellgemma-e4b-Mobilint-ARIES/blob/e86d6a0657a05c9fac6e794e210afe93d9619de8/BENCHMARKS.md#L36
 Mobilint MLA100,gemma-4-12B,Xylolabs/gemma-4-12B-Mobilint-ARIES,W8A16,4.89,25.2,5.16,https://huggingface.co/Xylolabs/gemma-4-12B-Mobilint-ARIES/blob/78151f95d86ef24a6cac042704ca4495f33d8893/BENCHMARKS.md#L42
 Mobilint MLA100,gemma-4-12B-it,Xylolabs/gemma-4-12B-it-Mobilint-ARIES,W6A16 Had+GPTQ,6.14,24.8,4.03,https://huggingface.co/Xylolabs/gemma-4-12B-it-Mobilint-ARIES/blob/fb8de81bd8804114e794708a815c7013b3cf4de8/README.md#L38

@@ -47,7 +47,9 @@ DEEPX side: DX-COM 2.5.1 graphs or DEEPX's public Q-Lite DXNNs, on DX-RT (3.5.x 
 
 openpilot gains only in single-stream use, where host work between requests matters: with three cores busy the NPU is the limit and both runtimes reach the same rate. The three-core openpilot row sends inputs already in NPU layout. The 3-core ranges are two alternating rounds (three for openpilot); the charts pair our slower round with DEEPX's faster one. On the 1-stream rows the DEEPX side is DX-RT's Python binding on DEEPX's 2.7.0 driver and ours is C++ on our 3.0.0 driver; our C++ runtime on DEEPX's own driver already gives 1.05x to 1.22x on the same four files, and the rest comes from the driver's execution path. The openpilot Springbock binary is the Crumbly Cheddar graph, which Scarab also ships with a 2-byte metadata change. YOLOv5n loses because its output copy is limited by DRAM contention on our path. DX-M1 power was not measured on either side.
 
-Against DEEPX's own published figures for its DX-M1 LLM Software v0.4.3 (measured on an Intel Core Ultra 7 265K host), our stack decodes 21 LLMs at 1.00x to 1.10x, reaches the first token 1.01x to 1.98x sooner on 17 of the 19 with a published TTFT, and transcribes 11 speech models 1.05x to 1.17x faster. Qwen3-VL-4B and Gemma-4-E4B take 11 to 13 times longer to the first token (9,959 and 11,894 ms against 751 and 1,093 ms). These rows are in the CSV and the [DX-M1 report](deepx-dx-m1.md), but the host, prompts and clips differ, so they are not charted.
+Across 19 published packs, 11 have lower TPOT, 4 have lower TTFT, and 2 have both against DEEPX v0.4.3 alpha. DEEPX used an Intel Core Ultra 7 265K. The published packs ran on a Ryzen 5 9600X. The pack runs and DEEPX used 128 prompt tokens. Decode timing uses 128 output tokens except for the published Qwen3.5-4B pack, which used 32. [DEEPX v0.4.3 alpha](https://community.deepx.ai/t/dx-m1-llm-vlm-benchmark-results-alpha-dx-m1-llm-software-v0-4-3/88) [Comparison CSV](../data/stock-vs-ours.csv)
+
+The 11 speech comparisons use different clips.
 
 ## QCS6490 DragonWing
 

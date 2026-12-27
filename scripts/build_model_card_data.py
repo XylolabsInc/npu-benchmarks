@@ -633,7 +633,7 @@ RIVAL_ROW = re.compile(
 OURS_ROW = re.compile(r"xylolabs|this pack|this repo|this model|this release|\bours\b", re.I)
 DETAIL_COL0 = re.compile(
     r"^(item|prompt|prompt id|question|test case|sample|clip|clip id|utterance|image id|thinking item|logit prompt|"
-    r"held-out image|text|shard|layer group|module|module group|tensor class|tensor|subsystem|seed|pair|path|"
+    r"held-out image|text(?! pack\b)|shard|layer group|module|module group|tensor class|tensor|subsystem|seed|pair|path|"
     r"file or output|output|part|codename|model codename|sidecar|features|log-mel|weights \(host|prompt feed|"
     r"input|one \d|modality|category|subject|width|candidate|precision arm|regime|layer|"
     r"example|case|query|image|audio|video|episode|frame|chunk|block|graph|kernel|op|operator)\b",
@@ -688,7 +688,8 @@ FORMAT_WORDS = {
 
 # ------------------------------------------------------------------ value parsing
 
-RANGE_RE = re.compile(r"^\s*(\d[\d,]*(?:\.\d+)?)\s*[-–]\s*(\d[\d,]*(?:\.\d+)?)\s*(" + KNOWN_UNITS + r")?\s*$", re.I)
+RANGE_RE = re.compile(r"^\s*(\d[\d,]*(?:\.\d+)?)(?:\s*[-\u2013]\s*|\s+to\s+)(\d[\d,]*(?:\.\d+)?)\s*("
+                      + KNOWN_UNITS + r")?\s*$", re.I)
 
 
 def find_values(text):
@@ -1070,6 +1071,8 @@ def plain_headers(header, about):
             h = f"LIBERO {h}, success"
         elif h == "Hz":
             h = "Rate (Hz)"
+        elif h.casefold() == "scored rows":
+            h = "Rows"
         elif h == "ms" and "hz" in bare:
             h = "Latency (ms)"
         out.append(h)
@@ -1932,7 +1935,7 @@ class Extractor:
         values = parse_cell(cell, header)
         if not values and re.search(r"\d", cell):
             self.reject(target, "no value read from the cell", f"{header} = {cell[:40]}")
-        elif not re.fullmatch(r"\d+ of \d+", cell.strip()) and len(values) < len(re.findall(r"(?<![\w.,/-])\d[\d,]*(?:\.\d+)?|(?<=\d/)\d+\.\d+", re.sub(r"\([^()]*\)|(?<=\d)/\d+\b(?!\.)", " ", cell))):
+        elif not RANGE_RE.fullmatch(cell) and not re.fullmatch(r"\d+ of \d+", cell.strip()) and len(values) < len(re.findall(r"(?<![\w.,/-])\d[\d,]*(?:\.\d+)?|(?<=\d/)\d+\.\d+", re.sub(r"\([^()]*\)|(?<=\d)/\d+\b(?!\.)", " ", cell))):
             self.reject(target, "cell read only in part", f"{header} = {cell[:40]}")
         return values
 
@@ -2343,6 +2346,9 @@ class Extractor:
 
     def emit(self, repo, vrepo, target, fname, rev, lineno, section, sec_last, conditions, variant, label, val, unit,
              ds_hint, hint, col_header, src, split_name=""):
+        if repo == "Xylolabs/gemma-4-E4B-it-DEEPX" and re.search(r"\b2026-12-18 test\b", f"{variant} {conditions}"):
+            self.reject(target, "older runtime benchmark", f"{repo} {label}")
+            return
         if re.match(r"(earlier|older) series\b", variant, re.I) or re.match(r"(earlier|older) series\b", label, re.I) \
                 or re.search(r"\bprevious release$|^previous (?:\w+ )?release\b", label, re.I) \
                 or re.search(r"\bearlier series\b", variant, re.I):  # "1.56 s (previous release: 9.37 s)"

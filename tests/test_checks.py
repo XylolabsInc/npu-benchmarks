@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import blackhole_pick as bh  # noqa: E402
 import build_model_card_data as build  # noqa: E402
+import check_deepx_builds as deepx_labels  # noqa: E402
 import check_doc_tables as tables  # noqa: E402
 import check_model_card_data as cards  # noqa: E402
 import check_readme_counts as counts  # noqa: E402
@@ -26,6 +27,22 @@ def http_error(code, retry_after=None):
     if retry_after is not None:
         h["Retry-After"] = str(retry_after)
     return urllib.error.HTTPError("https://huggingface.co/api/x", code, "error", h, None)
+
+
+class DeepxBuildLabels(unittest.TestCase):
+    def test_catalog_rejects_missing_and_invalid_benchmark_labels(self):
+        header = "category,build_status,build_source\n"
+        for row in ("llm-decode,,source", "vlm-decoder,unrecognized,source",
+                    "omni-prefill,earlier series, ", "tts-e2e,published pack,source"):
+            with self.subTest(row=row), mock.patch.object(pathlib.Path, "open", side_effect=[
+                io.StringIO(header + row + "\n"),
+                io.StringIO("npu,repo,decode_tok_s\n"),
+            ]):
+                errors, _, _ = deepx_labels.check()
+                self.assertEqual(len(errors), 1)
+        with mock.patch.object(pathlib.Path, "open", return_value=io.StringIO("category,build_source\n")):
+            errors, _, _ = deepx_labels.check()
+            self.assertEqual(errors, ["Missing DX-M1 build label columns"])
 
 
 class CardTables(unittest.TestCase):
@@ -325,6 +342,31 @@ class CardTables(unittest.TestCase):
                 "| DEEPX DX-M1 LLM Software v0.4.3 (alpha) | 286 | 22.2 |\n")
         self.assertEqual([r["value"] for r in ex.records], ["267.7", "24.92"])
 
+    def test_deepx_dated_speed_ranges(self):
+        repo = "Xylolabs/M-DEEPX"
+        ex = build.Extractor([repo], {repo: "deepx-dx-m1"})
+        ex.card(repo, "deepx-dx-m1", "BENCHMARKS.md", "0" * 40, "# M\n\n## Speed\n\n"
+                "| Stack | TTFT | TPOT (ms) | Tokens per second |\n|---|---:|---:|---:|\n"
+                "| Token by token, 2026-12-27 test (driver 3.2.3) | 12.13 to 12.25 s | 107.5 to 108.2 | 9.2 to 9.3 |\n"
+                "| Token by token, 2026-12-18 test (driver 3.2.2) | 10.4 s | 111.11 | 9.00 |\n")
+        self.assertEqual([(r["metric"], r["value"], r["unit"]) for r in ex.records[:3]], [
+            ("ttft", "12.13-12.25", "s"), ("tpot", "107.5-108.2", "ms"), ("decode_tok_s", "9.2-9.3", "tok/s"),
+        ])
+        self.assertIn("2026-12-18 test (driver 3.2.2)", ex.records[-1]["conditions"])
+        self.assertFalse(ex.left_out)
+
+    def test_deepx_fused_text_pack_and_scored_rows(self):
+        repo = "Xylolabs/M-DEEPX"
+        ex = build.Extractor([repo], {repo: "deepx-dx-m1"})
+        ex.card(repo, "deepx-dx-m1", "BENCHMARKS.md", "0" * 40, "# M\n\n## Fused two-plane text decode\n\n"
+                "| Text pack | TTFT (ms) | TPOT (ms) | Tokens/s |\n|---|---:|---:|---:|\n"
+                "| Previous pack | 428.6 | 78.40 | 12.76 |\n| Fused two-plane | 424.7 | 69.46 | 14.40 |\n"
+                "| DEEPX v0.4.3 alpha (PC) | 747.0 | 64.70 | 15.40 |\n\n### Simulator accuracy\n\n"
+                "| Dataset | Scored rows | Previous mean KL | Fused mean KL |\n|---|---:|---:|---:|\n"
+                "| WikiText-2 test | 4,088 | 0.07891 | 0.03384 |\n")
+        self.assertEqual([r["value"] for r in ex.records], ["424.7", "69.46", "14.40", "0.03384"])
+        self.assertEqual(ex.records[-1]["samples"], "4,088 rows")
+
     def test_top1_after_a_mean_column_has_no_dataset(self):
         ex = build.Extractor(["Xylolabs/M-GGUF"], {"Xylolabs/M-GGUF": "gguf"})
         ex.card("Xylolabs/M-GGUF", "gguf", "BENCHMARKS.md", "0" * 40, "# M\n\n## Accuracy\n\n"
@@ -363,6 +405,19 @@ class CardTables(unittest.TestCase):
                 "| Stack | Tokens per second |\n|---|---:|\n| This release, earlier series of 2026-12-15 | 24.9 |\n\n"
                 "## Previous release (2026-12-18)\n\n### Timing\n\n| Mode | Decode (tok/s) |\n|---|---:|\n| INT8 KV | 9.69 |\n")
         self.assertEqual([(r["metric"], r["value"]) for r in ex.records], [("latency", "1.56"), ("memory", "3.38")])
+
+    def test_gemma_card_omits_the_december_18_runtime_benchmark(self):
+        repo = "Xylolabs/gemma-4-E4B-it-DEEPX"
+        ex = build.Extractor([repo], {repo: "deepx-dx-m1"})
+        ex.card(repo, "deepx-dx-m1", "BENCHMARKS.md", "0" * 40,
+                "# Gemma 4 E4B\n\n## Speed\n\n"
+                "| Stack | TTFT | TPOT (ms) | Tokens per second | Resident NPU DRAM |\n"
+                "|---|---|---:|---:|---:|\n"
+                "| Token by token, 2026-12-27 test (six runs) | 12.13 to 12.25 s | 107.5 to 108.2 | 9.2 to 9.3 | 3.27 GiB |\n"
+                "| Token by token, 2026-12-18 test | 10.4 s | 111.11 | 9.00 | 3.27 GiB |\n")
+        conditions = " ".join(record["conditions"] for record in ex.records)
+        self.assertIn("2026-12-27", conditions)
+        self.assertNotIn("2026-12-18", conditions)
 
     def test_comparison_table_matches_published_packs(self):
         import csv

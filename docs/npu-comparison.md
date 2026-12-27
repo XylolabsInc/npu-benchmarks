@@ -9,6 +9,8 @@ Side-by-side results on dedicated NPUs: Tenstorrent Blackhole p300c, Mobilint ML
 
 Data: [published-packs.csv](../data/published-packs.csv) for the language models on MLA100, DX-M1 and QCS6490, with a link to the card line of each value; [tenstorrent-blackhole-llm.csv](../data/tenstorrent-blackhole-llm.csv) for Blackhole. Reports per NPU: [Blackhole](tenstorrent-blackhole.md), [MLA100](mobilint-mla100.md), [DX-M1](deepx-dx-m1.md), [QCS6490](qualcomm-qcs6490.md).
 
+The DX-M1 Gemma 4 E4B and Qwen3.5-4B bars use 128-output runs with the published packs. [DX-M1 measurements](deepx-dx-m1.md#vision-language-models-text-decoder)
+
 ## Language model decode by model
 
 <picture>
@@ -41,7 +43,7 @@ Decode in tokens per second, batch 1, MTP off, for the 47 models measured on at 
 | Qwen3-4B | 105.0 | [17.1](https://huggingface.co/Xylolabs/Qwen3-4B-Mobilint-ARIES) | [7.9](https://huggingface.co/Xylolabs/Qwen3-4B-DEEPX) | [4.2](https://huggingface.co/Xylolabs/Qwen3-4B-QC) |
 | Llama-3.2-3B-Instruct | 103.0 | [17.6](https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-Mobilint-ARIES) | [11.4](https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-DEEPX) | [5.7](https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-QC) |
 | Qwen3-VL-4B-Instruct | 98.0 | - | [11.4](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX) | [4.3](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-QC) |
-| gemma-4-E2B-it | 90.0 | [24.0](https://huggingface.co/Xylolabs/gemma-4-E2B-it-Mobilint-ARIES) | [12.8](https://huggingface.co/Xylolabs/Gemma-4-E2B-DEEPX) | [7.5](https://huggingface.co/Xylolabs/gemma-4-E2B-it-QC) |
+| gemma-4-E2B-it | 90.0 | [24.0](https://huggingface.co/Xylolabs/gemma-4-E2B-it-Mobilint-ARIES) | [14.4](https://huggingface.co/Xylolabs/Gemma-4-E2B-DEEPX) | [7.5](https://huggingface.co/Xylolabs/gemma-4-E2B-it-QC) |
 | Qwen2.5-3B-Instruct | 88.2† | - | [11.5](https://huggingface.co/Xylolabs/Qwen2.5-3B-Instruct-DEEPX) | - |
 | LFM3-1.7B | 86.8 | [30.4](https://huggingface.co/Xylolabs/LFM3-1.7B-Mobilint-ARIES) | [24.9](https://huggingface.co/Xylolabs/LFM3-1.7B-DEEPX) | [10.5](https://huggingface.co/Xylolabs/LFM3-1.7B-QC) |
 | gemma-4-E2B | 86.7 | [21.2](https://huggingface.co/Xylolabs/gemma-4-E2B-Mobilint-ARIES) | - | - |
@@ -56,19 +58,19 @@ Decode in tokens per second, batch 1, MTP off, for the 47 models measured on at 
 | Llama-3.1-8B-Instruct | 60.7 | [7.9](https://huggingface.co/Xylolabs/Llama-3.1-8B-Instruct-Mobilint-ARIES) | - | [2.6](https://huggingface.co/Xylolabs/Llama-3.1-8B-Instruct-QC) |
 | Qwen3.5-9B | 60.5 | [7.3](https://huggingface.co/Xylolabs/Qwen3.5-9B-Mobilint-ARIES) | - | [2.5](https://huggingface.co/Xylolabs/Qwen3.5-9B-QC) |
 | gemma-4-E4B | 58.8 | [11.4](https://huggingface.co/Xylolabs/gemma-4-E4B-Mobilint-ARIES) | - | - |
-| gemma-4-E4B-it | 57.0 | [13.4](https://huggingface.co/Xylolabs/gemma-4-E4B-it-Mobilint-ARIES) | [9.4](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) | [3.3](https://huggingface.co/Xylolabs/gemma-4-E4B-it-QC) |
+| gemma-4-E4B-it | 57.0 | [13.4](https://huggingface.co/Xylolabs/gemma-4-E4B-it-Mobilint-ARIES) | [9.3](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) | [3.3](https://huggingface.co/Xylolabs/gemma-4-E4B-it-QC) |
 | Qwen3-14B | 47.5† | - | - | [1.4](https://huggingface.co/Xylolabs/Qwen3-14B-QC) |
 | gemma-4-12B | 46.3 | [4.9](https://huggingface.co/Xylolabs/gemma-4-12B-Mobilint-ARIES) | - | - |
 | gemma-4-12B-it | 45.5 | [6.1](https://huggingface.co/Xylolabs/gemma-4-12B-it-Mobilint-ARIES) | - | [1.2](https://huggingface.co/Xylolabs/gemma-4-12B-it-QC) |
-| LFM2.5-1.2B-Thinking | - | [45.3](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-Mobilint-ARIES) | [26.2](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-DEEPX) | [19.3](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-QC) |
-| LFM2.5-1.2B-Instruct | - | [45.2](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-Mobilint-ARIES) | [27.9](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-DEEPX) | [20.5](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-QC) |
+| LFM2.5-1.2B-Thinking | - | [45.3](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-Mobilint-ARIES) | [27.7](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-DEEPX) | [19.3](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-QC) |
+| LFM2.5-1.2B-Instruct | - | [45.2](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-Mobilint-ARIES) | [27.7](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-DEEPX) | [20.5](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-QC) |
 | Mistral-7B-Instruct-v0.3 | 43.5 | - | - | [2.7](https://huggingface.co/Xylolabs/Mistral-7B-Instruct-v0.3-QC) |
 | granite-4.2-8b | 31.8 | [7.0](https://huggingface.co/Xylolabs/granite-4.2-8b-Mobilint-ARIES) | - | - |
 | Muse-Glimmer-1.5-30B | 24.8† | [3.7](https://huggingface.co/Xylolabs/Muse-Glimmer-1.5-30B-Mobilint-ARIES) | - | - |
 | Raon-1-nano | - | [24.4](https://huggingface.co/Xylolabs/Raon-1-nano-Mobilint-ARIES) | - | [5.3](https://huggingface.co/Xylolabs/Raon-1-nano-QC) |
 | Qwen3.8-27B | 21.3‡ | [3.6](https://huggingface.co/Xylolabs/Qwen3.8-27B-Mobilint-ARIES) | - | - |
 | granite-docling-v2-2b | - | - | [21.0](https://huggingface.co/Xylolabs/granite-docling-v2-2b-DEEPX) | [11.2](https://huggingface.co/Xylolabs/granite-docling-v2-2b-QC) |
-| LFM2.5-2.6B | - | [20.2](https://huggingface.co/Xylolabs/LFM2.5-2.6B-Mobilint-ARIES) | [13.3](https://huggingface.co/Xylolabs/LFM2.5-2.6B-DEEPX) | [9.6](https://huggingface.co/Xylolabs/LFM2.5-2.6B-QC) |
+| LFM2.5-2.6B | - | [20.2](https://huggingface.co/Xylolabs/LFM2.5-2.6B-Mobilint-ARIES) | [13.2](https://huggingface.co/Xylolabs/LFM2.5-2.6B-DEEPX) | [9.6](https://huggingface.co/Xylolabs/LFM2.5-2.6B-QC) |
 | kanana-2-o-1.3b | - | - | [19.1](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-DEEPX) | [7.0](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-QC) |
 | gemma-4-31B-it | 18.1‡ | [3.5](https://huggingface.co/Xylolabs/gemma-4-31B-it-Mobilint-ARIES) | - | - |
 | kanana-2-3b-instruct | - | [17.2](https://huggingface.co/Xylolabs/kanana-2-3b-instruct-Mobilint-ARIES) | [11.2](https://huggingface.co/Xylolabs/kanana-2-3b-instruct-DEEPX) | [5.0](https://huggingface.co/Xylolabs/kanana-2-3b-instruct-QC) |
