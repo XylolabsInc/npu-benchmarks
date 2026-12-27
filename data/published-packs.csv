@@ -1,6 +1,6 @@
 npu,model,repo,build,decode_tok_s,power_w,energy_j_per_tok,source
 DEEPX DX-M1,gemma-4-E2B-it,Xylolabs/Gemma-4-E2B-DEEPX,INT8 fused two-plane,14.40,,,https://huggingface.co/Xylolabs/Gemma-4-E2B-DEEPX/blob/06032c233bbf19e27d38038454bce845386da762/BENCHMARKS.md#L34
-DEEPX DX-M1,gemma-4-E4B-it,Xylolabs/gemma-4-E4B-it-DEEPX,W6 compact FFN,9.28,,,https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX/blob/072f42e2a153f1ea2f62ceea49cad6207f0ca93d/BENCHMARKS.md#L19
+DEEPX DX-M1,gemma-4-E4B-it,Xylolabs/gemma-4-E4B-it-DEEPX,W6 three-core FFN,9.67,,,https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX/blob/87896e93a77459f4d23b6202e72695eef8ea3eed/BENCHMARKS.md#L22
 DEEPX DX-M1,granite-docling-v2-2b,Xylolabs/granite-docling-v2-2b-DEEPX,,20.96,,,https://huggingface.co/Xylolabs/granite-docling-v2-2b-DEEPX/blob/62184d6d608ad3e49070cae455391a578e994e60/BENCHMARKS.md#L18
 DEEPX DX-M1,kanana-2-3b-instruct,Xylolabs/kanana-2-3b-instruct-DEEPX,,11.23,,,https://huggingface.co/Xylolabs/kanana-2-3b-instruct-DEEPX/blob/73c27e0d85258f744ffd606333e16c2872626339/BENCHMARKS.md#L24
 DEEPX DX-M1,kanana-2-o-1.3b,Xylolabs/kanana-2-o-1.3b-DEEPX,,19.12,,,https://huggingface.co/Xylolabs/kanana-2-o-1.3b-DEEPX/blob/0e26af17e87fd517f09262519b88e24fdcb8827f/BENCHMARKS.md#L47

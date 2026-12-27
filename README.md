@@ -58,7 +58,7 @@ x86 PCIe NPU host (DX-M1 and MLA100): AMD Ryzen 5 9600X (6C/12T), AMD B850, 64 G
 | Platform | Hardware | Dataset | Report | CSV |
 | --- | --- | --- | --- | --- |
 | Tenstorrent Blackhole | 4 x Blackhole p300c (128 GB GDDR6) | 694 LLM/VLM rows (1c/2c/4c) + 106 ASR/TTS/vision/VLA/classifier rows + 8 multi-user rows | [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md) | [llm](data/tenstorrent-blackhole-llm.csv), [tasks](data/tenstorrent-blackhole-tasks.csv), [batch](data/tenstorrent-blackhole-batch.csv) |
-| DEEPX DX-M1 | DX-M1 (4 GB LPDDR5, PCIe 3.0 x4 8 GT/s, fw 2.7.6 or 2.8.1, `dxm1-open` 3.0.0 to 3.2.3) | 136 open-stack rows (`dxcc` + `dx-com` LLMs, VLMs, ASR, TTS, vision) + 16 openpilot rows | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [open-runtime](data/deepx-dx-m1-open-runtime.csv), [deepx-dx-m1](data/deepx-dx-m1.csv) |
+| DEEPX DX-M1 | DX-M1 (4 GB LPDDR5, PCIe 3.0 x4 8 GT/s, fw 2.7.6 or 2.8.1, `dxm1-open` 3.0.0 to 3.2.3) | 137 open-stack rows (`dxcc` + `dx-com` LLMs, VLMs, ASR, TTS, vision) + 16 openpilot rows | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [open-runtime](data/deepx-dx-m1-open-runtime.csv), [deepx-dx-m1](data/deepx-dx-m1.csv) |
 | Mobilint MLA100 (ARIES) | MLA100 (PCIe 4.0 x8 16 GT/s, 16 GiB LPDDR4X, fw `1.2.8` or `1.2.9`) | 135 open-stack rows across 34 `-Mobilint-ARIES` repos (`aries-open-runtime` + `mxcc`, incl. 43 openpilot rows) | [mobilint-mla100.md](docs/mobilint-mla100.md) | [mobilint-mla100](data/mobilint-mla100.csv) |
 | Qualcomm (QCS6490 DragonWing) | Hexagon HTP v68 NPU + Kryo CPU | 160 rows across 54 `-QC` repos, unpublished builds and Kryo CPU baselines | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490](data/qualcomm-qcs6490.csv) |
 | Apple Neural Engine (M4) | Mac mini, Apple M4 | 13 Core ML package rows | [apple-neural-engine.md](docs/apple-neural-engine.md) | [apple-neural-engine](data/apple-neural-engine.csv) |
@@ -101,7 +101,7 @@ Generated from `data/*.csv` with [scripts/render_charts.py](scripts/render_chart
   <img alt="Ratio of our stack to the vendor stack on the same card, per model" src="assets/charts/stock-vs-ours-summary-light.png" width="100%">
 </picture>
 
-Across 19 published packs, 11 have lower TPOT, 5 have lower TTFT, and 2 have both against DEEPX v0.4.3 alpha. [DX-M1 model timings](docs/deepx-dx-m1.md)
+Across 19 published packs, 12 have lower TPOT, 5 have lower TTFT, and 3 have both against DEEPX v0.4.3 alpha. [DX-M1 model timings](docs/deepx-dx-m1.md)
 
 ## Snapshot (batch 1, MTP off)
 
@@ -115,7 +115,7 @@ Full tables (power, TTFT, KL, vision, speech, openpilot, and GR00T MuJoCo simula
 | Mobilint MLA100 | Qwen3.5-0.8B | W8A16 Global8, `mxcc` | 52.31 | `tg128`, 735 MiB DDR, Wiki KL 0.0017 |
 | DEEPX DX-M1 | Qwen3.5-0.8B | DXNN v9, `dxcc` | 45.48 | TTFT 243.4 ms, Wiki KL 0.0201 |
 | DEEPX DX-M1 | Gemma-4-E2B-it | DXNN v9, fused two-plane decode | 14.40 | TTFT 424.7 ms, WikiText-2 KL 0.03384 (simulator) |
-| DEEPX DX-M1 | Gemma-4-E4B-it | DXNN v9, W6 compact FFN | 9.28 | TTFT 1,026.8 ms with `--prefill` |
+| DEEPX DX-M1 | Gemma-4-E4B-it | DXNN v9, W6, three-core FFN | 9.67 | TTFT 915.1 ms with `--prefill` |
 | QCS6490 DragonWing | MiniCPM5-1B | `W4A16`, HTP v68 | 22.04 | `tg32` (`pp128` 611.27), 176 MB RSS |
 | QCS6490 DragonWing | Gemma-4-E2B-it | `W4A16` + INT8 PLE, HTP v68 | 7.52 | `tg32` (`pp128` 218.46), 488 MB RSS |
 

@@ -58,7 +58,7 @@ Decode in tokens per second, batch 1, MTP off, for the 47 models measured on at 
 | Llama-3.1-8B-Instruct | 60.7 | [7.9](https://huggingface.co/Xylolabs/Llama-3.1-8B-Instruct-Mobilint-ARIES) | - | [2.6](https://huggingface.co/Xylolabs/Llama-3.1-8B-Instruct-QC) |
 | Qwen3.5-9B | 60.5 | [7.3](https://huggingface.co/Xylolabs/Qwen3.5-9B-Mobilint-ARIES) | - | [2.5](https://huggingface.co/Xylolabs/Qwen3.5-9B-QC) |
 | gemma-4-E4B | 58.8 | [11.4](https://huggingface.co/Xylolabs/gemma-4-E4B-Mobilint-ARIES) | - | - |
-| gemma-4-E4B-it | 57.0 | [13.4](https://huggingface.co/Xylolabs/gemma-4-E4B-it-Mobilint-ARIES) | [9.3](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) | [3.3](https://huggingface.co/Xylolabs/gemma-4-E4B-it-QC) |
+| gemma-4-E4B-it | 57.0 | [13.4](https://huggingface.co/Xylolabs/gemma-4-E4B-it-Mobilint-ARIES) | [9.7](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) | [3.3](https://huggingface.co/Xylolabs/gemma-4-E4B-it-QC) |
 | Qwen3-14B | 47.5† | - | - | [1.4](https://huggingface.co/Xylolabs/Qwen3-14B-QC) |
 | gemma-4-12B | 46.3 | [4.9](https://huggingface.co/Xylolabs/gemma-4-12B-Mobilint-ARIES) | - | - |
 | gemma-4-12B-it | 45.5 | [6.1](https://huggingface.co/Xylolabs/gemma-4-12B-it-Mobilint-ARIES) | - | [1.2](https://huggingface.co/Xylolabs/gemma-4-12B-it-QC) |

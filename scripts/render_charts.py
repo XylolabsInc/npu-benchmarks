@@ -1223,7 +1223,7 @@ def render_chart_5_dx_m1_runtime_comparison(
         ],
         source=[
             "Gemma 4: 128 prompt and 128 greedy output tokens, Ryzen 5 9600X with firmware 2.8.1 vs Core Ultra 7 265K. "
-            "TTFT uses --prefill. E4B decode is the median of six 27 December runs.",
+            "TTFT uses --prefill. E4B is the median of four 27 December runs.",
             "Same-DXNN tests used firmware 2.7.6 and matched bit for bit. Speech used an 11.065 s clip on the open stack.",
             "Data: deepx-dx-m1-open-runtime.csv and stock-vs-ours.csv.",
         ],

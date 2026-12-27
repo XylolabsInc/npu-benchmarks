@@ -19,7 +19,7 @@ Measurements on DEEPX DX-M1 (4 GB, PCIe 3.0 x4, 8 GT/s, firmware 2.7.6 or 2.8.1,
   <img alt="Edge NPU benchmarks for DEEPX DX-M1 and QCS6490 DragonWing" src="../assets/charts/edge-npu-summary-light.png" width="100%">
 </picture>
 
-Across 19 published packs, 11 have lower TPOT, 5 have lower TTFT, and 2 have both against DEEPX v0.4.3 alpha. [Comparison CSV](../data/stock-vs-ours.csv).
+Across 19 published packs, 12 have lower TPOT, 5 have lower TTFT, and 3 have both against DEEPX v0.4.3 alpha. [Comparison CSV](../data/stock-vs-ours.csv).
 
 The open-runtime CSV labels language timings in `build_status`. Rows marked `published pack` cite the pack's benchmark card at a fixed revision in `build_source`. The comparison uses the published-pack rows.
 
@@ -71,9 +71,9 @@ The table measures text-only runs. For `Qwen3.5-0.8B`, TTFT is from `dx-open-run
 | [gemma-4-E2B-it](https://huggingface.co/Xylolabs/Gemma-4-E2B-DEEPX) | published pack | 2.69 GiB | 14.40 | 69.46 | 424.7 | 0.03384 (sim) | 0.02126 (sim) | - | 15.40 / 747.0 |
 | [Qwen3-VL-4B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX) | published pack | 2.78 GiB | 11.45 | 87.31 | 1,635.7 | 0.02729 | 0.05189 | 29/33 | 11.40 / 751 |
 | [Qwen3.5-4B](https://huggingface.co/Xylolabs/Qwen3.5-4B-DEEPX) | published pack | 2.98 GiB | 10.85 | 92.19 | 1,582.9 | 0.00998 | - | 29/33 | 10.60 / 1,113 |
-| [gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) | published pack | 3.28 GiB | 9.28 | 107.78 | 1,026.8 | 0.01729 | - | 31/33 | 9.40 / 1,093 |
+| [gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) | published pack | 3.34 GiB | 9.67 | 103.39 | 915.1 | 0.01729 | - | 31/33 | 9.40 / 1,093 |
 
-Qwen3.5-4B's decode figure uses 32 output tokens. Its first-token time uses the 16-row prompt graphs. Gemma 4 E4B's 27 December runs with the published graphs took 107.5 to 108.2 ms per output token. Its first-token time uses the 16-row prompt graphs.
+Qwen3.5-4B's decode figure uses 32 output tokens. Its first-token time uses the 16-row prompt graphs. Gemma 4 E4B uses the three-core graphs of 27 December, medians of four runs with a test build of v0.7.3; one run with the release gave 917.9 ms and 102.99 ms per token. The graphs before that took 1,026.8 ms and 107.5 to 108.2 ms.
 
 Gemma 4 E2B's fused two-plane pack ran at 69.46 ms per token and 424.7 ms TTFT on 26 December with `--prefill`. The split pack took 78.40 ms per token and 428.6 ms TTFT. Each result is the median of two timed runs per pack. On 27 December, two runs with v0.7.2 gave 69.68 ms per token and 425.5 ms TTFT. Both dates used 128 prompt tokens and 128 greedy output tokens, `dxm1-open` 3.2.3 and firmware 2.8.1.
 
