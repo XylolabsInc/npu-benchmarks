@@ -19,7 +19,7 @@ Measurements on DEEPX DX-M1 (4 GB, PCIe 3.0 x4, 8 GT/s, firmware 2.7.6 or 2.8.1,
   <img alt="Edge NPU benchmarks for DEEPX DX-M1 and QCS6490 DragonWing" src="../assets/charts/edge-npu-summary-light.png" width="100%">
 </picture>
 
-Across 19 published packs, 11 have lower TPOT, 4 have lower TTFT, and 2 have both against DEEPX v0.4.3 alpha. [Comparison CSV](../data/stock-vs-ours.csv).
+Across 19 published packs, 11 have lower TPOT, 5 have lower TTFT, and 2 have both against DEEPX v0.4.3 alpha. [Comparison CSV](../data/stock-vs-ours.csv).
 
 The open-runtime CSV labels language timings in `build_status`. Rows marked `published pack` cite the pack's benchmark card at a fixed revision in `build_source`. The comparison uses the published-pack rows.
 
@@ -29,16 +29,16 @@ The open-runtime CSV labels language timings in `build_status`. Rows marked `pub
 
 | Model | Build | NPU memory | Decode (tokens/s) | TPOT (ms) | TTFT (ms) | WikiText-2 KL | Chat KL | Answers | DEEPX v0.4.3 (tokens/s / TTFT ms) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Qwen3-0.6B](https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX) | published pack | 0.57 GiB | 42.28 | 23.65 | 300.6 | 0.01499 | 0.03602 | 22/33 | 44.20 / 260.0 |
-| [MiniCPM5-1B](https://huggingface.co/Xylolabs/MiniCPM5-1B-DEEPX) | published pack | 1.11 GiB | 41.43 | 24.14 | 396.3 | 0.00902 | 0.02043 | 22/33 | 37.80 / 259.0 |
+| [Qwen3-0.6B](https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX) | published pack | 0.57 GiB | 41.62 | 24.03 | 175.67 | 0.01499 | 0.03602 | 22/33 | 44.20 / 260.0 |
+| [MiniCPM5-1B](https://huggingface.co/Xylolabs/MiniCPM5-1B-DEEPX) | published pack | 1.11 GiB | 40.62 | 24.62 | 263.23 | 0.00902 | 0.02043 | 22/33 | 37.80 / 259.0 |
 | [Llama-3.2-1B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-DEEPX) (`w6/`) | published pack | 0.89 GiB | 34.05 | 29.37 | 482.3 | 0.00809 | 0.04243 | 21/33 | 30.80 / 249.0 |
 | [Llama-3.2-1B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-DEEPX) (main build) | published pack | 1.18 GiB | 28.20 | 35.47 | 519.9 | 0.00213 | 0.01488 | 23/33 | 30.80 / 249.0 |
 | [LFM2.5-1.2B-Instruct](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-DEEPX/blob/05459fd329295c7878edadf9d64b0ebaa6cc0bd7/BENCHMARKS.md#L13) | published pack | 1.10 GiB | 27.68 | 36.12 | 318.1 | 0.01501 | 0.05048 | 23/33 | 33.20 / 188.0 |
 | [LFM2.5-1.2B-Thinking](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-DEEPX/blob/fefe7c0de1bb44b4dedbd47dde42143d0ea6aae1/BENCHMARKS.md#L13) | published pack | 1.10 GiB | 27.72 | 36.07 | 319.4 | 0.02003 | 0.02484 | 22/33 | 33.20 / 187.0 |
 | [LFM3-1.7B](https://huggingface.co/Xylolabs/LFM3-1.7B-DEEPX) | published pack | 2.41 GiB | 24.92 | 40.13 | 267.7 | 0.047 | 0.036 | - | 22.20 / 286.0 |
-| [Qwen3-1.7B](https://huggingface.co/Xylolabs/Qwen3-1.7B-DEEPX) (main build) | published pack | - | 23.9 | 41.76 | 637 | 0.0444 | 0.0333 | 30/33 | 21.30 / 373.0 |
+| [Qwen3-1.7B](https://huggingface.co/Xylolabs/Qwen3-1.7B-DEEPX) (main build) | published pack | 2.53 GiB | 23.71 | 42.17 | 454.14 | 0.0444 | 0.0333 | 30/33 | 21.30 / 373.0 |
 | [kanana-2-o-1.3b](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-DEEPX) | published pack | 2.269 GiB | 19.12 | 52.30 | 840.7 | 0.005708 | 0.004941 | 28/33 | - |
-| [MiniCPM5-2B](https://huggingface.co/Xylolabs/MiniCPM5-2B-DEEPX) | published pack | 3.08 GiB | 17.91 | 55.82 | 973.8 | 0.00819 | 0.01364 | 25/33 | 16.30 / 527.0 |
+| [MiniCPM5-2B](https://huggingface.co/Xylolabs/MiniCPM5-2B-DEEPX) | published pack | 3.08 GiB | 17.61 | 56.77 | 646.06 | 0.00819 | 0.01364 | 25/33 | 16.30 / 527.0 |
 | [LFM2.5-2.6B](https://huggingface.co/Xylolabs/LFM2.5-2.6B-DEEPX/blob/14937dd777e0031e98cfe2cded919b4c097c8ab7/BENCHMARKS.md#L13) | published pack | 2.61 GiB | 13.24 | 75.54 | 832.5 | 0.00902 | 0.00677 | 22/33 | 15.00 / 380.0 |
 | [Qwen2.5-3B-Instruct](https://huggingface.co/Xylolabs/Qwen2.5-3B-Instruct-DEEPX) | published pack | 2.90 GiB | 11.49 | 87.01 | 10,089.7 | 0.00167 | 0.01110 | 27/33 | - |
 | [Llama-3.2-3B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-DEEPX/blob/77842d740511f3e922cac708e9086761aff29912/BENCHMARKS.md#L13) | published pack | 3.09 GiB | 11.39 | 87.79 | 967.1 | 0.00132 | 0.00230 | 26/33 | 12.60 / 590.0 |
@@ -58,15 +58,15 @@ The runs differ in firmware, runtime version and number of runs; each card names
 
 ## Vision-language models, text decoder
 
-The table measures text-only runs. For `Qwen3.5-0.8B`, `Qwen3-VL-2B-Instruct` and `Qwen3.5-2B`, TTFT is from `dx-open-runtime` v0.7.0 and decode speed is from v0.5.0.
+The table measures text-only runs. For `Qwen3.5-0.8B`, TTFT is from `dx-open-runtime` v0.7.0 and decode speed is from v0.5.0. LFM3-VL-2B, Qwen3-VL-2B-Instruct and Qwen3.5-2B use the 27 December v0.7.2 retests ([data](../data/deepx-dx-m1-open-runtime.csv#L127-L129)).
 
 | Model | Build | NPU memory | Decode (tokens/s) | TPOT (ms) | TTFT (ms) | WikiText-2 KL | Chat KL | Answers | DEEPX v0.4.3 (tokens/s / TTFT ms) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [PaddleOCR-VL-1.8](https://huggingface.co/Xylolabs/PaddleOCR-VL-1.8-DEEPX) | published pack | 0.34 GiB | 78.95 | 12.67 | 1,167 | 0.00856 | - | - | - |
 | [Qwen3.5-0.8B](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-DEEPX) | published pack | 1.42 GiB | 45.48 | 21.99 | 243.4 | 0.0201 | 0.0174 | 20/33 | 39.80 / 372.0 |
-| [LFM3-VL-2B](https://huggingface.co/Xylolabs/LFM3-VL-2B-DEEPX) | published pack | 2.61 GiB | 23.55 | 42.46 | 294.6 | 0.0323 | 0.0090 | 27/33 | 22.20 / 286.0 |
-| [Qwen3-VL-2B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-2B-DEEPX) | published pack | 2.43 GiB | 22.63 | 44.18 | 616.6 | 0.0332 | 0.0325 | 30/33 | 21.90 / 349.0 |
-| [Qwen3.5-2B](https://huggingface.co/Xylolabs/Qwen3.5-2B-DEEPX) | published pack | 2.72 GiB | 21.27 | 47.01 | 747.1 | 0.0102 | 0.0077 | 21/33 | 20.20 / 462.0 |
+| [LFM3-VL-2B](https://huggingface.co/Xylolabs/LFM3-VL-2B-DEEPX) | published pack | 2.62 GiB | 23.34 | 42.84 | 293.99 | 0.0323 | 0.0090 | 27/33 | 22.20 / 286.0 |
+| [Qwen3-VL-2B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-2B-DEEPX) | published pack | 2.43 GiB | 22.42 | 44.61 | 615.33 | 0.0332 | 0.0325 | 30/33 | 21.90 / 349.0 |
+| [Qwen3.5-2B](https://huggingface.co/Xylolabs/Qwen3.5-2B-DEEPX) | published pack | 2.73 GiB | 21.15 | 47.29 | 743.52 | 0.0102 | 0.0077 | 21/33 | 20.20 / 462.0 |
 | [granite-docling-v2-2b](https://huggingface.co/Xylolabs/granite-docling-v2-2b-DEEPX) | published pack | 1.62 GiB | 20.96 | 47.70 | 5,058 | 0.01234 | - | - | - |
 | [gemma-4-E2B-it](https://huggingface.co/Xylolabs/Gemma-4-E2B-DEEPX) | published pack | 2.69 GiB | 14.40 | 69.46 | 424.7 | 0.03384 (sim) | 0.02126 (sim) | - | 15.40 / 747.0 |
 | [Qwen3-VL-4B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX) | published pack | 2.78 GiB | 11.45 | 87.31 | 1,635.7 | 0.02729 | 0.05189 | 29/33 | 11.40 / 751 |
