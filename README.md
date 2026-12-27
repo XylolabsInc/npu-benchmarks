@@ -19,8 +19,6 @@
 
 Measured speed, power and accuracy of AI models on NPUs: Tenstorrent Blackhole, DEEPX DX-M1, Mobilint MLA100, QCS6490 DragonWing and Apple Neural Engine, with GPU and CPU runs to compare. The numbers are CSV files, and the reports and charts are made from them.
 
-[Hugging Face collections](https://huggingface.co/Xylolabs/collections) · [Xylolabs](https://xylolabs.com)
-
 ## Quickstart with agents
 
 Give your coding agent this prompt:
