@@ -148,6 +148,7 @@ no value read from the cell	Activations	open
 no value read from the cell	Active Parameters	ok
 no value read from the cell	Attention	open
 no value read from the cell	Audio Encoder Parameters	open
+no value read from the cell	Behind on	ok
 no value read from the cell	Benchmark clip tokens	ok
 no value read from the cell	Binaries (V + T)	ok
 no value read from the cell	Bits	open
@@ -189,6 +190,7 @@ no value read from the cell	Held-out KL	open
 no value read from the cell	Inputs	open
 no value read from the cell	KL	open
 no value read from the cell	KL difference	open
+no value read from the cell	Kinds ahead, level, behind	ok
 no value read from the cell	Live MLA#	open
 no value read from the cell	Live NPU DRAM	ok
 no value read from the cell	Live silicon vs functional sim (decode#)	open
@@ -629,6 +631,7 @@ unclassified label	Above BF#	ok
 unclassified label	Actions	open
 unclassified label	Actions minus the initial noise	open
 unclassified label	Advanced Reasoning Benchmark, tigerbot-kaggle-leet	ok
+unclassified label	Agent runs with tools	open
 unclassified label	All	open
 unclassified label	Answers (# items) broken	ok
 unclassified label	Answers (# items) lost	ok
@@ -657,6 +660,7 @@ unclassified label	Calibration GPTQ tokens layer-wide prior	ok
 unclassified label	Card memory with prompt graphs swap after first to	open
 unclassified label	Chat	open
 unclassified label	Chat, #	open
+unclassified label	Chinese	open
 unclassified label	Code	open
 unclassified label	Combined resident LPDDR# (audio + text decode + pr	open
 unclassified label	Common Crawl	ok
@@ -685,6 +689,7 @@ unclassified label	Contents to	open
 unclassified label	Contents tokens from tokenizer.json padded with	ok
 unclassified label	Context binaries (# shards + #-part head)	ok
 unclassified label	Context binary (text_encoder_w#a#_htpv#_ctx_qnn.	ok
+unclassified label	Conversations	open
 unclassified label	Cosine win	ok
 unclassified label	Cut off, of #	open
 unclassified label	DDR (MiB)	ok
@@ -735,6 +740,7 @@ unclassified label	English	open
 unclassified label	English Common Crawl	ok
 unclassified label	English Common Crawl #	ok
 unclassified label	English errors (of # words)	open
+unclassified label	English web text	open
 unclassified label	English, chat	open
 unclassified label	Errors	open
 unclassified label	Essential-Web	ok
@@ -776,6 +782,7 @@ unclassified label	GSM#K	ok
 unclassified label	Generation	open
 unclassified label	Generation, # request	open
 unclassified label	Generation, # requests	open
+unclassified label	German	open
 unclassified label	GitHub Crawl	ok
 unclassified label	Graph count	open
 unclassified label	Graphs	open
@@ -805,6 +812,7 @@ unclassified label	Inputs	ok
 unclassified label	Inputs hide	open
 unclassified label	Inputs k and v	open
 unclassified label	J/frame	open
+unclassified label	Japanese	open
 unclassified label	KL difference (English)	open
 unclassified label	KV buffer	ok
 unclassified label	Kanana-# Think	ok
@@ -827,6 +835,7 @@ unclassified label	Live silicon pairwise	open
 unclassified label	Load time	ok
 unclassified label	Load time (#-PD)	ok
 unclassified label	Load time (default)	open
+unclassified label	Long documents	open
 unclassified label	Long texts	open
 unclassified label	Lookups on the GPU	open
 unclassified label	Loops	open
@@ -893,6 +902,7 @@ unclassified label	Numerical comparison	open
 unclassified label	Numerical comparison film .#e-#	open
 unclassified label	NuminaMath CoT	ok
 unclassified label	Of these, endless loops	open
+unclassified label	On the card (GB)	ok
 unclassified label	On the card, with prompt graphs #-bit	open
 unclassified label	On the card, with prompt graphs mostly #-bit	open
 unclassified label	Only #- and #-bit right	open
@@ -950,6 +960,7 @@ unclassified label	Quality verbatim ASR	open
 unclassified label	Quantile loss	open
 unclassified label	Qwen#-#B-A#B	ok
 unclassified label	Raw SWA buffer (F#)	open
+unclassified label	Reasoning	open
 unclassified label	Recommended --lazy-mode on	open
 unclassified label	Rel L#	open
 unclassified label	Relative L# vs FP#, COCO #	open
@@ -972,6 +983,7 @@ unclassified label	Round-trip Whisper ASR (# EN/KO utterances) char o	open
 unclassified label	Round-trip Whisper ASR (# EN/KO utterances) exact	open
 unclassified label	Round-trip Whisper ASR (# EN/KO utterances) words	open
 unclassified label	Runs	open
+unclassified label	Russian	open
 unclassified label	SQuAD#	ok
 unclassified label	SWE-Gym	ok
 unclassified label	Same	open
@@ -1003,6 +1015,9 @@ unclassified label	Shoulder pan	open
 unclassified label	Single choice right	open
 unclassified label	Skywork-OR#-RL-Data	ok
 unclassified label	Sliding Window tokens	ok
+unclassified label	Smallest gains German	ok
+unclassified label	Smallest gains Japanese	ok
+unclassified label	Smallest gains Russian	ok
 unclassified label	Solar Mini #	ok
 unclassified label	Sparse work arrays (MiB)	ok
 unclassified label	Speech to text, # clips, simulated errors	open
