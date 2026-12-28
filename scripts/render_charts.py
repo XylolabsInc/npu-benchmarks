@@ -1022,7 +1022,7 @@ def render_chart_3_blackhole_scaling_energy(
             [mark(th, chip_color[c], chip_marker[c], chip_label[c]) for c in (1, 2, 4)],
         ],
         source=[
-            "128 generated tokens, batch 1. Strata v0.1.4 uses a 512-token prompt and traced TP4+EP4.",
+            "128 generated tokens, batch 1.",
             "Data from Xylolabs data/tenstorrent-blackhole-llm.csv (Blackhole p300c, including two 4-chip fast-mode runs).",
         ],
     )

@@ -46,8 +46,9 @@ Chip Vcore power is sampled at 4 Hz from TT-KMD `hwmon` `power1_input` summed ac
 | gemma-4-12B-it-qat-q4_0-unquantized | `bfp4-gateup-packed` | 180 | 4,541.0 | 69.97 | 67.28 | 78.55 | 245.7 | 3.128 | greedy-32 31+1/32, min layer PCC 0.999985 | 2026-12-17 |
 | clef-2 | `bfp4-packed` | 180 | 1,356.9 | 67.54 | - | 78.40 | 189.4 | 2.416 | eager==traced 32/32 (d1536: 68.55) | 2026-12-15 |
 | phi-4 | `bfp4-packed` | 180 | 4,381.8 | 65.25 | 54.18 | 64.36 | 234.2 | 3.639 | eager==traced 32/32 | 2026-12-13 |
+| Muse-Glimmer-1.5-30B | `bfp4-packed` | 180 | 2,107.5 | 62.57 | 59.22 | 66.36 | 282.8 | 4.261 | 48/48 repeated prompts equal, runner v0.4.0 | 2026-12-28 |
+| Qwen3.8-27B | `bfp4-packed` | 180 | 2,311.2 | 61.06 | 59.93 | 66.83 | 281.7 | 4.214 | 48/48 repeated prompts equal, runner v0.4.0 | 2026-12-28 |
 | GLM-4.7-Flash | `bfp4` | 180 | 616.4 | 56.52 | 46.78 | - | 164.3 | 2.926 | traced | 2026-12-13 |
-| Qwen3.8-27B | `bfp4-packed` | 180 | 2,231.0 | 51.56 | 48.89 | 48.45 | 231.6 | 4.781 | eager==traced 32/32 | 2026-12-13 |
 | Qwen3.5-27B | `bfp4-packed` | 180 | 2,158.0 | 51.32 | 50.77 | 51.38 | 234.4 | 4.563 | eager==traced 32/32 | 2026-12-13 |
 | Nanbeige4.3-33B | `bfp4-packed` | 180 | 627.0 | 46.05 | 42.48 | 48.29 | 285.8 | 5.918 | greedy-32 30+2/32, min layer PCC 0.999993 | 2026-12-17 |
 | medgemma-2-26B-A4B-it | `bfp4` | 180 | 1,102.0 | - | 44.85 | 45.86 | 167.2 | 3.645 | eager==traced 32/32 | 2026-12-13 |
@@ -351,12 +352,6 @@ Experimental runs on 4 x Blackhole p300c (`TP4+EP4` over `1x4 FABRIC_1D_RING`, s
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
 | NemoChonk-Nano-95B-A7B-Preview (95B, 40B/72L) | `EP4 lossless BFP8 + BF16 trunk/LM head`, fast mode | 24.96 | 552.17 | 33.33 | 28.06 | 168.7 | 5.06 | 3-text KL 0.006132 vs MXFP4 (96.44% top-1, 100.00% top-5, PCC 0.9958; scored 2026-12-22 on device); 10/10 prompt checks | 2026-12-22 |
 | NemoChonk-Flash-422B-A24B-Preview (422B, 52B/92L) | `Strata S2_K and S3_K, calibrated, every expert split over the chips + GDP BFP4 trunk`, fast mode, 180 W per chip | 31.31 | 217.76 | 17.69 | 15.53 | 180.1 | 10.18 | 3-text KL 0.1518 vs MXFP4 (85.3% top-1) | 2026-12-27 |
-
-## Four-chip Strata runs
-
-| Model | Variant | Chips | TDP / chip (W) | Runner | Conditions | DRAM / chip (GiB) | TTFT (s) | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Chip power (W) | Chip power d4096 (W) | Chip energy (J/token) | Checks | Date |
-| --- | --- | ---: | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| [DeepSeek-V4.1-Flash-1214](https://huggingface.co/Xylolabs/DeepSeek-V4.1-Flash-1214-Strata-tt-model/blob/b4184f3f9b51ed24e6129fb8883979fb6079db04/README.md#L60) | Strata | 4 | 180 | `tt-strata v0.1.4` | TT-QuietBox 2, traced TP4+EP4, 1 user, 512 English prose tokens in, 128 out, MTP off, Engram on host, Ryzen 9 9950X at 4.3 GHz (boost off) | 31.41 | 12.5 | 41.0 | 7.27 | - | 149.1 | - | 20.50 | [10/10 answer checks](https://huggingface.co/Xylolabs/DeepSeek-V4.1-Flash-1214-Strata/blob/5c355bf080bb94211db84c26342eba8ec445a659/README.md#L63) | - |
 
 ## Several users at once
 

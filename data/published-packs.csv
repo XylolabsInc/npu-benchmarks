@@ -67,7 +67,7 @@ QCS6490 DragonWing,cellgemma-e4b,Xylolabs/cellgemma-e4b-QC,W4A16 + W8 head,3.14,
 QCS6490 DragonWing,gemma-4-12B-it,Xylolabs/gemma-4-12B-it-QC,W4A16 + W8 head,1.16,,,https://huggingface.co/Xylolabs/gemma-4-12B-it-QC/blob/9d72f31dc3f3f3b2b3f9b283f42c23a62ca357f1/BENCHMARKS.md#L14
 QCS6490 DragonWing,gemma-4-E2B-it,Xylolabs/gemma-4-E2B-it-QC,W4A16 + INT8 PLE,7.52,,,https://huggingface.co/Xylolabs/gemma-4-E2B-it-QC/blob/2721778abbbc07734a38eef10e0b8313cc942a2a/BENCHMARKS.md#L12
 QCS6490 DragonWing,gemma-4-E4B-it,Xylolabs/gemma-4-E4B-it-QC,W4A16 + INT8 PLE,3.29,,,https://huggingface.co/Xylolabs/gemma-4-E4B-it-QC/blob/722f3b7748c040d73eee13bcc4a3bc5745d8dfa6/BENCHMARKS.md#L12
-QCS6490 DragonWing,granite-docling-v2-2b,Xylolabs/granite-docling-v2-2b-QC,W4A16,11.16,,,https://huggingface.co/Xylolabs/granite-docling-v2-2b-QC/blob/df2d9c4cd7c8c88de6fee524601083e462e5764c/BENCHMARKS.md#L14
+QCS6490 DragonWing,granite-docling-v2-2b,Xylolabs/granite-docling-v2-2b-QC,W4A16,12.58,,,https://huggingface.co/Xylolabs/granite-docling-v2-2b-QC/blob/4e49779830fc589aeade1287028452617165c99a/BENCHMARKS.md#L14
 QCS6490 DragonWing,kanana-2-3b-instruct,Xylolabs/kanana-2-3b-instruct-QC,W4A16 + W8 head,5.01,,,https://huggingface.co/Xylolabs/kanana-2-3b-instruct-QC/blob/bbc9580f96ed29b58d300037162e30003916e401/BENCHMARKS.md#L13
 QCS6490 DragonWing,kanana-2-o-1.3b,Xylolabs/kanana-2-o-1.3b-QC,W4A16 + UINT8 KV,6.95,,,https://huggingface.co/Xylolabs/kanana-2-o-1.3b-QC/blob/fa9525438397079aeae528c02e5f6700fd706396/BENCHMARKS.md#L13
 QCS6490 DragonWing,LFM2.5-1.2B-Instruct,Xylolabs/LFM2.5-1.2B-Instruct-QC,W4A16 + UINT8 KV,20.54,,,https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-QC/blob/6b314f68bd7726808910a6ab05519358ffa2ded4/BENCHMARKS.md#L12
@@ -102,9 +102,9 @@ QCS6490 DragonWing,Qwen3-VL-4B-Instruct,Xylolabs/Qwen3-VL-4B-Instruct-QC,W4A16 +
 QCS6490 DragonWing,Qwen3-VL-4B-Thinking,Xylolabs/Qwen3-VL-4B-Thinking-QC,W4A16 + UINT8 KV,4.25,,,https://huggingface.co/Xylolabs/Qwen3-VL-4B-Thinking-QC/blob/833e5740ca0568845e2803390c56d2a89fbdb0ad/BENCHMARKS.md#L14
 QCS6490 DragonWing,Qwen3-VL-8B-Instruct,Xylolabs/Qwen3-VL-8B-Instruct-QC,W4A16 + UINT8 KV,2.55,,,https://huggingface.co/Xylolabs/Qwen3-VL-8B-Instruct-QC/blob/3d6eff7bfe1d80cd128f70bfc108133d4d934f14/BENCHMARKS.md#L14
 QCS6490 DragonWing,Qwen3-VL-8B-Thinking,Xylolabs/Qwen3-VL-8B-Thinking-QC,W4A16 + UINT8 KV,2.61,,,https://huggingface.co/Xylolabs/Qwen3-VL-8B-Thinking-QC/blob/8e3887a71404514dbf00f3ce94a64f4caaa506e2/BENCHMARKS.md#L14
-QCS6490 DragonWing,Qwen3.5-0.8B,Xylolabs/Qwen3.5-0.8B-QC,W8A16,13.68,,,https://huggingface.co/Xylolabs/Qwen3.5-0.8B-QC/blob/a12a442f9f6e2bd6e0494ed4a9eb202e72fad9ae/BENCHMARKS.md#L14
-QCS6490 DragonWing,Qwen3.5-2B,Xylolabs/Qwen3.5-2B-QC,W4A16 + W8 head,7.27,,,https://huggingface.co/Xylolabs/Qwen3.5-2B-QC/blob/0821c96803262155395c417cbfd4dfed3a6bd5d3/BENCHMARKS.md#L14
+QCS6490 DragonWing,Qwen3.5-0.8B,Xylolabs/Qwen3.5-0.8B-QC,W8A16,14.19,,,https://huggingface.co/Xylolabs/Qwen3.5-0.8B-QC/blob/2202526601dc626dc15885b34e862db5b0a01d0f/BENCHMARKS.md#L15
+QCS6490 DragonWing,Qwen3.5-2B,Xylolabs/Qwen3.5-2B-QC,W4A16 + W8 head,9.34,,,https://huggingface.co/Xylolabs/Qwen3.5-2B-QC/blob/3775dcd4900dfc2ab37649ff283867fd8173109c/BENCHMARKS.md#L15
 QCS6490 DragonWing,Qwen3.5-4B,Xylolabs/Qwen3.5-4B-QC,W4A16 + W8 head,3.42,,,https://huggingface.co/Xylolabs/Qwen3.5-4B-QC/blob/af70914bacadac1163f2696f166e97ae588feac1/BENCHMARKS.md#L14
 QCS6490 DragonWing,Qwen3.5-9B,Xylolabs/Qwen3.5-9B-QC,W4A16 + selective W8 + W8 head,2.45,,,https://huggingface.co/Xylolabs/Qwen3.5-9B-QC/blob/7c98ee30236699791d9cec0b48b4aba1eac7029e/BENCHMARKS.md#L11
-QCS6490 DragonWing,Raon-1-nano,Xylolabs/Raon-1-nano-QC,W8A16 + W8 head,5.31,,,https://huggingface.co/Xylolabs/Raon-1-nano-QC/blob/c14bfb6661dfb295209b12c4e61547645b860f9e/BENCHMARKS.md#L14
+QCS6490 DragonWing,Raon-1-nano,Xylolabs/Raon-1-nano-QC,W8A16 + W8 head,7.21,,,https://huggingface.co/Xylolabs/Raon-1-nano-QC/blob/2fdb58fa460fabb1492f2cf3168ba5797d546d97/BENCHMARKS.md#L15
 QCS6490 DragonWing,Unlimited-OCR-2,Xylolabs/Unlimited-OCR-2-QC,W4A16 MoE,7.80,,,https://huggingface.co/Xylolabs/Unlimited-OCR-2-QC/blob/4d3c2d47269596f2c232ffcbf6c10e36b7c1b1dd/BENCHMARKS.md#L14
