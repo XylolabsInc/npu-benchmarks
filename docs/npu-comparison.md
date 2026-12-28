@@ -31,10 +31,10 @@ Decode in tokens per second, batch 1, MTP off, for the 47 models measured on at 
 | --- | ---: | ---: | ---: | ---: |
 | Qwen3-0.6B | 285.5† | - | [42.3](https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX) | - |
 | MiniCPM5-1B | 280.2† | [51.9](https://huggingface.co/Xylolabs/MiniCPM5-1B-Mobilint-ARIES) | [41.4](https://huggingface.co/Xylolabs/MiniCPM5-1B-DEEPX) | [22.0](https://huggingface.co/Xylolabs/MiniCPM5-1B-QC) |
-| Llama-3.2-1B-Instruct | 279.5† | [46.0](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-Mobilint-ARIES) | [28.2](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-DEEPX) | [14.5](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-QC) |
+| Llama-3.2-1B-Instruct | 279.5† | [46.0](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-Mobilint-ARIES) | [28.0](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-DEEPX) | [14.5](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-QC) |
 | Qwen3.5-0.8B | 225.6† | [52.3](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-Mobilint-ARIES) | [45.5](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-DEEPX) | [13.7](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-QC) |
 | Qwen3-VL-2B-Instruct | 196.8† | - | [22.6](https://huggingface.co/Xylolabs/Qwen3-VL-2B-DEEPX) | [7.2](https://huggingface.co/Xylolabs/Qwen3-VL-2B-Instruct-QC) |
-| Qwen3-1.7B | 178.0 | [36.0](https://huggingface.co/Xylolabs/Qwen3-1.7B-Mobilint-ARIES) | [23.9](https://huggingface.co/Xylolabs/Qwen3-1.7B-DEEPX) | [6.7](https://huggingface.co/Xylolabs/Qwen3-1.7B-QC) |
+| Qwen3-1.7B | 178.0 | [36.0](https://huggingface.co/Xylolabs/Qwen3-1.7B-Mobilint-ARIES) | [23.8](https://huggingface.co/Xylolabs/Qwen3-1.7B-DEEPX) | [6.7](https://huggingface.co/Xylolabs/Qwen3-1.7B-QC) |
 | Qwen3.5-2B | 158.6‡ | [26.7](https://huggingface.co/Xylolabs/Qwen3.5-2B-Mobilint-ARIES) | [21.3](https://huggingface.co/Xylolabs/Qwen3.5-2B-DEEPX) | [7.3](https://huggingface.co/Xylolabs/Qwen3.5-2B-QC) |
 | MiniCPM5-2B | 151.5† | [22.5](https://huggingface.co/Xylolabs/MiniCPM5-2B-Mobilint-ARIES) | [17.9](https://huggingface.co/Xylolabs/MiniCPM5-2B-DEEPX) | [10.5](https://huggingface.co/Xylolabs/MiniCPM5-2B-QC) |
 | Phi-4-mini-reasoning | 117.6‡ | - | [9.8](https://huggingface.co/Xylolabs/Phi-4-mini-reasoning-DEEPX) | - |
@@ -62,8 +62,8 @@ Decode in tokens per second, batch 1, MTP off, for the 47 models measured on at 
 | Qwen3-14B | 47.5† | - | - | [1.4](https://huggingface.co/Xylolabs/Qwen3-14B-QC) |
 | gemma-4-12B | 46.3 | [4.9](https://huggingface.co/Xylolabs/gemma-4-12B-Mobilint-ARIES) | - | - |
 | gemma-4-12B-it | 45.5 | [6.1](https://huggingface.co/Xylolabs/gemma-4-12B-it-Mobilint-ARIES) | - | [1.2](https://huggingface.co/Xylolabs/gemma-4-12B-it-QC) |
-| LFM2.5-1.2B-Thinking | - | [45.3](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-Mobilint-ARIES) | [27.7](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-DEEPX) | [19.3](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-QC) |
-| LFM2.5-1.2B-Instruct | - | [45.2](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-Mobilint-ARIES) | [27.7](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-DEEPX) | [20.5](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-QC) |
+| LFM2.5-1.2B-Thinking | - | [45.3](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-Mobilint-ARIES) | [27.6](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-DEEPX) | [19.3](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-QC) |
+| LFM2.5-1.2B-Instruct | - | [45.2](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-Mobilint-ARIES) | [27.8](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-DEEPX) | [20.5](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-QC) |
 | Mistral-7B-Instruct-v0.3 | 43.5 | - | - | [2.7](https://huggingface.co/Xylolabs/Mistral-7B-Instruct-v0.3-QC) |
 | granite-4.2-8b | 31.8 | [7.0](https://huggingface.co/Xylolabs/granite-4.2-8b-Mobilint-ARIES) | - | - |
 | Muse-Glimmer-1.5-30B | 24.8† | [3.7](https://huggingface.co/Xylolabs/Muse-Glimmer-1.5-30B-Mobilint-ARIES) | - | - |
