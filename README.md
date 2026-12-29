@@ -58,13 +58,13 @@ x86 PCIe NPU host (DX-M1 and MLA100): AMD Ryzen 5 9600X (6C/12T), AMD B850, 64 G
 | Tenstorrent Blackhole | 4 x Blackhole p300c (128 GB GDDR6) | 680 LLM/VLM rows (1c/2c/4c) + 106 ASR/TTS/vision/VLA/classifier rows + 8 multi-user rows | [tenstorrent-blackhole.md](docs/tenstorrent-blackhole.md) | [llm](data/tenstorrent-blackhole-llm.csv), [tasks](data/tenstorrent-blackhole-tasks.csv), [batch](data/tenstorrent-blackhole-batch.csv) |
 | DEEPX DX-M1 | DX-M1 (4 GB LPDDR5, PCIe 3.0 x4 8 GT/s, fw 2.7.6 or 2.8.1, `dxm1-open` 3.0.0 to 3.2.3) | 145 open-stack rows (`dxcc` + `dx-com` LLMs, VLMs, ASR, TTS, vision) + 16 openpilot rows | [deepx-dx-m1.md](docs/deepx-dx-m1.md) | [open-runtime](data/deepx-dx-m1-open-runtime.csv), [deepx-dx-m1](data/deepx-dx-m1.csv) |
 | Mobilint MLA100 (ARIES) | MLA100 (PCIe 4.0 x8 16 GT/s, 16 GiB LPDDR4X, fw `1.2.8` or `1.2.9`) | 139 open-stack rows across 36 `-Mobilint-ARIES` repos (`mblt-open-runtime` + `mxcc`, incl. 43 openpilot rows) | [mobilint-mla100.md](docs/mobilint-mla100.md) | [mobilint-mla100](data/mobilint-mla100.csv) |
-| Qualcomm (QCS6490 DragonWing) | Hexagon HTP v68 NPU + Kryo CPU | 160 rows across 54 `-QC` repos, unpublished builds and Kryo CPU baselines | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490](data/qualcomm-qcs6490.csv) |
+| Qualcomm (QCS6490 DragonWing) | Hexagon HTP v68 NPU + Kryo CPU | 159 rows across 53 `-QC` repos, unpublished builds and Kryo CPU baselines | [qualcomm-qcs6490.md](docs/qualcomm-qcs6490.md) | [qualcomm-qcs6490](data/qualcomm-qcs6490.csv) |
 | Apple Neural Engine (M4) | Mac mini, Apple M4 | 13 Core ML package rows | [apple-neural-engine.md](docs/apple-neural-engine.md) | [apple-neural-engine](data/apple-neural-engine.csv) |
 | Cross-hardware | NVIDIA H200, GB10, Apple Silicon, Arc B390, Snapdragon, Pi 5 | 211 LLM rows + speech tables | [cross-hardware.md](docs/cross-hardware.md), [npu-comparison.md](docs/npu-comparison.md) | [cross-hardware-llm](data/cross-hardware-llm.csv) |
 
 ## Model card numbers
 
-The card tables have 7,965 performance rows and 19,256 accuracy rows.
+The card tables have 7,961 performance rows and 19,256 accuracy rows.
 
 [model-card-performance.csv](data/model-card-performance.csv) and [model-card-accuracy.csv](data/model-card-accuracy.csv) copy the numbers from the tables in the public [Xylolabs Hugging Face](https://huggingface.co/Xylolabs) cards (`README.md` and `BENCHMARKS.md`). The first file has speed, TTFT, power and energy; the second has KL, top-1, perplexity, MMLU, cosine, WER, answer checks and, as `chinese_char_replies`, the share of Korean replies with Chinese characters (lower is better). A row gives the repo, the build or file, the reference (BF16 or FP32), the dataset and sample count when the card states them, the SHA-256 of the card file (`card_sha256`), and a `source` link to the card line at the revision the build read. Third-party quants, reference models, per-prompt outputs and file sizes are left out, and so are accuracy values from cards that open with a notice about their output in vLLM.
 

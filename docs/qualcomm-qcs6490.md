@@ -63,7 +63,6 @@ Prompt speed is for a 128-token prompt, decode speed for 32 tokens after it, bat
 | [LFM2.5-VL-3B](https://huggingface.co/Xylolabs/LFM2.5-VL-3B-QC) | W8A16 | 776.7 | W4A16 + UINT8 KV | 61.14 | 9.66 | 226 MB |
 | [Qwen3-VL-2B-Thinking](https://huggingface.co/Xylolabs/Qwen3-VL-2B-Thinking-QC) | W8A16 | 719.4 | W4A16 + UINT8 KV | 197.03 | 8.79 | 261 MB |
 | [LocateAnything-3B](https://huggingface.co/Xylolabs/LocateAnything-3B-QC) | W8A16 | 994.0 | W4A16 + W8 head | 259.55 | 8.23 | - |
-| [Unlimited-OCR-2](https://huggingface.co/Xylolabs/Unlimited-OCR-2-QC) | W8A16 | 975.0 | W4A16 MoE | 194.72 | 7.80 | 196 MB |
 | [Qwen3-VL-2B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-2B-Instruct-QC) | W8A16 | 710.2 | W4A16 + UINT8 KV | 186.58 | 7.19 | 265 MB |
 | [kanana-2-o-1.3b](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-QC) | W8A16 | 748.3 | W4A16 + UINT8 KV | 130.54 | 6.95 | - |
 | [Molmo3-4B](https://huggingface.co/Xylolabs/Molmo3-4B-QC) | W8A16 | 2,536.4 | W4A16 + W8A16 head | 91.56 | 4.63 | - |

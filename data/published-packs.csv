@@ -109,4 +109,3 @@ QCS6490 DragonWing,Qwen3.5-2B,Xylolabs/Qwen3.5-2B-QC,W4A16 + W8 head,9.34,,,http
 QCS6490 DragonWing,Qwen3.5-4B,Xylolabs/Qwen3.5-4B-QC,W4A16 + W8 head,3.42,,,https://huggingface.co/Xylolabs/Qwen3.5-4B-QC/blob/af70914bacadac1163f2696f166e97ae588feac1/BENCHMARKS.md#L14
 QCS6490 DragonWing,Qwen3.5-9B,Xylolabs/Qwen3.5-9B-QC,W4A16 + selective W8 + W8 head,2.45,,,https://huggingface.co/Xylolabs/Qwen3.5-9B-QC/blob/7c98ee30236699791d9cec0b48b4aba1eac7029e/BENCHMARKS.md#L11
 QCS6490 DragonWing,Raon-1-nano,Xylolabs/Raon-1-nano-QC,W8A16 + W8 head,7.21,,,https://huggingface.co/Xylolabs/Raon-1-nano-QC/blob/2fdb58fa460fabb1492f2cf3168ba5797d546d97/BENCHMARKS.md#L15
-QCS6490 DragonWing,Unlimited-OCR-2,Xylolabs/Unlimited-OCR-2-QC,W4A16 MoE,7.80,,,https://huggingface.co/Xylolabs/Unlimited-OCR-2-QC/blob/4d3c2d47269596f2c232ffcbf6c10e36b7c1b1dd/BENCHMARKS.md#L14
