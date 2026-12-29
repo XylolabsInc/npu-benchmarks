@@ -540,6 +540,7 @@ per-item or per-layer table	Speed [Prompt tokens]	open
 per-item or per-layer table	Speed [Prompt]	ok
 per-item or per-layer table	Speed and power [Part, median]	open
 per-item or per-layer table	Speed and power [Prompt -> generated]	open
+per-item or per-layer table	Speed and power over USB# [Prompt -> generated]	ok
 per-item or per-layer table	Speed on DGX Spark [Prompt]	open
 per-item or per-layer table	Start test [Prompt tokens]	open
 per-item or per-layer table	Stock Q#_K_M KL to BF# (same run) [Text]	open
@@ -597,6 +598,7 @@ run conditions	Requests (math)	ok
 run conditions	Requests (mixed)	ok
 score without a count or percent	ARC-Challenge	open
 score without a count or percent	Answers (# items) unusable output	open
+score without a count or percent	Answers given	ok
 score without a count or percent	Answers, # plain + # with thinking (#)	open
 score without a count or percent	Answers, # plain + # with thinking (BF#: #)	open
 score without a count or percent	Calculation - × ² - #² - Answer	open
@@ -1004,6 +1006,7 @@ unclassified label	Reasoning	open
 unclassified label	Recommended --lazy-mode on	open
 unclassified label	Rel L#	open
 unclassified label	Relative L# vs FP#, COCO #	open
+unclassified label	Repeats itself up to the limit	ok
 unclassified label	Replies A	ok
 unclassified label	Replies B	ok
 unclassified label	Replies cut off	open
@@ -1123,6 +1126,7 @@ unclassified label	WorkBench	ok
 unclassified label	Worst error	open
 unclassified label	Wrist flex	open
 unclassified label	Wrist roll	open
+unclassified label	Wrong or incomplete	ok
 unclassified label	Wrong or missing, marked	open
 unclassified label	Wrong or missing, not marked	open
 unclassified label	Wrong with causal attention, right with decide.py	open

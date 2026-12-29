@@ -238,6 +238,8 @@ def classify(label, unit=""):
             return ("spec_decode_tok_s", "performance")
         if re.search(r"prefill|\bpp\d*\b|prompt processing|prompt eval|prompt (?:speed|rate|throughput)", l) and not re.search(r"decode|\btg\d", l):
             return ("prefill_tok_s", "performance")
+        if re.search(r"\bthroughput, \d+ users\b", l):
+            return ("throughput", "performance")
         return ("decode_tok_s", "performance")
     if u in ("ms", "s", "ms/tok"):
         if re.search(r"^audio\b(?!.*(?:encoder|tower|wall|latency|time|first))|audio length|duration|seconds of audio|khz audio|"
@@ -1058,6 +1060,10 @@ def plain_headers(header, about):
             h = f"KL, replies {h[-1]}"
         elif score and re.fullmatch(r"Answers|WikiText-2|Held-out|Mean", h):
             h = f"{'Own answers' if h == 'Answers' else h} {'KL' if score[1] else 'top-1 (%)'}"
+        elif "one user" in bare and (m := re.fullmatch(r"Prompt of ([\d,]+) tokens|(One|Eight) users?", h)):  # speed in vLLM
+            h = f"Prefill, {m[1]} tokens (tok/s)" if m[1] else "Decode, 1 user (tok/s)" if m[2] == "One" else "Throughput, 8 users (tok/s)"
+        elif h == "Answers" and {"right", "wrong or incomplete"} <= bare:
+            h = "Answers given"
         elif {"pp", "tg", "ttft"} <= bare:  # speed table of a tt-model bundle
             h = {"pp": "Prefill (tok/s)", "tg": "Decode (tok/s)", "ttft": "TTFT (ms)"}.get(h.strip().lower(), h)
         elif re.fullmatch(r"WikiText-2|Held-out text", h) and re.search(r"\bperplexity\b", about, re.I) and not re.search(r"\bKL\b", " ".join(header)):
@@ -2834,7 +2840,7 @@ def target_of(repo):
     rules = [
         (r"-GSQ-RCO(-GGUF)?$", "gsq-rco"), (r"-GGUF$", "gguf"), (r"-MLX(-(\d+bit|bf16))?$", "mlx"),
         (r"-Sushi-STQ-.+$", "sushi-stq"), (r"-Sushi$", "sushi"), (r"-Strata-tt-model$", "tenstorrent-tensix"), (r"-Strata$", "strata"),
-        (r"-Basalt$", "basalt"), (r"-NVFP4$", "nvfp4"), (r"-INT4$", "int4"), (r"-EXL3-[\d.]+bpw$", "exl3"), (r"-CoreML$", "coreml"), (r"-Tenstorrent-Tensix$", "tenstorrent-tensix"),
+        (r"-Basalt$", "basalt"), (r"-NVFP4(-W4A4)?$", "nvfp4"), (r"-INT4$", "int4"), (r"-EXL3-[\d.]+bpw$", "exl3"), (r"-CoreML$", "coreml"), (r"-Tenstorrent-Tensix$", "tenstorrent-tensix"),
         (r"-tt-model$", "tenstorrent-tensix"), (r"-DEEPX$", "deepx-dx-m1"), (r"-Mobilint-ARIES$", "mobilint-aries"),
         (r"-QC$", "qc-npu"),
     ]
