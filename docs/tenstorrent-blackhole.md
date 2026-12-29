@@ -104,6 +104,7 @@ Recorded across two Blackhole p300c chips on one dual-chip board (`180 W` per-ch
 | Qwen3-8B | `bfp4-packed` | 180 | 5,553.6 | 109.79 | 94.84 | 116.87 | 147.90 | 1.266 | greedy-32 32/32 (min layer PCC 0.999991) |
 | Qwen3-8B-Base | `bfp4-packed` | 180 | 4,742.5 | 106.51 | 89.02 | 117.57 | 141.90 | 1.207 | greedy-32 32/32 (min layer PCC 0.999956) |
 | gemma-4-26B-A4B | `bfp4-packed` | 180 | 3,099.0 | 103.71 | 98.58 | 122.14 | 112.50 | 0.921 | greedy-32 32/32 |
+| Qwen-AgentWorld-35B-A3B | `bfp8-packed` | 180 | 2,233.0 | 102.89 | 101.30 | 114.19 | 105.90 | 0.930 | mean KL 0.0038 |
 | gemma-4-E2B-it | `bfp4-mlp-packed` | 180 | 5,141.8 | 99.42 | 89.32 | 117.97 | 101.20 | 0.858 | greedy-32 32/32 (min layer PCC 0.999977) |
 | Llama-3.1-8B | `bfp4-packed` | 180 | 2,988.9 | 98.83 | 86.12 | 106.74 | 139.30 | 1.305 | greedy-32 32/32 (min layer PCC 0.999982) |
 | Qwen3.6-35B-A3B | `bfp4-packed` | 180 | 2,521.3 | 97.85 | 95.80 | 108.28 | 103.10 | 0.952 | eager==traced 32/32 |
@@ -123,15 +124,16 @@ Recorded across two Blackhole p300c chips on one dual-chip board (`180 W` per-ch
 | medgemma-2-E4B-it | `bfp4-packed` | 180 | 4,287.6 | 77.84 | 75.98 | 88.93 | 111.90 | 1.258 | greedy-32 32/32 (min layer PCC 0.999968) |
 | Ornith-1.5-9B | `bfp4-packed` | 180 | 2,920.0 | 77.74 | 77.68 | 88.70 | 131.70 | 1.485 | greedy-32 30+2/32 (min layer PCC 0.999993) |
 | Llama-3.1-8B-Instruct | `bfp8-packed` | 180 | 3,847.9 | 77.30 | 66.96 | 88.10 | 150.60 | 1.710 | greedy-32 32/32 (min layer PCC 0.999986) |
+| Qwen4-35B-A3B | `bfp4-packed` | 180 | 1,718.3 | 76.58 | - | 83.58 | 98.80 | 1.182 | WikiText-2 KL 0.101 |
 | gemma-4-E4B | `bfp4-packed` | 180 | 3,448.8 | 74.98 | 71.49 | 87.91 | 106.60 | 1.212 | greedy-32 32/32 (min layer PCC 0.999975) |
 | gemma-4-12B | `bfp4-packed` | 180 | 3,402.1 | 69.77 | 65.35 | 75.61 | 145.00 | 1.917 | greedy-32 32/32 (min layer PCC 0.999988) |
 | Phi-4-reasoning-plus | `bfp4-packed` | 180 | 3,514.1 | 68.55 | 61.74 | 71.73 | 167.20 | 2.331 | greedy-32 32/32 (min layer PCC 0.999993) |
 | gemma-4-E4B-it | `bfp4-packed` | 180 | 2,526.6 | 66.64 | 65.79 | 84.38 | 104.60 | 1.240 | greedy-32 32/32 (min layer PCC 0.999980) |
 | Phi-4-reasoning | `bfp4-packed` | 180 | 3,425.9 | 65.48 | 58.80 | 70.28 | 165.20 | 2.351 | greedy-32 32/32 (min layer PCC 0.999992) |
 | phi-4 | `bfp4-packed` | 180 | 3,433.6 | 61.64 | 58.84 | 67.15 | 159.20 | 2.371 | greedy-32 31+1/32 (min layer PCC 0.999992) |
-| Qwen4-35B-A3B | `bfp4-packed` | 180 | 538.2 | 61.23 | - | 77.81 | 99.50 | 1.279 | eager==traced 32/32 |
 | Qwen3-14B | `bfp4-packed` | 180 | 2,189.4 | 58.86 | 59.51 | 72.72 | 149.60 | 2.059 | greedy-32 32/32 (min layer PCC 0.999993) |
 | gemma-4-12B-it | `bfp4-packed` | 180 | 2,969.1 | 58.04 | 53.08 | 60.34 | 116.67 | 1.934 | eager==traced 32/32 |
+| Kolibri-1.1 | `mixed-packed` | 180 | 502.1 | 57.89 | - | 63.83 | 89.80 | 1.410 | mean KL 0.0427 |
 | gemma-4-12B-it-qat-q4_0-unquantized | `bfp4-gateup-packed` | 180 | 3,101.0 | 57.60 | 54.45 | 62.17 | 142.30 | 2.290 | greedy-32 31+1/32 (min layer PCC 0.999984) |
 | Nanbeige4.3-33B | `bfp4-packed` | 180 | 702.2 | 37.48 | 34.59 | 38.51 | 167.50 | 4.350 | greedy-32 31+1/32 (min layer PCC 0.999987) |
 | Qwen3-32B | `bfp4-packed` | 180 | 1,866.6 | 37.23 | 33.82 | 38.66 | 163.30 | 4.224 | greedy-32 30+2/32 (min layer PCC 0.999946) |
@@ -176,6 +178,7 @@ Recorded on 2026-12-13 to 2026-12-21 on one Blackhole p300c chip (exact mode, pl
 | Phi-4-mini-instruct | `bfp4-packed` | 180 | 5,399.7 | 114.34 | 95.85 | 120.48 | 75.60 | 0.629 | greedy-32 32/32 |
 | Qwen3-4B-Base | `bfp4-packed` | 180 | 5,298.6 | 113.83 | 92.00 | 125.10 | 77.10 | 0.616 | greedy-32 32/32 |
 | Qwen3-4B | `bfp4-packed` | 180 | 6,016.7 | 116.60 | 95.22 | 131.09 | 78.70 | 0.600 | eager==traced 32/32 |
+| Qwen-AgentWorld-35B-A3B | `bfp4-packed` | 180 | 1,960.0 | 108.00 | 103.60 | 119.20 | 58.70 | 0.490 | mean KL 0.0376 |
 | Llama-3.2-3B-Instruct | `bfp8-packed` | 180 | 5,845.9 | 103.03 | 91.61 | 114.56 | 76.20 | 0.665 | greedy-32 32/32 |
 | Qwen3-4B-Instruct-2507 | `bfp4-packed` | 180 | 3,109.3 | 102.76 | 81.80 | 113.96 | 73.50 | 0.645 | greedy-32 32/32 |
 | Sico-GUI-2B | `bfp8` | 180 | 6,493.2 | 102.71 | 101.59 | 110.24 | 63.00 | 0.571 | greedy-32 32/32 |

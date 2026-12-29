@@ -25,59 +25,63 @@ The DX-M1 Gemma 4 E4B and Qwen3.5-4B bars use 128-output runs with the published
   <img alt="Edge NPU-only LLM, VLM, and ASR decode throughput by model" src="../assets/charts/npu-only-edge-llm-by-model-light.png" width="100%">
 </picture>
 
-Decode in tokens per second, batch 1, MTP off, for the 49 models measured on at least two of these NPUs. Blackhole shows the fastest traced build whose KL divergence to BF16 is no worse than that of GGUF Q4_K_M on the same texts ([blackhole-kl.csv](../data/blackhole-kl.csv), from the model cards), on one chip and with 128 tokens from an empty context; MLA100, DX-M1 and QCS6490 show the pack in the linked Hugging Face repo (its main or first-listed build where there are several), and the KL rule does not apply to them. Their accuracy is in the reports per NPU.
+Decode in tokens per second, batch 1, MTP off, for the 53 models measured on at least two of these NPUs. Blackhole shows the fastest traced build whose KL divergence to BF16 is no worse than that of GGUF Q4_K_M on the same texts ([blackhole-kl.csv](../data/blackhole-kl.csv), from the model cards), on one chip and with 128 tokens from an empty context; MLA100, DX-M1 and QCS6490 show the pack in the linked Hugging Face repo (its main or first-listed build where there are several), and the KL rule does not apply to them. Their accuracy is in the reports per NPU.
 
 | Model | Blackhole p300c (1 chip) | Mobilint MLA100 | DEEPX DX-M1 | QCS6490 DragonWing |
 | --- | ---: | ---: | ---: | ---: |
 | Qwen3-0.6B | 285.5† | - | [42.3](https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX) | - |
-| MiniCPM5-1B | 280.2† | [51.9](https://huggingface.co/Xylolabs/MiniCPM5-1B-Mobilint-ARIES) | [41.4](https://huggingface.co/Xylolabs/MiniCPM5-1B-DEEPX) | [22.0](https://huggingface.co/Xylolabs/MiniCPM5-1B-QC) |
-| Llama-3.2-1B-Instruct | 279.5† | [46.0](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-Mobilint-ARIES) | [28.0](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-DEEPX) | [14.5](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-QC) |
+| MiniCPM5-1B | 280.2† | [51.9](https://huggingface.co/Xylolabs/MiniCPM5-1B-Mobilint-ARIES) | [41.4](https://huggingface.co/Xylolabs/MiniCPM5-1B-DEEPX) | [14.6](https://huggingface.co/Xylolabs/MiniCPM5-1B-QC) |
+| Llama-3.2-1B-Instruct | 279.5† | [46.0](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-Mobilint-ARIES) | [28.0](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-DEEPX) | [16.0](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-QC) |
 | Qwen3.5-0.8B | 225.6† | [52.3](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-Mobilint-ARIES) | [45.5](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-DEEPX) | [14.2](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-QC) |
 | Qwen3-VL-2B-Instruct | 196.8† | - | [22.6](https://huggingface.co/Xylolabs/Qwen3-VL-2B-DEEPX) | [7.2](https://huggingface.co/Xylolabs/Qwen3-VL-2B-Instruct-QC) |
 | Qwen3-1.7B | 178.0 | [36.0](https://huggingface.co/Xylolabs/Qwen3-1.7B-Mobilint-ARIES) | [23.8](https://huggingface.co/Xylolabs/Qwen3-1.7B-DEEPX) | [6.7](https://huggingface.co/Xylolabs/Qwen3-1.7B-QC) |
 | Qwen3.5-2B | 158.6‡ | [26.7](https://huggingface.co/Xylolabs/Qwen3.5-2B-Mobilint-ARIES) | [21.3](https://huggingface.co/Xylolabs/Qwen3.5-2B-DEEPX) | [9.3](https://huggingface.co/Xylolabs/Qwen3.5-2B-QC) |
 | MiniCPM5-2B | 151.5† | [22.5](https://huggingface.co/Xylolabs/MiniCPM5-2B-Mobilint-ARIES) | [17.9](https://huggingface.co/Xylolabs/MiniCPM5-2B-DEEPX) | [10.5](https://huggingface.co/Xylolabs/MiniCPM5-2B-QC) |
-| gpt-oss-20b | 127.6† | [15.5](https://huggingface.co/Xylolabs/gpt-oss-20b-Mobilint-ARIES) | - | - |
+| gpt-oss-20b | 127.6† | [14.6](https://huggingface.co/Xylolabs/gpt-oss-20b-Mobilint-ARIES) (USB4) | - | - |
 | Phi-4-mini-reasoning | 117.6‡ | - | [9.8](https://huggingface.co/Xylolabs/Phi-4-mini-reasoning-DEEPX) | - |
 | Phi-4-mini-instruct | 114.3 | - | [10.1](https://huggingface.co/Xylolabs/Phi-4-mini-instruct-DEEPX) | - |
-| Nemotron-Labs-Cascade-3-30B-A3B | 109.2† | [16.0](https://huggingface.co/Xylolabs/Nemotron-Labs-Cascade-3-30B-A3B-Mobilint-ARIES) | - | - |
-| Qwen3-4B | 105.0 | [17.1](https://huggingface.co/Xylolabs/Qwen3-4B-Mobilint-ARIES) | [7.9](https://huggingface.co/Xylolabs/Qwen3-4B-DEEPX) | [4.2](https://huggingface.co/Xylolabs/Qwen3-4B-QC) |
+| Nemotron-Labs-Cascade-3-30B-A3B | 109.2† | [13.7](https://huggingface.co/Xylolabs/Nemotron-Labs-Cascade-3-30B-A3B-Mobilint-ARIES) (USB4) | - | - |
+| Qwen3-4B | 105.0 | [17.1](https://huggingface.co/Xylolabs/Qwen3-4B-Mobilint-ARIES) | [7.9](https://huggingface.co/Xylolabs/Qwen3-4B-DEEPX) | [4.3](https://huggingface.co/Xylolabs/Qwen3-4B-QC) |
 | Llama-3.2-3B-Instruct | 103.0 | [17.6](https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-Mobilint-ARIES) | [11.4](https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-DEEPX) | [5.7](https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-QC) |
-| Qwen3-VL-4B-Instruct | 98.0 | - | [11.4](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX) | [4.3](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-QC) |
+| Qwen3-VL-4B-Instruct | 98.0 | - | [11.5](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX) | [4.3](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-QC) |
 | gemma-4-E2B-it | 90.0 | [24.0](https://huggingface.co/Xylolabs/gemma-4-E2B-it-Mobilint-ARIES) | [14.4](https://huggingface.co/Xylolabs/Gemma-4-E2B-DEEPX) | [7.5](https://huggingface.co/Xylolabs/gemma-4-E2B-it-QC) |
+| gemma-4-26B-A4B-it | 88.7‡ | [10.1](https://huggingface.co/Xylolabs/gemma-4-26B-A4B-it-Mobilint-ARIES) (USB4) | - | - |
 | Qwen2.5-3B-Instruct | 88.2† | - | [11.5](https://huggingface.co/Xylolabs/Qwen2.5-3B-Instruct-DEEPX) | - |
 | MiniCPM5-15B-A2.5B | 87.1† | [10.7](https://huggingface.co/Xylolabs/MiniCPM5-15B-A2.5B-Mobilint-ARIES) | - | - |
-| LFM3-1.7B | 86.8 | [30.4](https://huggingface.co/Xylolabs/LFM3-1.7B-Mobilint-ARIES) | [24.9](https://huggingface.co/Xylolabs/LFM3-1.7B-DEEPX) | [10.5](https://huggingface.co/Xylolabs/LFM3-1.7B-QC) |
+| LFM3-1.7B | 86.8 | [30.4](https://huggingface.co/Xylolabs/LFM3-1.7B-Mobilint-ARIES) | [24.9](https://huggingface.co/Xylolabs/LFM3-1.7B-DEEPX) | [10.8](https://huggingface.co/Xylolabs/LFM3-1.7B-QC) |
 | gemma-4-E2B | 86.7 | [21.2](https://huggingface.co/Xylolabs/gemma-4-E2B-Mobilint-ARIES) | - | - |
 | Qwen3-4B-Instruct-2507 | 84.1 | - | [9.3](https://huggingface.co/Xylolabs/Qwen3-4B-Instruct-2507-DEEPX) | [4.2](https://huggingface.co/Xylolabs/Qwen3-4B-Instruct-2507-QC) |
-| PaddleOCR-VL-1.8 | - | - | [79.0](https://huggingface.co/Xylolabs/PaddleOCR-VL-1.8-DEEPX) | [30.1](https://huggingface.co/Xylolabs/PaddleOCR-VL-1.8-QC) |
+| Qwen3.6-35B-A3B | 80.3‡ | [10.1](https://huggingface.co/Xylolabs/Qwen3.6-35B-A3B-Mobilint-ARIES) (USB4) | - | - |
+| PaddleOCR-VL-1.8 | - | - | [79.0](https://huggingface.co/Xylolabs/PaddleOCR-VL-1.8-DEEPX) | [30.2](https://huggingface.co/Xylolabs/PaddleOCR-VL-1.8-QC) |
 | Qwen3-4B-Thinking-2507 | 78.8 | - | [9.8](https://huggingface.co/Xylolabs/Qwen3-4B-Thinking-2507-DEEPX) | [4.1](https://huggingface.co/Xylolabs/Qwen3-4B-Thinking-2507-QC) |
-| Qwen3-8B | 68.9 | [7.8](https://huggingface.co/Xylolabs/Qwen3-8B-Mobilint-ARIES) | - | [2.5](https://huggingface.co/Xylolabs/Qwen3-8B-QC) |
-| Nanbeige4.3-3B | 67.0† | - | [4.3](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-DEEPX) | [2.8](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-QC) |
-| Qwen3-VL-8B-Instruct | 64.0 | - | - | [2.5](https://huggingface.co/Xylolabs/Qwen3-VL-8B-Instruct-QC) |
-| Qwen3.5-4B | 62.1 | [12.9](https://huggingface.co/Xylolabs/Qwen3.5-4B-Mobilint-ARIES) | [10.8](https://huggingface.co/Xylolabs/Qwen3.5-4B-DEEPX) | [3.4](https://huggingface.co/Xylolabs/Qwen3.5-4B-QC) |
+| Qwen3-8B | 68.9 | [7.9](https://huggingface.co/Xylolabs/Qwen3-8B-Mobilint-ARIES) | - | [2.5](https://huggingface.co/Xylolabs/Qwen3-8B-QC) |
+| Nanbeige4.3-3B | 67.1† | [7.9](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-Mobilint-ARIES) (USB4) | [4.3](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-DEEPX) | [2.8](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-QC) |
+| Qwen3-VL-8B-Instruct | 64.0 | - | - | [2.6](https://huggingface.co/Xylolabs/Qwen3-VL-8B-Instruct-QC) |
+| Qwen3.5-4B | 62.1 | [13.0](https://huggingface.co/Xylolabs/Qwen3.5-4B-Mobilint-ARIES) | [10.9](https://huggingface.co/Xylolabs/Qwen3.5-4B-DEEPX) | [4.2](https://huggingface.co/Xylolabs/Qwen3.5-4B-QC) |
 | medgemma-2-E4B-it | 61.8† | [11.4](https://huggingface.co/Xylolabs/medgemma-2-E4B-it-Mobilint-ARIES) | - | [3.4](https://huggingface.co/Xylolabs/medgemma-2-E4B-it-QC) |
-| Llama-3.1-8B-Instruct | 60.7 | [7.9](https://huggingface.co/Xylolabs/Llama-3.1-8B-Instruct-Mobilint-ARIES) | - | [2.6](https://huggingface.co/Xylolabs/Llama-3.1-8B-Instruct-QC) |
+| Llama-3.1-8B-Instruct | 60.7 | [7.9](https://huggingface.co/Xylolabs/Llama-3.1-8B-Instruct-Mobilint-ARIES) | - | [2.9](https://huggingface.co/Xylolabs/Llama-3.1-8B-Instruct-QC) |
 | Qwen3.5-9B | 60.5 | [7.3](https://huggingface.co/Xylolabs/Qwen3.5-9B-Mobilint-ARIES) | - | [2.5](https://huggingface.co/Xylolabs/Qwen3.5-9B-QC) |
 | gemma-4-E4B | 58.8 | [11.4](https://huggingface.co/Xylolabs/gemma-4-E4B-Mobilint-ARIES) | - | - |
-| gemma-4-E4B-it | 57.0 | [13.4](https://huggingface.co/Xylolabs/gemma-4-E4B-it-Mobilint-ARIES) | [9.7](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) | [3.3](https://huggingface.co/Xylolabs/gemma-4-E4B-it-QC) |
+| gemma-4-E4B-it | 57.0 | [13.5](https://huggingface.co/Xylolabs/gemma-4-E4B-it-Mobilint-ARIES) | [9.7](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) | [3.3](https://huggingface.co/Xylolabs/gemma-4-E4B-it-QC) |
 | Qwen3-14B | 47.5† | - | - | [1.4](https://huggingface.co/Xylolabs/Qwen3-14B-QC) |
 | gemma-4-12B | 46.3 | [4.9](https://huggingface.co/Xylolabs/gemma-4-12B-Mobilint-ARIES) | - | - |
-| gemma-4-12B-it | 45.5 | [6.1](https://huggingface.co/Xylolabs/gemma-4-12B-it-Mobilint-ARIES) | - | [1.2](https://huggingface.co/Xylolabs/gemma-4-12B-it-QC) |
-| LFM2.5-1.2B-Thinking | - | [45.3](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-Mobilint-ARIES) | [27.6](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-DEEPX) | [19.3](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-QC) |
+| gemma-4-12B-it | 45.5 | [6.0](https://huggingface.co/Xylolabs/gemma-4-12B-it-Mobilint-ARIES) (USB4) | - | [1.2](https://huggingface.co/Xylolabs/gemma-4-12B-it-QC) |
+| LFM2.5-1.2B-Thinking | - | [45.3](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-Mobilint-ARIES) | [27.7](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-DEEPX) | [19.3](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-QC) |
 | LFM2.5-1.2B-Instruct | - | [45.2](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-Mobilint-ARIES) | [27.8](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-DEEPX) | [20.5](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-QC) |
-| Mistral-7B-Instruct-v0.3 | 43.5 | - | - | [2.7](https://huggingface.co/Xylolabs/Mistral-7B-Instruct-v0.3-QC) |
+| GLM-4.7-Flash | 44.2‡ | [9.5](https://huggingface.co/Xylolabs/GLM-4.7-Flash-Mobilint-ARIES) (USB4) | - | - |
+| Mistral-7B-Instruct-v0.3 | 43.5 | [8.0](https://huggingface.co/Xylolabs/Mistral-7B-Instruct-v0.3-Mobilint-ARIES) (USB4) | - | [2.7](https://huggingface.co/Xylolabs/Mistral-7B-Instruct-v0.3-QC) |
 | granite-4.2-8b | 31.8 | [7.0](https://huggingface.co/Xylolabs/granite-4.2-8b-Mobilint-ARIES) | - | - |
 | Muse-Glimmer-1.5-30B | 24.8† | [3.7](https://huggingface.co/Xylolabs/Muse-Glimmer-1.5-30B-Mobilint-ARIES) | - | - |
 | Raon-1-nano | - | [24.4](https://huggingface.co/Xylolabs/Raon-1-nano-Mobilint-ARIES) | - | [7.2](https://huggingface.co/Xylolabs/Raon-1-nano-QC) |
 | Qwen3.8-27B | 21.3‡ | [3.6](https://huggingface.co/Xylolabs/Qwen3.8-27B-Mobilint-ARIES) | - | - |
 | granite-docling-v2-2b | - | - | [21.0](https://huggingface.co/Xylolabs/granite-docling-v2-2b-DEEPX) | [12.6](https://huggingface.co/Xylolabs/granite-docling-v2-2b-QC) |
 | LFM2.5-2.6B | - | [20.2](https://huggingface.co/Xylolabs/LFM2.5-2.6B-Mobilint-ARIES) | [13.2](https://huggingface.co/Xylolabs/LFM2.5-2.6B-DEEPX) | [9.6](https://huggingface.co/Xylolabs/LFM2.5-2.6B-QC) |
-| kanana-2-o-1.3b | - | - | [19.1](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-DEEPX) | [7.0](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-QC) |
+| kanana-2-o-1.3b | - | - | [19.1](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-DEEPX) | [6.7](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-QC) |
 | gemma-4-31B-it | 18.1‡ | [3.5](https://huggingface.co/Xylolabs/gemma-4-31B-it-Mobilint-ARIES) | - | - |
 | kanana-2-3b-instruct | - | [17.2](https://huggingface.co/Xylolabs/kanana-2-3b-instruct-Mobilint-ARIES) | [11.2](https://huggingface.co/Xylolabs/kanana-2-3b-instruct-DEEPX) | [5.0](https://huggingface.co/Xylolabs/kanana-2-3b-instruct-QC) |
 | cellgemma-e4b | - | [11.4](https://huggingface.co/Xylolabs/cellgemma-e4b-Mobilint-ARIES) | - | [3.1](https://huggingface.co/Xylolabs/cellgemma-e4b-QC) |
 | MiMo-V2.6-Distill-Qwen-9B | - | [7.3](https://huggingface.co/Xylolabs/MiMo-V2.6-Distill-Qwen-9B-Mobilint-ARIES) | - | [2.3](https://huggingface.co/Xylolabs/MiMo-V2.6-Distill-Qwen-9B-QC) |
+| Inkling-2-Mini | 4.8† | [4.9](https://huggingface.co/Xylolabs/Inkling-2-Mini-Mobilint-ARIES) (USB4) | - | - |
 
 † The card gives no Q4_K_M value, so the fastest traced build is shown. ‡ Every build on this many chips has a higher KL than Q4_K_M, so the speed is that of the build with the lowest KL; both KL values are in [blackhole-kl.csv](../data/blackhole-kl.csv).
 

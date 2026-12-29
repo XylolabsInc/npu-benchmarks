@@ -21,7 +21,7 @@ Prompt speed is for a 128-token prompt, decode speed for 32 tokens after it, bat
 
 | Model | Precision | Prompt (tokens/s) | Decode (tokens/s) | RSS | Temperature |
 | --- | --- | ---: | ---: | ---: | ---: |
-| [MiniCPM5-1B](https://huggingface.co/Xylolabs/MiniCPM5-1B-QC) | W4A16 + UINT8 KV + W8 head | 611.27 | 22.04 | 176 MB | 59.8 °C |
+| [MiniCPM5-1B](https://huggingface.co/Xylolabs/MiniCPM5-1B-QC) | W8A16 + UINT8 KV + W8 head | 515.60 | 14.61 | 184 MB | 49.6 °C |
 | [LFM2.5-1.2B-Instruct](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-QC) | W4A16 + UINT8 KV | 475.40 | 20.54 | 130 MB | 51.5 °C |
 | [LFM2.5-1.2B-Thinking](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-QC) | W4A16 + UINT8 KV | 456.47 | 19.33 | 126 MB | 51.9 °C |
 | [Llama-3.2-1B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-QC) | W4A16 + UINT8 KV + W8 head | 310.40 | 15.98 | 246 MB | 54.3 °C |
@@ -44,10 +44,10 @@ Prompt speed is for a 128-token prompt, decode speed for 32 tokens after it, bat
 | [cellgemma-e4b](https://huggingface.co/Xylolabs/cellgemma-e4b-QC) | W4A16 + W8 head | 65.94 | 3.14 | 719 MB | 54.7 °C |
 | [Nanbeige4.3-3B](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-QC) | W4A16 + UINT8 KV + W8 head | 58.38 | 2.84 | 426 MB | 58.3 °C |
 | [Mistral-7B-Instruct-v0.3](https://huggingface.co/Xylolabs/Mistral-7B-Instruct-v0.3-QC) | W4A16 + UINT8 KV | 66.26 | 2.73 | 391 MB | 53.2 °C |
-| [Llama-3.1-8B-Instruct](https://huggingface.co/Xylolabs/Llama-3.1-8B-Instruct-QC) | W4A16 + UINT8 KV | 66.35 | 2.57 | 499 MB | 52.0 °C |
+| [Llama-3.1-8B-Instruct](https://huggingface.co/Xylolabs/Llama-3.1-8B-Instruct-QC) | W4A16 + UINT8 KV | 82.59 | 2.85 | 543 MB | 51.9 °C |
 | [Qwen3-8B](https://huggingface.co/Xylolabs/Qwen3-8B-QC) | W4A16 + UINT8 KV | 57.12 | 2.54 | 530 MB | 52.0 °C |
-| [NVIDIA-Nemotron-3-Nano-4B](https://huggingface.co/Xylolabs/NVIDIA-Nemotron-3-Nano-4B-QC) | W8A16 | 2.67 | 2.49 | 507 MB | 50.4 °C |
 | [Qwen3.5-9B](https://huggingface.co/Xylolabs/Qwen3.5-9B-QC) | W4A16 + selective W8 + W8 head | 2.88 | 2.45 | - | - |
+| [NVIDIA-Nemotron-3-Nano-4B](https://huggingface.co/Xylolabs/NVIDIA-Nemotron-3-Nano-4B-QC) | W8A16 | 2.50 | 2.35 | 510 MB | 55.1 °C |
 | [MiMo-V2.6-Distill-Qwen-9B](https://huggingface.co/Xylolabs/MiMo-V2.6-Distill-Qwen-9B-QC) | W4A16 + W8 head | 2.67 | 2.31 | 574 MB | 52.0 °C |
 | [Qwen3-14B](https://huggingface.co/Xylolabs/Qwen3-14B-QC) | W4A16 + UINT8 KV | 33.51 | 1.41 | 256 MB | 52.0 °C |
 | [gemma-4-12B-it](https://huggingface.co/Xylolabs/gemma-4-12B-it-QC) | W4A16 + W8 head | 31.06 | 1.16 | 627 MB | 49.6 °C |
@@ -63,6 +63,7 @@ Prompt speed is for a 128-token prompt, decode speed for 32 tokens after it, bat
 | [LFM2.5-VL-3B](https://huggingface.co/Xylolabs/LFM2.5-VL-3B-QC) | W8A16 | 776.7 | W4A16 + UINT8 KV | 61.14 | 9.66 | 226 MB |
 | [Qwen3-VL-2B-Thinking](https://huggingface.co/Xylolabs/Qwen3-VL-2B-Thinking-QC) | W8A16 | 719.4 | W4A16 + UINT8 KV | 197.03 | 8.79 | 261 MB |
 | [LocateAnything-3B](https://huggingface.co/Xylolabs/LocateAnything-3B-QC) | W8A16 | 994.0 | W4A16 + W8 head | 259.55 | 8.23 | - |
+| [Unlimited-OCR-2](https://huggingface.co/Xylolabs/Unlimited-OCR-2-QC) | W8A16 | 3,469.9 | W4A16 + UINT8 KV | 166.42 | 7.35 | 251 MB |
 | [Qwen3-VL-2B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-2B-Instruct-QC) | W8A16 | 710.2 | W4A16 + UINT8 KV | 186.58 | 7.19 | 265 MB |
 | [kanana-2-o-1.3b](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-QC) | W8A16 | 748.3 | W4A16 + UINT8 KV | 129.76 | 6.74 | - |
 | [Molmo3-4B](https://huggingface.co/Xylolabs/Molmo3-4B-QC) | W8A16 | 2,536.4 | W4A16 + W8A16 head | 91.56 | 4.63 | - |

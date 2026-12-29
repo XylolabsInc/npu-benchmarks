@@ -1241,9 +1241,10 @@ def render_chart_6_mla100_summary(packs: list[dict[str, str]], dark: bool) -> No
     mix: dict[str, tuple[float, float | None]] = {}
     for r in packs:
         if r["npu"] == "Mobilint MLA100":
-            side = w8 if r["build"] in ("W8A16", "W8A16O16", "W8A16, W6 head") else mix
+            build, usb4 = r["build"].removesuffix(" (USB4)"), r["build"].endswith("(USB4)")
+            side = w8 if build in ("W8A16", "W8A16O16", "W8A16, W6 head") else mix
             tg = float(r["decode_tok_s"])
-            side[r["model"]] = (tg, float(r["power_w"]) / tg if r["power_w"] else None)
+            side[r["model"] + " (USB4)" * usb4] = (tg, float(r["power_w"]) / tg if r["power_w"] else None)
 
     both = {m: (v[0], c_w8) for m, v in w8.items()} | {m: (v[0], c_mix) for m, v in mix.items()}
     groups = [(m, [(v, c, f"{v:.1f}")]) for m, (v, c) in sorted(both.items(), key=lambda it: -it[1][0])]
@@ -1281,6 +1282,7 @@ def render_chart_6_mla100_summary(packs: list[dict[str, str]], dark: bool) -> No
         key=[swatch(c_w8, "8-bit weights"), swatch(c_mix, "4- or 6-bit weights in most layers")],
         source=[
             f"Batch 1, greedy, MTP off, the first file in each model's Hugging Face repo. Card power {min(watts):.0f}-{max(watts):.0f} W, total card, from the driver's hwmon during decode. Right panel: packs with a power figure.",
+            "(USB4): card in a USB4 dock; the others in a PCIe slot.",
             "Source: Xylolabs data/published-packs.csv.",
         ],
     )
@@ -1296,6 +1298,11 @@ def get_pack(packs: list[dict[str, str]], npu: str, model: str) -> float | None:
 
 
 PACK_NPUS = (("mla", "Mobilint MLA100"), ("dx", "DEEPX DX-M1"), ("qc", "QCS6490 DragonWing"))
+
+
+def usb4_note(packs: list[dict[str, str]]) -> str:
+    n = sum(r["npu"] == "Mobilint MLA100" and r["build"].endswith("(USB4)") for r in packs)
+    return f"{n} MLA100 packs were measured in a USB4 dock, the others in a PCIe slot (column build)."
 
 
 def shared_models(packs: list[dict[str, str]], tt: list[dict[str, str]] | None = None) -> list[tuple[str, list[tuple[str, float]]]]:
@@ -1353,7 +1360,7 @@ def render_chart_7_npu_only_llm_by_model(tt: list[dict[str, str]], packs: list[d
         source=[
             "Batch 1, MTP off. Blackhole: the fastest traced build on one chip whose KL to BF16 is no worse than GGUF Q4_K_M, 128 tokens from an empty context; † no Q4_K_M value on the card; ‡ every build on one chip has a higher KL, lowest KL shown.",
             "MLA100, DX-M1 and QCS6490: the pack in the model's Hugging Face repo, without a KL rule. Source: Xylolabs data/published-packs.csv, tenstorrent-blackhole-llm.csv, blackhole-kl.csv.",
-            "DX-M1 Gemma 4 E4B and Qwen3.5-4B use the 128-output published-pack data from stock-vs-ours.csv.",
+            "DX-M1 Gemma 4 E4B and Qwen3.5-4B use the 128-output published-pack data from stock-vs-ours.csv. " + usb4_note(packs),
         ],
     )
     save(fig, "npu-only-llm-by-model", dark)
@@ -1381,7 +1388,7 @@ def render_chart_8_npu_only_edge_llm_by_model(packs: list[dict[str, str]], dark:
         panel_titles=["20 tokens/s or more on the fastest", "Below 20 tokens/s (larger scale)"],
         key=[swatch(hw(th, k), labels[k]) for k in by_vendor(list(labels), lambda k: k)],
         source=["Batch 1, MTP off, the pack in each model's Hugging Face repo, models that run on at least two of the three NPUs. Source: Xylolabs data/published-packs.csv.",
-                "DX-M1 Gemma 4 E4B and Qwen3.5-4B use the 128-output published-pack data from stock-vs-ours.csv."],
+                "DX-M1 Gemma 4 E4B and Qwen3.5-4B use the 128-output published-pack data from stock-vs-ours.csv. " + usb4_note(packs)],
     )
     save(fig, "npu-only-edge-llm-by-model", dark)
 

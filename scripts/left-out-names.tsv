@@ -1259,3 +1259,39 @@ non-metric column	Same as shard # of	ok
 per-item or per-layer table	# chat prompts on the MLA# (gemma#_#b_it_w#a#o#_had_gptq_global#.mxqpack) [Item]	ok
 per-item or per-layer table	W#A#O# Hadamard+GPTQ Global# and Unified Multimodal Sidecar [Prompt -> generated	ok
 per-item or per-layer table	W#A#O# Hadamard+GPTQ Global# and Unified Multimodal Sidecar [Text]	ok
+ambiguous top-1 value	chat top-#	ok
+no value read from the cell	The original in BF#	ok
+no value read from the cell	The same weights in FP#	ok
+no value read from the cell	This package on the Neural Engine	ok
+per-item or per-layer table	Accuracy [Prompt]	ok
+per-item or per-layer table	Accuracy vs the original GGUF [Text]	ok
+per-item or per-layer table	W#A#O# Hadamard + GPTQ (llama#_#b_w#a#o#_had_gptq_global#.mxqpack) [Item]	ok
+per-item or per-layer table	W#A#O# Hadamard + GPTQ (llama#_#b_w#a#o#_had_gptq_global#.mxqpack) [Prompt -> ge	ok
+per-item or per-layer table	W#A#O# Hadamard + GPTQ (llama#_#b_w#a#o#_had_gptq_global#.mxqpack) [Text]	ok
+per-item or per-layer table	W#A#O# Hadamard + GPTQ (qwen#_#b_w#a#o#_had_gptq_global#.mxqpack) [Item]	ok
+per-item or per-layer table	W#A#O# Hadamard + GPTQ (qwen#_#b_w#a#o#_had_gptq_global#.mxqpack) [Prompt -> gen	ok
+per-item or per-layer table	W#A#O# Hadamard + GPTQ (qwen#_#b_w#a#o#_had_gptq_global#.mxqpack) [Text]	ok
+score without a count or percent	Answer	ok
+score without a count or percent	Parity the original	ok
+unclassified label	N-gram table bits two chips	ok
+unclassified label	Range (range)	ok
+unclassified label	Smallest gains conversations	ok
+unclassified label	Text encoder, loading and decoder	ok
+unitless number in text	Energy	ok
+unitless number in text	Reading a prompt	ok
+per-item or per-layer table	# chat prompts with the #-bit file [Item]	ok
+per-item or per-layer table	#-bit file over USB# [Prompt -> generated]	ok
+per-item or per-layer table	Accuracy vs Hugging Face FP# [Text]	ok
+score without a count or percent	Energy per answer token mJ	ok
+unitless number in text	Energy J per token	ok
+unitless number in text	Energy per prompt token mJ	ok
+per-item or per-layer table	Accuracy vs the original [Text]	ok
+per-item or per-layer table	Twelve kinds of text [Text]	ok
+unclassified label	Decoder binaries (# parts, W#A#)	ok
+unclassified label	Load time of the text part	ok
+unclassified label	Positions (English chats)	ok
+unclassified label	Text binaries (# parts and lm_head)	ok
+unclassified label	This build	ok
+unclassified label	Total QNN context binaries (parts + head)	ok
+unclassified label	Vision binaries (sam, clip#, clip#)	ok
+unclassified label	W#A# LM head (# files)	ok
