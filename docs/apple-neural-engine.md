@@ -46,3 +46,22 @@ Prefill in the same program, in blocks of 64 tokens, and the time to the first w
 | Qwen3-1.7B | 2,048, 128 and 384 filled | 1,488 tok/s | 48 ms |
 | Qwen3-1.7B | 2,048, 1,664 and 1,920 filled | 1,020 tok/s | - |
 | Qwen3-1.7B | 1,024 | 1,217 tok/s | 68 ms |
+
+## Gemma text generation
+
+The package runs with `gemma.py` on a Mac mini M4 with 32 GB and macOS 27.3. Prefill uses blocks of 64 tokens. Energy is the median of three rounds of 20 seconds and includes CPU, GPU, Neural Engine, memory and idle draw.
+
+| Model | Context | Decode | Prefill | Energy per answer token | Energy per prompt token |
+|---|---|---:|---:|---:|---:|
+| [gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-CoreML/blob/13a74669ce4764480694f7b267a9fed40eaa458e/BENCHMARKS.md#L12) | 4,096 tokens; 2,048 filled | 11.81 tok/s | 538.4 tok/s | [500 mJ](https://huggingface.co/Xylolabs/gemma-4-E4B-it-CoreML/blob/13a74669ce4764480694f7b267a9fed40eaa458e/BENCHMARKS.md#L20) | 12 mJ |
+
+## Text to image
+
+These packages were measured on a Mac mini M4 with 32 GB and macOS 27.3. Time is for the whole picture. Energy includes CPU, GPU, Neural Engine, memory and idle draw.
+
+| Model | Size | Steps | Time per picture | Energy per picture |
+|---|---|---:|---:|---:|
+| [FLUX.2-klein-4B](https://huggingface.co/Xylolabs/FLUX.2-klein-4B-CoreML/blob/05c90eea1d102ce1593b6c1006a5f9156ff2ce01/BENCHMARKS.md#L9) | 512 x 512 | 4 | 8.4 s | [69 J](https://huggingface.co/Xylolabs/FLUX.2-klein-4B-CoreML/blob/05c90eea1d102ce1593b6c1006a5f9156ff2ce01/BENCHMARKS.md#L12) |
+| [FLUX.2-klein-4B](https://huggingface.co/Xylolabs/FLUX.2-klein-4B-CoreML/blob/05c90eea1d102ce1593b6c1006a5f9156ff2ce01/BENCHMARKS.md#L9) | 1,024 x 1,024 | 4 | 36.2 s | 294 J |
+| [Z-Image-Turbo](https://huggingface.co/Xylolabs/Z-Image-Turbo-CoreML/blob/d4d2fa7ce378404b570a5a1b6d36fc7135ef4764/BENCHMARKS.md#L9) | 512 x 512 | 8 | 20.7 s | [177 J](https://huggingface.co/Xylolabs/Z-Image-Turbo-CoreML/blob/d4d2fa7ce378404b570a5a1b6d36fc7135ef4764/BENCHMARKS.md#L12) |
+| [Z-Image-Turbo](https://huggingface.co/Xylolabs/Z-Image-Turbo-CoreML/blob/d4d2fa7ce378404b570a5a1b6d36fc7135ef4764/BENCHMARKS.md#L9) | 1,024 x 1,024 | 8 | 99.7 s | 821 J |
