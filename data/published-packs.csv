@@ -71,15 +71,15 @@ QCS6490 DragonWing,gemma-4-E2B-it,Xylolabs/gemma-4-E2B-it-QC,W4A16 + INT8 PLE,7.
 QCS6490 DragonWing,gemma-4-E4B-it,Xylolabs/gemma-4-E4B-it-QC,W4A16 + INT8 PLE,3.29,,,https://huggingface.co/Xylolabs/gemma-4-E4B-it-QC/blob/722f3b7748c040d73eee13bcc4a3bc5745d8dfa6/BENCHMARKS.md#L12
 QCS6490 DragonWing,granite-docling-v2-2b,Xylolabs/granite-docling-v2-2b-QC,W4A16,12.58,,,https://huggingface.co/Xylolabs/granite-docling-v2-2b-QC/blob/4e49779830fc589aeade1287028452617165c99a/BENCHMARKS.md#L14
 QCS6490 DragonWing,kanana-2-3b-instruct,Xylolabs/kanana-2-3b-instruct-QC,W4A16 + W8 head,5.01,,,https://huggingface.co/Xylolabs/kanana-2-3b-instruct-QC/blob/bbc9580f96ed29b58d300037162e30003916e401/BENCHMARKS.md#L13
-QCS6490 DragonWing,kanana-2-o-1.3b,Xylolabs/kanana-2-o-1.3b-QC,W4A16 + UINT8 KV,6.95,,,https://huggingface.co/Xylolabs/kanana-2-o-1.3b-QC/blob/fa9525438397079aeae528c02e5f6700fd706396/BENCHMARKS.md#L13
+QCS6490 DragonWing,kanana-2-o-1.3b,Xylolabs/kanana-2-o-1.3b-QC,W4A16 + UINT8 KV,6.74,,,https://huggingface.co/Xylolabs/kanana-2-o-1.3b-QC/blob/cda6f6fb2715c6b793981a0406e22688c4093471/BENCHMARKS.md#L13
 QCS6490 DragonWing,LFM2.5-1.2B-Instruct,Xylolabs/LFM2.5-1.2B-Instruct-QC,W4A16 + UINT8 KV,20.54,,,https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-QC/blob/6b314f68bd7726808910a6ab05519358ffa2ded4/BENCHMARKS.md#L12
 QCS6490 DragonWing,LFM2.5-1.2B-Thinking,Xylolabs/LFM2.5-1.2B-Thinking-QC,W4A16 + UINT8 KV,19.33,,,https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-QC/blob/b1e515076b353a49fb00095ad13994b37327570d/BENCHMARKS.md#L12
 QCS6490 DragonWing,LFM2.5-2.6B,Xylolabs/LFM2.5-2.6B-QC,W4A16 + UINT8 KV,9.60,,,https://huggingface.co/Xylolabs/LFM2.5-2.6B-QC/blob/2bda017a1769b201f5b62bfd214965b73e33b382/BENCHMARKS.md#L12
 QCS6490 DragonWing,LFM2.5-VL-1.6B,Xylolabs/LFM2.5-VL-1.6B-QC,W4A16 + UINT8 KV,20.70,,,https://huggingface.co/Xylolabs/LFM2.5-VL-1.6B-QC/blob/363b4901ee0491e184526050376592b1f0da1b8c/BENCHMARKS.md#L14
 QCS6490 DragonWing,LFM2.5-VL-3B,Xylolabs/LFM2.5-VL-3B-QC,W4A16 + UINT8 KV,9.66,,,https://huggingface.co/Xylolabs/LFM2.5-VL-3B-QC/blob/c6f2b11b5a7b995a27103a886c2f66f7c27e4999/BENCHMARKS.md#L14
-QCS6490 DragonWing,LFM3-1.7B,Xylolabs/LFM3-1.7B-QC,W4A16 + UINT8 KV + W8 head,10.51,,,https://huggingface.co/Xylolabs/LFM3-1.7B-QC/blob/2765621474db9c10bb853a5fa141ae8db1664457/BENCHMARKS.md#L12
+QCS6490 DragonWing,LFM3-1.7B,Xylolabs/LFM3-1.7B-QC,W4A16 + UINT8 KV + W8 head,10.80,,,https://huggingface.co/Xylolabs/LFM3-1.7B-QC/blob/5bca631bcde88c83fe67b917ad30d406dbcddabe/BENCHMARKS.md#L12
 QCS6490 DragonWing,Llama-3.1-8B-Instruct,Xylolabs/Llama-3.1-8B-Instruct-QC,W4A16 + UINT8 KV,2.57,,,https://huggingface.co/Xylolabs/Llama-3.1-8B-Instruct-QC/blob/fc2818620c6f15950ca908f81afab11ea356ad6b/BENCHMARKS.md#L12
-QCS6490 DragonWing,Llama-3.2-1B-Instruct,Xylolabs/Llama-3.2-1B-Instruct-QC,W4A16 + UINT8 KV + W8 head,14.52,,,https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-QC/blob/e1dc16b004579517beeb1b317593c55d7494a586/BENCHMARKS.md#L12
+QCS6490 DragonWing,Llama-3.2-1B-Instruct,Xylolabs/Llama-3.2-1B-Instruct-QC,W4A16 + UINT8 KV + W8 head,15.98,,,https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-QC/blob/00d2f846cb7455310898c50e8dd73d0c9fe002e6/BENCHMARKS.md#L12
 QCS6490 DragonWing,Llama-3.2-3B-Instruct,Xylolabs/Llama-3.2-3B-Instruct-QC,W4A16 + UINT8 KV,5.73,,,https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-QC/blob/200e0abcd3059952ea18399ff5dbbe16b552e97e/BENCHMARKS.md#L12
 QCS6490 DragonWing,LocateAnything-3B,Xylolabs/LocateAnything-3B-QC,W4A16 + W8 head,8.23,,,https://huggingface.co/Xylolabs/LocateAnything-3B-QC/blob/21be643338fca485afebce762ecae93d50d2a070/BENCHMARKS.md#L11
 QCS6490 DragonWing,medgemma-2-E4B-it,Xylolabs/medgemma-2-E4B-it-QC,W4A16 + INT8 PLE,3.35,,,https://huggingface.co/Xylolabs/medgemma-2-E4B-it-QC/blob/5e2a53c0984aef18b49fc7c0072dbcb7de4cb6c2/BENCHMARKS.md#L12
@@ -106,6 +106,6 @@ QCS6490 DragonWing,Qwen3-VL-8B-Instruct,Xylolabs/Qwen3-VL-8B-Instruct-QC,W4A16 +
 QCS6490 DragonWing,Qwen3-VL-8B-Thinking,Xylolabs/Qwen3-VL-8B-Thinking-QC,W4A16 + UINT8 KV,2.61,,,https://huggingface.co/Xylolabs/Qwen3-VL-8B-Thinking-QC/blob/8e3887a71404514dbf00f3ce94a64f4caaa506e2/BENCHMARKS.md#L14
 QCS6490 DragonWing,Qwen3.5-0.8B,Xylolabs/Qwen3.5-0.8B-QC,W8A16,14.19,,,https://huggingface.co/Xylolabs/Qwen3.5-0.8B-QC/blob/2202526601dc626dc15885b34e862db5b0a01d0f/BENCHMARKS.md#L15
 QCS6490 DragonWing,Qwen3.5-2B,Xylolabs/Qwen3.5-2B-QC,W4A16 + W8 head,9.34,,,https://huggingface.co/Xylolabs/Qwen3.5-2B-QC/blob/3775dcd4900dfc2ab37649ff283867fd8173109c/BENCHMARKS.md#L15
-QCS6490 DragonWing,Qwen3.5-4B,Xylolabs/Qwen3.5-4B-QC,W4A16 + W8 head,3.42,,,https://huggingface.co/Xylolabs/Qwen3.5-4B-QC/blob/af70914bacadac1163f2696f166e97ae588feac1/BENCHMARKS.md#L14
+QCS6490 DragonWing,Qwen3.5-4B,Xylolabs/Qwen3.5-4B-QC,W4A16 + W8 head,4.15,,,https://huggingface.co/Xylolabs/Qwen3.5-4B-QC/blob/24a951747e4fa6658ca8b43dae2965737c39f8ac/BENCHMARKS.md#L15
 QCS6490 DragonWing,Qwen3.5-9B,Xylolabs/Qwen3.5-9B-QC,W4A16 + selective W8 + W8 head,2.45,,,https://huggingface.co/Xylolabs/Qwen3.5-9B-QC/blob/7c98ee30236699791d9cec0b48b4aba1eac7029e/BENCHMARKS.md#L11
 QCS6490 DragonWing,Raon-1-nano,Xylolabs/Raon-1-nano-QC,W8A16 + W8 head,7.21,,,https://huggingface.co/Xylolabs/Raon-1-nano-QC/blob/2fdb58fa460fabb1492f2cf3168ba5797d546d97/BENCHMARKS.md#L15

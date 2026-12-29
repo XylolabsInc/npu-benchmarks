@@ -1255,3 +1255,7 @@ unitless number in text	pp	open
 unitless number in text	pp#	open
 unitless number in text	tg#	open
 workload composition	Share of the # pairs	ok
+non-metric column	Same as shard # of	ok
+per-item or per-layer table	# chat prompts on the MLA# (gemma#_#b_it_w#a#o#_had_gptq_global#.mxqpack) [Item]	ok
+per-item or per-layer table	W#A#O# Hadamard+GPTQ Global# and Unified Multimodal Sidecar [Prompt -> generated	ok
+per-item or per-layer table	W#A#O# Hadamard+GPTQ Global# and Unified Multimodal Sidecar [Text]	ok

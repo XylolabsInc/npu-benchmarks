@@ -24,10 +24,10 @@ Prompt speed is for a 128-token prompt, decode speed for 32 tokens after it, bat
 | [MiniCPM5-1B](https://huggingface.co/Xylolabs/MiniCPM5-1B-QC) | W4A16 + UINT8 KV + W8 head | 611.27 | 22.04 | 176 MB | 59.8 °C |
 | [LFM2.5-1.2B-Instruct](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-QC) | W4A16 + UINT8 KV | 475.40 | 20.54 | 130 MB | 51.5 °C |
 | [LFM2.5-1.2B-Thinking](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-QC) | W4A16 + UINT8 KV | 456.47 | 19.33 | 126 MB | 51.9 °C |
-| [Llama-3.2-1B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-QC) | W4A16 + UINT8 KV + W8 head | 294.65 | 14.52 | 228 MB | 47.3 °C |
+| [Llama-3.2-1B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-QC) | W4A16 + UINT8 KV + W8 head | 310.40 | 15.98 | 246 MB | 54.3 °C |
 | [Qwen3.5-0.8B](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-QC) | W8A16 | 18.07 / 69.43 | 14.19 | 428 MB | 55.1 °C |
+| [LFM3-1.7B](https://huggingface.co/Xylolabs/LFM3-1.7B-QC) | W4A16 + UINT8 KV + W8 head | 240.07 | 10.80 | 257 MB | 54.3 °C |
 | [MiniCPM5-2B](https://huggingface.co/Xylolabs/MiniCPM5-2B-QC) | W4A16 + UINT8 KV + W8 head | 287.00 | 10.54 | 181 MB | 58.3 °C |
-| [LFM3-1.7B](https://huggingface.co/Xylolabs/LFM3-1.7B-QC) | W4A16 + UINT8 KV + W8 head | 227.44 | 10.51 | 244 MB | 59.0 °C |
 | [LFM2.5-2.6B](https://huggingface.co/Xylolabs/LFM2.5-2.6B-QC) | W4A16 + UINT8 KV | 238.74 | 9.60 | 237 MB | 53.5 °C |
 | [Qwen3.5-2B](https://huggingface.co/Xylolabs/Qwen3.5-2B-QC) | W4A16 + W8 head | 12.77 / 55.26 | 9.34 | 521 MB | 58.3 °C |
 | [gemma-4-E2B-it](https://huggingface.co/Xylolabs/gemma-4-E2B-it-QC) | W4A16 + INT8 PLE | 218.46 | 7.52 | 488 MB | 53.6 °C |
@@ -37,8 +37,8 @@ Prompt speed is for a 128-token prompt, decode speed for 32 tokens after it, bat
 | [kanana-2-3b-instruct](https://huggingface.co/Xylolabs/kanana-2-3b-instruct-QC) | W4A16 + W8 head | 89.84 | 5.01 | 365 MB | 52.8 °C |
 | [Qwen3-4B](https://huggingface.co/Xylolabs/Qwen3-4B-QC) | W4A16 + UINT8 KV | 79.00 | 4.25 | 379 MB | 51.2 °C |
 | [Qwen3-4B-Instruct-2507](https://huggingface.co/Xylolabs/Qwen3-4B-Instruct-2507-QC) | W4A16 + UINT8 KV | 79.59 | 4.17 | 380 MB | 49.6 °C |
+| [Qwen3.5-4B](https://huggingface.co/Xylolabs/Qwen3.5-4B-QC) | W4A16 + W8 head | 5.03 / 20.32 | 4.15 | 713 MB | 58.3 °C |
 | [Qwen3-4B-Thinking-2507](https://huggingface.co/Xylolabs/Qwen3-4B-Thinking-2507-QC) | W4A16 + UINT8 KV | 80.45 | 4.08 | 386 MB | 52.4 °C |
-| [Qwen3.5-4B](https://huggingface.co/Xylolabs/Qwen3.5-4B-QC) | W4A16 + W8 head | 3.93 | 3.42 | 666 MB | 49.3 °C |
 | [medgemma-2-E4B-it](https://huggingface.co/Xylolabs/medgemma-2-E4B-it-QC) | W4A16 + INT8 PLE | 71.83 | 3.35 | 667 MB | 50.4 °C |
 | [gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-QC) | W4A16 + INT8 PLE | 68.40 | 3.29 | 663 MB | 47.3 °C |
 | [cellgemma-e4b](https://huggingface.co/Xylolabs/cellgemma-e4b-QC) | W4A16 + W8 head | 65.94 | 3.14 | 719 MB | 54.7 °C |
@@ -64,7 +64,7 @@ Prompt speed is for a 128-token prompt, decode speed for 32 tokens after it, bat
 | [Qwen3-VL-2B-Thinking](https://huggingface.co/Xylolabs/Qwen3-VL-2B-Thinking-QC) | W8A16 | 719.4 | W4A16 + UINT8 KV | 197.03 | 8.79 | 261 MB |
 | [LocateAnything-3B](https://huggingface.co/Xylolabs/LocateAnything-3B-QC) | W8A16 | 994.0 | W4A16 + W8 head | 259.55 | 8.23 | - |
 | [Qwen3-VL-2B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-2B-Instruct-QC) | W8A16 | 710.2 | W4A16 + UINT8 KV | 186.58 | 7.19 | 265 MB |
-| [kanana-2-o-1.3b](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-QC) | W8A16 | 748.3 | W4A16 + UINT8 KV | 130.54 | 6.95 | - |
+| [kanana-2-o-1.3b](https://huggingface.co/Xylolabs/kanana-2-o-1.3b-QC) | W8A16 | 748.3 | W4A16 + UINT8 KV | 129.76 | 6.74 | - |
 | [Molmo3-4B](https://huggingface.co/Xylolabs/Molmo3-4B-QC) | W8A16 | 2,536.4 | W4A16 + W8A16 head | 91.56 | 4.63 | - |
 | [Qwen3-VL-4B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-QC) | W8A16 | 704.7 | W4A16 + UINT8 KV | 85.06 | 4.28 | 439 MB |
 | [Qwen3-VL-4B-Thinking](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Thinking-QC) | W8A16 | 706.6 | W4A16 + UINT8 KV | 84.82 | 4.25 | 430 MB |

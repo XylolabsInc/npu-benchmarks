@@ -192,7 +192,7 @@ Measured by Xylolabs on Intel Arc B390 (`llama.cpp b12503` / `b13070` Vulkan), A
 | Qwen3.5-0.8B | QCS6490 DragonWing | QCS6490 DragonWing (Kryo CPU, 3 big cores) | CPU | GGUF Q4_0 | llama.cpp b9acf13 (dotprod + KleidiAI) | llama-bench default tg / short-prompt pp | 124-154 | 18.90 | 2026-10-08 |
 | Qwen3.5-2B | QCS6490 DragonWing | QCS6490 DragonWing (Kryo CPU, 3 big cores) | CPU | GGUF Q4_0 | llama.cpp b9acf13 (dotprod + KleidiAI) | llama-bench default tg / short-prompt pp | 61-78 | 8.80 | 2026-10-08 |
 | Kanana-2-o-1.3b | QCS6490 DragonWing | QCS6490 DragonWing (Kryo CPU, 4 big cores) | CPU | GGUF Q4_K_M | llama.cpp b13171 | pp128 / tg32 d0 | 86.4 | 19.71 | 2026-12-13 |
-| Kanana-2-o-1.3b | QCS6490 DragonWing | QCS6490 DragonWing (Hexagon HTP v68 NPU) | NPU | W4A16 + UINT8 KV + W8 head | onnxruntime-qnn 2.9.0 (QNN 2.53.0, burst) | pp128 / tg32 d0 (ctx 1024) | 130.5 | 6.95 | 2026-12-13 |
+| Kanana-2-o-1.3b | QCS6490 DragonWing | QCS6490 DragonWing (Hexagon HTP v68 NPU) | NPU | W4A16 + UINT8 KV + W8 head | onnxruntime-qnn 2.9.0 (QNN 2.53.0, burst) | pp128 / tg32 d0 (ctx 1024) | 129.8 | 6.74 | 2026-12-29 |
 | Kanana-2-o-1.3b | QCS6490 DragonWing | QCS6490 DragonWing (Hexagon HTP v68 NPU) | NPU | W4A16 + UINT16 KV + W8 head | onnxruntime-qnn 2.9.0 (QNN 2.53.0, burst) | pp128 / tg32 d0 (ctx 1024) | 132.5 | 5.92 | 2026-12-13 |
 | Nanbeige4.3-3B | QCS6490 DragonWing | QCS6490 DragonWing (Kryo CPU, 4 big cores) | CPU | GGUF Q4_K_M | llama.cpp b13171 | pp128 / tg32 d0 | 18.6 | 4.24 | 2026-12-13 |
 | Nanbeige4.3-3B | QCS6490 DragonWing | QCS6490 DragonWing (Hexagon HTP v68 NPU) | NPU | QuaRot + W4A16 + L1/L20/L21-W8 + UINT8 KV | onnxruntime-qnn 2.9.0 (QNN 2.53.0, burst) | pp128 / tg32 d0 (ctx 1024, 22Lx2 looped) | 58.4 | 2.84 | 2026-12-13 |

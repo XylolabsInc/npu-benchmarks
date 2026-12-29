@@ -64,7 +64,7 @@ x86 PCIe NPU host (DX-M1 and MLA100): AMD Ryzen 5 9600X (6C/12T), AMD B850, 64 G
 
 ## Model card numbers
 
-The card tables have 7,990 performance rows and 19,299 accuracy rows.
+The card tables have 8,002 performance rows and 19,341 accuracy rows.
 
 [model-card-performance.csv](data/model-card-performance.csv) and [model-card-accuracy.csv](data/model-card-accuracy.csv) copy the numbers from the tables in the public [Xylolabs Hugging Face](https://huggingface.co/Xylolabs) cards (`README.md` and `BENCHMARKS.md`). The first file has speed, TTFT, power and energy; the second has KL, top-1, perplexity, MMLU, cosine, WER, answer checks and, as `chinese_char_replies`, the share of Korean replies with Chinese characters (lower is better). A row gives the repo, the build or file, the reference (BF16 or FP32), the dataset and sample count when the card states them, the SHA-256 of the card file (`card_sha256`), and a `source` link to the card line at the revision the build read. Third-party quants, reference models, per-prompt outputs and file sizes are left out, and so are accuracy values from cards that open with a notice about their output in vLLM.
 
