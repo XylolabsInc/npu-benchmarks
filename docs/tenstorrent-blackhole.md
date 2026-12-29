@@ -346,11 +346,11 @@ Reference runs without our kernels: `tensix-runner` before v0.2.0 with TT-NN's o
 
 ## Experimental four-chip runs (95B to 422B parameters)
 
-Experimental runs on 4 x Blackhole p300c (`TP4+EP4` over `1x4 FABRIC_1D_RING`, stock 125 W per-chip TDP limit unless the row says 180 W, batch 1, traced plain decode, all layers resident on device). `NemoChonk-Nano-95B` and `NemoChonk-Flash-422B` record 3-text BAR KL (3,060 tokens vs native MXFP4) in separate runs, Nano also 10/10 live OpenAI server prompt checks. Both rows use the default settings of their `tt-strata` runners (fast mode). Speeds are means of two runs for Nano and from one run for Flash, power is from `tg128 d0`, and `tg128 d4096` moves the position forward behind a short prompt.
+Experimental runs on 4 x Blackhole p300c (`TP4+EP4` over `1x4 FABRIC_1D_RING`, 180 W per-chip TDP limit, batch 1, traced plain decode, all layers resident on device). `NemoChonk-Nano-95B` and `NemoChonk-Flash-422B` record 3-text BAR KL (3,060 tokens vs native MXFP4) in separate runs, Nano also 10/10 live OpenAI server prompt checks. Both rows use the default settings of their `tt-strata` runners (fast mode). Power is from `tg128 d0`, and `tg128 d4096` moves the position forward behind a short prompt.
 
 | Model | Format | DRAM / chip (GiB) | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Chip power (W) | Chip energy (J/token) | Parity | Date |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| NemoChonk-Nano-95B-A7B-Preview (95B, 40B/72L) | `EP4 lossless BFP8 + BF16 trunk/LM head`, fast mode | 24.96 | 552.17 | 33.33 | 28.06 | 168.7 | 5.06 | 3-text KL 0.006132 vs MXFP4 (96.44% top-1, 100.00% top-5, PCC 0.9958; scored 2026-12-22 on device); 10/10 prompt checks | 2026-12-22 |
+| NemoChonk-Nano-95B-A7B-Preview (95B, 40B/72L) | `EP4 lossless BFP8 + BF16 trunk/LM head`, fast mode, 180 W per chip | 24.95 | 561.24 | 33.53 | 28.29 | 167.3 | 4.99 | 3-text KL 0.0018 vs MXFP4 (97.78% top-1, 100.00% top-5, PCC 0.9987); 10/10 prompt checks | 2026-12-26 |
 | NemoChonk-Flash-422B-A24B-Preview (422B, 52B/92L) | `Strata S2_K and S3_K, calibrated, every expert split over the chips + GDP BFP4 trunk`, fast mode, 180 W per chip | 31.31 | 217.76 | 17.69 | 15.53 | 180.1 | 10.18 | 3-text KL 0.1518 vs MXFP4 (85.3% top-1) | 2026-12-27 |
 
 ## Several users at once
