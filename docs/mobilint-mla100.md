@@ -41,6 +41,7 @@ Batch 1, greedy, MTP off, decode speed including host time. The projections and 
 | [cellgemma-e4b](https://huggingface.co/Xylolabs/cellgemma-e4b-Mobilint-ARIES) | W8A16 | 4.44 GiB | 11.37 | 263 (12) | 24.14 | 2.123 | 0.0196 | 0.0099 | - |
 | [gemma-4-E4B](https://huggingface.co/Xylolabs/gemma-4-E4B-Mobilint-ARIES) | W8A16 | 4.39 GiB | 11.37 | 2,080 (512) | - | - | 0.0103 | 0.0200 | 66.5% |
 | [medgemma-2-E4B-it](https://huggingface.co/Xylolabs/medgemma-2-E4B-it-Mobilint-ARIES) | W8A16 | 4.39 GiB | 11.36 | 2,074 (512) | 24.3 | 2.14 | 0.0032 | 0.0022 | - |
+| [MiniCPM5-15B-A2.5B](https://huggingface.co/Xylolabs/MiniCPM5-15B-A2.5B-Mobilint-ARIES) | 6-bit experts, 8-bit rest | 10.66 GiB | 10.69 | 11,280 (128) | 20.24 | 1.893 | 0.0070 | 0.0205 | - |
 | [Llama-3.1-8B-Instruct](https://huggingface.co/Xylolabs/Llama-3.1-8B-Instruct-Mobilint-ARIES) | W8A16 | 7.04 GiB | 7.94 | 677 (128) | 25.18 | 3.169 | 0.0009 | 0.0055 | 69.3% |
 | [Qwen3-8B](https://huggingface.co/Xylolabs/Qwen3-8B-Mobilint-ARIES) | W8A16 | 7.10 GiB | 7.85 | 674 (128) | 25.05 | 3.193 | 0.0019 | 0.0023 | 71.2% |
 | [Qwen3.5-9B](https://huggingface.co/Xylolabs/Qwen3.5-9B-Mobilint-ARIES) | W8A16 | 7.43 GiB | 7.31 | 443 (12) | - | - | 0.0011 | 0.0014 | - |
@@ -52,7 +53,7 @@ Batch 1, greedy, MTP off, decode speed including host time. The projections and 
 | [Qwen3.8-27B](https://huggingface.co/Xylolabs/Qwen3.8-27B-Mobilint-ARIES) | W4/W6, A16 | 14.81 GiB | 3.60 | 3,120 (128) | 24.78 | 6.893 | 0.0209 | 0.0385 | - |
 | [gemma-4-31B-it](https://huggingface.co/Xylolabs/gemma-4-31B-it-Mobilint-ARIES) | W4/W6, A16 | 15.63 GiB | 3.47 | 3,026 (128) | 25.04 | 7.208 | 0.0334 | 0.0403 | - |
 
-`Nemotron-Labs-Cascade-3-30B-A3B` is scored over 512-token chunks (80 WikiText-2, 40 chat, 40 held-out; held-out KL 0.0446, mean 0.0441, top-1 91.23%). `gemma-4-31B-it` is scored inside a model turn (510 WikiText-2 tokens, 497 chat tokens; own answers 0.0397 over 2,577 tokens). `Muse-Glimmer-1.5-30B`, `Qwen3.8-27B`, `gemma-4-31B-it`, `Qwen3-8B` and `Llama-3.1-8B-Instruct` ran on firmware `1.2.9`. Measured without a published pack: `skt/A.X-3.1-Light` (7.26B, 4-bit weights) at 14.70 tokens/s over 16 tokens.
+`Nemotron-Labs-Cascade-3-30B-A3B` is scored over 512-token chunks (80 WikiText-2, 40 chat, 40 held-out; held-out KL 0.0446, mean 0.0441, top-1 91.23%). `gemma-4-31B-it` is scored inside a model turn (510 WikiText-2 tokens, 497 chat tokens; own answers 0.0397 over 2,577 tokens). `MiniCPM5-15B-A2.5B` reads its prompt one token at a time, so its first token takes 11 seconds; its speed is over 512 generated tokens. `Muse-Glimmer-1.5-30B`, `Qwen3.8-27B`, `gemma-4-31B-it`, `Qwen3-8B`, `Llama-3.1-8B-Instruct` and `MiniCPM5-15B-A2.5B` ran on firmware `1.2.9`. Measured without a published pack: `skt/A.X-3.1-Light` (7.26B, 4-bit weights) at 14.70 tokens/s over 16 tokens.
 
 ## Vision and audio encoders
 

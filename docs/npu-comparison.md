@@ -25,7 +25,7 @@ The DX-M1 Gemma 4 E4B and Qwen3.5-4B bars use 128-output runs with the published
   <img alt="Edge NPU-only LLM, VLM, and ASR decode throughput by model" src="../assets/charts/npu-only-edge-llm-by-model-light.png" width="100%">
 </picture>
 
-Decode in tokens per second, batch 1, MTP off, for the 47 models measured on at least two of these NPUs. Blackhole shows the fastest traced build whose KL divergence to BF16 is no worse than that of GGUF Q4_K_M on the same texts ([blackhole-kl.csv](../data/blackhole-kl.csv), from the model cards), on one chip and with 128 tokens from an empty context; MLA100, DX-M1 and QCS6490 show the pack in the linked Hugging Face repo (its main or first-listed build where there are several), and the KL rule does not apply to them. Their accuracy is in the reports per NPU.
+Decode in tokens per second, batch 1, MTP off, for the 48 models measured on at least two of these NPUs. Blackhole shows the fastest traced build whose KL divergence to BF16 is no worse than that of GGUF Q4_K_M on the same texts ([blackhole-kl.csv](../data/blackhole-kl.csv), from the model cards), on one chip and with 128 tokens from an empty context; MLA100, DX-M1 and QCS6490 show the pack in the linked Hugging Face repo (its main or first-listed build where there are several), and the KL rule does not apply to them. Their accuracy is in the reports per NPU.
 
 | Model | Blackhole p300c (1 chip) | Mobilint MLA100 | DEEPX DX-M1 | QCS6490 DragonWing |
 | --- | ---: | ---: | ---: | ---: |
@@ -45,6 +45,7 @@ Decode in tokens per second, batch 1, MTP off, for the 47 models measured on at 
 | Qwen3-VL-4B-Instruct | 98.0 | - | [11.4](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX) | [4.3](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-QC) |
 | gemma-4-E2B-it | 90.0 | [24.0](https://huggingface.co/Xylolabs/gemma-4-E2B-it-Mobilint-ARIES) | [14.4](https://huggingface.co/Xylolabs/Gemma-4-E2B-DEEPX) | [7.5](https://huggingface.co/Xylolabs/gemma-4-E2B-it-QC) |
 | Qwen2.5-3B-Instruct | 88.2† | - | [11.5](https://huggingface.co/Xylolabs/Qwen2.5-3B-Instruct-DEEPX) | - |
+| MiniCPM5-15B-A2.5B | 87.1† | [10.7](https://huggingface.co/Xylolabs/MiniCPM5-15B-A2.5B-Mobilint-ARIES) | - | - |
 | LFM3-1.7B | 86.8 | [30.4](https://huggingface.co/Xylolabs/LFM3-1.7B-Mobilint-ARIES) | [24.9](https://huggingface.co/Xylolabs/LFM3-1.7B-DEEPX) | [10.5](https://huggingface.co/Xylolabs/LFM3-1.7B-QC) |
 | gemma-4-E2B | 86.7 | [21.2](https://huggingface.co/Xylolabs/gemma-4-E2B-Mobilint-ARIES) | - | - |
 | Qwen3-4B-Instruct-2507 | 84.1 | - | [9.3](https://huggingface.co/Xylolabs/Qwen3-4B-Instruct-2507-DEEPX) | [4.2](https://huggingface.co/Xylolabs/Qwen3-4B-Instruct-2507-QC) |
