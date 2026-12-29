@@ -50,7 +50,7 @@ Decode in tokens per second, batch 1, MTP off, for the 47 models measured on at 
 | Qwen3-4B-Instruct-2507 | 84.1 | - | [9.3](https://huggingface.co/Xylolabs/Qwen3-4B-Instruct-2507-DEEPX) | [4.2](https://huggingface.co/Xylolabs/Qwen3-4B-Instruct-2507-QC) |
 | PaddleOCR-VL-1.8 | - | - | [79.0](https://huggingface.co/Xylolabs/PaddleOCR-VL-1.8-DEEPX) | [30.1](https://huggingface.co/Xylolabs/PaddleOCR-VL-1.8-QC) |
 | Qwen3-4B-Thinking-2507 | 78.8 | - | [9.8](https://huggingface.co/Xylolabs/Qwen3-4B-Thinking-2507-DEEPX) | [4.1](https://huggingface.co/Xylolabs/Qwen3-4B-Thinking-2507-QC) |
-| Qwen3-8B | 68.9 | [7.7](https://huggingface.co/Xylolabs/Qwen3-8B-Mobilint-ARIES) | - | [2.5](https://huggingface.co/Xylolabs/Qwen3-8B-QC) |
+| Qwen3-8B | 68.9 | [7.8](https://huggingface.co/Xylolabs/Qwen3-8B-Mobilint-ARIES) | - | [2.5](https://huggingface.co/Xylolabs/Qwen3-8B-QC) |
 | Nanbeige4.3-3B | 67.0† | - | [4.3](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-DEEPX) | [2.8](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-QC) |
 | Qwen3-VL-8B-Instruct | 64.0 | - | - | [2.5](https://huggingface.co/Xylolabs/Qwen3-VL-8B-Instruct-QC) |
 | Qwen3.5-4B | 62.1 | [12.9](https://huggingface.co/Xylolabs/Qwen3.5-4B-Mobilint-ARIES) | [10.8](https://huggingface.co/Xylolabs/Qwen3.5-4B-DEEPX) | [3.4](https://huggingface.co/Xylolabs/Qwen3.5-4B-QC) |
