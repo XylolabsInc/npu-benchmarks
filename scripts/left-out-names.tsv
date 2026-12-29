@@ -4,6 +4,7 @@ ambiguous top-1 value	Gesture Cos / Top-# Match	open
 ambiguous top-1 value	Held top-#	open
 ambiguous top-1 value	Held-out top-#	open
 ambiguous top-1 value	Mean top-#	open
+ambiguous top-1 value	Top-#	open
 ambiguous top-1 value	Wiki top-#	open
 ambiguous top-1 value	WikiText-# top-#	open
 ambiguous top-1 value	top-#	open
@@ -60,6 +61,7 @@ cell read only in part	Quant / FP# PPL	open
 cell read only in part	Quantile loss	open
 cell read only in part	Recommended (--lazy-mode on, Engram in host RAM)	ok
 cell read only in part	Resident DX-M# memory	ok
+cell read only in part	Right answers / original	ok
 cell read only in part	Round-trip Whisper ASR (# EN/KO utterances)	open
 cell read only in part	Run on ttsim	ok
 cell read only in part	SciFact Recall@#	ok
@@ -154,9 +156,11 @@ no value read from the cell	Binaries (V + T)	ok
 no value read from the cell	Bits	open
 no value read from the cell	Board power / temp / energy (tg#, decode without its first second)	open
 no value read from the cell	CPU	open
+no value read from the cell	Chat	ok
 no value read from the cell	Chat KL	open
 no value read from the cell	Chat, #	open
 no value read from the cell	Chat-# KL vs FP#	open
+no value read from the cell	Code	ok
 no value read from the cell	Contents	ok
 no value read from the cell	Context Length	ok
 no value read from the cell	Cosine	open
@@ -186,7 +190,9 @@ no value read from the cell	GPU	open
 no value read from the cell	GPUs	open
 no value read from the cell	Gain	ok
 no value read from the cell	GitHub Crawl	ok
+no value read from the cell	Held-out	ok
 no value read from the cell	Held-out KL	open
+no value read from the cell	ISTA-DASLab	ok
 no value read from the cell	Inputs	open
 no value read from the cell	KL	open
 no value read from the cell	KL difference	open
@@ -196,6 +202,7 @@ no value read from the cell	Live NPU DRAM	ok
 no value read from the cell	Live silicon vs functional sim (decode#)	open
 no value read from the cell	Live silicon vs functional sim (wiki#)	open
 no value read from the cell	Live vs CPU ref	open
+no value read from the cell	Long documents	ok
 no value read from the cell	MASE	open
 no value read from the cell	MLA#	open
 no value read from the cell	MLM dense (cls.#)	open
@@ -213,6 +220,7 @@ no value read from the cell	NPU DRAM	ok
 no value read from the cell	Neural Engine	open
 no value read from the cell	Output snippet	ok
 no value read from the cell	Outputs	open
+no value read from the cell	Own replies	ok
 no value read from the cell	Packed storage	open
 no value read from the cell	Paired #% CI vs BF#	open
 no value read from the cell	Params	ok
@@ -224,6 +232,7 @@ no value read from the cell	Pine-# CJK Leak ↓	open
 no value read from the cell	Port in PyTorch, FP#	open
 no value read from the cell	Prefill (pp#)	open
 no value read from the cell	Program	open
+no value read from the cell	Python	ok
 no value read from the cell	Quality	open
 no value read from the cell	Quantile loss	open
 no value read from the cell	Qwen# CJK Leak ↓	ok
@@ -265,6 +274,7 @@ no value read from the cell	WikiText-# / Chat KL	open
 no value read from the cell	WikiText-# KL	open
 no value read from the cell	WikiText-#, #	open
 no value read from the cell	Writing # tokens (tok/s)	open
+no value read from the cell	Xylolabs	ok
 no value read from the cell	answer_log_sha#	ok
 no value read from the cell	chat	ok
 no value read from the cell	chat without thinking	open
@@ -282,6 +292,7 @@ no value read from the cell	result_log_sha#	ok
 no value read from the cell	thinking	open
 no value read from the cell	weight_repo	ok
 no value read from the cell	weight_revision	ok
+non-metric column	# short questions	ok
 non-metric column	#% interval	ok
 non-metric column	#K tokens	ok
 non-metric column	BF# items kept	ok
@@ -296,6 +307,7 @@ non-metric column	Binaries (vision+shards+head)	ok
 non-metric column	Bits per weight	ok
 non-metric column	Block Denoise (#-# steps)	ok
 non-metric column	Broken text	ok
+non-metric column	Broken-off picture answers	open
 non-metric column	Bytes	ok
 non-metric column	Calls	ok
 non-metric column	Chunks	ok
@@ -348,6 +360,7 @@ non-metric column	Mean steps	ok
 non-metric column	Measured tokens	open
 non-metric column	Minus whisper.cpp q#_k, pp (#% interval	ok
 non-metric column	NPU Duty	ok
+non-metric column	Other file	ok
 non-metric column	Output layer	open
 non-metric column	Output tokens	ok
 non-metric column	Packed LM size	ok
@@ -362,6 +375,7 @@ non-metric column	Questions	ok
 non-metric column	RSS / Peak Temp	ok
 non-metric column	RSS / Temp	ok
 non-metric column	Ratio	ok
+non-metric column	Ratio (#%)	ok
 non-metric column	Ref-correct lost	ok
 non-metric column	Regressions vs BF#	ok
 non-metric column	Resident device bytes	open
@@ -401,6 +415,7 @@ non-metric column	Total size	ok
 non-metric column	Total size (GB)	ok
 non-metric column	Total weights	ok
 non-metric column	Trunk / Head	ok
+non-metric column	Unsloth's file	ok
 non-metric column	W#A# Size	ok
 non-metric column	Weight Bytes	ok
 non-metric column	Weight Size	ok
@@ -416,6 +431,7 @@ non-metric column	vs Stock Q#_K_M	ok
 non-metric column	vs stock Q#_K_M	ok
 per-item or per-layer table	# Korean CSAT (#Q Text + Vision) [Subject / Track]	open
 per-item or per-layer table	# chat prompts on the MLA# [Item]	open
+per-item or per-layer table	#-answer greedy check on the MLA# (# of # complete answers right, # cut off) [It	ok
 per-item or per-layer table	#-clip emulation check (FP# reference vs INT#) [Clip ID]	ok
 per-item or per-layer table	#-core W#A# (w#a#/llama#_#b_w#a#_#core.mxqpack, #/#) [Item]	ok
 per-item or per-layer table	Accuracy (Scarab root) [File or output]	open
@@ -431,6 +447,7 @@ per-item or per-layer table	Accuracy vs Hugging Face FP# [Prompt set]	open
 per-item or per-layer table	Accuracy vs PyTorch FP# and Q#_K_M [Prompt check (# EN/KO items, greedy thinking	open
 per-item or per-layer table	Accuracy vs PyTorch FP# and Q#_K_M [Prompt check (# EN/KO items, greedy)]	open
 per-item or per-layer table	Accuracy vs PyTorch FP# and Q#_K_M [Prompt check (# EN/KO items, greedy, --prefi	open
+per-item or per-layer table	Agent-Venus-#BA#B-GGUF Benchmarks [Text]	ok
 per-item or per-layer table	BFP# KL to BF# [Text]	open
 per-item or per-layer table	BFP# experts (GPTQ) KL to BF# [Text]	open
 per-item or per-layer table	Benchmarks [Prompt rows]	open
@@ -461,6 +478,7 @@ per-item or per-layer table	Greedy answer check (reasoning_effort="low", max_new
 per-item or per-layer table	Greedy prompt evaluation [Prompt]	ok
 per-item or per-layer table	Greedy prompt results [Prompt]	ok
 per-item or per-layer table	Greedy synthesis round-trip ASR (openai/whisper-large-v#-turbo) [Utterance]	ok
+per-item or per-layer table	How it was measured [Text]	ok
 per-item or per-layer table	Hy#-flash-INT# benchmarks [Text]	open
 per-item or per-layer table	Hy#-flash-Sushi-STQ-#bpw [Text]	ok
 per-item or per-layer table	Hy-MT#-#B-NVFP# benchmarks [Text]	open
@@ -517,6 +535,7 @@ per-item or per-layer table	Quantized-Graph Parity [Prompt]	ok
 per-item or per-layer table	Qwen#-#B-NVFP# benchmarks [Text]	open
 per-item or per-layer table	Scores of # EN/KO pairs [Pair]	ok
 per-item or per-layer table	Silicon accuracy vs PyTorch FP# [Image ID]	open
+per-item or per-layer table	Sixteen short questions [Question]	ok
 per-item or per-layer table	Speed [Prompt tokens]	open
 per-item or per-layer table	Speed [Prompt]	ok
 per-item or per-layer table	Speed and power [Part, median]	open
@@ -531,6 +550,7 @@ per-item or per-layer table	Text decoder accuracy vs Hugging Face FP# [Prompt se
 per-item or per-layer table	Throughput and Power [Regime]	open
 per-item or per-layer table	Time [Input, height by width]	open
 per-item or per-layer table	Transcription [Text model]	open
+per-item or per-layer table	Transcripts [Clip]	ok
 per-item or per-layer table	Two chat prompts on the MLA# [Item]	open
 per-item or per-layer table	Vision (vision/) and audio (audio/) encoders [Modality / sample]	open
 per-item or per-layer table	Vision Tower silicon parity and latency [Image ID]	open
@@ -548,6 +568,8 @@ per-item or per-layer table	W#A# (w#a#/qwen#_#p#b_w#a#_#core.mxqpack, #/#) [Item
 per-item or per-layer table	W#A# mixed (w#a#/gemma#_e#b_w#a#_#core.mxqpack) [Item]	ok
 per-item or per-layer table	W#A# mixed (w#a#/qwen#_#b_w#a#o#_mixedw#_s#.mxqpack) [Item]	ok
 per-item or per-layer table	W#A# mixed (w#a#/qwen#_#p#b_w#a#o#_mixedw#_s#.mxqpack, #/#, #-token cap) [Item]	ok
+per-item or per-layer table	W#A#O# Hadamard + GPTQ (qwen#_#b_w#a#o#_had_gptq_global#.mxqpack) [Item (#/#)]	ok
+per-item or per-layer table	W#A#O# Hadamard + GPTQ (qwen#_#b_w#a#o#_had_gptq_global#.mxqpack) [Prompt set]	ok
 per-item or per-layer table	W#A#O# Hadamard + GPTQ mixed-W# (qwen#_#b_w#a#o#_had_gptq_mixedw#_global#.mxqpac	open
 per-item or per-layer table	bfp#-mix-packed/ KL to BF# [Text]	open
 per-item or per-layer table	bfp#/ KL to BF# (same run) [Text]	open
@@ -605,6 +627,7 @@ text does not suit the model	Held-out perplexity	ok
 text does not suit the model	Held-out text perplexity	ok
 text does not suit the model	WikiText-# perplexity	ok
 time without unit	Image to first token, # (#b#d)	open
+time without unit	Image to first token, batched (one token at a time	open
 time without unit	warm_wall_s	open
 unclassified label	#	open
 unclassified label	# actions	open
@@ -659,9 +682,13 @@ unclassified label	CPU (covid_deaths, quantile loss)	open
 unclassified label	Calibration GPTQ tokens layer-wide prior	ok
 unclassified label	Card memory with prompt graphs swap after first to	open
 unclassified label	Chat	open
+unclassified label	Chat #. to	ok
+unclassified label	Chat (range)	ok
 unclassified label	Chat, #	open
 unclassified label	Chinese	open
 unclassified label	Code	open
+unclassified label	Code #. to	ok
+unclassified label	Code (range)	ok
 unclassified label	Combined resident LPDDR# (audio + text decode + pr	open
 unclassified label	Common Crawl	ok
 unclassified label	Compiled graphs	ok
@@ -795,6 +822,8 @@ unclassified label	GriTS Top	open
 unclassified label	Grip flip	open
 unclassified label	Gripper	open
 unclassified label	Held-out	open
+unclassified label	Held-out #. to	ok
+unclassified label	Held-out (range)	ok
 unclassified label	Held-out, #	open
 unclassified label	HelpSteer#	ok
 unclassified label	HierText, # pictures	open
@@ -817,6 +846,7 @@ unclassified label	KL difference (English)	open
 unclassified label	KV buffer	ok
 unclassified label	Kanana-# Think	ok
 unclassified label	Kanana-#-#B-Think	ok
+unclassified label	Kinds closer	ok
 unclassified label	Korean	open
 unclassified label	Korean errors (of # characters)	open
 unclassified label	Korean, chat	open
@@ -836,6 +866,8 @@ unclassified label	Load time	ok
 unclassified label	Load time (#-PD)	ok
 unclassified label	Load time (default)	open
 unclassified label	Long documents	open
+unclassified label	Long documents #. to	ok
+unclassified label	Long documents (range)	ok
 unclassified label	Long texts	open
 unclassified label	Lookups on the GPU	open
 unclassified label	Loops	open
@@ -902,6 +934,7 @@ unclassified label	Numerical comparison	open
 unclassified label	Numerical comparison film .#e-#	open
 unclassified label	NuminaMath CoT	ok
 unclassified label	Of these, endless loops	open
+unclassified label	On the card	ok
 unclassified label	On the card (GB)	ok
 unclassified label	On the card, with prompt graphs #-bit	open
 unclassified label	On the card, with prompt graphs mostly #-bit	open
@@ -921,6 +954,9 @@ unclassified label	Output snippet ✓ \boxed{	ok
 unclassified label	Outputs features	open
 unclassified label	Outputs logits nk nv	open
 unclassified label	Over the first #	open
+unclassified label	Own replies	open
+unclassified label	Own replies #. to	ok
+unclassified label	Own replies (range)	ok
 unclassified label	PRM#K	ok
 unclassified label	Packed matrices	ok
 unclassified label	Packed payload	ok
@@ -938,8 +974,10 @@ unclassified label	Pointer L# Error	open
 unclassified label	Port in PyTorch, FP#	open
 unclassified label	Positions	ok
 unclassified label	Positions (#-text combined)	ok
+unclassified label	Positions (All)	ok
 unclassified label	Positions (Bilingual EN)	ok
 unclassified label	Positions (Bilingual KO)	ok
+unclassified label	Positions (Korean Wikipedia)	ok
 unclassified label	Post-run CmaFree	open
 unclassified label	Prediction error	open
 unclassified label	Prediction error, mean	open
@@ -949,6 +987,8 @@ unclassified label	Prior request request	open
 unclassified label	Problems in Elementary Mathematics for Home Study	ok
 unclassified label	Prompts per text	ok
 unclassified label	Python	open
+unclassified label	Python #. to	ok
+unclassified label	Python (range)	ok
 unclassified label	QCS# DragonWing Performance load	ok
 unclassified label	QCS# DragonWing load	ok
 unclassified label	QCS# DragonWing median load	ok
@@ -1017,7 +1057,10 @@ unclassified label	Skywork-OR#-RL-Data	ok
 unclassified label	Sliding Window tokens	ok
 unclassified label	Smallest gains German	ok
 unclassified label	Smallest gains Japanese	ok
+unclassified label	Smallest gains Korean	ok
 unclassified label	Smallest gains Russian	ok
+unclassified label	Smallest gains agent runs	ok
+unclassified label	Smallest gains reasoning	ok
 unclassified label	Solar Mini #	ok
 unclassified label	Sparse work arrays (MiB)	ok
 unclassified label	Speech to text, # clips, simulated errors	open
@@ -1039,6 +1082,7 @@ unclassified label	Thinking on	open
 unclassified label	This pack	open
 unclassified label	This repo	ok
 unclassified label	Tool requests	open
+unclassified label	Tool use	open
 unclassified label	Top-p	open
 unclassified label	Total (GB)	ok
 unclassified label	Total KV (# GPU, Q#_#)	ok
@@ -1064,6 +1108,8 @@ unclassified label	W#A# QCS# DragonWing	open
 unclassified label	W#A# vision encoder binary (#x# -> # tokens)	ok
 unclassified label	Wi-Fi screenshot	open
 unclassified label	WikiText-#	open
+unclassified label	WikiText-# #. to	ok
+unclassified label	WikiText-# (range)	ok
 unclassified label	WikiText-#, #	open
 unclassified label	Wikimedia	ok
 unclassified label	WildChat-#M	ok
@@ -1081,6 +1127,7 @@ unclassified label	Wrong or missing, marked	open
 unclassified label	Wrong or missing, not marked	open
 unclassified label	Wrong with causal attention, right with decide.py	open
 unclassified label	Xylolabs INT#	open
+unclassified label	Xylolabs MLX #-bit	ok
 unclassified label	Yelp stars	open
 unclassified label	Zeroth-Korean, # clips	open
 unclassified label	antdigital-ai Q#_K_M	ok
@@ -1102,6 +1149,7 @@ unclassified label	down # IQ#_XXS	open
 unclassified label	drafts	open
 unclassified label	finepdfs	ok
 unclassified label	first_audio_s	open
+unclassified label	further	ok
 unclassified label	gate and up	open
 unclassified label	gate and up # IQ#_M	open
 unclassified label	gate and up # IQ#_S	open
@@ -1126,6 +1174,7 @@ unclassified label	int# (restaurant)	open
 unclassified label	int# (solar/H)	open
 unclassified label	int#, Neural Engine	open
 unclassified label	kl_se	open
+unclassified label	level	ok
 unclassified label	low	open
 unclassified label	median_forecast_s	open
 unclassified label	medium	open

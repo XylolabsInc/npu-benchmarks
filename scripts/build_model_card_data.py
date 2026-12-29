@@ -1064,9 +1064,9 @@ def plain_headers(header, about):
             h = f"{h} perplexity"
         elif re.fullmatch(r"chat|held-out|\d+K tokens", h, re.I) and re.search(r"\blower perplexity is better\b", about, re.I):
             h = f"{h} perplexity"
-        elif re.fullmatch(r"(WikiText-2|Chat|Held-out|Mean)(, \d loops?)?|Median \(mean of the three\)", h) and re.search(r"\bKL\b", about) \
+        elif re.fullmatch(r"(WikiText-2|Chat|Held-out|Tool calls|Own replies|Code|Python|Long documents|Mean)(, \d loops?)?|Median \(mean of the three\)", h) and re.search(r"\bKL\b", about) \
                 and re.search(r"\btop-1\b", " ".join(header), re.I) and not re.search(r"\bKL\b", " ".join(header)):
-            h = re.sub(r"^(WikiText-2|Chat|Held-out|Mean|Median)", r"\1 KL", h)
+            h = re.sub(r"^(WikiText-2|Chat|Held-out|Tool calls|Own replies|Code|Python|Long documents|Mean|Median)", r"\1 KL", h)
         elif re.fullmatch(r"(Spatial|Object|Goal|L10|Combined)( \(\d+\))?", h) and re.search(r"\bLIBERO\b", about):
             h = f"LIBERO {h}, success"
         elif h == "Hz":
