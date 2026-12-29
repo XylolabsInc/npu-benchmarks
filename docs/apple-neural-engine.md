@@ -47,13 +47,14 @@ Prefill in the same program, in blocks of 64 tokens, and the time to the first w
 | Qwen3-1.7B | 2,048, 1,664 and 1,920 filled | 1,020 tok/s | - |
 | Qwen3-1.7B | 1,024 | 1,217 tok/s | 68 ms |
 
-## Gemma text generation
+## Larger text models
 
-The package runs with `gemma.py` on a Mac mini M4 with 32 GB and macOS 27.3. Prefill uses blocks of 64 tokens. Energy is the median of three rounds of 20 seconds and includes CPU, GPU, Neural Engine, memory and idle draw.
+The packages run with the script in their repository (`gemma.py`, `q35.py`) on a Mac mini M4 with 32 GB and macOS 27.3. Prefill uses blocks of 64 tokens. Energy is the median of three rounds of 20 seconds and includes CPU, GPU, Neural Engine, memory and idle draw.
 
 | Model | Context | Decode | Prefill | Energy per answer token | Energy per prompt token |
 |---|---|---:|---:|---:|---:|
 | [gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-CoreML/blob/13a74669ce4764480694f7b267a9fed40eaa458e/BENCHMARKS.md#L12) | 4,096 tokens; 2,048 filled | 11.81 tok/s | 538.4 tok/s | [500 mJ](https://huggingface.co/Xylolabs/gemma-4-E4B-it-CoreML/blob/13a74669ce4764480694f7b267a9fed40eaa458e/BENCHMARKS.md#L20) | 12 mJ |
+| [Qwen3.5-9B](https://huggingface.co/Xylolabs/Qwen3.5-9B-CoreML/blob/7c839bc9227bad1fe1c9eb9783628fa7a4867920/BENCHMARKS.md#L12) | 4,096 tokens; 2,048 filled | 7.64 tok/s | 348.9 tok/s | [702 mJ](https://huggingface.co/Xylolabs/Qwen3.5-9B-CoreML/blob/7c839bc9227bad1fe1c9eb9783628fa7a4867920/BENCHMARKS.md#L20) | 21 mJ |
 
 ## Text to image
 
