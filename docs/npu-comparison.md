@@ -25,7 +25,7 @@ The DX-M1 Gemma 4 E4B and Qwen3.5-4B bars use 128-output runs with the published
   <img alt="Edge NPU-only LLM, VLM, and ASR decode throughput by model" src="../assets/charts/npu-only-edge-llm-by-model-light.png" width="100%">
 </picture>
 
-Decode in tokens per second, batch 1, MTP off, for the 48 models measured on at least two of these NPUs. Blackhole shows the fastest traced build whose KL divergence to BF16 is no worse than that of GGUF Q4_K_M on the same texts ([blackhole-kl.csv](../data/blackhole-kl.csv), from the model cards), on one chip and with 128 tokens from an empty context; MLA100, DX-M1 and QCS6490 show the pack in the linked Hugging Face repo (its main or first-listed build where there are several), and the KL rule does not apply to them. Their accuracy is in the reports per NPU.
+Decode in tokens per second, batch 1, MTP off, for the 49 models measured on at least two of these NPUs. Blackhole shows the fastest traced build whose KL divergence to BF16 is no worse than that of GGUF Q4_K_M on the same texts ([blackhole-kl.csv](../data/blackhole-kl.csv), from the model cards), on one chip and with 128 tokens from an empty context; MLA100, DX-M1 and QCS6490 show the pack in the linked Hugging Face repo (its main or first-listed build where there are several), and the KL rule does not apply to them. Their accuracy is in the reports per NPU.
 
 | Model | Blackhole p300c (1 chip) | Mobilint MLA100 | DEEPX DX-M1 | QCS6490 DragonWing |
 | --- | ---: | ---: | ---: | ---: |
@@ -37,6 +37,7 @@ Decode in tokens per second, batch 1, MTP off, for the 48 models measured on at 
 | Qwen3-1.7B | 178.0 | [36.0](https://huggingface.co/Xylolabs/Qwen3-1.7B-Mobilint-ARIES) | [23.8](https://huggingface.co/Xylolabs/Qwen3-1.7B-DEEPX) | [6.7](https://huggingface.co/Xylolabs/Qwen3-1.7B-QC) |
 | Qwen3.5-2B | 158.6‡ | [26.7](https://huggingface.co/Xylolabs/Qwen3.5-2B-Mobilint-ARIES) | [21.3](https://huggingface.co/Xylolabs/Qwen3.5-2B-DEEPX) | [9.3](https://huggingface.co/Xylolabs/Qwen3.5-2B-QC) |
 | MiniCPM5-2B | 151.5† | [22.5](https://huggingface.co/Xylolabs/MiniCPM5-2B-Mobilint-ARIES) | [17.9](https://huggingface.co/Xylolabs/MiniCPM5-2B-DEEPX) | [10.5](https://huggingface.co/Xylolabs/MiniCPM5-2B-QC) |
+| gpt-oss-20b | 127.6† | [15.5](https://huggingface.co/Xylolabs/gpt-oss-20b-Mobilint-ARIES) | - | - |
 | Phi-4-mini-reasoning | 117.6‡ | - | [9.8](https://huggingface.co/Xylolabs/Phi-4-mini-reasoning-DEEPX) | - |
 | Phi-4-mini-instruct | 114.3 | - | [10.1](https://huggingface.co/Xylolabs/Phi-4-mini-instruct-DEEPX) | - |
 | Nemotron-Labs-Cascade-3-30B-A3B | 109.2† | [16.0](https://huggingface.co/Xylolabs/Nemotron-Labs-Cascade-3-30B-A3B-Mobilint-ARIES) | - | - |

@@ -64,6 +64,7 @@ Mobilint MLA100,Muse-Glimmer-1.5-30B,Xylolabs/Muse-Glimmer-1.5-30B-Mobilint-ARIE
 Mobilint MLA100,Qwen3.8-27B,Xylolabs/Qwen3.8-27B-Mobilint-ARIES,"W4/W6, A16",3.60,24.8,6.89,https://huggingface.co/Xylolabs/Qwen3.8-27B-Mobilint-ARIES/blob/19fd19be4d45bfc28b0d15e45156a53a24af7618/README.md#L54
 Mobilint MLA100,gemma-4-31B-it,Xylolabs/gemma-4-31B-it-Mobilint-ARIES,"W4/W6, A16",3.47,25.0,7.21,https://huggingface.co/Xylolabs/gemma-4-31B-it-Mobilint-ARIES/blob/fff57371aca6024d8b37a20e3adb515280f9ec98/README.md#L52
 Mobilint MLA100,MiniCPM5-15B-A2.5B,Xylolabs/MiniCPM5-15B-A2.5B-Mobilint-ARIES,"W6/W8, A16",10.69,20.2,1.89,https://huggingface.co/Xylolabs/MiniCPM5-15B-A2.5B-Mobilint-ARIES/blob/d99a53d28efdc59d81f56f8575f6fb5d5f1751d2/README.md#L66
+Mobilint MLA100,gpt-oss-20b,Xylolabs/gpt-oss-20b-Mobilint-ARIES,"W6/W8, A16",15.51,23.7,1.53,https://huggingface.co/Xylolabs/gpt-oss-20b-Mobilint-ARIES/blob/fea78dea7bb89f888a7ce5c71a35c5aa861b4c2f/README.md#L62
 QCS6490 DragonWing,cellgemma-e4b,Xylolabs/cellgemma-e4b-QC,W4A16 + W8 head,3.14,,,https://huggingface.co/Xylolabs/cellgemma-e4b-QC/blob/14d18cf46b0c1292ae1d0b1e2c1fceb5397363ef/BENCHMARKS.md#L13
 QCS6490 DragonWing,gemma-4-12B-it,Xylolabs/gemma-4-12B-it-QC,W4A16 + W8 head,1.16,,,https://huggingface.co/Xylolabs/gemma-4-12B-it-QC/blob/9d72f31dc3f3f3b2b3f9b283f42c23a62ca357f1/BENCHMARKS.md#L14
 QCS6490 DragonWing,gemma-4-E2B-it,Xylolabs/gemma-4-E2B-it-QC,W4A16 + INT8 PLE,7.52,,,https://huggingface.co/Xylolabs/gemma-4-E2B-it-QC/blob/2721778abbbc07734a38eef10e0b8313cc942a2a/BENCHMARKS.md#L12
