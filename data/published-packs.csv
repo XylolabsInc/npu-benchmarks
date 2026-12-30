@@ -77,7 +77,7 @@ Mobilint MLA100,gpt-oss-20b,Xylolabs/gpt-oss-20b-Mobilint-ARIES,"6-bit experts, 
 Mobilint MLA100,Inkling-2-Mini,Xylolabs/Inkling-2-Mini-Mobilint-ARIES,"4/6-bit experts, 8-bit attention (USB4)",4.88,17.51,3.59,https://huggingface.co/Xylolabs/Inkling-2-Mini-Mobilint-ARIES/blob/2296be846ddf034f9bc4b45a7fb589b33b191241/README.md#L60
 QCS6490 DragonWing,cellgemma-e4b,Xylolabs/cellgemma-e4b-QC,W4A16 + W8 head,3.14,,,https://huggingface.co/Xylolabs/cellgemma-e4b-QC/blob/14d18cf46b0c1292ae1d0b1e2c1fceb5397363ef/BENCHMARKS.md#L13
 QCS6490 DragonWing,gemma-4-12B-it,Xylolabs/gemma-4-12B-it-QC,W4A16 + W8 head,1.16,,,https://huggingface.co/Xylolabs/gemma-4-12B-it-QC/blob/9d72f31dc3f3f3b2b3f9b283f42c23a62ca357f1/BENCHMARKS.md#L14
-QCS6490 DragonWing,gemma-4-E2B-it,Xylolabs/gemma-4-E2B-it-QC,W4A16 + INT8 PLE,7.52,,,https://huggingface.co/Xylolabs/gemma-4-E2B-it-QC/blob/2721778abbbc07734a38eef10e0b8313cc942a2a/BENCHMARKS.md#L12
+QCS6490 DragonWing,gemma-4-E2B-it,Xylolabs/gemma-4-E2B-it-QC,W4A16 + INT8 PLE,6.95,,,https://huggingface.co/Xylolabs/gemma-4-E2B-it-QC/blob/16ca981b3394dab26ff8eb356a5d143489d91c83/BENCHMARKS.md#L12
 QCS6490 DragonWing,gemma-4-E4B-it,Xylolabs/gemma-4-E4B-it-QC,W4A16 + INT8 PLE,3.29,,,https://huggingface.co/Xylolabs/gemma-4-E4B-it-QC/blob/722f3b7748c040d73eee13bcc4a3bc5745d8dfa6/BENCHMARKS.md#L12
 QCS6490 DragonWing,granite-docling-v2-2b,Xylolabs/granite-docling-v2-2b-QC,W4A16,12.58,,,https://huggingface.co/Xylolabs/granite-docling-v2-2b-QC/blob/4e49779830fc589aeade1287028452617165c99a/BENCHMARKS.md#L14
 QCS6490 DragonWing,kanana-2-3b-instruct,Xylolabs/kanana-2-3b-instruct-QC,W4A16 + W8 head,5.01,,,https://huggingface.co/Xylolabs/kanana-2-3b-instruct-QC/blob/bbc9580f96ed29b58d300037162e30003916e401/BENCHMARKS.md#L13

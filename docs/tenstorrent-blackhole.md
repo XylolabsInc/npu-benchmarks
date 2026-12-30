@@ -354,7 +354,7 @@ Experimental runs on 4 x Blackhole p300c (`TP4+EP4` over `1x4 FABRIC_1D_RING`, 1
 | Model | Format | DRAM / chip (GiB) | pp512 (tok/s) | tg128 d0 (tok/s) | tg128 d4096 (tok/s) | Chip power (W) | Chip energy (J/token) | Parity | Date |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
 | NemoChonk-Nano-95B-A7B-Preview (95B, 40B/72L) | `EP4 BFP8 + BF16 trunk/LM head`, fast mode, 180 W per chip | 24.95 | 561.24 | 33.53 | 28.29 | 167.3 | 4.99 | 3-text KL 0.0018 vs MXFP4 (97.78% top-1, 100.00% top-5, PCC 0.9987); 10/10 prompt checks | 2026-12-26 |
-| NemoChonk-Flash-422B-A24B-Preview (422B, 52B/92L) | `Strata S2_K and S3_K, calibrated, every expert split over the chips + GDP BFP4 trunk`, fast mode, 180 W per chip | 31.31 | 217.76 | 17.69 | 15.53 | 180.1 | 10.18 | 3-text KL 0.1518 vs MXFP4 (85.3% top-1) | 2026-12-27 |
+| NemoChonk-Flash-422B-A24B-Preview (422B, 52B/92L) | `Strata S2_K and S3_K, calibrated, every expert split over the chips + GDP BFP4 trunk`, fast mode, 180 W per chip | 31.31 | 217.76 | 17.69 | 15.53 | 180.1 | 10.18 | 3-text KL 0.1519 vs MXFP4 (85.3% top-1) | 2026-12-30 |
 
 ## Several users at once
 

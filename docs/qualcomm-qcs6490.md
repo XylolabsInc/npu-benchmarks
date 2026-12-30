@@ -30,7 +30,7 @@ Prompt speed is for a 128-token prompt, decode speed for 32 tokens after it, bat
 | [MiniCPM5-2B](https://huggingface.co/Xylolabs/MiniCPM5-2B-QC) | W4A16 + UINT8 KV + W8 head | 287.00 | 10.54 | 181 MB | 58.3 °C |
 | [LFM2.5-2.6B](https://huggingface.co/Xylolabs/LFM2.5-2.6B-QC) | W4A16 + UINT8 KV | 238.74 | 9.60 | 237 MB | 53.5 °C |
 | [Qwen3.5-2B](https://huggingface.co/Xylolabs/Qwen3.5-2B-QC) | W4A16 + W8 head | 12.77 / 55.26 | 9.34 | 521 MB | 58.3 °C |
-| [gemma-4-E2B-it](https://huggingface.co/Xylolabs/gemma-4-E2B-it-QC) | W4A16 + INT8 PLE | 218.46 | 7.52 | 488 MB | 53.6 °C |
+| [gemma-4-E2B-it](https://huggingface.co/Xylolabs/gemma-4-E2B-it-QC) | W4A16 + INT8 PLE | 191.89 | 6.95 | 529 MB | 56.7 °C |
 | [Raon-1-nano](https://huggingface.co/Xylolabs/Raon-1-nano-QC) | W8A16 + W8 head | 8.78 / 35.80 | 7.21 | 366 MB | 57.9 °C |
 | [Qwen3-1.7B](https://huggingface.co/Xylolabs/Qwen3-1.7B-QC) | W4A16 + UINT8 KV | 190.69 | 6.73 | 207 MB | 50.4 °C |
 | [Llama-3.2-3B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-QC) | W4A16 + UINT8 KV | 139.48 | 5.73 | 263 MB | 52.0 °C |

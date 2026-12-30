@@ -7,6 +7,7 @@ ambiguous top-1 value	Mean top-#	open
 ambiguous top-1 value	Top-#	open
 ambiguous top-1 value	Wiki top-#	open
 ambiguous top-1 value	WikiText-# top-#	open
+ambiguous top-1 value	chat top-#	ok
 ambiguous top-1 value	top-#	open
 cell read only in part	Answers	open
 cell read only in part	CPU	open
@@ -35,6 +36,7 @@ cell read only in part	KL, WikiText-#	open
 cell read only in part	KL, held-out	open
 cell read only in part	KL, own answers	open
 cell read only in part	Kanana-#-#B-Think	ok
+cell read only in part	Latency / throughput	ok
 cell read only in part	Live MLA#	open
 cell read only in part	Live MLA# (prefill / tg#)	open
 cell read only in part	Live MLA# Output	ok
@@ -59,6 +61,7 @@ cell read only in part	QCS# DragonWing Performance	open
 cell read only in part	Quality	open
 cell read only in part	Quant / FP# PPL	open
 cell read only in part	Quantile loss	open
+cell read only in part	Questions about a picture, English and Korean	ok
 cell read only in part	Recommended (--lazy-mode on, Engram in host RAM)	ok
 cell read only in part	Resident DX-M# memory	ok
 cell read only in part	Right answers / original	ok
@@ -66,6 +69,7 @@ cell read only in part	Round-trip Whisper ASR (# EN/KO utterances)	open
 cell read only in part	Run on ttsim	ok
 cell read only in part	SciFact Recall@#	ok
 cell read only in part	SciFact nDCG@#	ok
+cell read only in part	Seven short questions	ok
 cell read only in part	Seven short questions in English and Korean	open
 cell read only in part	Shape	open
 cell read only in part	Text decoder graphs / resident LPDDR#	ok
@@ -192,6 +196,7 @@ no value read from the cell	Gain	ok
 no value read from the cell	GitHub Crawl	ok
 no value read from the cell	Held-out	ok
 no value read from the cell	Held-out KL	open
+no value read from the cell	ID	ok
 no value read from the cell	ISTA-DASLab	ok
 no value read from the cell	Inputs	open
 no value read from the cell	KL	open
@@ -255,6 +260,9 @@ no value read from the cell	TPOT per run (ms)	ok
 no value read from the cell	TPOT per timed run (ms)	ok
 no value read from the cell	Tensor precision map	ok
 no value read from the cell	Text decoder	open
+no value read from the cell	The original in BF#	ok
+no value read from the cell	The same weights in FP#	ok
+no value read from the cell	This package on the Neural Engine	ok
 no value read from the cell	Time per output token	open
 no value read from the cell	Time to first token, # / #-token prompt	open
 no value read from the cell	Top-#	open
@@ -384,6 +392,7 @@ non-metric column	Routed shards	ok
 non-metric column	Rows	ok
 non-metric column	SHA-#	ok
 non-metric column	Safetensors Bytes	ok
+non-metric column	Same as shard # of	ok
 non-metric column	Seed Dataset	ok
 non-metric column	Shards	open
 non-metric column	Share of the file	open
@@ -430,24 +439,33 @@ non-metric column	chunks	ok
 non-metric column	vs Stock Q#_K_M	ok
 non-metric column	vs stock Q#_K_M	ok
 per-item or per-layer table	# Korean CSAT (#Q Text + Vision) [Subject / Track]	open
+per-item or per-layer table	# chat prompts on the MLA# (gemma#_#b_it_w#a#o#_had_gptq_global#.mxqpack) [Item]	ok
 per-item or per-layer table	# chat prompts on the MLA# [Item]	open
+per-item or per-layer table	# chat prompts with the #-bit file [Item]	ok
 per-item or per-layer table	#-answer greedy check on the MLA# (# of # complete answers right, # cut off) [It	ok
+per-item or per-layer table	#-bit file over USB# [Prompt -> generated]	ok
 per-item or per-layer table	#-clip emulation check (FP# reference vs INT#) [Clip ID]	ok
 per-item or per-layer table	#-core W#A# (w#a#/llama#_#b_w#a#_#core.mxqpack, #/#) [Item]	ok
 per-item or per-layer table	Accuracy (Scarab root) [File or output]	open
 per-item or per-layer table	Accuracy (Super Leicht # root) [File or output]	open
 per-item or per-layer table	Accuracy [Output]	open
 per-item or per-layer table	Accuracy [Path]	open
+per-item or per-layer table	Accuracy [Prompt]	ok
 per-item or per-layer table	Accuracy [Text]	open
 per-item or per-layer table	Accuracy against PyTorch FP# [Text]	open
 per-item or per-layer table	Accuracy against the original [Text]	open
 per-item or per-layer table	Accuracy and Live Silicon Parity [Prompt]	ok
+per-item or per-layer table	Accuracy and speed [Input length (tokens)]	ok
 per-item or per-layer table	Accuracy vs FP# [Text]	open
 per-item or per-layer table	Accuracy vs Hugging Face FP# [Prompt set]	open
+per-item or per-layer table	Accuracy vs Hugging Face FP# [Text]	ok
 per-item or per-layer table	Accuracy vs PyTorch FP# and Q#_K_M [Prompt check (# EN/KO items, greedy thinking	open
 per-item or per-layer table	Accuracy vs PyTorch FP# and Q#_K_M [Prompt check (# EN/KO items, greedy)]	open
 per-item or per-layer table	Accuracy vs PyTorch FP# and Q#_K_M [Prompt check (# EN/KO items, greedy, --prefi	open
+per-item or per-layer table	Accuracy vs the original GGUF [Text]	ok
+per-item or per-layer table	Accuracy vs the original [Text]	ok
 per-item or per-layer table	Agent-Venus-#BA#B-GGUF Benchmarks [Text]	ok
+per-item or per-layer table	Answers on the board [Prompt]	ok
 per-item or per-layer table	BFP# KL to BF# [Text]	open
 per-item or per-layer table	BFP# experts (GPTQ) KL to BF# [Text]	open
 per-item or per-layer table	Benchmarks [Prompt rows]	open
@@ -540,6 +558,7 @@ per-item or per-layer table	Speed [Prompt tokens]	open
 per-item or per-layer table	Speed [Prompt]	ok
 per-item or per-layer table	Speed and power [Part, median]	open
 per-item or per-layer table	Speed and power [Prompt -> generated]	open
+per-item or per-layer table	Speed and power over USB# [Input length (tokens)]	ok
 per-item or per-layer table	Speed and power over USB# [Prompt -> generated]	ok
 per-item or per-layer table	Speed on DGX Spark [Prompt]	open
 per-item or per-layer table	Start test [Prompt tokens]	open
@@ -552,6 +571,7 @@ per-item or per-layer table	Throughput and Power [Regime]	open
 per-item or per-layer table	Time [Input, height by width]	open
 per-item or per-layer table	Transcription [Text model]	open
 per-item or per-layer table	Transcripts [Clip]	ok
+per-item or per-layer table	Twelve kinds of text [Text]	ok
 per-item or per-layer table	Two chat prompts on the MLA# [Item]	open
 per-item or per-layer table	Vision (vision/) and audio (audio/) encoders [Modality / sample]	open
 per-item or per-layer table	Vision Tower silicon parity and latency [Image ID]	open
@@ -569,9 +589,17 @@ per-item or per-layer table	W#A# (w#a#/qwen#_#p#b_w#a#_#core.mxqpack, #/#) [Item
 per-item or per-layer table	W#A# mixed (w#a#/gemma#_e#b_w#a#_#core.mxqpack) [Item]	ok
 per-item or per-layer table	W#A# mixed (w#a#/qwen#_#b_w#a#o#_mixedw#_s#.mxqpack) [Item]	ok
 per-item or per-layer table	W#A# mixed (w#a#/qwen#_#p#b_w#a#o#_mixedw#_s#.mxqpack, #/#, #-token cap) [Item]	ok
+per-item or per-layer table	W#A#O# Hadamard + GPTQ (llama#_#b_w#a#o#_had_gptq_global#.mxqpack) [Item]	ok
+per-item or per-layer table	W#A#O# Hadamard + GPTQ (llama#_#b_w#a#o#_had_gptq_global#.mxqpack) [Prompt -> ge	ok
+per-item or per-layer table	W#A#O# Hadamard + GPTQ (llama#_#b_w#a#o#_had_gptq_global#.mxqpack) [Text]	ok
 per-item or per-layer table	W#A#O# Hadamard + GPTQ (qwen#_#b_w#a#o#_had_gptq_global#.mxqpack) [Item (#/#)]	ok
+per-item or per-layer table	W#A#O# Hadamard + GPTQ (qwen#_#b_w#a#o#_had_gptq_global#.mxqpack) [Item]	ok
+per-item or per-layer table	W#A#O# Hadamard + GPTQ (qwen#_#b_w#a#o#_had_gptq_global#.mxqpack) [Prompt -> gen	ok
 per-item or per-layer table	W#A#O# Hadamard + GPTQ (qwen#_#b_w#a#o#_had_gptq_global#.mxqpack) [Prompt set]	ok
+per-item or per-layer table	W#A#O# Hadamard + GPTQ (qwen#_#b_w#a#o#_had_gptq_global#.mxqpack) [Text]	ok
 per-item or per-layer table	W#A#O# Hadamard + GPTQ mixed-W# (qwen#_#b_w#a#o#_had_gptq_mixedw#_global#.mxqpac	open
+per-item or per-layer table	W#A#O# Hadamard+GPTQ Global# and Unified Multimodal Sidecar [Prompt -> generated	ok
+per-item or per-layer table	W#A#O# Hadamard+GPTQ Global# and Unified Multimodal Sidecar [Text]	ok
 per-item or per-layer table	bfp#-mix-packed/ KL to BF# [Text]	open
 per-item or per-layer table	bfp#/ KL to BF# (same run) [Text]	open
 per-item or per-layer table	gemma#_#b_w#a#o#_global#.mxqpack (#/# pass) [Prompt ID]	ok
@@ -597,6 +625,7 @@ run conditions	Requests (code)	ok
 run conditions	Requests (math)	ok
 run conditions	Requests (mixed)	ok
 score without a count or percent	ARC-Challenge	open
+score without a count or percent	Answer	ok
 score without a count or percent	Answers (# items) unusable output	open
 score without a count or percent	Answers given	ok
 score without a count or percent	Answers, # plain + # with thinking (#)	open
@@ -605,6 +634,8 @@ score without a count or percent	Calculation - × ² - #² - Answer	open
 score without a count or percent	Decision parity across KO, EN, and multimodal case	ok
 score without a count or percent	Eight requests at once, # answers, tokens/s per	open
 score without a count or percent	Eight requests at once, # answers, tokens/s per r	open
+score without a count or percent	Energy per answer token mJ	ok
+score without a count or percent	Parity the original	ok
 score without a count or percent	Parity vs FP# ADE m	open
 score without a count or percent	Parity vs FP# FDE m	open
 score without a count or percent	Parity vs FP#/BF# #. deepstack	open
@@ -612,6 +643,10 @@ score without a count or percent	Score↑	open
 score without a count or percent	Value (own answers, English)	open
 score without a count or percent	WikiText-# own answers	open
 score without a count or percent	WinoGrande	open
+score without a count or percent	With a known answer (All)	ok
+score without a count or percent	With a known answer (Decision Bench)	ok
+score without a count or percent	With a known answer (Jev Decision Index)	ok
+score without a count or percent	With a known answer (KLUE (Korean))	ok
 score without a count or percent	answer_conditions all finished	open
 score without a count or percent	answer_conditions prompts chat template default	ok
 score without a count or percent	answer_conditions prompts chat template default th	ok
@@ -637,12 +672,16 @@ unclassified label	# items, thinking off none lost	ok
 unclassified label	# items, thinking on	ok
 unclassified label	# loop	open
 unclassified label	# loops	open
+unclassified label	# numbers in # drawn tables and invoices	ok
+unclassified label	# short questions in Korean and English, greedy,	ok
+unclassified label	#% range (range)	ok
 unclassified label	#+#	open
 unclassified label	#-Q	open
 unclassified label	#-bit	open
 unclassified label	#-part W#A# LM head binaries	ok
 unclassified label	#-token block denoise (# forwards, early stabili	open
 unclassified label	#-token block denoise (#-step fixed control) eff	open
+unclassified label	#K	ok
 unclassified label	#K Working GPU Budget	open
 unclassified label	#L backbone load (#-PD, # shards, W#A# + selecti	ok
 unclassified label	#k	open
@@ -728,6 +767,7 @@ unclassified label	Decode context binaries (# shards + lm_head)	ok
 unclassified label	Decode graphs #-bit	open
 unclassified label	Decode graphs .#-bit	open
 unclassified label	Decoder Multi-PD load time	open
+unclassified label	Decoder binaries (# parts, W#A#)	ok
 unclassified label	Decoder binaries (# shards, W#A# GPTQ + W# late M	ok
 unclassified label	Decoder binaries (# shards, W#A#)	ok
 unclassified label	Default (one token at a time)	open
@@ -771,6 +811,11 @@ unclassified label	English Common Crawl #	ok
 unclassified label	English errors (of # words)	open
 unclassified label	English web text	open
 unclassified label	English, chat	open
+unclassified label	Equal decisions (All)	ok
+unclassified label	Equal decisions (All, with the Jev Decision Index)	ok
+unclassified label	Equal decisions (Decision Bench)	ok
+unclassified label	Equal decisions (Jev Decision Index)	ok
+unclassified label	Equal decisions (KLUE (Korean))	ok
 unclassified label	Errors	open
 unclassified label	Essential-Web	ok
 unclassified label	Exact tokens (incl. bins)	open
@@ -838,6 +883,7 @@ unclassified label	Host buffer and OS budget	ok
 unclassified label	Host embeddings (embed_tokens.fp#.npy, mmap)	ok
 unclassified label	Host tensors	ok
 unclassified label	HotpotQA	ok
+unclassified label	ID calibration-v# phish_# (Jev Decision Index)	ok
 unclassified label	INT#, two-part	open
 unclassified label	Inputs	ok
 unclassified label	Inputs hide	open
@@ -867,6 +913,7 @@ unclassified label	Live silicon pairwise	open
 unclassified label	Load time	ok
 unclassified label	Load time (#-PD)	ok
 unclassified label	Load time (default)	open
+unclassified label	Load time of the text part	ok
 unclassified label	Long documents	open
 unclassified label	Long documents #. to	ok
 unclassified label	Long documents (range)	ok
@@ -919,6 +966,7 @@ unclassified label	Multi-PD load time (AR=#)	ok
 unclassified label	Multi-PD load time (default)	open
 unclassified label	Multilingual Common Crawl	ok
 unclassified label	MultiverseMathHard	ok
+unclassified label	N-gram table bits two chips	ok
 unclassified label	NLTK Words Lists	ok
 unclassified label	NPU MACs	ok
 unclassified label	NPU SG	ok
@@ -979,6 +1027,7 @@ unclassified label	Positions (#-text combined)	ok
 unclassified label	Positions (All)	ok
 unclassified label	Positions (Bilingual EN)	ok
 unclassified label	Positions (Bilingual KO)	ok
+unclassified label	Positions (English chats)	ok
 unclassified label	Positions (Korean Wikipedia)	ok
 unclassified label	Post-run CmaFree	open
 unclassified label	Prediction error	open
@@ -986,6 +1035,10 @@ unclassified label	Prediction error, mean	open
 unclassified label	Prefill context binaries (# AR=# shards)	ok
 unclassified label	Prior request prose	open
 unclassified label	Prior request request	open
+unclassified label	Probability difference (All)	ok
+unclassified label	Probability difference (Decision Bench)	ok
+unclassified label	Probability difference (Jev Decision Index)	ok
+unclassified label	Probability difference (KLUE (Korean))	ok
 unclassified label	Problems in Elementary Mathematics for Home Study	ok
 unclassified label	Prompts per text	ok
 unclassified label	Python	open
@@ -1001,6 +1054,7 @@ unclassified label	Quality tok	open
 unclassified label	Quality verbatim ASR	open
 unclassified label	Quantile loss	open
 unclassified label	Qwen#-#B-A#B	ok
+unclassified label	Range (range)	ok
 unclassified label	Raw SWA buffer (F#)	open
 unclassified label	Reasoning	open
 unclassified label	Recommended --lazy-mode on	open
@@ -1015,6 +1069,10 @@ unclassified label	Requests	ok
 unclassified label	Requests (code)	ok
 unclassified label	Requests (math)	ok
 unclassified label	Requests (mixed)	ok
+unclassified label	Requests compared (All)	ok
+unclassified label	Requests compared (Decision Bench)	ok
+unclassified label	Requests compared (Jev Decision Index)	ok
+unclassified label	Requests compared (KLUE (Korean))	ok
 unclassified label	Resident DX-M# memory of LPDDR#	open
 unclassified label	Right	open
 unclassified label	Right of #	open
@@ -1063,6 +1121,7 @@ unclassified label	Smallest gains Japanese	ok
 unclassified label	Smallest gains Korean	ok
 unclassified label	Smallest gains Russian	ok
 unclassified label	Smallest gains agent runs	ok
+unclassified label	Smallest gains conversations	ok
 unclassified label	Smallest gains reasoning	ok
 unclassified label	Solar Mini #	ok
 unclassified label	Sparse work arrays (MiB)	ok
@@ -1078,10 +1137,13 @@ unclassified label	Table on disk, # tokens of context	open
 unclassified label	Targets hit	open
 unclassified label	Tensors	open
 unclassified label	Text NPU footprint graphs	ok
+unclassified label	Text binaries (# parts and lm_head)	ok
 unclassified label	Text decoder load time	ok
+unclassified label	Text encoder, loading and decoder	ok
 unclassified label	Thinking (#)	open
 unclassified label	Thinking off	open
 unclassified label	Thinking on	open
+unclassified label	This build	ok
 unclassified label	This pack	open
 unclassified label	This repo	ok
 unclassified label	Tool requests	open
@@ -1090,6 +1152,7 @@ unclassified label	Top-p	open
 unclassified label	Total (GB)	ok
 unclassified label	Total KV (# GPU, Q#_#)	ok
 unclassified label	Total QNN context binaries (AR=#/AR=# + head)	ok
+unclassified label	Total QNN context binaries (parts + head)	ok
 unclassified label	Total QNN context binaries (shards + head)	ok
 unclassified label	Total QNN context binaries (vision + shards + head	ok
 unclassified label	Total QNN context binaries (vision + shards)	ok
@@ -1100,12 +1163,14 @@ unclassified label	Value down_proj in W#A# on layers	ok
 unclassified label	Value sequences	ok
 unclassified label	Value sequences tokens EN/KO prompts	ok
 unclassified label	Value shared-context shards	ok
+unclassified label	Vision binaries (sam, clip#, clip#)	ok
 unclassified label	Vision context binaries (sam # MB + clip #.	ok
 unclassified label	Vision context binary (vision_w#a#_htpv#_ctx_qnn	ok
 unclassified label	Vision encoder (#x#, vision/graphs/)	open
 unclassified label	Vision encoder load	ok
 unclassified label	W#A# #-part LM head binaries	ok
 unclassified label	W#A# #-part output head binaries	ok
+unclassified label	W#A# LM head (# files)	ok
 unclassified label	W#A# LM head binary	ok
 unclassified label	W#A# QCS# DragonWing	open
 unclassified label	W#A# vision encoder binary (#x# -> # tokens)	ok
@@ -1206,6 +1271,10 @@ unclassified label	software MLX mlx-lm CUDA bf# activations layer-st	ok
 unclassified label	thinking	open
 unclassified label	thinking #. to	open
 unclassified label	tigerbot-kaggle-leetcodesolutions-en-#k	ok
+unclassified label	total (All)	ok
+unclassified label	total (Decision Bench)	ok
+unclassified label	total (Jev Decision Index)	ok
+unclassified label	total (KLUE (Korean))	ok
 unclassified label	up to #k	open
 unclassified label	warm_rtf	open
 unclassified label	weight_bytes	ok
@@ -1225,9 +1294,12 @@ unitless number in text	Codec decode speed (# Hz codec, # ms/frame) fram	open
 unitless number in text	Content For each patch time codes	open
 unitless number in text	Contents BFP# encoder projections	open
 unitless number in text	Default one token at a time	open
+unitless number in text	Energy	ok
+unitless number in text	Energy J per token	ok
 unitless number in text	Energy above idle mJ	open
 unitless number in text	Energy per image mJ	open
 unitless number in text	Energy per page mJ	open
+unitless number in text	Energy per prompt token mJ	ok
 unitless number in text	Energy per window, two rounds of # s and	open
 unitless number in text	First token after a prompt of # tokens, secon	open
 unitless number in text	GPTQ BFP# decoder matrices and	ok
@@ -1241,6 +1313,7 @@ unitless number in text	Median wall latency (#x# -> # embeddings) im	open
 unitless number in text	Prompt -> generated	open
 unitless number in text	Prompt tok	open
 unitless number in text	Range (ms) to	open
+unitless number in text	Reading a prompt	ok
 unitless number in text	Throughput (# tokens) embeddings	open
 unitless number in text	Throughput emb	open
 unitless number in text	Throughput images	open
@@ -1255,43 +1328,3 @@ unitless number in text	pp	open
 unitless number in text	pp#	open
 unitless number in text	tg#	open
 workload composition	Share of the # pairs	ok
-non-metric column	Same as shard # of	ok
-per-item or per-layer table	# chat prompts on the MLA# (gemma#_#b_it_w#a#o#_had_gptq_global#.mxqpack) [Item]	ok
-per-item or per-layer table	W#A#O# Hadamard+GPTQ Global# and Unified Multimodal Sidecar [Prompt -> generated	ok
-per-item or per-layer table	W#A#O# Hadamard+GPTQ Global# and Unified Multimodal Sidecar [Text]	ok
-ambiguous top-1 value	chat top-#	ok
-no value read from the cell	The original in BF#	ok
-no value read from the cell	The same weights in FP#	ok
-no value read from the cell	This package on the Neural Engine	ok
-per-item or per-layer table	Accuracy [Prompt]	ok
-per-item or per-layer table	Accuracy vs the original GGUF [Text]	ok
-per-item or per-layer table	W#A#O# Hadamard + GPTQ (llama#_#b_w#a#o#_had_gptq_global#.mxqpack) [Item]	ok
-per-item or per-layer table	W#A#O# Hadamard + GPTQ (llama#_#b_w#a#o#_had_gptq_global#.mxqpack) [Prompt -> ge	ok
-per-item or per-layer table	W#A#O# Hadamard + GPTQ (llama#_#b_w#a#o#_had_gptq_global#.mxqpack) [Text]	ok
-per-item or per-layer table	W#A#O# Hadamard + GPTQ (qwen#_#b_w#a#o#_had_gptq_global#.mxqpack) [Item]	ok
-per-item or per-layer table	W#A#O# Hadamard + GPTQ (qwen#_#b_w#a#o#_had_gptq_global#.mxqpack) [Prompt -> gen	ok
-per-item or per-layer table	W#A#O# Hadamard + GPTQ (qwen#_#b_w#a#o#_had_gptq_global#.mxqpack) [Text]	ok
-score without a count or percent	Answer	ok
-score without a count or percent	Parity the original	ok
-unclassified label	N-gram table bits two chips	ok
-unclassified label	Range (range)	ok
-unclassified label	Smallest gains conversations	ok
-unclassified label	Text encoder, loading and decoder	ok
-unitless number in text	Energy	ok
-unitless number in text	Reading a prompt	ok
-per-item or per-layer table	# chat prompts with the #-bit file [Item]	ok
-per-item or per-layer table	#-bit file over USB# [Prompt -> generated]	ok
-per-item or per-layer table	Accuracy vs Hugging Face FP# [Text]	ok
-score without a count or percent	Energy per answer token mJ	ok
-unitless number in text	Energy J per token	ok
-unitless number in text	Energy per prompt token mJ	ok
-per-item or per-layer table	Accuracy vs the original [Text]	ok
-per-item or per-layer table	Twelve kinds of text [Text]	ok
-unclassified label	Decoder binaries (# parts, W#A#)	ok
-unclassified label	Load time of the text part	ok
-unclassified label	Positions (English chats)	ok
-unclassified label	Text binaries (# parts and lm_head)	ok
-unclassified label	This build	ok
-unclassified label	Total QNN context binaries (parts + head)	ok
-unclassified label	Vision binaries (sam, clip#, clip#)	ok
-unclassified label	W#A# LM head (# files)	ok

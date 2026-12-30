@@ -14,13 +14,6 @@ Energy is the chip's estimate for CPU, GPU, Neural Engine and DRAM together, inc
 
 The repository cards include the scripts to run each package and their accuracy results.
 
-## Granite Docling v2 500M vision encoder
-
-| Input | Conditions | Time per page | Energy per page | Source |
-| --- | --- | ---: | ---: | --- |
-| 40 OmniDocBench pages, normal image tokens | Mac mini M4, 32 GB, macOS 27.3, FP16 Core ML encoder on the Neural Engine, 4-bit text on the GPU in MLX 0.33.0, one page at a time, two to four runs. Chip energy includes CPU, GPU, Neural Engine, memory and idle. | 4.83 s | 63 J | [Model card](https://huggingface.co/Xylolabs/granite-docling-v2-500m-vision-CoreML/blob/2ae231312404cdd670775f23e6bdb76e6f27eeee/README.md#L57) |
-| 44 dense OmniDocBench pages, four times the image tokens | Mac mini M4, 32 GB, macOS 27.3, FP16 Core ML encoder on the Neural Engine, 4-bit text on the GPU in MLX 0.33.0, one page at a time, two to four runs. Chip energy includes CPU, GPU, Neural Engine, memory and idle. | 13.45 s | 198 to 199 J | [Model card](https://huggingface.co/Xylolabs/granite-docling-v2-500m-vision-CoreML/blob/2ae231312404cdd670775f23e6bdb76e6f27eeee/README.md#L59) |
-
 ## Text generation with xyloNPU
 
 xyloNPU `v0.4.0` runs compatible `-CoreML` text-generation exports on macOS 15 or later.

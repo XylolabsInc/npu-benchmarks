@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Jiyong Youn (hletrd), Xylolabs Inc.
 """Offline tests: python3 -m unittest discover -s tests"""
+from decimal import ROUND_HALF_UP, Decimal
 import contextlib
 import csv
 import email.message
@@ -27,6 +28,10 @@ def http_error(code, retry_after=None):
     if retry_after is not None:
         h["Retry-After"] = str(retry_after)
     return urllib.error.HTTPError("https://huggingface.co/api/x", code, "error", h, None)
+
+
+def half_up(value):
+    return str(Decimal(value).quantize(Decimal("0.1"), ROUND_HALF_UP))
 
 
 class DeepxBuildLabels(unittest.TestCase):
@@ -419,16 +424,19 @@ class CardTables(unittest.TestCase):
         self.assertIn("2026-12-27", conditions)
         self.assertNotIn("2026-12-18", conditions)
 
+    def test_comparison_rounding_is_decimal_half_up(self):
+        self.assertEqual([half_up(v) for v in ("4.25", "11.45", "30.15", "7.85")], ["4.3", "11.5", "30.2", "7.9"])
+
     def test_comparison_table_matches_published_packs(self):
         import csv
         import re
         root = pathlib.Path(__file__).resolve().parent.parent
         with open(root / "data" / "published-packs.csv", newline="", encoding="utf-8") as f:
-            packs = {r["repo"]: float(r["decode_tok_s"]) for r in csv.DictReader(f)}
+            packs = {r["repo"]: r["decode_tok_s"] for r in csv.DictReader(f)}
         text = (root / "docs" / "npu-comparison.md").read_text(encoding="utf-8")
         cells = re.findall(r"\[([\d.]+)\]\(https://huggingface\.co/(Xylolabs/[\w.-]+)\)", text)
         self.assertGreater(len(cells), 50)
-        self.assertEqual([c for c in cells if c[0] != f"{packs[c[1]]:.1f}"], [])
+        self.assertEqual([c for c in cells if c[0] != half_up(packs[c[1]])], [])
 
     def test_blackhole_pick_follows_the_kl_rule(self):
         def run(variant, speed, chips="1", mode="traced"):
@@ -459,7 +467,7 @@ class CardTables(unittest.TestCase):
                 break
             model, cell = [c.strip() for c in line.strip("|").split("|")][:2]
             picked, mark = bh.pick(runs, kl, model, 1)
-            self.assertEqual(cell, (f"{float(picked['tg128_d0_tok_s']):.1f}" if picked else "-") + mark, model)
+            self.assertEqual(cell, (half_up(picked['tg128_d0_tok_s']) if picked else "-") + mark, model)
             checked += 1
         self.assertGreater(checked, 40)
 
