@@ -121,7 +121,7 @@ Blackhole rows show the fastest traced build whose KL divergence to BF16 is no w
 ## Related repositories
 
 - Tenstorrent: [tensix-runner](https://github.com/XylolabsInc/tensix-runner), [tensix-kernels](https://github.com/XylolabsInc/tensix-kernels), [tensix-bfp-gptq](https://github.com/XylolabsInc/tensix-bfp-gptq), [tt-strata](https://github.com/XylolabsInc/tt-strata), [oTensix](https://github.com/XylolabsInc/oTensix), [tensix-video](https://github.com/XylolabsInc/tensix-video)
-- DEEPX: [dx-open-suite](https://github.com/XylolabsInc/dx-open-suite), [dx-open-runtime](https://github.com/XylolabsInc/xylo-npu-runtime), [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver), [dx-open-compiler](https://github.com/XylolabsInc/xylo-npu-compiler), [dx-openpilot](https://github.com/XylolabsInc/dx-openpilot), [HF DEEPX](https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5)
+- DEEPX: [dx-open-suite](https://github.com/XylolabsInc/dx-open-suite), [xylo-npu-runtime](https://github.com/XylolabsInc/xylo-npu-runtime), [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver), [xylo-npu-compiler](https://github.com/XylolabsInc/xylo-npu-compiler), [dx-openpilot](https://github.com/XylolabsInc/dx-openpilot), [HF DEEPX](https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5)
 - Qualcomm: [HF QC NPU](https://huggingface.co/collections/Xylolabs/qc-npu-6b20b3ad5ccd0c43fe27dd87)
 
 ## License
