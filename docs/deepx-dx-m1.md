@@ -29,7 +29,7 @@ The open-runtime CSV labels language timings in `build_status`. Rows marked `pub
 
 | Model | Build | NPU memory | Decode (tokens/s) | TPOT (ms) | TTFT (ms) | WikiText-2 KL | Chat KL | Answers | DEEPX v0.4.3 (tokens/s / TTFT ms) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Qwen3-0.6B](https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX) | published pack | 0.57 GiB | 41.62 | 24.03 | 175.67 | 0.01499 | 0.03602 | 22/33 | 44.20 / 260.0 |
+| [Qwen3-0.6B](https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX) | published pack | 0.57 GiB | 42.16 | 23.72 | 175.40 | 0.0117 | 0.0259 | - | 44.20 / 260.0 |
 | [MiniCPM5-1B](https://huggingface.co/Xylolabs/MiniCPM5-1B-DEEPX) | published pack | 1.12 GiB | 41.41 | 24.15 | 220.5 | 0.00902 | 0.02043 | 22/33 | 37.80 / 259.0 |
 | [Llama-3.2-1B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-DEEPX) (`w6/`) | published pack | 0.89 GiB | 34.05 | 29.37 | 482.3 | 0.00809 | 0.04243 | 21/33 | 30.80 / 249.0 |
 | [Llama-3.2-1B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-DEEPX) (main build) | published pack | 1.29 GiB | 27.97 | 35.75 | 269.1 | 0.00213 | 0.01488 | 23/33 | 30.80 / 249.0 |
@@ -54,7 +54,7 @@ The open-runtime CSV labels language timings in `build_status`. Rows marked `pub
 | [Nemotron-3-Nano-4B](https://huggingface.co/Xylolabs/Nemotron-3-Nano-4B-DEEPX) (main build) | published pack | 3.36 GiB | 9.16 | 109.2 | 2,274 | 0.00295 | 0.00214 | 29/33 | - |
 | [Nanbeige4.3-3B](https://huggingface.co/Xylolabs/Nanbeige4.3-3B-DEEPX) | published pack | 3.421 GiB | 4.28 | 233.487 | 27,281.1 | 0.01291 | 0.00674 | 31/33 | - |
 
-The runs differ in firmware, runtime version and number of runs; each card names its own. The rows of LFM2.5, MiniCPM5, Llama-3.2-3B and the main builds of Llama-3.2-1B and Qwen3-1.7B are from 28 December 2026 with `dx-open-runtime` v0.7.4, which runs two prompt graphs at a time. The KL of `MiniCPM5-1B` and `MiniCPM5-2B` is for tokens read one at a time; through the prompt graphs it is 0.00598 and 0.00445 on WikiText-2, 0.01456 and 0.01005 on chat. The main build of `Qwen3-4B` doesn't fit the card with its prompt graphs, so the runtime swaps the graphs after the first token (3.2 s).
+The runs differ in firmware, runtime version and number of runs; each card names its own. The `Qwen3-0.6B` row is the recalibrated pack of 1 January 2027; its KL is from the dxcc simulator, with 84 chats for the chat column. The rows of LFM2.5, MiniCPM5, Llama-3.2-3B and the main builds of Llama-3.2-1B and Qwen3-1.7B are from 28 December 2026 with `dx-open-runtime` v0.7.4, which runs two prompt graphs at a time. The KL of `MiniCPM5-1B` and `MiniCPM5-2B` is for tokens read one at a time; through the prompt graphs it is 0.00598 and 0.00445 on WikiText-2, 0.01456 and 0.01005 on chat. The main build of `Qwen3-4B` doesn't fit the card with its prompt graphs, so the runtime swaps the graphs after the first token (3.2 s).
 
 ## Vision-language models, text decoder
 

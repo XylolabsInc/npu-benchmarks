@@ -29,7 +29,7 @@ Decode in tokens per second, batch 1, MTP off, for the 36 models measured on at 
 
 | Model | Blackhole p300c (1 chip) | DEEPX DX-M1 | QCS6490 DragonWing |
 | --- | ---: | ---: | ---: |
-| Qwen3-0.6B | 285.5† | [42.3](https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX) | - |
+| Qwen3-0.6B | 285.5† | [42.2](https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX) | - |
 | MiniCPM5-1B | 280.2† | [41.4](https://huggingface.co/Xylolabs/MiniCPM5-1B-DEEPX) | [14.6](https://huggingface.co/Xylolabs/MiniCPM5-1B-QC) |
 | Llama-3.2-1B-Instruct | 279.5† | [28.0](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-DEEPX) | [16.0](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-QC) |
 | Qwen3.5-0.8B | 225.6† | [45.5](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-DEEPX) | [14.2](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-QC) |
