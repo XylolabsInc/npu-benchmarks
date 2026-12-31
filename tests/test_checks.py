@@ -239,14 +239,6 @@ class CardTables(unittest.TestCase):
         got, _ = self.read_table("## Speed", "| Folder | Mode | ms | Hz | W |\n|---|---|---:|---:|---:|\n| `bfp8/` | eager | 223.62 | 4.47 | 33.0 |\n", "Xylolabs/M-Tenstorrent-Tensix", "tenstorrent-tensix")
         self.assertEqual([(g[0], g[2], g[3]) for g in got][:2], [("latency", "223.62", "ms"), ("rate_hz", "4.47", "Hz")])
 
-    def test_quality_cells_of_the_mla100_cards_are_read(self):
-        table = "| File | Size | Quality |\n|---|---:|---|\n| `m_w8a16.mxqpack` | 1.46 GB | %s |\n"
-        got, _ = self.read_table("## Benchmarks", table % "Wiki KL 0.0313 (96.1% top-1), Chat KL 0.0444 (95.2% top-1), 30/33 QA", "Xylolabs/M-Mobilint-ARIES", "mobilint-aries")
-        self.assertEqual([g[0:3] for g in got], [("kl", "WikiText-2 KL", "0.0313"), ("top1", "WikiText-2 top-1", "96.1"), ("kl", "Chat KL", "0.0444"),
-                                                 ("top1", "Chat top-1", "95.2"), ("answer_check", "QA answers", "30/33")])
-        got, _ = self.read_table("## Benchmarks", table % "KL 0.0009 (0.0011 live), top-1 98.68%, MMLU 69.3%", "Xylolabs/M-Mobilint-ARIES", "mobilint-aries")
-        self.assertEqual([g[1:3] for g in got], [("KL", "0.0009"), ("KL on the card", "0.0011"), ("top-1", "98.68"), ("MMLU", "69.3")])
-
     def test_libero_success_rates_are_read(self):
         got, _ = self.read_table("## Closed-loop LIBERO evaluation", "| Precision | Spatial | LIBERO-10 | Combined (200) |\n|---|---:|---:|---:|\n"
                                  "| BF16 | 84.0% | 80.0% | 173/200 (86.5%) |\n| `bfloat4_b` (GPTQ) | 78.0% | 68.0% | 157/200 (78.5%) |\n", "Xylolabs/M-Tenstorrent-Tensix", "tenstorrent-tensix")
@@ -460,7 +452,7 @@ class CardTables(unittest.TestCase):
             runs = list(csv.DictReader(f))
         kl = bh.load_kl()
         lines = (ROOT / "docs" / "npu-comparison.md").read_text(encoding="utf-8").split("\n")
-        start = next(i for i, line in enumerate(lines) if line.startswith("| Model | Blackhole p300c (1 chip) | Mobilint"))
+        start = next(i for i, line in enumerate(lines) if line.startswith("| Model | Blackhole p300c (1 chip) | DEEPX DX-M1 |"))
         checked = 0
         for line in lines[start + 2:]:
             if not line.startswith("|"):
@@ -469,7 +461,7 @@ class CardTables(unittest.TestCase):
             picked, mark = bh.pick(runs, kl, model, 1)
             self.assertEqual(cell, (half_up(picked['tg128_d0_tok_s']) if picked else "-") + mark, model)
             checked += 1
-        self.assertGreater(checked, 40)
+        self.assertGreater(checked, 30)
 
     def test_a_row_that_starts_with_a_dash_is_no_separator(self):
         for line in ("| - | 83.3% |", "| -5 | 1 |", "- item"):

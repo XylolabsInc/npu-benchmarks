@@ -37,9 +37,6 @@ cell read only in part	KL, held-out	open
 cell read only in part	KL, own answers	open
 cell read only in part	Kanana-#-#B-Think	ok
 cell read only in part	Latency / throughput	ok
-cell read only in part	Live MLA#	open
-cell read only in part	Live MLA# (prefill / tg#)	open
-cell read only in part	Live MLA# Output	ok
 cell read only in part	MASE	open
 cell read only in part	Mean KL	open
 cell read only in part	Min Mac (Raised iogpu.wired_limit_mb)	open
@@ -124,7 +121,6 @@ garbled label	--async-reap	ok
 garbled label	--use-ar-prefill # tokens at once	open
 garbled label	--use-ar-prefill (# tokens at once)	open
 garbled label	Host	ok
-garbled label	Live MLA# image to first token #.	ok
 garbled label	NPU	ok
 garbled label	Vision	ok
 garbled label	Wall	ok
@@ -202,14 +198,12 @@ no value read from the cell	Inputs	open
 no value read from the cell	KL	open
 no value read from the cell	KL difference	open
 no value read from the cell	Kinds ahead, level, behind	ok
-no value read from the cell	Live MLA#	open
 no value read from the cell	Live NPU DRAM	ok
 no value read from the cell	Live silicon vs functional sim (decode#)	open
 no value read from the cell	Live silicon vs functional sim (wiki#)	open
 no value read from the cell	Live vs CPU ref	open
 no value read from the cell	Long documents	ok
 no value read from the cell	MASE	open
-no value read from the cell	MLA#	open
 no value read from the cell	MLM dense (cls.#)	open
 no value read from the cell	Machine	ok
 no value read from the cell	Masked-codon KL vs FP#	open
@@ -439,13 +433,9 @@ non-metric column	chunks	ok
 non-metric column	vs Stock Q#_K_M	ok
 non-metric column	vs stock Q#_K_M	ok
 per-item or per-layer table	# Korean CSAT (#Q Text + Vision) [Subject / Track]	open
-per-item or per-layer table	# chat prompts on the MLA# (gemma#_#b_it_w#a#o#_had_gptq_global#.mxqpack) [Item]	ok
-per-item or per-layer table	# chat prompts on the MLA# [Item]	open
 per-item or per-layer table	# chat prompts with the #-bit file [Item]	ok
-per-item or per-layer table	#-answer greedy check on the MLA# (# of # complete answers right, # cut off) [It	ok
 per-item or per-layer table	#-bit file over USB# [Prompt -> generated]	ok
 per-item or per-layer table	#-clip emulation check (FP# reference vs INT#) [Clip ID]	ok
-per-item or per-layer table	#-core W#A# (w#a#/llama#_#b_w#a#_#core.mxqpack, #/#) [Item]	ok
 per-item or per-layer table	Accuracy (Scarab root) [File or output]	open
 per-item or per-layer table	Accuracy (Super Leicht # root) [File or output]	open
 per-item or per-layer table	Accuracy [Output]	open
@@ -484,13 +474,6 @@ per-item or per-layer table	Encoder output (#-layer TitanTransformer, per modali
 per-item or per-layer table	End-to-end omnimodal live silicon runs [Modality and test input]	open
 per-item or per-layer table	Five questions [Question]	open
 per-item or per-layer table	Folders [Text]	open
-per-item or per-layer table	Global# W#/W#A# (qwen#_#b_w#w#a#o#_global#.mxqpack, #/#, #-token cap) [Item]	ok
-per-item or per-layer table	Global# W#A# (llama#_#b_w#a#o#_global#_m#_h#.mxqpack, #/#, chat date # Dec #, #-	ok
-per-item or per-layer table	Global# W#A# (qwen#_#b_w#a#o#_global#.mxqpack, #/#, #-token cap) [Item]	ok
-per-item or per-layer table	Global# W#A# (qwen#_#b_w#a#o#_global#_m#_h#.mxqpack, #-token cap) [Item]	ok
-per-item or per-layer table	Global# W#A# (w#a#/llama#_#b_w#a#_global#.mxqpack, #/#, chat date # Dec #, #-tok	ok
-per-item or per-layer table	Global# W#A# upgrade (qwen#_#p#b_w#a#o#_global#.mxqpack) [Prompt set (# tok vs H	open
-per-item or per-layer table	Global# W#A# with W# head (llama#_#b_w#a#o#_w#head_global#.mxqpack, #/#, chat da	ok
 per-item or per-layer table	Greedy #-question check [Prompt]	ok
 per-item or per-layer table	Greedy answer check (reasoning_effort="low", max_new_tokens=#) [Prompt]	ok
 per-item or per-layer table	Greedy prompt evaluation [Prompt]	ok
@@ -504,7 +487,6 @@ per-item or per-layer table	KL and top-# on every row [Text]	open
 per-item or per-layer table	KL divergence [Text]	open
 per-item or per-layer table	Latest Checkpoints (# Total) [Codename]	open
 per-item or per-layer table	Live #-prompt outputs (#/# pass) [Prompt ID]	ok
-per-item or per-layer table	Live #-prompt outputs (gemma#_e#b_w#a#o#_global#.mxqpack, #/# pass) [Prompt ID]	ok
 per-item or per-layer table	Live Blackwell sm_# runtime check [Prompt]	ok
 per-item or per-layer table	Live Blackwell sm_# runtime check [Question]	ok
 per-item or per-layer table	Live DX-M# silicon (dx_open_llm, --ctx # --fast --spin-us #) [Prompt]	ok
@@ -514,19 +496,6 @@ per-item or per-layer table	Live DX-M# silicon (dx_open_llm, --fast --spin-us #)
 per-item or per-layer table	Live DX-M# silicon reranking accuracy (# EN/KO pairs vs PyTorch FP#) [Pair]	ok
 per-item or per-layer table	Live HTP v# silicon outputs [Prompt]	ok
 per-item or per-layer table	Live HTP v# silicon transcriptions [Sample]	ok
-per-item or per-layer table	Live MLA# #-answer greedy check, #-core W#A# (#/#, chat date # Dec #) [Item]	ok
-per-item or per-layer table	Live MLA# #-answer greedy check, #-core W#A# (#/#, chat date # Jul #) [Item]	ok
-per-item or per-layer table	Live MLA# #-answer greedy check, Global# W#A# (#-token cap, chat date # Dec #) [	ok
-per-item or per-layer table	Live MLA# #-answer greedy check, Global# W#A# (#-token cap, chat date # Jul #) [	ok
-per-item or per-layer table	Live MLA# #-prompt greedy chat check (#/#) [Item]	ok
-per-item or per-layer table	Live MLA# #-prompt greedy chat outputs (--chat, max_tokens=#) [Prompt ID]	ok
-per-item or per-layer table	Live MLA# #-prompt greedy completion outputs (--no-chat, max_tokens=#) [Prompt I	ok
-per-item or per-layer table	Live MLA# #-prompt greedy completion outputs (max_tokens=#) [Prompt ID]	ok
-per-item or per-layer table	Live MLA# audio encoder sidecar (medgemma#_e#b_it_audio_global#_m#.mxqpack) [Cli	ok
-per-item or per-layer table	Live MLA# greedy chat outputs (#/#) [Item]	ok
-per-item or per-layer table	Live MLA# greedy completion outputs (--no-chat, max_tokens=#) [Item]	ok
-per-item or per-layer table	Live MLA# throughput, memory, and power [Part]	ok
-per-item or per-layer table	Live MLA# vision encoder sidecar (medgemma#_e#b_it_vision_global#_m#.mxqpack) [I	ok
 per-item or per-layer table	Live Prompt Verification [Prompt]	ok
 per-item or per-layer table	Live Silicon Transcripts [Prompt]	ok
 per-item or per-layer table	Live Silicon Verification [Prompt]	ok
@@ -572,45 +541,21 @@ per-item or per-layer table	Time [Input, height by width]	open
 per-item or per-layer table	Transcription [Text model]	open
 per-item or per-layer table	Transcripts [Clip]	ok
 per-item or per-layer table	Twelve kinds of text [Text]	ok
-per-item or per-layer table	Two chat prompts on the MLA# [Item]	open
 per-item or per-layer table	Vision (vision/) and audio (audio/) encoders [Modality / sample]	open
 per-item or per-layer table	Vision Tower silicon parity and latency [Image ID]	open
 per-item or per-layer table	Vision encoder (vision/) [Held-out image]	open
 per-item or per-layer table	Vision encoder (vision/) and multimodal E#E [Held-out image]	open
 per-item or per-layer table	Vision encoder and base MTP [Module]	ok
 per-item or per-layer table	Vision encoder on live DX-M# [Input (#x#, # x #)]	ok
-per-item or per-layer table	W#A# (gemma#_e#b_w#a#o#_#core.mxqpack) [Item]	ok
-per-item or per-layer table	W#A# (llama#_#b_w#a#o#_hadamard_s#.mxqpack, #/#) [Item]	ok
-per-item or per-layer table	W#A# (qwen#_#b_w#a#_#core.mxqpack) [Item]	ok
-per-item or per-layer table	W#A# (qwen#_#p#b_w#a#o#_s#.mxqpack, #/#) [Item]	ok
-per-item or per-layer table	W#A# (w#a#/gemma#_e#b_w#a#_#core.mxqpack) [Item]	ok
-per-item or per-layer table	W#A# (w#a#/qwen#_#b_w#a#_#core.mxqpack) [Item]	ok
-per-item or per-layer table	W#A# (w#a#/qwen#_#p#b_w#a#_#core.mxqpack, #/#) [Item]	ok
-per-item or per-layer table	W#A# mixed (w#a#/gemma#_e#b_w#a#_#core.mxqpack) [Item]	ok
-per-item or per-layer table	W#A# mixed (w#a#/qwen#_#b_w#a#o#_mixedw#_s#.mxqpack) [Item]	ok
-per-item or per-layer table	W#A# mixed (w#a#/qwen#_#p#b_w#a#o#_mixedw#_s#.mxqpack, #/#, #-token cap) [Item]	ok
-per-item or per-layer table	W#A#O# Hadamard + GPTQ (llama#_#b_w#a#o#_had_gptq_global#.mxqpack) [Item]	ok
-per-item or per-layer table	W#A#O# Hadamard + GPTQ (llama#_#b_w#a#o#_had_gptq_global#.mxqpack) [Prompt -> ge	ok
-per-item or per-layer table	W#A#O# Hadamard + GPTQ (llama#_#b_w#a#o#_had_gptq_global#.mxqpack) [Text]	ok
-per-item or per-layer table	W#A#O# Hadamard + GPTQ (qwen#_#b_w#a#o#_had_gptq_global#.mxqpack) [Item (#/#)]	ok
-per-item or per-layer table	W#A#O# Hadamard + GPTQ (qwen#_#b_w#a#o#_had_gptq_global#.mxqpack) [Item]	ok
-per-item or per-layer table	W#A#O# Hadamard + GPTQ (qwen#_#b_w#a#o#_had_gptq_global#.mxqpack) [Prompt -> gen	ok
-per-item or per-layer table	W#A#O# Hadamard + GPTQ (qwen#_#b_w#a#o#_had_gptq_global#.mxqpack) [Prompt set]	ok
-per-item or per-layer table	W#A#O# Hadamard + GPTQ (qwen#_#b_w#a#o#_had_gptq_global#.mxqpack) [Text]	ok
-per-item or per-layer table	W#A#O# Hadamard + GPTQ mixed-W# (qwen#_#b_w#a#o#_had_gptq_mixedw#_global#.mxqpac	open
 per-item or per-layer table	W#A#O# Hadamard+GPTQ Global# and Unified Multimodal Sidecar [Prompt -> generated	ok
 per-item or per-layer table	W#A#O# Hadamard+GPTQ Global# and Unified Multimodal Sidecar [Text]	ok
 per-item or per-layer table	bfp#-mix-packed/ KL to BF# [Text]	open
 per-item or per-layer table	bfp#/ KL to BF# (same run) [Text]	open
-per-item or per-layer table	gemma#_#b_w#a#o#_global#.mxqpack (#/# pass) [Prompt ID]	ok
 per-item or per-layer table	gemma-#-E#B-NVFP# benchmarks [Text]	open
 per-item or per-layer table	openpilot Chestnut MLX: Full #-Model Index [Codename]	open
 per-item or per-layer table	openpilot Chestnut Tenstorrent Tensix: Full #-Model Index [Codename]	open
 per-item or per-layer table	openpilot Driver Monitoring Tenstorrent Tensix: Full #-Model Index [Codename]	open
 per-item or per-layer table	openpilot Driving Tenstorrent Tensix: Full #-Graph Index [Codename]	open
-per-item or per-layer table	qwen#_#p#b_w#a#o#_global#.mxqpack (#/#, #-token cap) [Item]	ok
-per-item or per-layer table	qwen#_#p#b_w#w#a#o#_global#.mxqpack (#/#, #-token cap) [Item]	ok
-per-item or per-layer table	w#a#/gemma#_#b_w#a#o#_mixedw#_global#.mxqpack (#/# pass) [Prompt ID]	ok
 per-position ratios	Draft #	ok
 per-position ratios	Draft # (MT-Bench)	ok
 plain text, not plain decode	English, plain	open
@@ -903,12 +848,6 @@ unclassified label	Launch slots	ok
 unclassified label	Layer-#/# pack-probe (rows=#) exact	ok
 unclassified label	Layers	ok
 unclassified label	LibriSpeech test-clean, # clips	open
-unclassified label	Live MLA# Output	open
-unclassified label	Live MLA# Output Three quarters of is	open
-unclassified label	Live MLA# Output Working	open
-unclassified label	Live MLA# Output is	open
-unclassified label	Live MLA# audio encode tokens / WAV	open
-unclassified label	Live MLA# vs W#	open
 unclassified label	Live silicon pairwise	open
 unclassified label	Load time	ok
 unclassified label	Load time (#-PD)	ok

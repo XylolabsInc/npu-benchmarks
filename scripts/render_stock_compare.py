@@ -149,9 +149,9 @@ def render_all() -> None:
     rows = load()
     for dark in (False, True):
         for i, npu in enumerate(NPUS):
-            render_npu(rows, npu, dark, 10 + i)
-        render_summary(rows, dark, 10 + len(NPUS))
-        render_openpilot(rows, dark, 11 + len(NPUS))
+            render_npu(rows, npu, dark, 9 + i)
+        render_summary(rows, dark, 9 + len(NPUS))
+        render_openpilot(rows, dark, 10 + len(NPUS))
 
 
 def main() -> None:

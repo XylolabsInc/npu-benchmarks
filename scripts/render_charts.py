@@ -125,7 +125,6 @@ HW: dict[str, tuple[str, int]] = {
     "bh_base": ("tenstorrent", 1),  # Blackhole 1 chip without custom kernels
     "dx": ("deepx", 0),          # DX-M1 open runtime
     "dx_vendor": ("deepx", 1),   # DX-M1 vendor DX-RT
-    "mla": ("mobilint", 0),      # MLA100
 }
 HW["bh1"] = HW["bh"]
 
@@ -623,7 +622,6 @@ def render_chart_1_cross_hardware(
         ),
         ("DGX Spark GB10", "gb10", lambda m: get_best_ch(ch, m, "NVIDIA GB10")),
         ("Apple M4 (GGUF Q4)", "m4", lambda m: get_best_ch(ch, m, "Apple M4")),
-        ("Mobilint MLA100 (mxcc)", "mla", lambda m: get_pack(packs, "Mobilint MLA100", {"Gemma-4-31B": "gemma-4-31B-it"}.get(m, m))),
     ]
     series_a = by_vendor(series_a, lambda s: s[1])
 
@@ -664,7 +662,6 @@ def render_chart_1_cross_hardware(
                 ("Apple M5 Max (MLX 4-bit)", "m5", get_best_ch(ch, "Qwen3-4B", "Apple M5 Max", "MLX 4-bit")),
                 ("Blackhole 1c", "bh1", get_bh_pick(tt, "Qwen3-4B", 1)[0]),
                 ("Apple M4 (GGUF Q4)", "m4", get_best_ch(ch, "Qwen3-4B", "Apple M4")),
-                ("Mobilint MLA100 (mxcc)", "mla", get_pack(packs, "Mobilint MLA100", "Qwen3-4B")),
                 ("Snapdragon 8 Elite Gen 5", "snap", get_best_ch(ch, "Qwen3-4B", "Snapdragon 8 Elite Gen 5 (SM8850)")),
                 ("DEEPX DX-M1 (open runtime)", "dx", dx_q3_4b),
             ],
@@ -676,7 +673,6 @@ def render_chart_1_cross_hardware(
                 ("Apple M5 Max (MLX 4-bit)", "m5", get_best_ch(ch, "Gemma-4-E2B", "Apple M5 Max", "MLX 4-bit")),
                 ("Blackhole 1c (--kernels)", "bh1", get_bh_pick(tt, "gemma-4-E2B-it", 1)[0]),
                 ("Apple iPad M5 (GGUF Q4)", "ipad_m5", get_best_ch(ch, "Gemma-4-E2B", "Apple iPad M5")),
-                ("Mobilint MLA100 (mxcc)", "mla", get_pack(packs, "Mobilint MLA100", "gemma-4-E2B-it")),
                 ("DEEPX DX-M1 (open runtime)", "dx", dx_gemma4_e2b),
             ],
         ),
@@ -735,7 +731,6 @@ def render_chart_1_cross_hardware(
         ("Blackhole 1c", "bh1"),
         ("Apple M4", "m4"),
         ("Apple iPad M5", "ipad_m5"),
-        ("Mobilint MLA100 (mxcc)", "mla"),
         ("Snapdragon 8 Elite Gen 5", "snap"),
         ("DEEPX DX-M1 (open runtime)", "dx"),
         ("DEEPX DX-M1 (Vendor DX-RT)", "dx_vendor"),
@@ -752,7 +747,7 @@ def render_chart_1_cross_hardware(
         ],
         source=[
             "Batch 1, plain decode, MTP off. Left panel: 128 generated tokens from an empty context.",
-            "Blackhole: the fastest traced build whose KL to BF16 is no worse than GGUF Q4_K_M; † no Q4_K_M value on the card; ‡ (hatched) every build on this many chips has a higher KL, lowest KL shown. DX-M1 and MLA100: the pack in the model's Hugging Face repo.",
+            "Blackhole: the fastest traced build whose KL to BF16 is no worse than GGUF Q4_K_M; † no Q4_K_M value on the card; ‡ (hatched) every build on this many chips has a higher KL, lowest KL shown. DX-M1: the pack in the model's Hugging Face repo.",
             "Source: Xylolabs npu-benchmarks (data/cross-hardware-llm.csv, tenstorrent-blackhole-llm.csv, blackhole-kl.csv, published-packs.csv, deepx-dx-m1-open-runtime.csv, qualcomm-qcs6490.csv).",
         ],
     )
@@ -1231,64 +1226,6 @@ def render_chart_5_dx_m1_runtime_comparison(
     save(fig, "dx-m1-runtime-comparison", dark)
 
 
-def render_chart_6_mla100_summary(packs: list[dict[str, str]], dark: bool) -> None:
-    th = cs.setup(dark)
-    fig, (ax1, ax2) = new_figure(th, (15.8, 10.4), 2)
-    c_w8, c_mix = th.hw_color("mobilint", 0), th.hw_color("mobilint", 1)
-
-    # One published pack per model: (tokens/s, J/token), the energy None where the card has no power figure
-    w8: dict[str, tuple[float, float | None]] = {}
-    mix: dict[str, tuple[float, float | None]] = {}
-    for r in packs:
-        if r["npu"] == "Mobilint MLA100":
-            build, usb4 = r["build"].removesuffix(" (USB4)"), r["build"].endswith("(USB4)")
-            side = w8 if build in ("W8A16", "W8A16O16", "W8A16, W6 head") else mix
-            tg = float(r["decode_tok_s"])
-            side[r["model"] + " (USB4)" * usb4] = (tg, float(r["power_w"]) / tg if r["power_w"] else None)
-
-    both = {m: (v[0], c_w8) for m, v in w8.items()} | {m: (v[0], c_mix) for m, v in mix.items()}
-    groups = [(m, [(v, c, f"{v:.1f}")]) for m, (v, c) in sorted(both.items(), key=lambda it: -it[1][0])]
-    hbars(th, ax1, groups, bar_gap=0.2, group_gap=0.7)
-    ax1.set_xlim(0, 60)
-    ax1.xaxis.set_minor_locator(AutoMinorLocator(2))
-    axis_titles(th, ax1, x="Decode throughput, tokens/s (higher is better)")
-
-    cs.style_axes(th, ax2)
-    for side, color, marker in ((w8, c_w8, "o"), (mix, c_mix, "^")):
-        pts = [(e, v) for v, e in side.values() if e is not None]
-        ax2.plot([e for e, _ in pts], [v for _, v in pts], linestyle="None", marker=marker,
-                 markersize=8, color=color, markeredgecolor=th.surface, markeredgewidth=0.8, zorder=4)
-    ax2.set_xscale("log")
-    ax2.set_yscale("log")
-    ax2.set_xlim(0.25, 9)
-    ax2.set_ylim(3, 70)
-    ax2.set_xticks([0.3, 0.5, 1, 2, 3, 5, 8])
-    shown = [(e, v) for side in (w8, mix) for v, e in side.values() if e is not None]
-    if not all(0.25 < e < 9 and 3 < v < 70 for e, v in shown):
-        raise ValueError(f"a pack lies outside the axes of figure 6: {shown}")
-    ax2.set_yticks([5, 10, 20, 50])
-    ax2.xaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{x:g}"))
-    ax2.yaxis.set_major_formatter(FuncFormatter(lambda y, _: f"{y:g}"))
-    ax2.xaxis.set_minor_formatter(NullFormatter())
-    ax2.yaxis.set_minor_formatter(NullFormatter())
-    axis_titles(th, ax2, x="Total card energy per token, J/token, log scale (lower is better)",
-                y="Decode tokens/s, log scale (higher is better)")
-
-    watts = [e * v for side in (w8, mix) for v, e in side.values() if e is not None]
-    compose(
-        th, fig, [ax1, ax2], fig_no=6, ratios=[1.1, 1.0],
-        title="Mobilint MLA100 (ARIES) LLM decode and card energy, our compiler, runtime and driver",
-        panel_titles=["Decode by model", "Throughput against total card energy"],
-        key=[swatch(c_w8, "8-bit weights"), swatch(c_mix, "4- or 6-bit weights in most layers")],
-        source=[
-            f"Batch 1, greedy, MTP off, the first file in each model's Hugging Face repo. Card power {min(watts):.0f}-{max(watts):.0f} W, total card, from the driver's hwmon during decode. Right panel: packs with a power figure.",
-            "(USB4): card in a USB4 dock; the others in a PCIe slot.",
-            "Source: Xylolabs data/published-packs.csv.",
-        ],
-    )
-    save(fig, "mobilint-mla100-summary", dark)
-
-
 def get_pack(packs: list[dict[str, str]], npu: str, model: str) -> float | None:
     """Decode speed of the pack that is in the model's Hugging Face repo (data/published-packs.csv)."""
     for r in packs:
@@ -1297,12 +1234,7 @@ def get_pack(packs: list[dict[str, str]], npu: str, model: str) -> float | None:
     return None
 
 
-PACK_NPUS = (("mla", "Mobilint MLA100"), ("dx", "DEEPX DX-M1"), ("qc", "QCS6490 DragonWing"))
-
-
-def usb4_note(packs: list[dict[str, str]]) -> str:
-    n = sum(r["npu"] == "Mobilint MLA100" and r["build"].endswith("(USB4)") for r in packs)
-    return f"{n} MLA100 packs were measured in a USB4 dock, the others in a PCIe slot (column build)."
+PACK_NPUS = (("dx", "DEEPX DX-M1"), ("qc", "QCS6490 DragonWing"))
 
 
 def shared_models(packs: list[dict[str, str]], tt: list[dict[str, str]] | None = None) -> list[tuple[str, list[tuple[str, float]]]]:
@@ -1334,7 +1266,7 @@ def _npu_groups(th: cs.Theme, rows: list[tuple[str, list[tuple[str, float]]]],
             for label, entries in rows]
 
 
-def render_chart_7_npu_only_llm_by_model(tt: list[dict[str, str]], packs: list[dict[str, str]], dark: bool) -> None:
+def render_chart_6_npu_only_llm_by_model(tt: list[dict[str, str]], packs: list[dict[str, str]], dark: bool) -> None:
     th = cs.setup(dark)
     rows = shared_models(packs, tt)
     fast = [r for r in rows if r[1][0][1] >= 100]
@@ -1347,26 +1279,25 @@ def render_chart_7_npu_only_llm_by_model(tt: list[dict[str, str]], packs: list[d
         axis_titles(th, ax, x="Decode throughput, tokens/s (higher is better)")
     labels = {
         "bh": "Tenstorrent Blackhole p300c (1 chip, traced)",
-        "mla": "Mobilint MLA100 (ARIES)",
         "dx": "DEEPX DX-M1",
         "qc": "QCS6490 DragonWing (Hexagon HTP v68 NPU)",
     }
     compose(
-        th, fig, [ax1, ax2], fig_no=7, ratios=[1.0, 1.0],
+        th, fig, [ax1, ax2], fig_no=6, ratios=[1.0, 1.0],
         title="NPU-only LLM and VLM decode by model",
         panel_titles=["100 tokens/s or more on Blackhole", "Below 100 tokens/s on Blackhole"],
         key=[swatch(hw(th, k), labels[k]) for k in by_vendor(list(labels), lambda k: k)]
         + [hatch_key(th, hw(th, "bh"), "‡ KL higher than Q4_K_M")],
         source=[
             "Batch 1, MTP off. Blackhole: the fastest traced build on one chip whose KL to BF16 is no worse than GGUF Q4_K_M, 128 tokens from an empty context; † no Q4_K_M value on the card; ‡ every build on one chip has a higher KL, lowest KL shown.",
-            "MLA100, DX-M1 and QCS6490: the pack in the model's Hugging Face repo, without a KL rule. Source: Xylolabs data/published-packs.csv, tenstorrent-blackhole-llm.csv, blackhole-kl.csv.",
-            "DX-M1 Gemma 4 E4B and Qwen3.5-4B use the 128-output published-pack data from stock-vs-ours.csv. " + usb4_note(packs),
+            "DX-M1 and QCS6490: the pack in the model's Hugging Face repo, without a KL rule. Source: Xylolabs data/published-packs.csv, tenstorrent-blackhole-llm.csv, blackhole-kl.csv.",
+            "DX-M1 Gemma 4 E4B and Qwen3.5-4B use the 128-output published-pack data from stock-vs-ours.csv.",
         ],
     )
     save(fig, "npu-only-llm-by-model", dark)
 
 
-def render_chart_8_npu_only_edge_llm_by_model(packs: list[dict[str, str]], dark: bool) -> None:
+def render_chart_7_npu_only_edge_llm_by_model(packs: list[dict[str, str]], dark: bool) -> None:
     th = cs.setup(dark)
     rows = shared_models(packs)
     fast = [r for r in rows if max(v for _, v in r[1]) >= 20]
@@ -1378,22 +1309,21 @@ def render_chart_8_npu_only_edge_llm_by_model(packs: list[dict[str, str]], dark:
         ax.xaxis.set_minor_locator(AutoMinorLocator(2))
         axis_titles(th, ax, x="Decode throughput, tokens/s (higher is better)")
     labels = {
-        "mla": "Mobilint MLA100 (16 GiB LPDDR4X)",
         "dx": "DEEPX DX-M1 (4 GiB LPDDR5)",
         "qc": "QCS6490 DragonWing (Hexagon HTP v68 NPU)",
     }
     compose(
-        th, fig, [ax1, ax2], fig_no=8, ratios=[1.0, 1.0],
-        title="Edge NPU-only decode by model: Mobilint MLA100, DEEPX DX-M1 and QCS6490 DragonWing",
+        th, fig, [ax1, ax2], fig_no=7, ratios=[1.0, 1.0],
+        title="Edge NPU-only decode by model: DEEPX DX-M1 and QCS6490 DragonWing",
         panel_titles=["20 tokens/s or more on the fastest", "Below 20 tokens/s (larger scale)"],
         key=[swatch(hw(th, k), labels[k]) for k in by_vendor(list(labels), lambda k: k)],
-        source=["Batch 1, MTP off, the pack in each model's Hugging Face repo, models that run on at least two of the three NPUs. Source: Xylolabs data/published-packs.csv.",
-                "DX-M1 Gemma 4 E4B and Qwen3.5-4B use the 128-output published-pack data from stock-vs-ours.csv. " + usb4_note(packs)],
+        source=["Batch 1, MTP off, the pack in each model's Hugging Face repo, models that run on both NPUs. Source: Xylolabs data/published-packs.csv.",
+                "DX-M1 Gemma 4 E4B and Qwen3.5-4B use the 128-output published-pack data from stock-vs-ours.csv."],
     )
     save(fig, "npu-only-edge-llm-by-model", dark)
 
 
-def render_chart_9_npu_only_vision_speech_by_model(
+def render_chart_8_npu_only_vision_speech_by_model(
     tt_tasks: list[dict[str, str]],
     dx: list[dict[str, str]],
     qc: list[dict[str, str]],
@@ -1568,7 +1498,7 @@ def render_chart_9_npu_only_vision_speech_by_model(
         "qc": "QCS6490 DragonWing (HTP v68 W8A8 Vision / W8A16 ASR)",
     }
     compose(
-        th, fig, [ax1, ax2], fig_no=9, ratios=[1.0, 1.08],
+        th, fig, [ax1, ax2], fig_no=8, ratios=[1.0, 1.08],
         title="NPU-only vision, driving and speech benchmarks by model",
         panel_titles=["Vision and openpilot single-stream FPS (1-in-flight, batch 1)",
                       "Speech recognition (ASR) end-to-end RTF"],
@@ -1601,12 +1531,11 @@ def main() -> None:
         render_chart_3_blackhole_scaling_energy(tt, dark)
         render_chart_4_edge_npus(dx, qc, dark)
         render_chart_5_dx_m1_runtime_comparison(dx, stock_compare, dark)
-        render_chart_6_mla100_summary(packs, dark)
-        render_chart_7_npu_only_llm_by_model(tt, packs, dark)
-        render_chart_8_npu_only_edge_llm_by_model(packs, dark)
-        render_chart_9_npu_only_vision_speech_by_model(tt_tasks, dx, qc, dark)
+        render_chart_6_npu_only_llm_by_model(tt, packs, dark)
+        render_chart_7_npu_only_edge_llm_by_model(packs, dark)
+        render_chart_8_npu_only_vision_speech_by_model(tt_tasks, dx, qc, dark)
 
-    # Charts 10-14 (vendor stack vs our stack) share this module's helpers and OUT.
+    # Charts 9-13 (vendor stack vs our stack) share this module's helpers and OUT.
     sys.modules.setdefault("render_charts", sys.modules[__name__])
     import render_stock_compare
     render_stock_compare.render_all()

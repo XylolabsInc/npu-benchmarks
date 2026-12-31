@@ -505,7 +505,6 @@ def find_samples(*texts):
 
 TARGET_HW = {
     "deepx-dx-m1": "DEEPX DX-M1",
-    "mobilint-aries": "Mobilint MLA100",
     "qc-npu": "QCS6490 DragonWing",
     "tenstorrent-tensix": "Tenstorrent Blackhole p300c",
 }
@@ -567,7 +566,6 @@ def chips_from_hardware_note(after, variant):
 ACCELERATOR_NAMES = {
     "qc-npu": re.compile(r"\bQCS[- ]?\d{4}\b|\bHexagon HTP v\d+\b", re.I),
     "deepx-dx-m1": re.compile(r"\bDX[- ]?[A-Z]+\d+\b", re.I),
-    "mobilint-aries": re.compile(r"\bMLA\d+\b|\bARIES\b", re.I),
     "tenstorrent-tensix": re.compile(r"\bBlackhole\b|\bp300c\b|\bWormhole\b", re.I),
 }
 
@@ -584,8 +582,6 @@ def contradictory_device(target, hardware):
         return not qc_npu_device(hardware) and not re.fullmatch(r"Hexagon HTP v68", hardware, re.I)
     if target == "deepx-dx-m1" and target in named:
         return not re.search(r"\bDX[- ]?M1\b", hardware, re.I)
-    if target == "mobilint-aries" and target in named:
-        return not re.search(r"\bMLA100\b|\bARIES\b", hardware, re.I)
     return target == "tenstorrent-tensix" and bool(re.search(r"\bWormhole\b", hardware, re.I))
 
 
@@ -627,7 +623,7 @@ REF_ROW = re.compile(
 )
 RIVAL_ROW = re.compile(
     r"unsloth|bartowski|mradermacher|lmstudio|mlx-community|byteshape|nace-ai|ggml-org|atomicchat|abiray|"
-    r"\bstock\b|vendor|official|\brtn\b|llama\.cpp|whisper\.cpp|deepx v\d|deepx's|deepx dx-m1 llm software|dx-rt|qbruntime|^mobilint/|community|jesdga|"
+    r"\bstock\b|vendor|official|\brtn\b|llama\.cpp|whisper\.cpp|deepx v\d|deepx's|deepx dx-m1 llm software|dx-rt|community|jesdga|"
     r"florian|redhat|neuralmagic|nvidia/|modelopt|intel/|autoround|gptqmodel|sglang|vllm|ollama|\bbefore\b|previous|"
     r"old pack|prior release|superseded|third[- ]party|rival|competitor|\bq4_k_m \(|tencent|\bpublished by\b|^raon-1-mini$",
     re.I,
@@ -644,7 +640,7 @@ DETAIL_COL0 = re.compile(
 VERTICAL_COL0 = re.compile(r"^(metric|measurement|property|benchmark|stage / metric|dataset / metric|metric \(|"
                            r"specification|quantity|statistic|stat|test|dataset)\b|^$", re.I)
 VALUE_HDR = re.compile(r"^(value|values|result|results|measured|ours|xylolabs|this pack|this repo|this model|live|"
-                       r"on-device|npu|after|now|current|dx-m1|mla100)\b", re.I)
+                       r"on-device|npu|after|now|current|dx-m1)\b", re.I)
 LABEL_HDR = re.compile(
     r"^(quant|folder|provider|hardware|build|variant|configuration|config|file|checkpoint|quantizer|mode|stack|pack|"
     r"memory|task|profile|bundle|release|model|tier|benchmark set|ours|precision|variant / test|system|format|"
@@ -665,13 +661,13 @@ def is_compare_header(h):
         return False
     if re.match(r"^(against|minus|vs\.?|versus|compared|gap)\b", hl):
         return True
-    if re.search(r"\bstock\b|vendor|dx-rt|qbruntime|whisper\.cpp|llama\.cpp|deepx v\d|published", hl):
+    if re.search(r"\bstock\b|vendor|dx-rt|whisper\.cpp|llama\.cpp|deepx v\d|published", hl):
         return True
     return bool(re.match(r"^(q\d_k\w*|q8_0|q4_0|iq\d\w*|gguf|bf16|fp16|fp32|f16|pytorch|hf|transformers|reference|ref)\b", hl))
 
 
 COMPARE_HDR_UNUSED = re.compile(r"(?:^|\b)(?:q\d_k(?:_[sml])?|q8_0|q4_0|iq\d\w*|gguf|bf16|fp16|fp32|f16|whisper\.cpp|llama\.cpp|"
-                         r"vendor|stock|dx-rt|qbruntime|against|minus)\b(?!.*\b(?:this|ours|xylolabs)\b)", re.I)
+                         r"vendor|stock|dx-rt|against|minus)\b(?!.*\b(?:this|ours|xylolabs)\b)", re.I)
 FORMAT_WORDS = {
     "bf16": r"\bbf16\b",
     "gguf": r"\bgguf\b|\bq\d_k|\biq\d|\bq8_0\b|\bq4_0\b|\bud-",
@@ -1969,7 +1965,7 @@ class Extractor:
                 cand = f"Xylolabs/{mb.group(1)}-EXL3-{vm.group(1)}bpw"
                 return cand if cand in self.repos else repo if cand.lower() == repo.lower() else None
         stem = re.sub(r"-(GSQ-RCO-GGUF|GSQ-RCO|GGUF|MLX(-\w+)?|Sushi-STQ-[\d.]+bpw|Sushi|Strata(-tt-model)?|Basalt|NVFP4|"
-                      r"Tenstorrent-Tensix|tt-model|DEEPX|Mobilint-ARIES|QC)$", "", base)
+                      r"Tenstorrent-Tensix|tt-model|DEEPX|QC)$", "", base)
         own = re.search(FORMAT_WORDS.get(target, r"$^"), variant, re.I)
         if own and target != "sushi-stq":
             return repo
@@ -2273,7 +2269,7 @@ class Extractor:
                     parts.append(f"{header[i]} {v}" if re.fullmatch(r"[\d.,]+", v) else v[:60])
             variant = " · ".join(dict.fromkeys(parts))
             if not variant:
-                fm = re.search(r"([\w./-]+\.(?:mxqpack|gguf|dxnn|basalt|strata|safetensors))", sec_last)
+                fm = re.search(r"([\w./-]+\.(?:gguf|dxnn|basalt|strata|safetensors))", sec_last)
                 variant = fm.group(1) if fm else ""
             # A named GGUF file supplies the artifact format even if its quant is called NVFP4.
             gguf_stem = repo.rsplit("/", 1)[-1].removesuffix("-GGUF")
@@ -2841,7 +2837,7 @@ def target_of(repo):
         (r"-GSQ-RCO(-GGUF)?$", "gsq-rco"), (r"-GGUF$", "gguf"), (r"-MLX(-(\d+bit|bf16))?$", "mlx"),
         (r"-Sushi-STQ-.+$", "sushi-stq"), (r"-Sushi$", "sushi"), (r"-Strata-tt-model$", "tenstorrent-tensix"), (r"-Strata$", "strata"),
         (r"-Basalt$", "basalt"), (r"-NVFP4(-W4A4)?$", "nvfp4"), (r"-INT4$", "int4"), (r"-EXL3-[\d.]+bpw$", "exl3"), (r"-CoreML$", "coreml"), (r"-Tenstorrent-Tensix$", "tenstorrent-tensix"),
-        (r"-tt-model$", "tenstorrent-tensix"), (r"-DEEPX$", "deepx-dx-m1"), (r"-Mobilint-ARIES$", "mobilint-aries"),
+        (r"-tt-model$", "tenstorrent-tensix"), (r"-DEEPX$", "deepx-dx-m1"),
         (r"-QC$", "qc-npu"),
     ]
     for rx, t in rules:

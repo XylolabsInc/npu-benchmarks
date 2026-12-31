@@ -66,7 +66,7 @@ POINT_LABELS = os.environ.get("CHARTSTYLE_POINT_LABELS", "0").strip().lower() in
 
 QUANT_ROLES = ("ours", "unsloth", "bartowski", "mradermacher", "lmstudio", "ggml", "mlx")
 # Hardware targets in the validated bar order (adjacent pairs pass); pass series in this order.
-HW_ROLES = ("apple", "nvidia", "qualcomm", "tenstorrent", "deepx", "mobilint", "gguf")
+HW_ROLES = ("apple", "nvidia", "qualcomm", "tenstorrent", "deepx", "gguf")
 
 _QUANT_ALIASES = {
     "xylolabs": "ours", "hletrd": "ours", "uncensored": "ours",
@@ -82,7 +82,6 @@ _QUANT_MARKERS = {"ours": "o", "unsloth": "s", "bartowski": "D", "mradermacher":
 _HW_KEYS = (("h200", "nvidia"), ("gb10", "nvidia"), ("dgx", "nvidia"), ("nvidia", "nvidia"), ("rtx", "nvidia"),
             ("apple", "apple"), ("ipad", "apple"), ("m5", "apple"), ("m4", "apple"),
             ("blackhole", "tenstorrent"), ("tenstorrent", "tenstorrent"), ("quietbox", "tenstorrent"),
-            ("mla100", "mobilint"), ("mobilint", "mobilint"), ("aries", "mobilint"),
             ("dx-m1", "deepx"), ("deepx", "deepx"),
             ("qcs6490", "qualcomm"), ("snapdragon", "qualcomm"), ("qualcomm", "qualcomm"), ("hexagon", "qualcomm"),
             ("kryo", "qualcomm"), ("llama.cpp", "gguf"), ("gguf", "gguf"), ("cpu", "gguf"))
@@ -92,13 +91,13 @@ _SLOTS = {
     "light": ("#8d362d", "#9a6d00", "#bb668f", "#41b7a1", "#4a7425", "#9d71b5"),
     "dark": ("#a24f39", "#c99241", "#ad518c", "#30a994", "#52752f", "#9066ac"),
 }
-# Hardware targets: the Model Zoo target hues (--t-mlx, --t-nvfp4, --t-qc, --t-tensix, --t-dxm1, --t-aries,
+# Hardware targets: the Model Zoo target hues (--t-mlx, --t-nvfp4, --t-qc, --t-tensix, --t-dxm1,
 # --t-gguf), kept on their hue angle and stepped in lightness/chroma until chart marks pass the validator.
 _TARGETS = {
     "light": {"apple": "#a1484c", "nvidia": "#00909c", "qualcomm": "#925126", "tenstorrent": "#7260a9",
-              "deepx": "#3c672a", "mobilint": "#8c5182", "gguf": "#83610b"},
+              "deepx": "#3c672a", "gguf": "#83610b"},
     "dark": {"apple": "#d68486", "nvidia": "#3db1b8", "qualcomm": "#d08c61", "tenstorrent": "#a491d7",
-             "deepx": "#85ac6a", "mobilint": "#c486bb", "gguf": "#bc994f"},
+             "deepx": "#85ac6a", "gguf": "#bc994f"},
 }
 
 

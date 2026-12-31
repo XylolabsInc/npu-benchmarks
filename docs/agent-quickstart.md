@@ -60,11 +60,11 @@ python3 -m unittest discover -s tests 2>&1 | tail -n 1
 # OK
 ```
 
-Chart check, offline, one to three minutes. `check_charts.py` redraws all 28 charts from `data/*.csv` into a temporary directory and compares them with `assets/charts`. On Linux x86_64:
+Chart check, offline, one to three minutes. `check_charts.py` redraws all 26 charts from `data/*.csv` into a temporary directory and compares them with `assets/charts`. On Linux x86_64:
 
 ```sh
 .venv/bin/python scripts/check_charts.py; echo "exit $?"
-# 28 of 28 charts byte-identical to a fresh render
+# 26 of 26 charts byte-identical to a fresh render
 # exit 0
 ```
 
@@ -88,6 +88,6 @@ Common failures:
 
 Outputs:
 
-- `assets/charts/*.png`: 28 light and dark charts, overwritten by `render_charts.py` (`--out DIR` writes elsewhere). `check_charts.py` renders into a temporary directory and deletes it.
+- `assets/charts/*.png`: 26 light and dark charts, overwritten by `render_charts.py` (`--out DIR` writes elsewhere). `check_charts.py` renders into a temporary directory and deletes it.
 - `data/model-card-accuracy.csv` and `data/model-card-performance.csv`: overwritten by `build_model_card_data.py`, which caches the cards in `/tmp/npu-benchmarks-cards` (`--cache DIR`).
 - The card checker writes no files. On Linux, matplotlib keeps its font cache in `~/.cache/matplotlib` unless `MPLCONFIGDIR` is set.
