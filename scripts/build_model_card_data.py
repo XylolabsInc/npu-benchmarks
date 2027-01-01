@@ -149,6 +149,8 @@ def norm_unit(u):
     if re.fullmatch(MS_PER_TOKEN, lu):
         return "ms/tok"
     table = {"hz": "Hz", "khz": "kHz", "img/min": "img/min", "images/min": "img/min", "img/s": "img/s", "j/img": "J/img", "s/img": "s/img",
+             "pictures per second": "img/s", "picture per second": "img/s",
+             "seconds per picture": "s/img", "second per picture": "s/img",
              "s/step": "s/step", "it/s": "it/s", "decisions/s": "decisions/s", "forecasts/s": "forecasts/s", "series/s": "series/s",
              "tok/s": "tok/s", "token/s": "tok/s", "tokens/s": "tok/s", "tokens per second": "tok/s", "tok/sec": "tok/s",
              "t/s": "tok/s", "j/tok": "J/tok", "j/token": "J/tok",
@@ -164,7 +166,7 @@ def header_unit(h):
     m = HEADER_UNIT.search(h)
     if m:
         return norm_unit(m.group(1))
-    m = re.search(rf"(?<![\w/])(tok/s|tokens?/s|tokens per second|decisions/s|forecasts/s|series/s|{MS_PER_TOKEN}|ms|s|J/tok|W|MB|GB|GiB|MiB)\s*$", h, re.I)
+    m = re.search(rf"(?<![\w/])(tok/s|tokens?/s|tokens per second|pictures? per second|seconds? per picture|decisions/s|forecasts/s|series/s|{MS_PER_TOKEN}|ms|s|J/tok|W|MB|GB|GiB|MiB)\s*$", h, re.I)
     return norm_unit(m.group(1)) if m else ""
 
 
@@ -294,12 +296,12 @@ def classify(label, unit=""):
         return ("wer", "accuracy")
     if re.search(r"\bcer\b|\bcharacter error rate\b|^wrong characters\b", l):
         return ("cer", "accuracy")
-    if re.search(r"ndcg|recall@|\br@\d+|mrr|map@|hit@|maxsim", l):
+    if re.search(r"ndcg|recall@|\br@\d+|mrr|map@|hit@|maxsim|\bnanofiqa\d*|\bnanonfcorpus\b|\bnanoscidocs\b|\bnanoscifact\b", l):
         return ("retrieval", "accuracy")
     if re.search(r"chrf", l):
         return ("chrf", "accuracy")
     if re.search(r"auc|pearson|spearman|rel-?l2|mase|prob delta|similarity (?:matrix )?error|rmse|\bmae\b|\bmse\b|max[_ ]abs|psnr|ssim|lpips|\bsnr\b|\(db\)|clip score|\bfid\b|bleu|chrf|rouge|\bf1\b|"
-                 r"exact match|pass@|rel[- ]ln|(?:option )?prob(?:ability)? gap|prob mae|max err|error vs", l) or u == "dB":
+                 r"exact match|pass@|rel[- ]ln|(?:option )?prob(?:ability)? gap|prob mae|max err|error vs|\biou\b", l) or u == "dB":
         return ("fidelity", "accuracy")
     if re.search(r"ifeval|\bifbench\b|\blcb\b|\bhle\b|\bbfcl\b|\bmmmu\b|\bhmmt\b|automationbench|kobalt|click\b|hrm8k|aime|livecodebench|mbpp|gsm8k|humaneval|csat|libero|\bleak\b|gpqa|math-?500|"
                  r"arc-?[ce]|hellaswag|winogrande|truthfulqa|bbh|mgsm|kmmlu|hae-?rae|success rate|\bscore\b|benchmark", l) and u in ("%", ""):
@@ -360,6 +362,11 @@ DATASETS = [
     (r"fleurs", "FLEURS"),
     (r"kspon", "KsponSpeech"),
     (r"common ?voice", "Common Voice"),
+    (r"\bnanoscifact\b", "NanoSciFact"),
+    (r"\bnanonfcorpus\b", "NanoNFCorpus"),
+    (r"\bnanoscidocs\b", "NanoSCIDOCS"),
+    (r"\bnanofiqa2018\b", "NanoFiQA2018"),
+    (r"\bnanofiqa\b", "NanoFiQA"),
     (r"scifact", "SciFact"),
     (r"csat|수능", "CSAT"),
     (r"gsm8k", "GSM8K"),
@@ -2474,7 +2481,7 @@ class Extractor:
                 return
             unit = unit or "J/tok"
         if metric in ("ttft", "tpot", "latency", "prefill_time"):
-            if unit not in ("ms", "s", "ms/tok"):
+            if unit not in ("ms", "s", "ms/tok", "s/img", "s/step"):
                 hu = header_unit(label)
                 if not hu:
                     self.reject(target, "time without unit", f"{label[:50]} = {val}")

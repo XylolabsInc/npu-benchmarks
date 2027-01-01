@@ -30,6 +30,7 @@ cell read only in part	Held top-#	open
 cell read only in part	Held-out KL	open
 cell read only in part	Host	ok
 cell read only in part	Inputs	open
+cell read only in part	KL	open
 cell read only in part	KL, # loop	open
 cell read only in part	KL, # loops	open
 cell read only in part	KL, WikiText-#	open
@@ -78,6 +79,7 @@ cell read only in part	WikiText-# KL	open
 cell read only in part	raw_command	ok
 cell read only in part	software	ok
 cell read only in part	top-#	open
+cell read only in part	top-# (%)	open
 comparison deltas	#K tokens	ok
 comparison deltas	Difference in percentage points	ok
 comparison deltas	Difference in points	ok
@@ -121,7 +123,10 @@ garbled label	--async-reap	ok
 garbled label	--use-ar-prefill # tokens at once	open
 garbled label	--use-ar-prefill (# tokens at once)	open
 garbled label	Host	ok
+garbled label	Mean	open
+garbled label	Median	open
 garbled label	NPU	ok
+garbled label	Until the server listens	open
 garbled label	Vision	ok
 garbled label	Wall	ok
 garbled label	conv_front.dxnn	ok
@@ -156,11 +161,14 @@ no value read from the cell	Binaries (V + T)	ok
 no value read from the cell	Bits	open
 no value read from the cell	Board power / temp / energy (tg#, decode without its first second)	open
 no value read from the cell	CPU	open
+no value read from the cell	Change from Dec #	ok
+no value read from the cell	Change in mean KL	ok
 no value read from the cell	Chat	ok
 no value read from the cell	Chat KL	open
 no value read from the cell	Chat, #	open
 no value read from the cell	Chat-# KL vs FP#	open
 no value read from the cell	Code	ok
+no value read from the cell	Code KL	open
 no value read from the cell	Contents	ok
 no value read from the cell	Context Length	ok
 no value read from the cell	Cosine	open
@@ -175,6 +183,7 @@ no value read from the cell	Difference in points	ok
 no value read from the cell	Difference to FP#	ok
 no value read from the cell	Draft length #	ok
 no value read from the cell	Drafter	ok
+no value read from the cell	Drafting	open
 no value read from the cell	EN+KO Chat KL (off-device # / live #)	open
 no value read from the cell	Embedded MTP	open
 no value read from the cell	Embeddings	open
@@ -203,10 +212,14 @@ no value read from the cell	Live silicon vs functional sim (decode#)	open
 no value read from the cell	Live silicon vs functional sim (wiki#)	open
 no value read from the cell	Live vs CPU ref	open
 no value read from the cell	Long documents	ok
+no value read from the cell	Long documents KL	open
+no value read from the cell	Long texts	open
 no value read from the cell	MASE	open
 no value read from the cell	MLM dense (cls.#)	open
 no value read from the cell	Machine	ok
 no value read from the cell	Masked-codon KL vs FP#	open
+no value read from the cell	Matrix formats (tensors)	ok
+no value read from the cell	Mean	open
 no value read from the cell	Mean CLIP gap	open
 no value read from the cell	Mean Rel-L#	open
 no value read from the cell	Median decode TPOT / throughput	open
@@ -220,6 +233,7 @@ no value read from the cell	Neural Engine	open
 no value read from the cell	Output snippet	ok
 no value read from the cell	Outputs	open
 no value read from the cell	Own replies	ok
+no value read from the cell	Own replies KL	open
 no value read from the cell	Packed storage	open
 no value read from the cell	Paired #% CI vs BF#	open
 no value read from the cell	Params	ok
@@ -232,6 +246,7 @@ no value read from the cell	Port in PyTorch, FP#	open
 no value read from the cell	Prefill (pp#)	open
 no value read from the cell	Program	open
 no value read from the cell	Python	ok
+no value read from the cell	Python KL	open
 no value read from the cell	Quality	open
 no value read from the cell	Quantile loss	open
 no value read from the cell	Qwen# CJK Leak ↓	ok
@@ -240,6 +255,7 @@ no value read from the cell	Reading	ok
 no value read from the cell	Reading # tokens (tok/s)	open
 no value read from the cell	Resident DX-M# memory	open
 no value read from the cell	Resident DX-M# memory (decode only / decode + prefill)	open
+no value read from the cell	Right first token	open
 no value read from the cell	SciFact Recall@#	ok
 no value read from the cell	SciFact nDCG@#	ok
 no value read from the cell	Shape	ok
@@ -259,6 +275,8 @@ no value read from the cell	The same weights in FP#	ok
 no value read from the cell	This package on the Neural Engine	ok
 no value read from the cell	Time per output token	open
 no value read from the cell	Time to first token, # / #-token prompt	open
+no value read from the cell	Tool calls KL	open
+no value read from the cell	Tool use	open
 no value read from the cell	Top-#	open
 no value read from the cell	Total Parameters	ok
 no value read from the cell	Total RTF	open
@@ -287,6 +305,7 @@ no value read from the cell	held-out	open
 no value read from the cell	input_sha#	ok
 no value read from the cell	int#, Neural Engine	open
 no value read from the cell	ms/frame	open
+no value read from the cell	nDCG change vs BF# [#% CI]	ok
 no value read from the cell	own answers	open
 no value read from the cell	replies A	open
 no value read from the cell	replies B	open
@@ -295,6 +314,7 @@ no value read from the cell	thinking	open
 no value read from the cell	weight_repo	ok
 no value read from the cell	weight_revision	ok
 non-metric column	# short questions	ok
+non-metric column	# tokens	ok
 non-metric column	#% interval	ok
 non-metric column	#K tokens	ok
 non-metric column	BF# items kept	ok
@@ -321,6 +341,7 @@ non-metric column	Difference in AP, #% interval	open
 non-metric column	Difference in points (#% interval)	ok
 non-metric column	DocLang tokens	ok
 non-metric column	Download size	open
+non-metric column	Earlier embedded template SHA prefix	ok
 non-metric column	Effective bpw	ok
 non-metric column	Embed / LM head / Norms / Vision	ok
 non-metric column	Exact Bytes	ok
@@ -425,7 +446,9 @@ non-metric column	Weight Size	ok
 non-metric column	Weight bytes	ok
 non-metric column	Weight file size	ok
 non-metric column	Weight files	ok
+non-metric column	Weight size	ok
 non-metric column	Weight size (GB)	ok
+non-metric column	Window tokens	ok
 non-metric column	Won / open / lost	open
 non-metric column	bpw	ok
 non-metric column	bytes	ok
@@ -479,6 +502,7 @@ per-item or per-layer table	Greedy answer check (reasoning_effort="low", max_new
 per-item or per-layer table	Greedy prompt evaluation [Prompt]	ok
 per-item or per-layer table	Greedy prompt results [Prompt]	ok
 per-item or per-layer table	Greedy synthesis round-trip ASR (openai/whisper-large-v#-turbo) [Utterance]	ok
+per-item or per-layer table	How it was measured [Text group]	ok
 per-item or per-layer table	How it was measured [Text]	ok
 per-item or per-layer table	Hy#-flash-INT# benchmarks [Text]	open
 per-item or per-layer table	Hy#-flash-Sushi-STQ-#bpw [Text]	ok
@@ -503,6 +527,7 @@ per-item or per-layer table	Live VLM Transcripts [Prompt]	ok
 per-item or per-layer table	Live Verification [Input]	ok
 per-item or per-layer table	Live Verification [Prompt]	ok
 per-item or per-layer table	Live decision probability parity vs HF BF# [Case]	ok
+per-item or per-layer table	Live silicon outputs [Prompt]	ok
 per-item or per-layer table	MMEB-V# CIRR [Candidate]	ok
 per-item or per-layer table	MTP layer [Prompt]	open
 per-item or per-layer table	Merged Benchmark Comparison (# Models) [Category]	open
@@ -516,6 +541,7 @@ per-item or per-layer table	Per-subsystem Hessian loss reduction (bfp#/ vs nativ
 per-item or per-layer table	Per-utterance teacher-forced accuracy and round-trip ASR [Utterance]	ok
 per-item or per-layer table	Performance [Prompt]	open
 per-item or per-layer table	Pine-#-Preview-MLX-#bit Benchmarks [Text]	ok
+per-item or per-layer table	Prompt Length [Prompt tokens]	open
 per-item or per-layer table	Prompt graph widths, # December # [Prompt rows]	open
 per-item or per-layer table	Q#_K_M KL to BF# [Text]	open
 per-item or per-layer table	Quantized-Graph Parity [Prompt]	ok
@@ -535,6 +561,7 @@ per-item or per-layer table	Stock Q#_K_M KL to BF# (same run) [Text]	open
 per-item or per-layer table	Stock Q#_K_M KL to BF# [Text]	open
 per-item or per-layer table	Stock Q#_K_M reference [Text]	open
 per-item or per-layer table	Teacher-forced accuracy vs PyTorch FP# (live DX-M# silicon) [Utterance]	ok
+per-item or per-layer table	Ten-group scores for Xylolabs files [Text]	ok
 per-item or per-layer table	Text decoder accuracy vs Hugging Face FP# [Prompt set]	open
 per-item or per-layer table	Throughput and Power [Regime]	open
 per-item or per-layer table	Time [Input, height by width]	open
@@ -576,6 +603,7 @@ score without a count or percent	Answers given	ok
 score without a count or percent	Answers, # plain + # with thinking (#)	open
 score without a count or percent	Answers, # plain + # with thinking (BF#: #)	open
 score without a count or percent	Calculation - × ² - #² - Answer	open
+score without a count or percent	Correct out of #	open
 score without a count or percent	Decision parity across KO, EN, and multimodal case	ok
 score without a count or percent	Eight requests at once, # answers, tokens/s per	open
 score without a count or percent	Eight requests at once, # answers, tokens/s per r	open
@@ -642,6 +670,7 @@ unclassified label	Actions minus the initial noise	open
 unclassified label	Advanced Reasoning Benchmark, tigerbot-kaggle-leet	ok
 unclassified label	Agent runs with tools	open
 unclassified label	All	open
+unclassified label	Anon GB	open
 unclassified label	Answers (# items) broken	ok
 unclassified label	Answers (# items) lost	ok
 unclassified label	Attention (q/k/v/o/gate_proj) layers	ok
@@ -667,6 +696,7 @@ unclassified label	CPU	open
 unclassified label	CPU (covid_deaths, quantile loss)	open
 unclassified label	Calibration GPTQ tokens layer-wide prior	ok
 unclassified label	Card memory with prompt graphs swap after first to	open
+unclassified label	Change from Dec #	ok
 unclassified label	Chat	open
 unclassified label	Chat #. to	ok
 unclassified label	Chat (range)	ok
@@ -717,6 +747,7 @@ unclassified label	Decoder binaries (# shards, W#A# GPTQ + W# late M	ok
 unclassified label	Decoder binaries (# shards, W#A#)	ok
 unclassified label	Default (one token at a time)	open
 unclassified label	Delta +/-	ok
+unclassified label	Desktop tools	open
 unclassified label	Device memory graphs	ok
 unclassified label	Difference (LOOP_SEATTLE/H)	open
 unclassified label	Difference (SZ_TAXI/#T)	open
@@ -736,6 +767,7 @@ unclassified label	Difference in points	ok
 unclassified label	Difference to FP#	ok
 unclassified label	Difference, percentage points (#% CI)	ok
 unclassified label	Difference, percentage points (#% CI) #. to	ok
+unclassified label	Dimensions	ok
 unclassified label	Download	ok
 unclassified label	Download of it for the host	ok
 unclassified label	Download, graphs and pack	ok
@@ -753,7 +785,10 @@ unclassified label	End (°C)	open
 unclassified label	English	open
 unclassified label	English Common Crawl	ok
 unclassified label	English Common Crawl #	ok
+unclassified label	English and	open
+unclassified label	English and mJ	open
 unclassified label	English errors (of # words)	open
+unclassified label	English replies	open
 unclassified label	English web text	open
 unclassified label	English, chat	open
 unclassified label	Equal decisions (All)	ok
@@ -771,6 +806,8 @@ unclassified label	Expert Count total and	open
 unclassified label	Expert Count total and shared	ok
 unclassified label	FLEURS English, # clips	open
 unclassified label	FLEURS Korean, # clips	open
+unclassified label	FLEURS en_us	open
+unclassified label	FLEURS ko_kr	open
 unclassified label	FastChat	open
 unclassified label	FineWeb-#	ok
 unclassified label	Finished	open
@@ -841,12 +878,16 @@ unclassified label	Kanana-# Think	ok
 unclassified label	Kanana-#-#B-Think	ok
 unclassified label	Kinds closer	ok
 unclassified label	Korean	open
+unclassified label	Korean and	open
+unclassified label	Korean and mJ	open
 unclassified label	Korean errors (of # characters)	open
+unclassified label	Korean replies	open
 unclassified label	Korean, chat	open
 unclassified label	LMSYS-Chat-#M	ok
 unclassified label	Launch slots	ok
 unclassified label	Layer-#/# pack-probe (rows=#) exact	ok
 unclassified label	Layers	ok
+unclassified label	LibriSpeech test-clean	open
 unclassified label	LibriSpeech test-clean, # clips	open
 unclassified label	Live silicon pairwise	open
 unclassified label	Load time	ok
@@ -896,6 +937,8 @@ unclassified label	Model load time (decode)	ok
 unclassified label	Model load time (eval)	ok
 unclassified label	Models Mi dm K Pro	ok
 unclassified label	Models Solar Mini	ok
+unclassified label	Models driver monitoring	ok
+unclassified label	Models driving	ok
 unclassified label	MuSR murder	open
 unclassified label	MuSR teams	open
 unclassified label	Multi choice right	open
@@ -913,11 +956,13 @@ unclassified label	NPU firmware time calls	open
 unclassified label	NPU footprint graphs	ok
 unclassified label	NPU memory graphs	ok
 unclassified label	NPU weights	ok
+unclassified label	NVFP#	open
 unclassified label	Neural Engine	open
 unclassified label	Neural Engine (covid_deaths, quantile loss)	open
 unclassified label	News Commentary	ok
 unclassified label	Normal (#)	open
 unclassified label	Number	open
+unclassified label	Numbers in # drawn pictures	open
 unclassified label	Numbers read	open
 unclassified label	Numerical comparison	open
 unclassified label	Numerical comparison film .#e-#	open
@@ -1026,17 +1071,20 @@ unclassified label	Runs	open
 unclassified label	Russian	open
 unclassified label	SQuAD#	ok
 unclassified label	SWE-Gym	ok
+unclassified label	Safetensors (GB)	ok
 unclassified label	Same	open
 unclassified label	Same choice	open
 unclassified label	Same decision	open
 unclassified label	Same decision as FP# (threshold #)	open
 unclassified label	Same text as the original	open
+unclassified label	Same token as BF# out of #	open
 unclassified label	Same top token as FP#, # tokens	open
 unclassified label	SciFact Recall@# #. + tie	ok
 unclassified label	SciFact Recall@# tie	ok
 unclassified label	SciFact Recall@# win	ok
 unclassified label	SciFact nDCG@# #. + tie	ok
 unclassified label	SciFact nDCG@# win	ok
+unclassified label	Scope peak (GB)	open
 unclassified label	Self-Retrieval	open
 unclassified label	Shape	open
 unclassified label	Shape N FP#	ok
@@ -1068,6 +1116,8 @@ unclassified label	Speech to text, # clips, simulated errors	open
 unclassified label	Squared-error reduction	ok
 unclassified label	Start (°C)	open
 unclassified label	Start / end °C (range)	open
+unclassified label	Starts	open
+unclassified label	Startup (s)	ok
 unclassified label	TDP (W)	ok
 unclassified label	TT-NN Exact	open
 unclassified label	TT-NN [in, out] Exact	open
@@ -1137,6 +1187,7 @@ unclassified label	Wrong with causal attention, right with decide.py	open
 unclassified label	Xylolabs INT#	open
 unclassified label	Xylolabs MLX #-bit	ok
 unclassified label	Yelp stars	open
+unclassified label	Zeroth-Korean	open
 unclassified label	Zeroth-Korean, # clips	open
 unclassified label	antdigital-ai Q#_K_M	ok
 unclassified label	arithmetic	ok
@@ -1229,6 +1280,8 @@ unit does not fit metric	steps latent PCC	open
 unit does not fit metric	steps latent PCC and RGB PSNR	open
 unitless number in text	#-in/#-out decode, --async-reap	open
 unitless number in text	#-prompt chat mean	open
+unitless number in text	#. pp to + pp	ok
+unitless number in text	#. to + pp	ok
 unitless number in text	Codec decode speed (# Hz codec, # ms/frame) fram	open
 unitless number in text	Content For each patch time codes	open
 unitless number in text	Contents BFP# encoder projections	open
