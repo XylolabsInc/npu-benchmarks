@@ -117,9 +117,9 @@ def render_openpilot(rows: list[dict[str, str]], dark: bool, fig_no: int) -> Non
     hue = th.hw_color("deepx", 0)
     fig, axes = rc.new_figure(th, (10.0, max(4.2, 2.8 + 0.62 * len(mine))), 1)
     panel(th, axes[0], mine, hue, PANELS["fps"][1])
-    rc.compose(th, fig, axes, fig_no=fig_no, title="openpilot on DEEPX DX-M1: DX-RT vs dx-open-runtime, same DXNN",
+    rc.compose(th, fig, axes, fig_no=fig_no, title="openpilot on DEEPX DX-M1: DX-RT vs xylo-npu-runtime, same DXNN",
                key=[rc.swatch(th.other, "DEEPX DX-RT"),
-                    rc.swatch(hue, "dx-open-runtime")],
+                    rc.swatch(hue, "xylo-npu-runtime")],
                source=["1 stream: DX-RT 3.5.0 Python on DEEPX driver 2.7.0, ours C++ on dxm1-open 3.0.0, one request in flight, bit-exact.",
                        "3 cores: DX-RT 3.5.1 dxrun and our async runner, both on dxm1-open 3.2.2, inputs already in NPU layout.",
                        "FPS is the model graph alone; camera warp and output decoding run on the host and are not included.",
