@@ -1,11 +1,13 @@
 <!-- SPDX-License-Identifier: Apache-2.0
      Copyright (c) 2026 Jiyong Youn (hletrd), Xylolabs Inc. -->
 
-# NPU-only model-by-model comparison
+# NPU model-by-model comparison
 
 Side-by-side results on dedicated NPUs: Tenstorrent Blackhole p300c, DEEPX DX-M1 and QCS6490 DragonWing (Hexagon HTP v68 NPU).
 
 [Apple Neural Engine results](apple-neural-engine.md) have their own workloads and conditions.
+
+Host CPU share: the DEEPX speeds in the DX-M1 column include work on the host CPU (token embedding, normalization, RoPE, attention, KV cache and sampling). The NPU runs the linear layers.
 
 Data: [published-packs.csv](../data/published-packs.csv) for the language models on DX-M1 and QCS6490, with a link to the card line of each value; [tenstorrent-blackhole-llm.csv](../data/tenstorrent-blackhole-llm.csv) for Blackhole. Reports per NPU: [Blackhole](tenstorrent-blackhole.md), [DX-M1](deepx-dx-m1.md), [QCS6490](qualcomm-qcs6490.md).
 
@@ -16,13 +18,13 @@ The DX-M1 Gemma 4 E4B and Qwen3.5-4B bars use 128-output runs with the published
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/npu-only-llm-by-model-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="../assets/charts/npu-only-llm-by-model-light.png">
-  <img alt="NPU-only LLM and VLM decode throughput by model" src="../assets/charts/npu-only-llm-by-model-light.png" width="100%">
+  <img alt="NPU LLM and VLM decode throughput by model" src="../assets/charts/npu-only-llm-by-model-light.png" width="100%">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/npu-only-edge-llm-by-model-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="../assets/charts/npu-only-edge-llm-by-model-light.png">
-  <img alt="Edge NPU-only LLM, VLM, and ASR decode throughput by model" src="../assets/charts/npu-only-edge-llm-by-model-light.png" width="100%">
+  <img alt="Edge NPU LLM, VLM, and ASR decode throughput by model" src="../assets/charts/npu-only-edge-llm-by-model-light.png" width="100%">
 </picture>
 
 Decode in tokens per second, batch 1, MTP off, for the 36 models measured on at least two of these NPUs. Blackhole shows the fastest traced build whose KL divergence to BF16 is no worse than that of GGUF Q4_K_M on the same texts ([blackhole-kl.csv](../data/blackhole-kl.csv), from the model cards), on one chip and with 128 tokens from an empty context; DX-M1 and QCS6490 show the pack in the linked Hugging Face repo (its main or first-listed build where there are several), and the KL rule does not apply to them. Their accuracy is in the reports per NPU.
@@ -73,7 +75,7 @@ Decode in tokens per second, batch 1, MTP off, for the 36 models measured on at 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/npu-only-vision-speech-by-model-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="../assets/charts/npu-only-vision-speech-by-model-light.png">
-  <img alt="NPU-only vision, driving, and speech recognition benchmarks by model" src="../assets/charts/npu-only-vision-speech-by-model-light.png" width="100%">
+  <img alt="NPU vision, driving, and speech recognition benchmarks by model" src="../assets/charts/npu-only-vision-speech-by-model-light.png" width="100%">
 </picture>
 
 ### Vision and openpilot (synchronous 1-in-flight, batch 1, FPS)

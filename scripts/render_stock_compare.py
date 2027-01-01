@@ -103,7 +103,8 @@ def render_npu(rows: list[dict[str, str]], npu: str, dark: bool, fig_no: int) ->
     rc.compose(th, fig, axes, fig_no=fig_no, title=f"{npu}: vendor stack vs our stack on the same card",
                panel_titles=[PANELS[k][0] for k in keys] if len(keys) > 1 else None,
                key=[rc.swatch(th.other, stock_key), rc.swatch(hue, ours_key)],
-               source=[note, "Source: data/stock-vs-ours.csv. Right column: our speed over the vendor's (below 1.00x, ours is slower)."], gap_pt=70.0)
+               source=[note, "Source: data/stock-vs-ours.csv. Right column: our speed over the vendor's (below 1.00x, ours is slower)."]
+               + (["DX-M1 LLM and vision-language rows include host CPU work (embeddings, attention, KV cache, sampling). openpilot rows time the model graph alone."] if npu == "DEEPX DX-M1" else []), gap_pt=70.0)
     rc.save(fig, f"stock-vs-ours-{slug}", dark)
 
 
@@ -121,6 +122,7 @@ def render_openpilot(rows: list[dict[str, str]], dark: bool, fig_no: int) -> Non
                     rc.swatch(hue, "dx-open-runtime")],
                source=["1 stream: DX-RT 3.5.0 Python on DEEPX driver 2.7.0, ours C++ on dxm1-open 3.0.0, one request in flight, bit-exact.",
                        "3 cores: DX-RT 3.5.1 dxrun and our async runner, both on dxm1-open 3.2.2, inputs already in NPU layout.",
+                       "FPS is the model graph alone; camera warp and output decoding run on the host and are not included.",
                        "DX-M1 PCIe 3.0 x4, FW 2.7.6, Ryzen 5 9600X host. Source: data/stock-vs-ours.csv."])
     rc.save(fig, "stock-vs-ours-openpilot", dark)
 
@@ -141,7 +143,8 @@ def render_summary(rows: list[dict[str, str]], dark: bool, fig_no: int) -> None:
     key.append(rc.ref_key(th, "Vendor stack (1.00x)"))
     rc.compose(th, fig, [ax], fig_no=fig_no, title="Our stacks vs the vendor stacks, same model on the same card",
                key=key, source=["Blackhole rows compare TT-NN ops with our kernels inside our own runner. Conditions, "
-                                "versions and the rows left out of the charts are in data/stock-vs-ours.csv."])
+                                "versions and the rows left out of the charts are in data/stock-vs-ours.csv.",
+                                "DX-M1 LLM and vision-language rows include host CPU work (embeddings, attention, KV cache, sampling)."])
     rc.save(fig, "stock-vs-ours-summary", dark)
 
 

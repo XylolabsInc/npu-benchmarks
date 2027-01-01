@@ -25,7 +25,7 @@ The open-runtime CSV labels language timings in `build_status`. Rows marked `pub
 
 ## Text models
 
-128 tokens in, 128 greedy tokens out, batch 1, NPU at 70 °C or below at the start of a run. The token embedding, normalization, RoPE, attention and sampling run on the host; the projections and the LM head run on the NPU, except a few channels with very large values that some packs compute on the host. TTFT is the time to the first token; packs without prompt graphs read the prompt token by token and need about 10 s or more. A dash means that the card gives no value. KL is against PyTorch FP32, answers are correct items of 33. The last column is DEEPX's own published figure for its v0.4.3 alpha software, on another PC.
+128 tokens in, 128 greedy tokens out, batch 1, NPU at 70 °C or below at the start of a run. The token embedding, normalization, RoPE, attention, KV cache and sampling run on the host CPU, and the speeds include that work; the projections and the LM head run on the NPU, except a few channels with very large values that some packs compute on the host. TTFT is the time to the first token; packs without prompt graphs read the prompt token by token and need about 10 s or more. A dash means that the card gives no value. KL is against PyTorch FP32, answers are correct items of 33. The last column is DEEPX's own published figure for its v0.4.3 alpha software, on another PC.
 
 | Model | Build | NPU memory | Decode (tokens/s) | TPOT (ms) | TTFT (ms) | WikiText-2 KL | Chat KL | Answers | DEEPX v0.4.3 (tokens/s / TTFT ms) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -58,6 +58,8 @@ The runs differ in firmware, runtime version and number of runs; each card names
 
 ## Vision-language models, text decoder
 
+Speeds and TTFT in this section include work on the host CPU: token embedding, normalization, attention, KV cache and sampling.
+
 The table measures text-only runs. For `Qwen3.5-0.8B`, TTFT is from `dx-open-runtime` v0.7.0 and decode speed is from v0.5.0. LFM3-VL-2B, Qwen3-VL-2B-Instruct and Qwen3.5-2B use the 27 December v0.7.2 retests ([data](../data/deepx-dx-m1-open-runtime.csv#L127-L129)).
 
 | Model | Build | NPU memory | Decode (tokens/s) | TPOT (ms) | TTFT (ms) | WikiText-2 KL | Chat KL | Answers | DEEPX v0.4.3 (tokens/s / TTFT ms) |
@@ -80,6 +82,8 @@ Gemma 4 E2B's fused two-plane pack ran at 69.46 ms per token and 424.7 ms TTFT o
 
 
 ## Vision and audio encoders
+
+Wall times of the vision-language image encoders include work on the host CPU, such as norms, RoPE and attention.
 
 Time for one picture or clip, median of the runs on each card; cosine of the output against PyTorch FP32.
 
@@ -125,6 +129,8 @@ One LibriSpeech clip of 11.065 s, median of 10 runs; word error rate (WER) on 76
 
 ## Text-to-speech
 
+Real-time factors include work on the host CPU: embeddings, attention, RoPE, KV cache and the waveform decoder.
+
 A real-time factor below 1 means processing takes less time than the clip duration.
 
 | Model | NPU memory | Real-time factor | Talker KL |
@@ -147,6 +153,8 @@ Three NPU cores, 5 s runs, compared with DEEPX's published figure and with DX-RT
 Single-stream comparisons with DX-RT on the same files are in [stock-vs-ours.md](stock-vs-ours.md).
 
 ## Driving and robotics
+
+SmolVLA times include image patch layout, norms, attention, KV cache and flow matching on the host CPU. openpilot speeds are the model graph alone; camera warp and output decoding run on the host and are not in the number.
 
 | Model | Graph | NPU (ms) | Speed | Agreement with the original model |
 | --- | --- | ---: | --- | --- |

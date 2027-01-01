@@ -1119,6 +1119,7 @@ def render_chart_4_edge_npus(
         source=[
             "Left panel: bit-exact, 0.000000 diff. Right panel: ctx_len = 1024.",
             "Source: Xylolabs data/deepx-dx-m1-open-runtime.csv (DX-M1 PCIe Gen3 x4, fw 2.7.6) and data/qualcomm-qcs6490.csv (QCS6490 DragonWing, QNN 2.53.0).",
+            "DX-M1 LLM and speech numbers include host CPU work (embeddings, attention, KV cache, sampling).",
         ],
     )
     save(fig, "edge-npu-summary", dark)
@@ -1221,6 +1222,7 @@ def render_chart_5_dx_m1_runtime_comparison(
             "TTFT uses --prefill. E4B is the median of four 27 December runs.",
             "Same-DXNN tests used firmware 2.7.6 and matched bit for bit. Speech used an 11.065 s clip on the open stack.",
             "Data: deepx-dx-m1-open-runtime.csv and stock-vs-ours.csv.",
+            "Decode and speech times include host CPU work (embeddings, attention, KV cache, sampling).",
         ],
     )
     save(fig, "dx-m1-runtime-comparison", dark)
@@ -1284,7 +1286,7 @@ def render_chart_6_npu_only_llm_by_model(tt: list[dict[str, str]], packs: list[d
     }
     compose(
         th, fig, [ax1, ax2], fig_no=6, ratios=[1.0, 1.0],
-        title="NPU-only LLM and VLM decode by model",
+        title="LLM and VLM decode by model on NPUs",
         panel_titles=["100 tokens/s or more on Blackhole", "Below 100 tokens/s on Blackhole"],
         key=[swatch(hw(th, k), labels[k]) for k in by_vendor(list(labels), lambda k: k)]
         + [hatch_key(th, hw(th, "bh"), "‡ KL higher than Q4_K_M")],
@@ -1292,6 +1294,7 @@ def render_chart_6_npu_only_llm_by_model(tt: list[dict[str, str]], packs: list[d
             "Batch 1, MTP off. Blackhole: the fastest traced build on one chip whose KL to BF16 is no worse than GGUF Q4_K_M, 128 tokens from an empty context; † no Q4_K_M value on the card; ‡ every build on one chip has a higher KL, lowest KL shown.",
             "DX-M1 and QCS6490: the pack in the model's Hugging Face repo, without a KL rule. Source: Xylolabs data/published-packs.csv, tenstorrent-blackhole-llm.csv, blackhole-kl.csv.",
             "DX-M1 Gemma 4 E4B and Qwen3.5-4B use the 128-output published-pack data from stock-vs-ours.csv.",
+            "DX-M1 decode speeds include host CPU work: embeddings, norms, attention, KV cache and sampling.",
         ],
     )
     save(fig, "npu-only-llm-by-model", dark)
@@ -1314,11 +1317,12 @@ def render_chart_7_npu_only_edge_llm_by_model(packs: list[dict[str, str]], dark:
     }
     compose(
         th, fig, [ax1, ax2], fig_no=7, ratios=[1.0, 1.0],
-        title="Edge NPU-only decode by model: DEEPX DX-M1 and QCS6490 DragonWing",
+        title="Edge NPU decode by model: DEEPX DX-M1 and QCS6490 DragonWing",
         panel_titles=["20 tokens/s or more on the fastest", "Below 20 tokens/s (larger scale)"],
         key=[swatch(hw(th, k), labels[k]) for k in by_vendor(list(labels), lambda k: k)],
         source=["Batch 1, MTP off, the pack in each model's Hugging Face repo, models that run on both NPUs. Source: Xylolabs data/published-packs.csv.",
-                "DX-M1 Gemma 4 E4B and Qwen3.5-4B use the 128-output published-pack data from stock-vs-ours.csv."],
+                "DX-M1 Gemma 4 E4B and Qwen3.5-4B use the 128-output published-pack data from stock-vs-ours.csv.",
+                "DX-M1 decode speeds include host CPU work: embeddings, norms, attention, KV cache and sampling.",],
     )
     save(fig, "npu-only-edge-llm-by-model", dark)
 
@@ -1499,12 +1503,13 @@ def render_chart_8_npu_only_vision_speech_by_model(
     }
     compose(
         th, fig, [ax1, ax2], fig_no=8, ratios=[1.0, 1.08],
-        title="NPU-only vision, driving and speech benchmarks by model",
+        title="Vision, driving and speech benchmarks by model on NPUs",
         panel_titles=["Vision and openpilot single-stream FPS (1-in-flight, batch 1)",
                       "Speech recognition (ASR) end-to-end RTF"],
         key=[swatch(hw(th, k), labels[k]) for k in by_vendor(list(labels), lambda k: k)],
         source=[
             "Vision: synchronous 1-in-flight batch-1 FPS (Blackhole MobileNetV2/ResNet-50 traced E2E H2D+exec+D2H; on-device sync 614/519 FPS; *openpilot on Blackhole: Python eager bf16x2 interpreter, no trace, 1000/median). ASR: Blackhole 30 s warm traced; DX-M1 11.065 s; QCS6490 30 s / 10.4 s / 10 s.",
+            "DX-M1 openpilot FPS is the model graph alone; DX-M1 ASR times include host CPU work.",
         ],
     )
     save(fig, "npu-only-vision-speech-by-model", dark)

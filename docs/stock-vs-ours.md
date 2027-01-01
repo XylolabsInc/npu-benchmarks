@@ -15,6 +15,8 @@ The DEEPX DX-M1 card sits in an x86 host: AMD Ryzen 5 9600X (6C/12T), AMD B850, 
 
 ## DEEPX DX-M1
 
+LLM and vision-language rows include work on the host CPU on both sides, such as token embedding, attention, KV cache and sampling. openpilot rows time the model graph alone; camera warp and output decoding run on the host and are not in the number.
+
 DEEPX side: DX-COM 2.5.1 graphs or DEEPX's public Q-Lite DXNNs, on DX-RT (3.5.x where recorded) except in the compiler-only rows, which use our runtime on both sides. Firmware 2.7.6 on both sides. The 1-stream and LLM same-DXNN rows ran DX-RT on DEEPX's 2.7.0 driver and our runtime on `dxm1-open 3.0.0`, and the outputs matched bit for bit. The 3-core rows ran DX-RT 3.5.1 `dxrun -t 5 -b` on DEEPX's public Q-Lite DXNNs against our builds (the same DXNN on both sides for openpilot), both on our `dxm1-open 3.2.2` driver, alternating sides from a cool start (`<= 70 C`, 1,000 MHz).
 
 <picture>
