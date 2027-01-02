@@ -100,6 +100,21 @@ Time for one picture or clip, median of the runs on each card; cosine of the out
 | [gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) | image, 448x448 (`vision-shared/`) | 66 | 184 | 1,583 | 0.998 |
 | [gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX) | audio, 53 and 185 tokens | 123 | 41.8 / 125.5 | 210 / 716 | 0.9913 / 0.9760 |
 
+## Qwen3-VL 2B with image input
+
+One run per image on an M.2 DX-M1 with firmware 2.8.1 and DXRT driver 2.7.0.
+Vision time excludes model load and feature readback. Prompt time excludes
+vision and model load, and counts the image embeddings as prompt tokens.
+The reported decode rate measures greedy feedback after the prompt.
+
+| Image | Vision wall (ms) | Prompt tokens | Prompt (tokens/s) | Decode steps | Decode (tokens/s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 448×448 | 1,858.257 | 210 | 5.467 | 8 | 5.102 |
+| 640×480 | 3,372.518 | 314 | 5.014 | 6 | 4.714 |
+
+Both frames' features matched the simulator byte for byte. No board power
+reading was available. [Phase measurements](../data/deepx-dx-m1-qwen3-vl.csv).
+
 ## Rerankers and embeddings
 
 | Model | NPU memory | Speed | Agreement with FP32 |
